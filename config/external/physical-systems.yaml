@@ -1,0 +1,24 @@
+# Modules of the physical-systems core, written in the Physical AI repository
+# and hosted here. Paths are relative to ~/dev/physical/modules. The modules
+# state no licence yet, so the credit block records none.
+category: Physical Systems
+collection: physical-systems
+retrieved: "2026-11-10"
+ontologies:
+
+  - name: physical-core
+    display_name: Physical systems core
+    subcategory: Core modules
+    description: >-
+      Classes and relations for a robot arm at a work surface, placed under
+      BFO 2020 and IOF Core 202603. Version 0.1.0 is a draft.
+    iri: https://ontserve.ontorealm.net/ontology/physical-core
+    files:
+      - path: physical-core.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      title: Physical systems core ontology (version 0.1.0, draft)
+      license: {id: none stated}
+      modifications: None. The source is Turtle.
+      redistribution: hosted
