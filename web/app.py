@@ -285,14 +285,15 @@ def create_app(config_name=None):
         """The navbar scope of the current page and, on the pages of a
         collection other than ProEthica, that collection.
 
-        The landing page of a collection, the pages of its ontologies and the
-        flat list of a category it owns belong to the collection. The pages of
-        the ProEthica collection keep the levels and the cases of the stack in
-        the navbar, and so do the pages of an ontology of no collection and the
-        flat lists that no collection owns. Every other page, such as the
-        collections index and the search, belongs to the server, and its
-        navbar has the collections index and the search alone. A collection
-        that is not public counts for signed-in users only."""
+        The landing page of a collection, its graph page, the pages of its
+        ontologies and the flat list of a category it owns belong to the
+        collection. The pages of the ProEthica collection keep the levels and
+        the cases of the stack in the navbar, and so do the pages of an
+        ontology of no collection and the flat lists that no collection owns.
+        Every other page, such as the collections index and the search,
+        belongs to the server, and its navbar has the collections index and
+        the search alone. A collection that is not public counts for
+        signed-in users only."""
         from flask import request
         config = coll.get_config()
         args = request.view_args or {}
@@ -302,7 +303,7 @@ def create_app(config_name=None):
             # arrive at the catch-all of web/uri_resolution.py, which calls
             # their views directly, so the name is the first segment of its path.
             name = (args.get('ontology_path') or '').split('/')[0]
-        if request.endpoint == 'main.collection_landing':
+        if request.endpoint in ('main.collection_landing', 'main.collection_graph'):
             key = args.get('key')
             if config.get(key) is None:
                 return NAV_SERVER, None

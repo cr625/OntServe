@@ -1,5 +1,6 @@
-"""Unit tests for services.term_redirects: the IRI table of a collection and
-the page of the term that an earlier entity page named."""
+"""Unit tests for services.term_redirects: the IRI table of a collection, the
+page of the term that an earlier entity page named, and the IRI of a term
+under its earlier IRI."""
 
 import os
 
@@ -81,6 +82,36 @@ def test_the_target_of_an_earlier_page(tmp_path):
     assert redirects.target('core', 'Joint', _collections(), tmp_path) is None
 
 
+def test_the_earlier_iri_of_each_term_that_has_another_iri(tmp_path):
+    path = tmp_path / 'map.tsv'
+    path.write_text(ROWS, encoding='utf-8')
+    # A retired term has no IRI, and a term that the revision added has no earlier one
+    assert redirects.read_iris(path) == {
+        OLD + 'core#Joint': NEW + 'Joint',
+        OLD + 'ranges#range': NEW + 'usesRange',
+        OLD + 'core#Robot': NEW + 'Robot',
+    }
+
+
+def test_a_table_without_the_column_of_the_iris_is_refused(tmp_path):
+    path = tmp_path / 'map.tsv'
+    path.write_text('earlier_iri\tkind\n' + OLD + 'core#Joint\tclass\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='missing columns iri'):
+        redirects.read_iris(path)
+
+
+def test_the_moved_iris_of_a_collection(tmp_path):
+    (tmp_path / 'first.tsv').write_text(ROWS, encoding='utf-8')
+    config = _collections(first='first.tsv', third='absent.tsv')
+    moved = redirects.moved_iris(config.get('first'), tmp_path)
+    assert moved[OLD + 'core#Joint'] == NEW + 'Joint' and len(moved) == 3
+    # The same file gives the table that was read before
+    assert redirects.moved_iris(config.get('first'), tmp_path) is moved
+    # A collection without a table and a table without a file give no term
+    assert redirects.moved_iris(config.get('proethica'), tmp_path) == {}
+    assert redirects.moved_iris(config.get('third'), tmp_path) == {}
+
+
 def test_the_table_of_physical_systems_is_readable():
     config = coll.get_config()
     path = coll.CONFIG_PATH.parent / config.get('physical-systems').iri_map
@@ -92,3 +123,8 @@ def test_the_table_of_physical_systems_is_readable():
     assert not set(moved.values()) & set(moved)
     assert redirects.target('physical-core', 'Joint') == ('physical-mechanics', 'Joint')
     assert redirects.target('physical-core', 'Robot') is None
+    # Each term of the table has an IRI of the collection under its earlier IRI
+    iris = redirects.moved_iris(config.get('physical-systems'))
+    assert iris['https://ontserve.ontorealm.net/ontology/physical-core#Joint'] == (
+        'https://ontserve.ontorealm.net/ontology/physical-systems#Joint')
+    assert all(iri.startswith('https://ontserve.ontorealm.net/ontology/physical-systems#') for iri in iris.values())

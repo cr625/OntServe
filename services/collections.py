@@ -15,7 +15,10 @@ collections that host the ontologies its members import. The class pages
 read an imported ontology as a reference document, and the pages of the
 collection see the ontologies of those collections (``scope_keys``).
 ``iri_map`` names a table of the terms that a revision renamed or moved
-(services/term_redirects.py).
+(services/term_redirects.py). ``graph_views`` names the views of the graph
+page of the collection, each with its modules and the letters of its
+categories, and ``graph_source_tags`` the words that the page shows on the
+card of a class whose definition source contains them (web/collection_graph.py).
 
 Every ontology resolves to one collection key or to None, in this order:
 ``metadata.collection`` when it names a configured collection, the
@@ -62,6 +65,14 @@ class CollectionsConfigError(ValueError):
 
 
 @dataclass(frozen=True)
+class GraphView:
+    key: str
+    title: str
+    modules: Tuple[str, ...]
+    categories: Tuple[str, ...] = ()    # the letters of the categories, none for every category
+
+
+@dataclass(frozen=True)
 class Collection:
     key: str
     title: str
@@ -78,6 +89,8 @@ class Collection:
     collection_ontology: Optional[str] = None
     imports_from: Tuple[str, ...] = ()
     iri_map: Optional[str] = None
+    graph_views: Tuple[GraphView, ...] = ()
+    graph_source_tags: Tuple[str, ...] = ()
 
     @property
     def public(self) -> bool:
@@ -100,7 +113,8 @@ class CollectionsConfig:
 
 _FIELDS = {'title', 'description', 'landing', 'uses', 'default_visibility', 'embeddings',
            'reasoning', 'case_view', 'categories', 'members', 'subcategories', 'collection_ontology',
-           'imports_from', 'iri_map'}
+           'imports_from', 'iri_map', 'graph_views', 'graph_source_tags'}
+_VIEW_FIELDS = {'key', 'title', 'modules', 'categories'}
 
 
 def _names(value: Any, where: str) -> Tuple[str, ...]:
@@ -109,6 +123,35 @@ def _names(value: Any, where: str) -> Tuple[str, ...]:
     if not isinstance(value, list):
         raise CollectionsConfigError(f'{where} must be a list')
     return tuple(str(v).strip() for v in value if str(v).strip())
+
+
+def _graph_views(value: Any, where: str) -> Tuple[GraphView, ...]:
+    """The views of the graph page of a collection. A view has a key, a title
+    and at least one module, and the keys of a collection differ."""
+    if value is None:
+        return ()
+    if not isinstance(value, list):
+        raise CollectionsConfigError(f'{where} must be a list')
+    views = []
+    for position, spec in enumerate(value, start=1):
+        if not isinstance(spec, dict):
+            raise CollectionsConfigError(f'{where}: view {position} is not a mapping')
+        extra = sorted(set(spec) - _VIEW_FIELDS)
+        if extra:
+            raise CollectionsConfigError(f"{where}: view {position} has unknown keys {', '.join(extra)}")
+        key, title = str(spec.get('key') or ''), ' '.join(str(spec.get('title') or '').split())
+        if not key or categories.slugify(key) != key:
+            raise CollectionsConfigError(f'{where}: the key of view {position} is not a slug')
+        if not title:
+            raise CollectionsConfigError(f'{where}: view {key} has no title')
+        if key in {view.key for view in views}:
+            raise CollectionsConfigError(f'{where}: two views have the key {key}')
+        modules = _names(spec.get('modules'), f'{where}.{key}.modules')
+        if not modules:
+            raise CollectionsConfigError(f'{where}: view {key} names no module')
+        views.append(GraphView(key=key, title=title, modules=modules,
+                               categories=_names(spec.get('categories'), f'{where}.{key}.categories')))
+    return tuple(views)
 
 
 def parse_config(data: Any) -> CollectionsConfig:
@@ -145,6 +188,8 @@ def parse_config(data: Any) -> CollectionsConfig:
                                  if spec.get('collection_ontology') else None),
             imports_from=_names(spec.get('imports_from'), f'{key}.imports_from'),
             iri_map=str(spec['iri_map']).strip() if spec.get('iri_map') else None,
+            graph_views=_graph_views(spec.get('graph_views'), f'{key}.graph_views'),
+            graph_source_tags=_names(spec.get('graph_source_tags'), f'{key}.graph_source_tags'),
         )
         for field, value, allowed in (('landing', item.landing, LANDINGS), ('reasoning', item.reasoning, REASONING),
                                       ('default_visibility', item.default_visibility, VISIBILITY)):

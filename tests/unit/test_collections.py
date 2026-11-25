@@ -58,6 +58,15 @@ class TestShippedConfig:
         assert all(c.collection_ontology is None and not c.imports_from and c.iri_map is None
                    for c in config.collections if c.key != 'physical-systems')
 
+    def test_physical_systems_declares_a_view_of_its_graph_page(self, config):
+        physical = config.get('physical-systems')
+        assert physical.graph_views == (coll.GraphView(
+            key='description', title='Physical side and description side',
+            modules=('physical-mechanics', 'physical-hardware'), categories=('M', 'D')),)
+        assert physical.graph_source_tags == ('URDF', 'MJCF', 'OpenUSD')
+        assert all(not c.graph_views and not c.graph_source_tags
+                   for c in config.collections if c.key != 'physical-systems')
+
 
 @pytest.mark.unit
 class TestResolve:
@@ -200,6 +209,44 @@ class TestParseConfig:
             'https://example.org/arms', ('proethica',), 'external/arms.tsv')
         assert coll.family_key('arms', cfg) == 'arms'
         assert coll.scope_keys('arms', cfg) == {'arms', 'proethica', 'robotics'}
+
+    def test_graph_views(self):
+        data = {'collections': {**self.BASE['collections'], 'arms': {
+            'title': 'Arms', 'graph_source_tags': ['URDF', ' MJCF '],
+            'graph_views': [{'key': 'parts', 'title': ' Parts  of an arm ', 'modules': ['arm-core', 'arm-parts'],
+                             'categories': ['M', 'D']},
+                            {'key': 'all', 'title': 'Every class', 'modules': ['arm-core']}]}}}
+        arms = coll.parse_config(data).get('arms')
+        assert arms.graph_views == (
+            coll.GraphView(key='parts', title='Parts of an arm', modules=('arm-core', 'arm-parts'),
+                           categories=('M', 'D')),
+            coll.GraphView(key='all', title='Every class', modules=('arm-core',), categories=()))
+        assert arms.graph_source_tags == ('URDF', 'MJCF')
+        plain = coll.parse_config(self.BASE).get('robotics')
+        assert plain.graph_views == () and plain.graph_source_tags == ()
+
+    @pytest.mark.parametrize('views, message', [
+        ({'key': 'parts'}, 'graph_views must be a list'),
+        (['parts'], 'view 1 is not a mapping'),
+        ([{'key': 'parts', 'title': 'Parts', 'modules': ['a'], 'colour': 'red'}], 'view 1 has unknown keys colour'),
+        ([{'key': 'Two Parts', 'title': 'Parts', 'modules': ['a']}], 'the key of view 1 is not a slug'),
+        ([{'title': 'Parts', 'modules': ['a']}], 'the key of view 1 is not a slug'),
+        ([{'key': 'parts', 'modules': ['a']}], 'view parts has no title'),
+        ([{'key': 'parts', 'title': 'Parts', 'modules': ['a']}, {'key': 'parts', 'title': 'Again', 'modules': ['b']}],
+         'two views have the key parts'),
+        ([{'key': 'parts', 'title': 'Parts'}], 'view parts names no module'),
+        ([{'key': 'parts', 'title': 'Parts', 'modules': 'a'}], 'modules must be a list'),
+        ([{'key': 'parts', 'title': 'Parts', 'modules': ['a'], 'categories': 'M'}], 'categories must be a list'),
+    ])
+    def test_graph_view_errors(self, views, message):
+        data = {'collections': {**self.BASE['collections'], 'arms': {'title': 'Arms', 'graph_views': views}}}
+        with pytest.raises(coll.CollectionsConfigError, match=message):
+            coll.parse_config(data)
+
+    def test_graph_source_tags_are_a_list(self):
+        data = {'collections': {**self.BASE['collections'], 'arms': {'title': 'Arms', 'graph_source_tags': 'URDF'}}}
+        with pytest.raises(coll.CollectionsConfigError, match='graph_source_tags must be a list'):
+            coll.parse_config(data)
 
     @pytest.mark.parametrize('change, message', [
         ({'collections': {'robotics': {'title': 'R'}}}, 'proethica is required'),

@@ -39,6 +39,13 @@ collections:
   #                         or moved, relative to this directory. The entity page of
   #                         an earlier term redirects to the page of the term
   #                         (services/term_redirects.py).
+  #   graph_views           views of the graph page of the collection, the first of
+  #                         which the page draws without a parameter. A view has a
+  #                         key, a title, the names of its modules and the letters
+  #                         of its categories, or no letter for every category
+  #                         (web/collection_graph.py).
+  #   graph_source_tags     words that the graph page shows on the card of a class
+  #                         whose definition source contains them
   proethica:
     title: ProEthica
     description: >-
@@ -106,3 +113,9 @@ collections:
     default_visibility: private
     categories: [Physical Systems]
     subcategories: [Core modules, Cases]
+    graph_views:
+      - key: description
+        title: Physical side and description side
+        modules: [physical-mechanics, physical-hardware]
+        categories: [M, D]
+    graph_source_tags: [URDF, MJCF, OpenUSD]

@@ -1,8 +1,8 @@
 """
 Main routes for OntServe web application.
 
-Handles the home page, the collections index and landing pages, health check,
-search, and error handlers.
+Handles the home page, the collections index and landing pages, the graph
+page of a collection, health check, search, and error handlers.
 """
 
 import logging
@@ -20,6 +20,7 @@ from web.level_views import headline_counts
 from services import collections as coll
 from services import ontology_categories as categories
 from services import proethica_stack as stack
+from services import term_redirects
 from services.ontology_credit import credit_for
 
 logger = logging.getLogger(__name__)
@@ -171,6 +172,117 @@ def collection_landing(key):
         abort(404)
     at_home = config.home == coll.HOME_DEFAULT and key == config.default_collection
     return _render_landing(collection, url_for('main.index') if at_home else None)
+
+
+@lru_cache(maxsize=64)
+def _declared_terms(binding, version_id, content_hash):
+    """The terms that one stored version declares with a type, and the version
+    that its header states. None for a text that does not parse as Turtle. The
+    result is kept by the identifier and the digest of the version."""
+    from rdflib import Graph, OWL, RDF, URIRef
+    from web.models import OntologyVersion
+    try:
+        graph = Graph().parse(data=db.session.get(OntologyVersion, version_id).content, format='turtle')
+    except Exception as exc:    # rdflib raises several kinds of error for a text it cannot read
+        logger.warning('Version %s not read for the graph page: %s', version_id, exc)
+        return None
+    header = next((h for h in sorted(graph.subjects(RDF.type, OWL.Ontology)) if isinstance(h, URIRef)), None)
+    stated = graph.value(header, OWL.versionInfo) if header is not None else None
+    terms = frozenset(s for s in graph.subjects(RDF.type, None) if isinstance(s, URIRef))
+    return terms, ' '.join(str(stated).split()) if stated is not None else ''
+
+
+def _earlier_versions(names, moved):
+    """For each named ontology with a stored version before its current one:
+    the terms that the version before declares and the version that it states.
+    A term that the version before declares under an earlier IRI (``moved``,
+    services.term_redirects.moved_iris) is among them under its IRI as well."""
+    from rdflib import URIRef
+    from web.models import OntologyVersion
+    rows = db.session.execute(
+        select(Ontology.name, OntologyVersion.id, OntologyVersion.version_number, OntologyVersion.is_current,
+               OntologyVersion.content_hash)
+        .join(OntologyVersion, OntologyVersion.ontology_id == Ontology.id)
+        .where(Ontology.name.in_(list(names)))
+        .order_by(Ontology.name, OntologyVersion.version_number)).all()
+    found = {}
+    for name in names:
+        versions = [row for row in rows if row[0] == name]
+        current = next((row[2] for row in versions if row[3]), None)
+        before = [row for row in versions if current is not None and row[2] < current]
+        if before:
+            read = _declared_terms(str(db.engine.url), before[-1][1], before[-1][4])
+            if read is not None:
+                terms, stated = read
+                found[name] = (terms | {URIRef(moved[str(term)]) for term in terms if str(term) in moved}, stated)
+    return found
+
+
+def _listed(name):
+    """The values of a query parameter, given several times or separated by commas."""
+    return [part.strip() for value in request.args.getlist(name) for part in value.split(',') if part.strip()]
+
+
+@main_bp.route('/collections/<key>/graph')
+def collection_graph(key):
+    """The graph page of a collection that declares categories
+    (web.collection_graph): the classes of some of its modules as cards, drawn
+    from the stored ontologies on each request.
+
+    Without a parameter the page draws the first view of the collection
+    (config/collections.yaml, graph_views) that names a stored module, or the
+    first module of the collection in every category where it names no such
+    view. ``view`` names another of these views. ``modules`` replaces the
+    modules of the view and ``categories`` the letters of its categories,
+    each given several times or separated by commas, and ``modules`` alone
+    draws every category. With ``compare=previous`` the page marks each term
+    that the current version of a module declares and the version before
+    does not. A term that the version before declares under an earlier IRI,
+    which the IRI table of the collection states (config/collections.yaml,
+    iri_map), has no mark."""
+    config = coll.get_config()
+    collection = config.get(key)
+    if collection is None or not (collection.public or current_user.is_authenticated):
+        abort(404)
+    from web.class_hierarchy_display import family_index
+    from web.collection_graph import graph_view
+    from web.collection_taxonomy import landing_view, scheme_of
+    index = family_index(collection.key) if collection.collection_ontology else None
+    scheme = scheme_of(index, collection.collection_ontology)
+    if scheme is None:
+        abort(404)
+    landing = landing_view(index, scheme)
+    stored = [entry['name'] for entry in landing['modules'] + landing['others']]
+    views = [view for view in collection.graph_views if set(view.modules) & set(stored)]
+    modules, letters, wanted = _listed('modules'), _listed('categories'), request.args.get('view')
+    declared = next((view for view in views if view.key == wanted), None) if wanted else (views[0] if views else None)
+    if wanted and declared is None:
+        abort(404)
+    # A request that names modules or categories has a view of its own
+    chosen = None if modules or letters else declared
+    if chosen is not None:
+        letters = chosen.categories
+    if not modules:
+        modules = declared.modules if declared is not None else stored[:1]
+    compare = request.args.get('compare') == 'previous'
+    earlier = (_earlier_versions([name for name in stored if name in modules], term_redirects.moved_iris(collection))
+               if compare else {})
+    view = graph_view(index, scheme, modules, letters, {name: terms for name, (terms, _) in earlier.items()},
+                      collection.graph_source_tags)
+    if view is None:
+        abort(404)
+    drawn = {module['name'] for module in view['modules']}
+    shown = {category['letter'] for category in view['categories']}
+    return render_template(
+        'collection_graph.html',
+        collection=collection, view=view, chosen=chosen, views=views, compare=compare,
+        choices={'modules': [{**entry, 'drawn': entry['name'] in drawn}
+                             for entry in landing['modules'] + landing['others']],
+                 'categories': [{'letter': c.letter, 'label': c.label, 'meta': c.meta, 'drawn': c.letter in shown}
+                                for c in scheme.categories]},
+        compared=[{**module, 'earlier': earlier[module['name']][1]}
+                  for module in view['modules'] if module['name'] in earlier],
+        source_tags=collection.graph_source_tags)
 
 
 @main_bp.route('/')

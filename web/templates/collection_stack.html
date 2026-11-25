@@ -3,7 +3,8 @@
    (web/main_routes._render_modules, web/collection_taxonomy.landing_view):
    one card for each module in the order that the collection ontology states,
    one card for each category under its formulation, the case library, and
-   the ontologies of the collection outside the imports. #}
+   the ontologies of the collection outside the imports. The header links the
+   graph page of the collection (collection_graph.html). #}
 {% from "macros/page_header.html" import collection_trail with context %}
 {% from "macros/level_items.html" import component_letter, ref_link %}
 {% from "partials/case_membership_tree.html" import node %}
@@ -30,6 +31,7 @@
         {{ counted(view.modules|length, 'module', 'modules') }} &middot; {{ counted(view.classes, 'class', 'classes') }}
         {% if imports_from %}&middot; imports from {% for other in imports_from %}<a href="{{ url_for('main.collection_landing', key=other.key) }}">{{ other.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
         {% if uses %}&middot; uses {% for other in uses %}<a href="{{ url_for('main.collection_landing', key=other.key) }}">{{ other.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+        {% if view.modules or view.others %}&middot; <a href="{{ url_for('main.collection_graph', key=collection.key) }}">graph of the classes</a>{% endif %}
     </p>
 </div>
 
