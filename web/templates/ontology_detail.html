@@ -2,11 +2,12 @@
 {% from "macros/ontology_list.html" import subset_chip, reasoned_chip %}
 {% from "macros/entity_display.html" import render_entity_properties, render_entity_properties_compact %}
 {% from "macros/reasoning_panel.html" import render_reasoning_panel %}
-{% from "macros/page_header.html" import level_header with context %}
+{% from "macros/page_header.html" import level_header, collection_trail with context %}
 {% from "macros/level_items.html" import component_letter %}
 {% from "macros/credit_panel.html" import credit_panel %}
 
-{% block title %}{{ level.label if level else ontology.name }} - OntServe{% endblock %}
+{# A page of a collection other than ProEthica is titled with the display name #}
+{% block title %}{{ level.label if level else ((ontology.meta_data or {}).get('display_name') if page_collection else none) or ontology.name }} - OntServe{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -44,7 +45,7 @@
         {% set version = ontology.current_version %}
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
             <div class="page-heading">
-                {% if schema_of %}<p class="small text-body-secondary mb-1">Schema view</p>{% endif %}{% if page_collection %}<nav class="small mb-1" aria-label="Collection"><a href="{{ url_for('main.collection_landing', key=page_collection.key) }}">{{ page_collection.title }}</a></nav>{% endif %}
+                {% if schema_of %}<p class="small text-body-secondary mb-1">Schema view</p>{% endif %}{% if page_collection %}{{ collection_trail(page_collection, [((ontology.meta_data or {}).get('display_name') or ontology.name, none)]) }}{% endif %}
                 <h1 class="mb-1">
                     {{ ontology.meta_data.display_name if ontology.meta_data and ontology.meta_data.display_name else
                     ontology.name }}
@@ -65,6 +66,11 @@
             <div class="d-flex flex-wrap gap-2 page-actions">
                 <a href="{{ url_for('ontology.ontology_content', ontology_name=ontology.name) }}"
                     class="btn btn-sm btn-outline-secondary" target="_blank">View TTL</a>
+                {% if shacl is defined and shacl.has_shapes %}
+                <a href="#shacl" class="btn btn-sm btn-outline-secondary">SHACL</a>
+                <a href="{{ url_for('ontology.ontology_shacl_source', ontology_name=ontology.name) }}"
+                    class="btn btn-sm btn-outline-secondary">Raw SHACL</a>
+                {% endif %}
                 {% if schema_of %}
                 <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name) }}"
                     class="btn btn-sm btn-outline-secondary">{{ schema_of }} view</a>
@@ -88,14 +94,24 @@
         {% endif %}
 
         <!-- Description -->
-        {% if ontology.description and not level %}
+        {% if case_base %}
+        {% if case_base.description %}<p class="mb-3">{{ case_base.description }}</p>{% endif %}
+        {% elif ontology.description and not level %}
         <p class="mb-3">{{ ontology.description }}</p>
         {% endif %}
+        {% if class_tree %}
+        {% from 'partials/class_hierarchy.html' import overview %}{{ overview(class_tree, compact=not shacl.observed_ranges) }}
+        {% endif %}
+        {% if case_base %}{% include 'partials/physical_case_base.html' %}{% endif %}
         {#- Source and credit: only rows with credit data (services.ontology_credit),
             so the ProEthica pages render as before #}
         {%- if credit %}
-        {{ credit_panel(credit) }}
+        {{ credit_panel(credit, collapsed=shacl is defined and shacl.observed_ranges) }}
         {%- endif %}
+
+        {% if shacl is defined and shacl.observed_ranges %}
+        {% with observed_ranges=shacl.observed_ranges %}{% include 'partials/observed_command_ranges.html' %}{% endwith %}
+        {% endif %}
 
         <!-- Reasoned version note -->
         {% if ontology.current_version and ontology.current_version.meta_data and
@@ -113,7 +129,11 @@
 
         {% set axiom_count = stats.axioms.subclass|length + stats.axioms.property_constraints|length + stats.axioms.equivalent|length + stats.axioms.disjoint|length + stats.axioms.all_disjoint|length %}
         {% set has_schema = (stats.class_count + stats.property_count) > 0 %}
-        {% set default_tab = 'schema' if has_schema else ('individuals' if stats.individual_count > 0 else 'schema') %}
+        {% set domain_individuals = (stats.ttl_individuals if stats.from_ttl and stats.ttl_individuals else entities.individuals) %}
+        {% set paged = class_tree and domain_individuals|length > 48 %}
+        {% set page_count = ((domain_individuals|length + 47) // 48) if paged else 1 %}
+        {% set page = [[request.args.get('individuals_page', 1)|int(default=1), 1]|max, page_count]|min %}
+        {% set default_tab = 'individuals' if (paged and 'individuals_page' in request.args) else ('schema' if has_schema else ('individuals' if stats.individual_count > 0 else 'schema')) %}
 
         {% if stats.framework %}
         <!-- Core: the nine components above the schema tabs -->
@@ -149,6 +169,10 @@
         {% endif %}
         {% if level %}
         <h2 class="h4 mt-4 mb-2" id="schema-heading">Schema</h2>
+        {% endif %}
+
+        {% if shacl is defined and shacl.has_shapes %}
+        {% include 'partials/shacl_shapes.html' %}
         {% endif %}
 
         <!-- Tabs for different views -->
@@ -421,9 +445,12 @@
                                 <span class="text-body-secondary">{{ stats.individual_count }}</span>
                             </div>
                             <div class="card-body">
+                                {% if paged %}<nav class="small mb-2" aria-label="Named individual pages">
+                                  {% if page > 1 %}<a href="?individuals_page={{ page-1 }}#individuals">Previous</a> · {% endif %}Page {{ page }} of {{ page_count }}{% if page < page_count %} · <a href="?individuals_page={{ page+1 }}#individuals">Next</a>{% endif %}
+                                </nav>{% endif %}
                                 {% if stats.from_ttl and stats.ttl_individuals %}
                                 <div class="row">
-                                    {% for ind in stats.ttl_individuals %}
+                                    {% for ind in (domain_individuals[(page-1)*48:page*48] if paged else stats.ttl_individuals) %}
                                     <div class="col-md-4 mb-3">
                                         <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=ind.uri|extract_name) }}"
                                            class="card h-100 text-decoration-none">
@@ -440,7 +467,7 @@
                                 </div>
                                 {% elif entities.individuals %}
                                 <div class="row">
-                                    {% for entity in entities.individuals %}
+                                    {% for entity in (domain_individuals[(page-1)*48:page*48] if paged else entities.individuals) %}
                                     <div class="col-md-4 mb-3">
                                         <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=entity.uri|extract_name) }}"
                                            class="card h-100 text-decoration-none">

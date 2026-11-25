@@ -82,6 +82,16 @@ def _nav(html):
     return html[html.index('<nav'):html.index('</nav>')]
 
 
+TRAIL = '<nav class="small mb-2" aria-label="Collections">'
+
+
+def _trail(html):
+    """The items of the trail of a collection page, as written."""
+    trail = html[html.index(TRAIL) + len(TRAIL):]
+    items = trail[:trail.index('</nav>')].split('<span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>')
+    return [item.strip() for item in items]
+
+
 @pytest.mark.integration
 class TestIndex:
 
@@ -150,7 +160,8 @@ class TestLanding:
         assert r.status_code == 200
         main = _main(html)
         assert '<a href="/">Collections</a>' in main and '<h1 class="mb-1">Robotics and Automation</h1>' in main
-        assert 'uses <a href="/collections/shared">Shared ontologies</a>' in main
+        assert 'uses <a href="/collections/shared">Shared Ontologies</a>' in main
+        assert _trail(main) == ['<a href="/">Collections</a>', '<span aria-current="page">Robotics and Automation</span>']
         headings = re.findall(r'<h3 class="h6 text-body-secondary mt-3 mb-2">([^<]+)</h3>', main)
         assert headings == ['Activities and manipulation', 'Automated driving', 'Other']
         soma = main[main.index('id="member-ext-soma-test"'):]
@@ -180,17 +191,35 @@ class TestLanding:
 class TestNavigation:
 
     def test_proethica_pages_keep_the_navbar_and_gain_collections(self, client, rows):
-        for path in (STACK_URL, '/search', '/?category=Cases'):
-            nav = _nav(_get(client, path)[1])
+        # A row of no collection stays in the ProEthica scope, and so does a flat list that no collection owns
+        for path in (STACK_URL, '/?category=Cases', '/ontology/ext-mystery-test', '/?source=external'):
+            r, html = _get(client, path)
+            assert r.status_code == 200, path
+            nav = _nav(html)
             assert 'href="/">Collections</a>' in nav, path
             for lvl in stack.LEVELS:
                 assert f'>{lvl.nav_label}</a>' in nav, path
             assert '>Cases</a>' in nav and '>Search</a>' in nav
+            assert TRAIL not in html, path
+        assert '<title>OntServe, ontology server for ProEthica</title>' in _get(client, STACK_URL)[1]
+        assert 'ontology server for ProEthica' in _get(client, '/?category=Cases')[1]
+
+    def test_server_pages_have_the_index_and_the_search_alone(self, client, rows):
+        for path in ('/', '/collections', '/search', '/auth/login', '/collections/nowhere', '/ontology/ext-nowhere-test'):
+            html = _get(client, path)[1]
+            nav = _nav(html)
+            assert 'href="/">Collections</a>' in nav and '>Search</a>' in nav, path
+            for lvl in stack.LEVELS:
+                assert f'>{lvl.nav_label}</a>' not in nav, path
+            assert '>Cases</a>' not in nav and 'href="/collections/' not in nav, path
+            assert 'ontology server for ProEthica' not in html, path
         nav = _nav(_get(client, '/')[1])
         assert re.search(r'class="nav-link active" aria-current="page"\s+href="/">Collections</a>', nav)
+        nav = _nav(_get(client, '/search')[1])
+        assert re.search(r'class="nav-link active" aria-current="page"\s+href="/search">Search</a>', nav)
 
     def test_pages_of_another_collection_show_it(self, client, rows):
-        for path in ('/collections/robotics', '/ontology/ext-soma-test'):
+        for path in ('/collections/robotics', '/ontology/ext-soma-test', f'/?category={quote(ROBOTICS)}'):
             r, html = _get(client, path)
             assert r.status_code == 200, path
             nav = _nav(html)
@@ -198,8 +227,60 @@ class TestNavigation:
                              r'Robotics and Automation</a>', nav), path
             assert '>Core</a>' not in nav and '>Cases</a>' not in nav and '>Search</a>' in nav
             assert 'ontology server for ProEthica' not in html, path
-        main = _main(_get(client, '/ontology/ext-soma-test')[1])
-        assert '<nav class="small mb-1" aria-label="Collection"><a href="/collections/robotics">' in main
+
+    def test_pages_of_another_collection_have_its_trail(self, app, client, rows):
+        from web.models import db, Ontology, OntologyEntity
+        collection = '<a href="/collections/robotics">Robotics and Automation</a>'
+        html = _get(client, '/ontology/ext-soma-test')[1]
+        assert _trail(_main(html)) == ['<a href="/">Collections</a>', collection,
+                                      '<span aria-current="page">SOMA (test)</span>']
+        assert '<title>SOMA (test) - OntServe</title>' in html
+        uri = 'http://example.org/ext-soma-test#Grasping'
+        with app.app_context():
+            row = db.session.execute(select(Ontology).where(Ontology.name == 'ext-soma-test')).scalars().one()
+            db.session.add(OntologyEntity(ontology_id=row.id, entity_type='class', uri=uri, label='Grasping',
+                                          content_hash=OntologyEntity.compute_content_hash(uri, 'Grasping', '')))
+            db.session.commit()
+        r, html = _get(client, '/entity/ext-soma-test/Grasping')
+        assert r.status_code == 200
+        assert _trail(_main(html)) == ['<a href="/">Collections</a>', collection,
+                                      '<a href="/ontology/ext-soma-test">SOMA (test)</a>',
+                                      '<span aria-current="page">Grasping</span>']
+        assert '<title>Grasping - SOMA (test) - OntServe</title>' in html and 'class="breadcrumb"' not in html
+
+    def test_shared_pages_show_the_shared_collection(self, client, rows):
+        for path in ('/collections/shared', '/ontology/bfo'):
+            r, html = _get(client, path)
+            assert r.status_code == 200, path
+            nav = _nav(html)
+            assert re.search(r'class="nav-link active" aria-current="page"\s+href="/collections/shared">'
+                             r'Shared Ontologies</a>', nav), path
+            assert '>Core</a>' not in nav and '>Cases</a>' not in nav and '>Search</a>' in nav
+            assert 'ontology server for ProEthica' not in html, path
+
+    def test_a_private_collection_is_not_named_to_anonymous_visitors(self, client, rows):
+        for path in ('/ontology/ext-ps-test', '/collections/physical-systems', '/?category=Physical%20Systems'):
+            html = _get(client, path)[1]
+            nav = _nav(html)
+            assert 'Physical Systems' not in nav and '>Core</a>' not in nav, path
+            assert TRAIL not in html, path
+
+    def test_a_private_collection_shows_to_signed_in_users(self, logged_in_client, rows):
+        # One client per test: the request context of the test keeps the first user it loads.
+        # The settings page arrives at the catch-all of web/uri_resolution.py.
+        for path in ('/ontology/ext-ps-test', '/collections/physical-systems', '/?category=Physical%20Systems',
+                     '/ontology/ext-ps-test/settings'):
+            r = logged_in_client.get(path, headers=HTML)
+            assert r.status_code == 200, path
+            nav = _nav(r.get_data(as_text=True))
+            assert re.search(r'class="nav-link active" aria-current="page"\s+href="/collections/physical-systems">'
+                             r'Physical Systems</a>', nav), path
+            assert '>Core</a>' not in nav, path
+        trail = _trail(_main(r.get_data(as_text=True)))
+        assert trail == ['<a href="/">Collections</a>',
+                         '<a href="/collections/physical-systems">Physical Systems</a>',
+                         '<a href="/ontology/ext-ps-test">ext-ps-test</a>',
+                         '<span aria-current="page">Settings</span>']
 
 
 @pytest.fixture()
@@ -235,6 +316,8 @@ class TestCollectionSetting:
     def test_settings_page_and_api(self, logged_in_client, rows):
         html = logged_in_client.get('/ontology/ext-mystery-test/settings').get_data(as_text=True)
         assert 'id="ontologyCollection"' in html and '<option value="">Default: no collection</option>' in html
+        # A row of no collection keeps the breadcrumb of the ProEthica pages
+        assert 'class="breadcrumb"' in html and TRAIL not in html
         r = logged_in_client.put('/api/ontology/ext-mystery-test/metadata', json={'collection': 'nowhere'})
         assert r.status_code == 400
         r = logged_in_client.put('/api/ontology/ext-mystery-test/metadata', json={'collection': 'shared'})
@@ -242,7 +325,8 @@ class TestCollectionSetting:
         main = _main(logged_in_client.get('/collections/shared').get_data(as_text=True))
         assert 'href="/ontology/ext-mystery-test"' in main
         html = logged_in_client.get('/ontology/ext-mystery-test/settings').get_data(as_text=True)
-        assert '<option value="shared" selected>Shared ontologies</option>' in html
+        assert '<option value="shared" selected>Shared Ontologies</option>' in html
+        assert '<a href="/collections/shared">Shared Ontologies</a>' in _trail(_main(html))
         # Blank clears the explicit value
         logged_in_client.put('/api/ontology/ext-mystery-test/metadata', json={'collection': ''})
         main = _main(logged_in_client.get('/collections/shared').get_data(as_text=True))

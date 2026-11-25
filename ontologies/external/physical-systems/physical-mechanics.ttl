@@ -1,0 +1,440 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix iof-av: <https://spec.industrialontologies.org/ontology/annotation/> .
+@prefix knowrob: <http://knowrob.org/kb/knowrob.owl#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pc: <https://ontserve.ontorealm.net/ontology/physical-core#> .
+@prefix pm: <https://ontserve.ontorealm.net/ontology/physical-mechanics#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rparts: <http://purl.org/ieee1872-owl/rparts#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix soma: <http://www.ease-crc.org/ont/SOMA.owl#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix srdl2-comp: <http://knowrob.org/kb/srdl2-comp.owl#> .
+@prefix urdf: <http://knowrob.org/kb/urdf.owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+obo:IAO_0000115 a owl:AnnotationProperty .
+
+obo:IAO_0000116 a owl:AnnotationProperty .
+
+obo:IAO_0000119 a owl:AnnotationProperty .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:source a owl:AnnotationProperty .
+
+skos:closeMatch a owl:AnnotationProperty .
+
+skos:relatedMatch a owl:AnnotationProperty .
+
+<https://ontserve.ontorealm.net/ontology/physical-mechanics> a owl:Ontology ;
+    rdfs:label "Physical Systems Mechanics"@en ;
+    dcterms:created "2026-11-11"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:source <https://docs.ros.org/en/rolling/p/urdfdom/>,
+        <https://mujoco.readthedocs.io/en/3.11.0/XMLreference.html>,
+        <https://openusd.org/dev/api/usd_physics_page_front.html> ;
+    rdfs:comment "Classes and relations for the mechanics of a robot arm. The terms are drawn from the formats in which simulators and graphics libraries describe a robot, which are URDF, MJCF and the OpenUSD physics schema. The module keeps three kinds of thing apart. The arm has components, qualities and states. A robot description is an information content entity that prescribes the arm for a simulator or a planner. A value expression contains a number about the arm, which is commanded, measured, computed from other values, or predicted by a simulation, and it can name its time, the reference frame of its numbers and its unit or scale. The module imports physical-core and changes none of its terms. Every class is placed under a class of BFO 2020, with a class of IOF Core 202603 between the two where one fits. The axioms stay within the OWL 2 EL profile, and a record that stays within it states its numbers as xsd:decimal. Version 0.2.0 is a draft whose definitions were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    owl:versionInfo "0.2.0" .
+
+pm:Actuator a owl:Class ;
+    rdfs:label "actuator"@en ;
+    obo:IAO_0000115 "A material component of a joint that exerts the force or the torque which moves one of the two bodies that the joint connects relative to the other."@en ;
+    obo:IAO_0000116 "An instance is a physical motor unit. The actuator element of a URDF transmission and the elements of the MJCF actuator section are models of an actuator within a robot description and are not instances of this class. An actuator is a component of the joint it moves, in line with the joint of physical-core, which is the articulation together with its actuator. A servo that also reports the position of its joint is still an actuator. sosa:Actuator is a broader term for a device that changes the state of the world. The ontology of robot parts of IEEE 1872 relates an actuating device to its robot through the property robotActuatingPart."@en ;
+    obo:IAO_0000119 "URDF, actuator element of a transmission, which names the actuator. MJCF, element of the actuator section, such as position, which states the control model of the actuator." ;
+    rdfs:comment "The motor unit that moves a joint, such as each STS3215 servo of the SO-101, which also measures the position of its joint."@en ;
+    rdfs:seeAlso rparts:robotActuatingPart ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000176 ;
+            owl:someValuesFrom pc:Joint ],
+        iof:MaterialComponent ;
+    owl:disjointWith pc:Gripper,
+        pc:Joint,
+        pc:Link,
+        pm:Jaw ;
+    skos:relatedMatch sosa:Actuator .
+
+pm:JointPositionScale a owl:Class ;
+    rdfs:label "joint position scale"@en ;
+    obo:IAO_0000115 "An information content entity that fixes how a number is read as a joint position, by the configuration of the joint that counts as zero, the direction that counts as positive, and the unit of the number or the range that a normalised number spans."@en ;
+    obo:IAO_0000116 "A robot description and the calibration of an arm each fix a scale. Examples are radians counted from the zero of an MJCF model, degrees, and the scale of LeRobot from -100 to 100 between the two ends of the calibrated range of a servo. A value on a normalised scale becomes an angle through the calibration alone. A mapping that is assumed where no calibration is available is a scale of its own, and a value computed under it names that scale."@en ;
+    obo:IAO_0000119 "MJCF, the angle attribute of the compiler and the reference value of a joint. LeRobot, the calibration of a motor with its range and its normalisation mode." ;
+    rdfs:comment "The convention under which a joint position is a number, such as radians counted from the zero of the MJCF model of the SO-101, or the scale of LeRobot from -100 to 100 over the calibrated range of a servo."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty iof:isAbout ;
+            owl:someValuesFrom pm:JointPosition ],
+        iof:InformationContentEntity .
+
+pm:LowerJointLimit a owl:Class ;
+    rdfs:label "lower joint limit"@en ;
+    obo:IAO_0000115 "A joint limit that contains the lower bound of the range of motion of a joint."@en ;
+    obo:IAO_0000116 "urdf:hasLowerLimit and soma:hasJointPositionMin are data properties for the same number."@en ;
+    rdfs:comment "The smallest position that a joint is stated to reach."@en ;
+    rdfs:subClassOf pm:JointLimit ;
+    owl:disjointWith pm:UpperJointLimit .
+
+pm:PredictedValueExpression a owl:Class ;
+    rdfs:label "predicted value expression"@en ;
+    obo:IAO_0000115 "A computed value expression whose value a simulation derived for a time later than the times of the values it was derived from."@en ;
+    obo:IAO_0000116 "A predicted value is an estimate, since a simulator advances approximate equations of motion in time steps. It stays distinct from the value that is measured for the same quality after the motion. soma:Simulating, a task, and srdl2-comp:Simulator, a software component, are related terms. Haidu et al. (2018) name the prediction of the outcome of a manipulation action as a use of a game engine."@en ;
+    rdfs:comment "A computed value for a time that has not come, such as the pose that a simulation returns for the gripper at the end of a commanded motion."@en ;
+    rdfs:seeAlso <https://doi.org/10.1109/IROS.2018.8593935> ;
+    rdfs:subClassOf pm:ComputedValueExpression ;
+    skos:relatedMatch srdl2-comp:Simulator,
+        soma:Simulating .
+
+pm:RevoluteJoint a owl:Class ;
+    rdfs:label "revolute joint"@en ;
+    obo:IAO_0000115 "A joint that permits one of the two bodies it connects to rotate about a single axis relative to the other and permits no other relative motion."@en ;
+    obo:IAO_0000116 "Includes continuous joints, which rotate without limit. The limits of a joint are stated through its range of motion and are not part of its kind. soma:HingeJoint and urdf:HingeJoint are the closest terms. soma:RevoluteJoint and urdf:RevoluteJoint are narrower terms for a hinge joint with limits."@en ;
+    obo:IAO_0000119 "URDF, joint element of type revolute or continuous. MJCF, joint element of type hinge. OpenUSD physics schema, PhysicsRevoluteJoint." ;
+    rdfs:comment "A joint that turns one of the two bodies it connects about an axis relative to the other, such as each of the six joints of the SO-101."@en ;
+    rdfs:subClassOf pc:Joint ;
+    owl:disjointWith pm:PrismaticJoint ;
+    skos:closeMatch soma:HingeJoint ;
+    skos:relatedMatch urdf:RevoluteJoint,
+        soma:RevoluteJoint ;
+    iof-av:adaptedFrom urdf:HingeJoint,
+        soma:HingeJoint .
+
+pm:WorkspaceZone a owl:Class ;
+    rdfs:label "workspace zone"@en ;
+    obo:IAO_0000115 "A site whose boundaries are fixed relative to the work surface or to the base of the robot arm of a work cell, and that a task or a rule refers to."@en ;
+    obo:IAO_0000116 "A norm about a zone, such as that the gripper is to stay out of it, belongs to a rule, and the class has no subclass for an excluded zone. The target square of physical-core meets the definition. The trigger volume of a game engine, a region that reports the bodies which enter it, is a comparable notion. A site of an MJCF file that marks a frame is a reference frame, not a zone."@en ;
+    rdfs:comment "A bounded part of the space around the arm that a task or a rule refers to, such as the space above the target square or a region that the gripper is to stay out of."@en ;
+    rdfs:subClassOf obo:BFO_0000029 .
+
+pm:hasChildLink a owl:ObjectProperty ;
+    rdfs:label "has child link"@en ;
+    obo:IAO_0000115 "A relation between a joint and the link that is farther from the base of the arm along the chain, which the joint moves relative to its parent link."@en ;
+    obo:IAO_0000116 "A moving jaw is the child link of the joint that moves it. urdf:hasChildLink is the closest term and relates a joint to a physical object as its constituent."@en ;
+    obo:IAO_0000119 "URDF, child element of a joint. MJCF, the body that holds the joint element. OpenUSD physics schema, body0 or body1 of a joint." ;
+    rdfs:comment "Relates a joint to the link that it moves, such as the elbow flex joint of the SO-101 to its lower arm."@en ;
+    rdfs:domain pc:Joint ;
+    rdfs:range pc:Link ;
+    skos:closeMatch urdf:hasChildLink ;
+    iof-av:adaptedFrom urdf:hasChildLink .
+
+pm:hasParentLink a owl:ObjectProperty ;
+    rdfs:label "has parent link"@en ;
+    obo:IAO_0000115 "A relation between a joint and the link that is nearer to the base of the arm along the chain, relative to which the joint moves the other link it connects."@en ;
+    obo:IAO_0000116 "The range is the link of physical-core, and a body that a joint connects to the chain is a link. urdf:hasParentLink is the closest term and relates a joint to a physical object as its constituent."@en ;
+    obo:IAO_0000119 "URDF, parent element of a joint. MJCF, the body that encloses the body of the joint. OpenUSD physics schema, body0 or body1 of a joint." ;
+    rdfs:comment "Relates a joint to the link on the side of the base, such as the elbow flex joint of the SO-101 to its upper arm."@en ;
+    rdfs:domain pc:Joint ;
+    rdfs:range pc:Link ;
+    skos:closeMatch urdf:hasParentLink ;
+    iof-av:adaptedFrom urdf:hasParentLink .
+
+pm:hasUnitOrScale a owl:ObjectProperty ;
+    rdfs:label "has unit or scale"@en ;
+    obo:IAO_0000115 "A relation between a value expression and the measurement unit or the scale in which its number is stated."@en ;
+    obo:IAO_0000116 "The target is a unit of a vocabulary of units, such as QUDT, or a joint position scale. IOF Core 202603 has no term for a unit."@en ;
+    rdfs:comment "Relates a value to the unit or the scale of its number, such as the kilogram for a mass or a joint position scale for a joint position."@en ;
+    rdfs:domain iof:ValueExpression .
+
+pm:holdsAtTime a owl:ObjectProperty ;
+    rdfs:label "holds at time"@en ;
+    obo:IAO_0000115 "A relation between a value expression and the temporal region at which the entity it is a value of has the value, is commanded to have it, or is predicted to have it."@en ;
+    obo:IAO_0000116 "The relations of IOF Core between a value expression and its entity hold at some time and do not name the time, which this relation does. The time of a predicted value expression is later than the times of the values it was derived from."@en ;
+    rdfs:comment "Relates a value to the time it is about, such as the frame of an episode at which a joint position was measured, or the time for which a pose is predicted."@en ;
+    rdfs:domain iof:ValueExpression ;
+    rdfs:range obo:BFO_0000008 .
+
+pm:isStatedInFrame a owl:ObjectProperty ;
+    rdfs:label "is stated in frame"@en ;
+    obo:IAO_0000115 "A relation between a value expression of a pose, a position or an orientation and the reference frame in whose origin and axes the numbers of the value are read."@en ;
+    obo:IAO_0000116 "The relation applies to a value of a pose, of a position or of an orientation. Two values of one pose that name different frames differ in their numbers."@en ;
+    rdfs:comment "Relates a value of a pose to the frame in which its numbers are given, such as the base frame of the SO-101."@en ;
+    rdfs:domain iof:ValueExpression ;
+    rdfs:range pm:ReferenceFrame .
+
+iof-av:adaptedFrom a owl:AnnotationProperty .
+
+pm:CommandedJointPosition a owl:Class ;
+    rdfs:label "commanded joint position"@en ;
+    obo:IAO_0000115 "A value expression that contains the joint position to which a controller directs a joint to move."@en ;
+    obo:IAO_0000116 "An action of a control policy is a set of commanded joint positions, one for each joint, and a rule that checks an action before the arm moves reads values of this class. A value names the joint position scale of its number. The class is disjoint with the measured value expression of IOF Core. soma:JointState and urdf:JointPosition are related terms that do not separate a commanded from a measured position."@en ;
+    rdfs:comment "The position that a controller or a policy tells a joint to move to."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty iof:isValueExpressionOfAtSomeTime ;
+            owl:someValuesFrom pm:JointPosition ],
+        iof:ValueExpression ;
+    owl:disjointWith iof:MeasuredValueExpression ;
+    skos:relatedMatch soma:JointState .
+
+pm:ComputedValueExpression a owl:Class ;
+    rdfs:label "computed value expression"@en ;
+    obo:IAO_0000115 "A value expression whose value a computing process derived from other value expressions."@en ;
+    obo:IAO_0000116 "Examples are the pose of a body from forward kinematics over measured joint positions and a robot description, a velocity from two positions, and the pose of an object estimated from images. The provenance record of a value names its inputs, the program and its version, and the robot description where one is used. IOF Core counts a value that a simulation generates among the value expressions of an entity."@en ;
+    rdfs:comment "A value that a program worked out from other values, such as the pose of the gripper computed from the measured joint positions and a robot description."@en ;
+    rdfs:subClassOf iof:ValueExpression .
+
+pm:Jaw a owl:Class ;
+    rdfs:label "jaw"@en ;
+    obo:IAO_0000115 "A material component of a gripper that has a surface which bears against an object when the gripper closes on the object."@en ;
+    obo:IAO_0000116 "Covers a fixed jaw and a moving jaw. A moving jaw is also a link of the arm, since a joint moves it relative to the body that carries it, and the class is therefore not disjoint with the link of physical-core. In the MJCF file of the SO-101 the moving jaw is the body moving_jaw_so101_v1, and the fixed jaw is a part of the body gripper. soma:Finger, a limb for grasping that is part of a hand, is a related term."@en ;
+    rdfs:comment "One of the parts of a gripper between which an object is held, such as the fixed jaw and the moving jaw of the SO-101."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000176 ;
+            owl:someValuesFrom pc:Gripper ],
+        iof:MaterialComponent ;
+    owl:disjointWith pc:Gripper,
+        pc:Joint ;
+    skos:relatedMatch soma:Finger .
+
+pm:MeasuredJointPosition a owl:Class ;
+    rdfs:label "measured joint position"@en ;
+    obo:IAO_0000115 "A measured value expression that contains the joint position which a sensor of the joint reported."@en ;
+    obo:IAO_0000116 "The class is defined by equivalence, and a reasoner classifies a measured value of a joint position as a measured joint position. A value names the joint position scale of its number. A rule over a logged episode reads values of this class."@en ;
+    rdfs:comment "The position of a joint as its sensor reports it."@en ;
+    rdfs:subClassOf iof:MeasuredValueExpression ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( iof:MeasuredValueExpression [ a owl:Restriction ;
+                        owl:onProperty iof:isMeasuredValueOfAtSomeTime ;
+                        owl:someValuesFrom pm:JointPosition ] ) ] ;
+    skos:relatedMatch soma:JointState .
+
+pm:PrismaticJoint a owl:Class ;
+    rdfs:label "prismatic joint"@en ;
+    obo:IAO_0000115 "A joint that permits one of the two bodies it connects to move in a straight line along a single axis relative to the other and permits no other relative motion."@en ;
+    obo:IAO_0000116 "The limits of a joint are stated through its range of motion. soma:PrismaticJoint and urdf:PrismaticJoint include a limited range in their definitions."@en ;
+    obo:IAO_0000119 "URDF, joint element of type prismatic. MJCF, joint element of type slide. OpenUSD physics schema, PhysicsPrismaticJoint." ;
+    rdfs:comment "A joint that slides one of the two bodies it connects along an axis relative to the other, such as the joint of a parallel jaw gripper."@en ;
+    rdfs:subClassOf pc:Joint ;
+    skos:closeMatch soma:PrismaticJoint ;
+    iof-av:adaptedFrom urdf:PrismaticJoint,
+        soma:PrismaticJoint .
+
+pm:RigidBodyModel a owl:Class ;
+    rdfs:label "rigid body model"@en ;
+    obo:IAO_0000115 "A design specification that is part of a robot description and prescribes one material entity as a body of fixed shape and fixed distribution of mass."@en ;
+    obo:IAO_0000116 "An instance is the element of a description that stands for a body, and it is distinct from the body. URDF names the element a link, MJCF names it a body, and the OpenUSD physics schema marks a prim as a rigid body. That the body does not bend is a statement of the description. urdf:Link is a related term for the physical link."@en ;
+    obo:IAO_0000119 "URDF, link element. MJCF, body element. OpenUSD physics schema, PhysicsRigidBodyAPI." ;
+    rdfs:comment "The part of a robot description that stands for one link and treats it as a body that does not bend."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty iof:prescribes ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000177 ;
+            owl:someValuesFrom pm:RobotDescription ],
+        iof:DesignSpecification ;
+    owl:disjointWith pm:CollisionGeometry,
+        pm:JointConstraint,
+        pm:ReferenceFrame,
+        pm:VisualGeometry ;
+    skos:relatedMatch urdf:Link .
+
+pm:UpperJointLimit a owl:Class ;
+    rdfs:label "upper joint limit"@en ;
+    obo:IAO_0000115 "A joint limit that contains the upper bound of the range of motion of a joint."@en ;
+    obo:IAO_0000116 "urdf:hasUpperLimit and soma:hasJointPositionMax are data properties for the same number."@en ;
+    rdfs:comment "The largest position that a joint is stated to reach."@en ;
+    rdfs:subClassOf pm:JointLimit .
+
+pm:poseOf a owl:ObjectProperty ;
+    rdfs:label "pose of"@en ;
+    obo:IAO_0000115 "A relation between a pose and the material entity whose position and orientation the pose is."@en ;
+    obo:IAO_0000116 "The relation is a subproperty of the BFO relation inheres in. It is used together with pose relative to, which identifies the other bearer of the pose."@en ;
+    rdfs:comment "Relates a pose to the body whose pose it is, such as the gripper in the pose of the gripper relative to the base."@en ;
+    rdfs:domain pm:Pose ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:subPropertyOf obo:BFO_0000197 .
+
+pm:poseRelativeTo a owl:ObjectProperty ;
+    rdfs:label "pose relative to"@en ;
+    obo:IAO_0000115 "A relation between a pose and the material entity relative to which the position and the orientation of the pose hold."@en ;
+    obo:IAO_0000116 "The relation is a subproperty of the BFO relation inheres in. It is used together with pose of."@en ;
+    rdfs:comment "Relates a pose to the body of reference, such as the base in the pose of the gripper relative to the base."@en ;
+    rdfs:domain pm:Pose ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:subPropertyOf obo:BFO_0000197 .
+
+pm:JointConstraint a owl:Class ;
+    rdfs:label "joint constraint"@en ;
+    obo:IAO_0000115 "A design specification that is part of a robot description and prescribes a joint by its kind, its axis, the bounds of its position and the two bodies it connects."@en ;
+    obo:IAO_0000116 "An instance is the element of a description that stands for a joint, and it is distinct from the joint. The OpenUSD physics schema states a joint as a constraint between two bodies, and MuJoCo states it as degrees of freedom of the child body. urdf:Joint and soma:Joint are related terms for the physical joint, which hold the limits of a file as attributes."@en ;
+    obo:IAO_0000119 "URDF, joint element. MJCF, joint element. OpenUSD physics schema, PhysicsJoint." ;
+    rdfs:comment "The part of a robot description that states a joint, with its kind, its axis, the bounds of its position and the two bodies it connects."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000177 ;
+            owl:someValuesFrom pm:RobotDescription ],
+        [ a owl:Restriction ;
+            owl:onProperty iof:prescribes ;
+            owl:someValuesFrom pc:Joint ],
+        iof:DesignSpecification ;
+    owl:disjointWith pm:CollisionGeometry,
+        pm:ReferenceFrame,
+        pm:VisualGeometry ;
+    skos:relatedMatch urdf:Joint,
+        urdf:JointAxis .
+
+pm:JointLimit a owl:Class ;
+    rdfs:label "joint limit"@en ;
+    obo:IAO_0000115 "A value expression that contains the lowest or the highest joint position of the range of motion of a joint."@en ;
+    obo:IAO_0000116 "The class is defined by equivalence, and a reasoner classifies a value expression of a range of motion as a joint limit. A limit that a robot description states and a limit that the calibration of an arm writes to a servo are both instances and differ in their provenance. The extremes of the positions in recorded episodes are a range of use, not joint limits. urdf:JointLimits and soma:JointLimit are related terms that hold the bounds as attributes of the joint."@en ;
+    obo:IAO_0000119 "URDF, lower and upper of the limit element. MJCF, range attribute of a joint. OpenUSD physics schema, lowerLimit and upperLimit of a joint, which a revolute joint states in degrees." ;
+    rdfs:comment "A number that bounds the positions of a joint from below or from above, as a robot description or the calibration of an arm states it."@en ;
+    rdfs:subClassOf iof:ValueExpression ;
+    owl:disjointWith pm:CommandedJointPosition,
+        pm:MeasuredJointPosition ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( iof:ValueExpression [ a owl:Restriction ;
+                        owl:onProperty iof:isValueExpressionOfAtSomeTime ;
+                        owl:someValuesFrom pm:RangeOfMotion ] ) ] ;
+    skos:relatedMatch urdf:JointLimits,
+        soma:JointLimit ;
+    iof-av:adaptedFrom urdf:JointLimits .
+
+pm:RangeOfMotion a owl:Class ;
+    rdfs:label "range of motion"@en ;
+    obo:IAO_0000115 "A quality of a joint that is the extent of the joint positions which the build of the joint permits, from the lowest to the highest such position."@en ;
+    obo:IAO_0000116 "An instance is the quality of a physical joint. A bound stated for it is a joint limit. The limits of velocity and of effort that URDF states in the same element are outside the scope of this class. A robot description can state a narrower range than the build of the joint permits, such as the control range of its actuator. soma:JointLimit and urdf:JointLimits are related terms that hold the numbers of a description file on the joint."@en ;
+    obo:IAO_0000119 "URDF, lower and upper of the limit element. MJCF, range attribute of a joint. OpenUSD physics schema, lowerLimit and upperLimit of a joint, which a revolute joint states in degrees." ;
+    rdfs:comment "The span of positions that a joint can reach, such as the travel of the elbow flex joint."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000197 ;
+            owl:someValuesFrom pc:Joint ],
+        obo:BFO_0000019 ;
+    owl:disjointWith pm:ContactState,
+        pm:Mass,
+        pm:Pose ;
+    skos:relatedMatch urdf:JointLimits,
+        soma:JointLimit ;
+    iof-av:adaptedFrom soma:JointLimit .
+
+pm:CollisionGeometry a owl:Class ;
+    rdfs:label "collision geometry"@en ;
+    obo:IAO_0000115 "A design specification that is part of a robot description and prescribes a shape fixed to a body, which a simulator uses to detect contact of the body with other bodies."@en ;
+    obo:IAO_0000116 "A body can have several collision geometries. The class is not disjoint with visual geometry, since one element of a description can be both drawn and tested for contact. A contact that a simulator reports depends on these shapes and on the approximation of a mesh. MuJoCo tests a mesh through its convex hull, and OpenUSD states the approximation with PhysicsMeshCollisionAPI. An OpenUSD file can apply PhysicsCollisionAPI to the mesh that is drawn or to a second mesh with the purpose guide, which is not rendered, and the OpenUSD files of the SO-101 do the second. urdf:hasCollisionShape is a related property that states the shape as a quality of the physical object."@en ;
+    obo:IAO_0000119 "URDF, collision element of a link. MJCF, geom element whose contype or conaffinity is not zero. OpenUSD physics schema, a geometry prim to which PhysicsCollisionAPI is applied." ;
+    rdfs:comment "A shape that a simulator uses for a body when it tests for contact, which may be simpler than the shape that is drawn."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty iof:prescribes ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000177 ;
+            owl:someValuesFrom pm:RobotDescription ],
+        iof:DesignSpecification ;
+    owl:disjointWith pm:ReferenceFrame .
+
+pm:JointPosition a owl:Class ;
+    rdfs:label "joint position"@en ;
+    obo:IAO_0000115 "A quality of a joint that is the relative angular position, in a revolute joint, or the relative linear position, in a prismatic joint, of the two bodies that the joint connects, about or along the axis of the joint."@en ;
+    obo:IAO_0000116 "An instance is the quality of a joint, whether or not a number is stated for it. A commanded joint position and a measured joint position are value expressions of it. The zero, the positive direction and the unit or range of such a number belong to the joint position scale that the value names, and two calibrations of one arm, or two descriptions of it, can place the zero differently. urdf:JointPosition, a region of a value space, and soma:JointState, an attribute with the position, the velocity and the effort of a joint as numbers, are related terms."@en ;
+    obo:IAO_0000119 "MJCF and MuJoCo, the entry of the position vector qpos that belongs to the joint, read relative to the reference value of the joint. URDF, the joint value against the zero of the description. OpenUSD physics schema, the rotation or the translation between the two frames of a joint about or along its axis. The schema has no attribute for it, and a drive states a target for it." ;
+    rdfs:comment "How far a joint is turned or slid, such as the angle of the elbow flex joint of the SO-101. A number for it is read against a zero, a direction and a unit or scale that a robot description or a calibration states."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000197 ;
+            owl:someValuesFrom pc:Joint ],
+        obo:BFO_0000019 ;
+    owl:disjointWith pm:ContactState,
+        pm:Mass,
+        pm:Pose,
+        pm:RangeOfMotion ;
+    skos:relatedMatch urdf:JointPosition,
+        soma:JointState .
+
+pm:Mass a owl:Class ;
+    rdfs:label "mass"@en ;
+    obo:IAO_0000115 "A quality of a material entity that is the amount of its matter, in proportion to which the entity resists acceleration and is drawn by gravity."@en ;
+    obo:IAO_0000116 "The mass that a robot description states for a body is a value expression of this quality. soma:MassAttribute is the closest term and holds the value as a number on the attribute."@en ;
+    obo:IAO_0000119 "URDF, mass element of inertial. MJCF, mass attribute of inertial. OpenUSD physics schema, mass of PhysicsMassAPI." ;
+    rdfs:comment "How much matter a body has, such as the mass of a link or of the brick."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000197 ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        obo:BFO_0000019 ;
+    owl:disjointWith pm:ContactState ;
+    skos:closeMatch soma:MassAttribute ;
+    iof-av:adaptedFrom soma:MassAttribute .
+
+pm:VisualGeometry a owl:Class ;
+    rdfs:label "visual geometry"@en ;
+    obo:IAO_0000115 "A design specification that is part of a robot description and prescribes a shape fixed to a body and its surface appearance for display."@en ;
+    obo:IAO_0000116 "An instance is the part of a description that a graphics library renders. The class is not disjoint with collision geometry. A geometry prim of OpenUSD with PhysicsCollisionAPI is a visual geometry as well if it is rendered, and it is not rendered if its purpose is guide. soma:MeshShape is a related term for a shape region that a mesh file describes."@en ;
+    obo:IAO_0000119 "URDF, visual element of a link. MJCF, geom element that is drawn, whether or not it takes part in collision. OpenUSD, a geometry prim of UsdGeom that is rendered, whether or not PhysicsCollisionAPI is applied to it." ;
+    rdfs:comment "A shape and a surface appearance with which a viewer draws a body. One element of a description can be both drawn and tested for contact, as a default geom of MJCF is."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty iof:prescribes ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000177 ;
+            owl:someValuesFrom pm:RobotDescription ],
+        iof:DesignSpecification ;
+    owl:disjointWith pm:ReferenceFrame ;
+    skos:relatedMatch soma:MeshShape .
+
+pm:ContactState a owl:Class ;
+    rdfs:label "contact state"@en ;
+    obo:IAO_0000115 "A relational quality of two material entities that holds while a part of the surface of one touches a part of the surface of the other."@en ;
+    obo:IAO_0000116 "An instance is a state in the pattern of physical-core, which one happening initiates and another terminates. soma:ContactState is a related term for a type that classifies such states. A simulator reports contact between the collision geometries of its model alone, and a contact state that is stated from such a report is a computed fact about the two bodies. Haidu et al. (2018) detect the start and the end of a contact in a game engine."@en ;
+    obo:IAO_0000119 "MuJoCo, an entry of the contact list of a simulation step, between two geoms." ;
+    rdfs:comment "Two bodies touching, such as a jaw touching the brick or the brick resting on the work surface."@en ;
+    rdfs:seeAlso <https://doi.org/10.1109/IROS.2018.8593935> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000197 ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        obo:BFO_0000145 ;
+    skos:relatedMatch soma:ContactState ;
+    iof-av:adaptedFrom soma:ContactState .
+
+pm:Pose a owl:Class ;
+    rdfs:label "pose"@en ;
+    obo:IAO_0000115 "A relational quality of a material entity that is its position and its orientation relative to another material entity."@en ;
+    obo:IAO_0000116 "A pose holds between two bodies whether or not a number is stated for it. The relation pose of identifies the body whose pose it is, and the relation pose relative to identifies the body of reference. A value expression of a pose is stated in a reference frame and is measured, computed or predicted. soma:6DPose with its subclass knowrob:Pose is a region of space, and knowrob:StampedPose is such a region with a time point."@en ;
+    rdfs:comment "Where a body is and how it is turned relative to another body, such as the pose of the gripper relative to the base of the arm."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty pm:poseRelativeTo ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        [ a owl:Restriction ;
+            owl:onProperty pm:poseOf ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        obo:BFO_0000145 ;
+    owl:disjointWith pm:ContactState,
+        pm:Mass ;
+    skos:relatedMatch knowrob:Pose,
+        knowrob:StampedPose,
+        soma:6DPose .
+
+pm:RobotDescription a owl:Class ;
+    rdfs:label "robot description"@en ;
+    obo:IAO_0000115 "A design specification that prescribes the bodies of a robot and the joints between them, with their geometry, their masses and their limits, in a form that a program loads as its model of the robot."@en ;
+    obo:IAO_0000116 "An instance is the content of a description, which is about the robot. It is neither the file that holds the content nor the robot. URDF, MJCF and OpenUSD are formats for such content. A program finds the bodies and the joints of an OpenUSD file from the root through the body relationships of the joints, and they need not be below the prim that has PhysicsArticulationRootAPI, as two OpenUSD files of the SO-101 show. The class is a design specification, since a description is derived from the design of the robot and states what its bodies and joints are to be. The axiom restricts the class to descriptions of a robot arm. srdl2-comp:KinematicChain, a description in the sense of DUL, is a related term, and Nguyen et al. (2024) give an ontology of the USD format."@en ;
+    obo:IAO_0000119 "URDF, robot element. MJCF, mujoco element of a robot file. OpenUSD physics schema, the tree of bodies and joints that is identified from the root body or the root joint which PhysicsArticulationRootAPI marks." ;
+    rdfs:comment "The content of a file that a simulator or a planner loads as its model of a robot, such as the MJCF file of the SO-101."@en ;
+    rdfs:seeAlso <https://doi.org/10.1109/ICRA57147.2024.10611691> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty iof:prescribes ;
+            owl:someValuesFrom pc:RobotArm ],
+        iof:DesignSpecification ;
+    owl:disjointWith pm:CollisionGeometry,
+        pm:JointConstraint,
+        pm:ReferenceFrame,
+        pm:RigidBodyModel,
+        pm:VisualGeometry ;
+    skos:relatedMatch srdl2-comp:KinematicChain .
+
+pm:ReferenceFrame a owl:Class ;
+    rdfs:label "reference frame"@en ;
+    obo:IAO_0000115 "An information content entity that fixes an origin and three mutually perpendicular directions relative to a material entity, so that a position or an orientation can be stated in numbers."@en ;
+    obo:IAO_0000116 "A frame is identified together with the description that defines it. The frame gripperframe of the MJCF file of the SO-101 and the frame gripper_frame_link of its URDF file have one origin and orientations 90 degrees apart. Two value expressions of one pose that are stated in different frames differ in their numbers and are about the same pose. knowrob:FrameOfReference, the context for the interpretation of data, is the closest term."@en ;
+    obo:IAO_0000119 "URDF, the frame of a link, where a fixed child link stands for a tool frame. MJCF, the frame of a body, a site or a frame element. OpenUSD, the local space of an Xformable prim." ;
+    rdfs:comment "An origin and three axes fixed to a body, in which positions and orientations are stated, such as the base frame and the gripper frame of the SO-101."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty iof:isAbout ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        iof:InformationContentEntity ;
+    owl:disjointWith iof:ValueExpression ;
+    skos:closeMatch knowrob:FrameOfReference ;
+    iof-av:adaptedFrom knowrob:FrameOfReference .
+

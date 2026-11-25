@@ -1,0 +1,54 @@
+{% macro link(t) -%}
+{% if t.owner %}<a href="{{ url_for('ontology.entity_detail', ontology_name=t.owner, fragment=t.fragment) }}">{{ t.label }}</a>{% elif t.external %}<a href="{{ t.external }}">{{ t.label }}</a>{% else %}{{ t.label }}{% endif %}
+{%- endmacro %}
+{% macro facet(f) -%}
+{{ link(f.property) }}{% if f.constraint != 'domain' %} · {{ f.constraint }}{% elif f.target %} · value type{% endif %}{% if f.target %} {{ link(f.target) }}{% endif %}
+{%- endmacro %}
+{% macro tree(rows, compact=false) %}
+<ul class="ps-3 mb-1" style="overflow-wrap:anywhere">{% for row in rows %}
+  <li class="mb-1"><strong>{{ link(row.term) }}</strong>
+    {% if not row.reference %}
+    {% if row.fields %}{% if compact %}<details><summary class="small">Class properties</summary>{% endif %}
+      <ul class="ps-3 mb-1 small text-body-secondary">{% for f in row.fields %}<li>{{ facet(f) }}</li>{% endfor %}</ul>
+      {% if compact %}</details>{% endif %}{% endif %}
+    {% if row.members %}<span class="small text-body-secondary">{{ row.total }} {{ 'instance' if row.total == 1 else 'instances' }}</span>
+      <ul class="ps-3 mb-1">{% for item in row.members %}<li>{{ link(item) }}{% if item['values'] %}<span class="d-block small">{% for field in item['values'] %}{{ field.property.label }} <code>{{ field.value }}</code>{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}</li>{% endfor %}</ul>
+      {% if row.total > row.members|length and row.term.owner %}<a class="small" href="{{ url_for('ontology.entity_detail', ontology_name=row.term.owner, fragment=row.term.fragment) }}#class-instances">Browse instances</a>{% endif %}
+    {% endif %}
+    {% if row.children %}{{ tree(row.children, compact) }}{% endif %}
+    {% endif %}
+  </li>
+{% endfor %}</ul>
+{% endmacro %}
+{% macro overview(rows, compact=false) %}
+<section class="mb-4" id="class-hierarchy" aria-labelledby="class-hierarchy-heading" style="scroll-margin-top:5rem">
+  <h2 class="h4" id="class-hierarchy-heading">Classes and instances</h2>
+  {{ tree(rows, compact) }}
+</section>
+{% endmacro %}
+{% macro entity_properties(view) %}
+<section class="mb-3" style="overflow-wrap:anywhere">
+  {% if view.fields %}<h2 class="h5 my-2">Properties defined on {{ link(view.term) }}</h2>
+    <ul class="ps-3 mb-2">{% for field in view.fields %}<li>{{ facet(field) }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if view.asserted %}<h2 class="h5 my-2">Properties and values</h2>
+    {% for group in view.asserted %}
+      <div class="mb-3 ps-3 border-start border-3 border-success">
+      {% if view.direct_types|length > 1 and group.classes %}
+        <h3 class="h6">Properties of {% for cls in group.classes %}{{ link(cls) }}{% if not loop.last %}, {% endif %}{% endfor %}</h3>
+      {% elif not group.classes and view.asserted|length > 1 %}
+        <h3 class="h6">Other asserted properties</h3>
+      {% endif %}
+      <dl class="mb-0">{% for field in group.properties %}<dt>{{ link(field.property) }}</dt>
+        <dd class="ms-3 {{ 'mb-0' if loop.last else 'mb-3' }}">{% for v in field['values'] %}{{ link(v) }}{% if not loop.last %} · {% endif %}{% endfor %}{% if field.count > field['values']|length %} · {{ field.count }} values{% endif %}</dd>{% endfor %}</dl>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% if view.count %}<section id="class-instances" style="scroll-margin-top:5rem"><h2 class="h5">Instances ({{ view.count }})</h2>
+    <ul class="ps-3">{% for item in view.members %}<li>{{ link(item) }}</li>{% endfor %}</ul>
+    {% if view.pages > 1 %}<nav class="small" aria-label="Instance pages">
+      {% if view.page > 1 %}<a href="?instances_page={{ view.page-1 }}#class-instances">Previous</a> · {% endif %}Page {{ view.page }} of {{ view.pages }}{% if view.page < view.pages %} · <a href="?instances_page={{ view.page+1 }}#class-instances">Next</a>{% endif %}
+    </nav>{% endif %}
+  </section>{% endif %}
+</section>
+{% endmacro %}

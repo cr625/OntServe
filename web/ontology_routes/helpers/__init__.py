@@ -19,6 +19,8 @@ from .shapes import (
     class_property_schema,
 )
 from .display import (
+    natural_label_key,
+    depiction_images,
     categorize_entity_properties,
     iri_values,
     generate_entity_ttl_display,
@@ -45,6 +47,8 @@ __all__ = [
     "shape_attr_schema",
     "class_property_schema",
     # display
+    "natural_label_key",
+    "depiction_images",
     "categorize_entity_properties",
     "iri_values",
     "generate_entity_ttl_display",

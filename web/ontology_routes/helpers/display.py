@@ -1,4 +1,5 @@
 """Entity property display/categorization + TTL-display helpers (split from helpers.py)."""
+import re
 import rdflib
 from sqlalchemy import select
 
@@ -73,6 +74,39 @@ _PROPERTY_LABELS = {
 }
 
 
+
+def natural_label_key(text):
+    """Sort key of a label that orders the numbers in it by value, so that
+    'Episode 2' comes before 'Episode 10' and a label comes before the labels
+    that extend it."""
+    return [int(part) if part.isdigit() else part.lower()
+            for part in re.split(r'(\d+)', text or '')]
+
+
+def depiction_images(properties, base_uri):
+    """The images that depict an entity (foaf:depiction), in the order given.
+
+    Each item has the IRI of the image and, for an image under the static path
+    of this server (``base_uri`` + 'static/'), its file name there. The page
+    shows such an image from the static files of the running instance, so a
+    preview shows its own copy, and gives any other image as a link, so that no
+    page loads an image from another host."""
+    values = (properties or {}).get('depiction')
+    if not values:
+        return []
+    if isinstance(values, str):
+        values = [values]
+    prefix = (base_uri or '').rstrip('/') + '/static/'
+    images = []
+    for iri in values:
+        if not isinstance(iri, str) or not iri.startswith(('http://', 'https://')):
+            continue
+        name = iri[len(prefix):] if iri.startswith(prefix) else ''
+        safe = bool(name) and '..' not in name and not name.startswith('/')
+        images.append({'iri': iri, 'static': name if safe else None})
+    return images
+
+
 def _humanize_property_key(key):
     """Convert a property key to a human-readable label (shared with the cards)."""
     from web.property_labels import humanize_key
@@ -96,8 +130,20 @@ def _format_property_value(value):
     return value
 
 
-def categorize_entity_properties(entity):
+def _without_displayed_values(value, displayed):
+    """Keep values not already visible in the focused property section."""
+    values = value if isinstance(value, (list, tuple)) else [value]
+    remaining = [v for v in values
+                 if not isinstance(v, (str, int, float, bool)) or str(v) not in displayed]
+    return remaining if isinstance(value, (list, tuple)) else (remaining[0] if remaining else None)
+
+
+def categorize_entity_properties(entity, focus=None):
     """Categorize entity properties into display groups.
+
+    With a focused entity view, omit only outgoing values already rendered in
+    its property preview. Keep additional values, separate cards and incoming
+    references; callers without that view retain the complete legacy display.
 
     Returns a dict with keys:
         description: list of (label, value) for case involvement text
@@ -123,6 +169,13 @@ def categorize_entity_properties(entity):
 
     if not entity.properties:
         return groups
+
+    displayed = {}
+    for group in (focus or {}).get('asserted', []):
+        for field in group['properties']:
+            values = {v.get('iri', v['label']) for v in field['values']}
+            for key in (field['property']['iri'], field['property']['fragment']):
+                displayed.setdefault(key, set()).update(values)
 
     for key, value in entity.properties.items():
         # Skip internal keys, the rdf_types list (the materialized direct type is
@@ -179,7 +232,9 @@ def categorize_entity_properties(entity):
         if iris is not None:
             if key.lower() in _CROSSWALK_KEYS:
                 continue
-            groups['relationships'].append((key, iris))
+            iris = [iri for iri in iris if iri not in displayed.get(key, ())]
+            if iris:
+                groups['relationships'].append((key, iris))
             continue
 
         label = _humanize_property_key(key)
@@ -197,6 +252,14 @@ def categorize_entity_properties(entity):
         elif key.lower() in {k.lower() for k in _EXTRACTION_META_KEYS}:
             groups['extraction_meta'].append(entry)
         else:
+            if key in displayed:
+                remaining = _without_displayed_values(value, displayed[key])
+                if remaining is None or remaining == []:
+                    continue
+                formatted = ([_format_property_value(v) for v in remaining]
+                             if isinstance(remaining, (list, tuple))
+                             else _format_property_value(remaining))
+                entry = (label, formatted)
             groups['core'].append(entry)
 
     return groups

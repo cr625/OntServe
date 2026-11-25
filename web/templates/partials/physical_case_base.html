@@ -1,0 +1,56 @@
+{% from 'partials/case_membership_tree.html' import node %}
+{% macro link(item) -%}
+  {% if item.href %}<a href="{{ item.href }}">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}
+{%- endmacro %}
+<section class="mb-4" id="case-base" aria-labelledby="case-base-heading">
+  <h2 class="h4" id="case-base-heading">Case base</h2>
+  {% for group in case_base.sets %}
+  {% if group.tree.children %}
+  <ul class="ps-3 case-membership-tree mb-3">{{ node(group.tree) }}</ul>
+  {% endif %}
+  <dl class="row mb-2">
+    <dt class="col-sm-3">Case set</dt>
+    <dd class="col-sm-9">{{ link(group.set) }}{% if group.tree.complete %} · {{ group.case_count }} case{{ 's' if group.case_count != 1 }},
+      {{ group.run_count }} run{{ 's' if group.run_count != 1 }},
+      {{ group.adapted_count }} adaptation{{ 's' if group.adapted_count != 1 }}{% endif %}</dd>
+    {% if group.simulation_count or group.simulation_run_count %}
+    <dt class="col-sm-3">Evidence</dt>
+    <dd class="col-sm-9">
+      {% if group.simulation_type %}{{ link(group.simulation_type) }} ({{ group.simulation_count }} of {{ group.case_count }} cases){% endif %}
+      {% if group.simulation_type and group.simulation_run_type %} · {% endif %}
+      {% if group.simulation_run_type %}{{ link(group.simulation_run_type) }} ({{ group.simulation_run_count }} of {{ group.run_count }} runs){% endif %}
+    </dd>
+    {% endif %}
+    {% if group.models %}
+    <dt class="col-sm-3">Equipment model</dt>
+    <dd class="col-sm-9">{% for model in group.models %}{{ link(model) }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+    {% endif %}
+    {% if group.setups %}
+    <dt class="col-sm-3">Setups</dt>
+    <dd class="col-sm-9">{% for setup in group.setups %}{{ link(setup) }}{% if not loop.last %} · {% endif %}{% endfor %}</dd>
+    {% endif %}
+    {% if group.context %}
+    <dt class="col-sm-3">Source context</dt>
+    <dd class="col-sm-9">{% for source in group.context %}
+      {% for episode in source.episodes %}{{ link(episode) }} · {% endfor %}{{ link(source.review) }}{% if not loop.last %}<br>{% endif %}
+    {% endfor %}</dd>
+    {% endif %}
+  </dl>
+  {% if group.groups and not group.tree.children %}
+  <h3 class="h6 mb-2">Cases by category</h3>
+  <div class="row row-cols-1 row-cols-md-3 g-3 mb-2">
+    {% for section in group.groups %}
+    <div class="col">
+      <h4 class="h6 mb-1">{% if section.category %}{{ link(section.category) }}{% else %}Uncategorized{% endif %}</h4>
+      <ul class="ps-3 mb-0">
+        {% for entry in section.entries %}
+        <li>{{ link(entry.case) }}{% if entry.sources %} <span class="small text-body-secondary">(adapted from {% for source in entry.sources %}{{ link(source) }}{% if not loop.last %}, {% endif %}{% endfor %})</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endfor %}
+  <p class="small mb-0">Definitions · {% for item in case_base.definitions %}{{ link(item) }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</section>

@@ -139,3 +139,26 @@ class TestCreditFor:
         assert oc.credit_for(row({}, HEADER, otype='base', source='proethica', name='proethica-core')) is None
         assert oc.credit_for(row({}, HEADER, otype='upper', source='external', name='bfo')) is None
         assert oc.credit_for(row({}, HEADER, otype='case', source='proethica', name='proethica-case-7')) is None
+
+
+@pytest.mark.parametrize('origin', oc.ORIGINS)
+def test_recorded_origin_survives_manifest_and_metadata_normalization(origin):
+    block = dict(FULL, origin=origin)
+    assert oc.normalize_credit(block)['origin'] == origin
+    assert oc.credit_for(row({'credit': block}, HEADER))['origin'] == origin
+    assert oc.credit_for(row({'credit': block}, HEADER))['source']['commit'] == 'abc123'
+
+
+def test_unknown_origin_fails_import_but_preserves_existing_attribution():
+    block = dict(FULL, origin='unknown')
+    with pytest.raises(oc.CreditError, match='credit.origin'):
+        oc.normalize_credit(block)
+    assert 'origin' not in oc.normalize_credit(block, strict=False)
+
+
+def test_reused_contributions_preserve_each_attribution():
+    sources = [{'text': 'Original observations', 'url': 'https://example.org/data'},
+               {'text': 'Terminology', 'url': 'https://example.org/terms'}]
+    assert oc.normalize_credit(dict(FULL, origin='mixed', contributions=sources))['contributions'] == sources
+    with pytest.raises(oc.CreditError, match='requires text'):
+        oc.normalize_credit(dict(FULL, contributions=[{'url': 'https://example.org/terms'}]))

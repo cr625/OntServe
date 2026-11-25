@@ -1,7 +1,23 @@
 {# The header of the ProEthica level pages (services.proethica_stack): the
    stack trail, the level title and role, the IRI and current version, quiet
    actions, and the ontologies behind the level. STACK_LEVELS is a Jinja
-   global; import these macros "with context" for current_user. #}
+   global; import these macros "with context" for current_user and for
+   collections_url. #}
+
+{# The trail of the pages of a collection other than ProEthica: the collections
+   index, the collection, and below it the ontology and the page within it.
+   items holds (text, url) pairs, and the last pair is the page itself. #}
+{% macro collection_trail(collection, items=()) %}
+<nav class="small mb-2" aria-label="Collections">
+    <a href="{{ collections_url }}">Collections</a>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    {% if items %}<a href="{{ url_for('main.collection_landing', key=collection.key) }}">{{ collection.title }}</a>{% else %}<span aria-current="page">{{ collection.title }}</span>{% endif %}
+    {% for text, url in items %}
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    {% if loop.last %}<span aria-current="page">{{ text }}</span>{% else %}<a href="{{ url }}">{{ text }}</a>{% endif %}
+    {% endfor %}
+</nav>
+{% endmacro %}
 
 {% macro stack_trail(current_key) %}
 <nav class="small mb-2" aria-label="ProEthica stack">

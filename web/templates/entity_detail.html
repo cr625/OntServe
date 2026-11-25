@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% from "macros/entity_display.html" import render_iri_target %}
+{% from "macros/page_header.html" import collection_trail with context %}
 {% from "macros/level_items.html" import component_letter %}
 {% from "macros/component_sections.html" import property_structure, definition_card, defined_as_card, relationships_block, class_hierarchy_card, mappings_card, source_evidence_card, children_card, used_in_cases_card, ttl_card %}
 
-{% block title %}{{ entity.label or fragment }} - {{ ontology.name }} - OntServe{% endblock %}
+{% block title %}{{ entity.label or fragment }} - {{ ((ontology.meta_data or {}).get('display_name') if page_collection else none) or ontology.name }} - OntServe{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -99,6 +100,13 @@
 
 {% block content %}
 <div class="container">
+    {% if page_collection %}
+    {# A page of a collection other than ProEthica has the trail of that collection #}
+    {{ collection_trail(page_collection, [
+        ((ontology.meta_data or {}).get('display_name') or ontology.name,
+         url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name)),
+        (entity.label or fragment, none)]) }}
+    {% else %}
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
@@ -111,6 +119,7 @@
             <li class="breadcrumb-item active">{{ entity.label or fragment }}</li>
         </ol>
     </nav>
+    {% endif %}
 
     {% if version_tag %}
     <!-- Versioned view banner -->
@@ -148,7 +157,7 @@
                         {{ component_letter(comp.abbrev) }} D-tuple component
                     </a>
                     {% endif %}
-                    <span class="chip">{{ entity.entity_type|capitalize }}</span>
+                    <span class="chip">{{ shacl_kind or entity.entity_type|capitalize }}</span>
                     {% endif %}
                 </div>
                 <code class="text-muted small">{{ entity.uri }}</code>
@@ -184,14 +193,14 @@
                 {% endmacro %}
 
                 <!-- Class Hierarchy (data-driven; see macros/component_sections.html) -->
-                {{ class_hierarchy_card(hierarchy, ontology) }}
+                {{ class_hierarchy_card(hierarchy, ontology, focus=class_view) }}
 
                 {# The hierarchy card walks ONE chain (the headlined type). A
                    multi-typed individual's other classifications -- e.g. the
                    Kong relational archetypes materialized from actor edges --
                    would otherwise be invisible here. #}
                 {% set _all_types = entity.properties.get('rdf_types') if (entity.properties is mapping) else none %}
-                {% if entity.entity_type in ('individual', 'concept') and _all_types %}
+                {% if not class_view and entity.entity_type in ('individual', 'concept') and _all_types %}
                 {% set _others = [] %}
                 {% for t in _all_types %}
                 {% if t != entity.parent_uri and 'ontology/core#' not in t %}{% set _ = _others.append(t) %}{% endif %}
@@ -213,6 +222,39 @@
 
                 <!-- Definition (data-driven; see macros/component_sections.html) -->
                 {{ definition_card(entity, prop_groups) }}
+    {% if observed_ranges %}{% include 'partials/observed_command_ranges.html' %}{% endif %}
+    {% if shacl_kind %}
+    <div class="border rounded p-3 mb-3 d-flex flex-wrap align-items-center gap-3">
+        <strong>{{ shacl_kind }}</strong>
+        <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name) }}#shacl">SHACL constraints</a>
+        <a href="{{ url_for('ontology.ontology_shacl_source', ontology_name=ontology.name) }}">Raw SHACL</a>
+    </div>
+    {% endif %}
+
+
+                {% if class_view %}{% from 'partials/class_hierarchy.html' import entity_properties %}{{ entity_properties(class_view) }}{% endif %}
+
+                {# Depictions (foaf:depiction, helpers/display.depiction_images): an image among
+                   the static files of this server is shown, any other is given as a link. #}
+                {% set _depictions = depiction_images(entity.properties, config.get('ONTOLOGY_BASE_URI')) %}
+                {% if _depictions %}
+                <div class="card mb-3" id="depictions">
+                    <div class="card-header"><h6 class="mb-0">Depiction</h6></div>
+                    <div class="card-body">
+                        {% for image in _depictions %}
+                        {% if image.static %}
+                        <a href="{{ url_for('static', filename=image.static) }}">
+                            <img class="img-fluid rounded{% if not loop.last %} mb-3{% endif %}" loading="lazy"
+                                 src="{{ url_for('static', filename=image.static) }}"
+                                 alt="Depiction of {{ entity.label or fragment }}">
+                        </a>
+                        {% else %}
+                        <p class="mb-1"><a href="{{ image.iri }}" rel="noopener">{{ image.iri }}</a></p>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
 
                 {# SHACL node shape: the parsed sh:property field contract,
                    replacing the raw blank-node ids the generic property list
@@ -432,6 +474,9 @@
             <div class="card mb-3">
                 <div class="card-header"><h6 class="mb-0">Formats</h6></div>
                 <div class="card-body">
+                    {% if shacl_kind %}
+                    <a href="{{ url_for('ontology.ontology_shacl_source', ontology_name=ontology.name) }}" class="btn btn-sm btn-outline-secondary me-1 mb-1">SHACL</a>
+                    {% endif %}
                     <a href="/resolve?uri={{ entity.uri | urlencode }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary me-1 mb-1">
                         <i class="bi bi-file-code"></i> TTL
                     </a>

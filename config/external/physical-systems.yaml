@@ -1,13 +1,13 @@
 # Modules of the physical-systems core, written in the Physical AI repository
-# and hosted here. Paths are relative to ~/dev/physical/modules. The modules
-# state no licence yet, so the credit block records none.
+# and hosted here. Paths are relative to ~/dev/physical/modules. Each module
+# states the licence CC BY 4.0 and its creator in its header.
 category: Physical Systems
 collection: physical-systems
-retrieved: "2026-11-10"
+retrieved: "2026-11-11"
 ontologies:
 
   - name: physical-core
-    display_name: Physical systems core
+    display_name: Physical Systems Core
     subcategory: Core modules
     description: >-
       Classes and relations for a robot arm at a work surface, placed under
@@ -18,7 +18,41 @@ ontologies:
         format: turtle
     drop_imports: []
     credit:
-      title: Physical systems core ontology (version 0.1.0, draft)
-      license: {id: none stated}
-      modifications: None. The source is Turtle.
+      origin: mixed
+      contributions:
+        - text: "Physical Systems adapts SOMA concepts for the arm, joint, gripper, grasping motion and disposition. The class definitions are worded for this project."
+          url: https://github.com/ease-crc/soma/tree/5d27187e587a7b91e82361e3c52b05eb5d933dd3/owl
+        - text: "KnowRob provides the URDF link and joint concepts and the SRDL2 mechanical gripper concept."
+          url: https://github.com/knowrob/knowrob/tree/d03b865927d8634cef30e2e4ef9b60e948777b35/owl
+        - text: "ProEthica Core supplies the initiation and termination relations adapted here for physical processes and states."
+          url: https://dev.systemada.com/ontology/proethica-core
+      title: Physical Systems Core (version 0.1.0, draft)
+      creators: ["Christopher Rauch"]
+      license: {id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/"}
+      modifications: None.
+      redistribution: hosted
+
+  - name: physical-mechanics
+    display_name: Physical Systems Mechanics
+    subcategory: Core modules
+    description: >-
+      Classes for the mechanics of a robot arm, with terms drawn from URDF,
+      MJCF and the OpenUSD physics schema, placed under BFO 2020 and IOF Core
+      202603. The module imports physical-core. Version 0.2.0 is a draft.
+    iri: https://ontserve.ontorealm.net/ontology/physical-mechanics
+    files:
+      - path: physical-mechanics.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: mixed
+      contributions:
+        - text: "Physical Systems adapts SOMA concepts for hinge and prismatic joints, joint limits, mass and contact. The definitions describe their use in this project."
+          url: https://github.com/ease-crc/soma/tree/5d27187e587a7b91e82361e3c52b05eb5d933dd3/owl
+        - text: "KnowRob and its URDF ontology supply reference-frame, joint, joint-limit and parent/child-link concepts."
+          url: https://github.com/knowrob/knowrob/tree/d03b865927d8634cef30e2e4ef9b60e948777b35/owl
+      title: Physical Systems Mechanics (version 0.2.0, draft)
+      creators: ["Christopher Rauch"]
+      license: {id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/"}
+      modifications: None.
       redistribution: hosted

@@ -1,0 +1,250 @@
+@prefix cora-bare: <http://purl.org/ieee1872-owl/cora-bare#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix iof-av: <https://spec.industrialontologies.org/ontology/annotation/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pc: <https://ontserve.ontorealm.net/ontology/physical-core#> .
+@prefix proeth-core: <http://proethica.org/ontology/core#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix soma: <http://www.ease-crc.org/ont/SOMA.owl#> .
+@prefix srdl2-comp: <http://knowrob.org/kb/srdl2-comp.owl#> .
+@prefix urdf: <http://knowrob.org/kb/urdf.owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+obo:IAO_0000115 a owl:AnnotationProperty .
+
+obo:IAO_0000116 a owl:AnnotationProperty .
+
+obo:IAO_0000119 a owl:AnnotationProperty .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:source a owl:AnnotationProperty .
+
+skos:closeMatch a owl:AnnotationProperty .
+
+skos:relatedMatch a owl:AnnotationProperty .
+
+<https://ontserve.ontorealm.net/ontology/physical-core> a owl:Ontology ;
+    rdfs:label "Physical Systems Core"@en ;
+    dcterms:created "2026-11-10"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    rdfs:comment "Classes and relations for a robot arm at a work surface. The module covers the arm and its components, the objects and the target of a pick and place task, the happenings of an episode, and the states that happenings initiate and terminate. Every class is placed under a class of BFO 2020, with a class of IOF Core 202603 between the two where one fits. The axioms stay within the OWL 2 EL profile. Version 0.1.0 is a draft whose definitions were drafted with a language model and await review."@en ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
+        <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
+    owl:versionInfo "0.1.0" .
+
+pc:Descent a owl:Class ;
+    rdfs:label "descent"@en ;
+    obo:IAO_0000115 "A process in which a robot arm moves its gripper toward the work surface."@en ;
+    obo:IAO_0000116 "The definition is new. soma:Reaching is a task of moving an arm toward a location or an object, and soma:Lowering a task of reducing the elevation of a held item. Both are task concepts, and neither is restricted to motion toward the work surface."@en ;
+    rdfs:comment "A movement of the gripper down toward the work surface."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom pc:RobotArm ],
+        obo:BFO_0000015 ;
+    skos:relatedMatch soma:Lowering,
+        soma:Reaching .
+
+pc:Grasp a owl:Class ;
+    rdfs:label "grasp"@en ;
+    obo:IAO_0000115 "A gripper closure in which a graspable object participates and at whose end the object is held between the jaws."@en ;
+    obo:IAO_0000116 "The definition adapts soma:GraspingMotion, a process type for a motion by which an end effector gains kinematic control over an object. The class here is the process and not its type. The equivalence axiom classifies a gripper closure that has a graspable object as participant as a grasp."@en ;
+    rdfs:comment "A closure of the gripper on an object."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000055 ;
+            owl:someValuesFrom pc:Affordance ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( pc:GripperClosure [ a owl:Restriction ;
+                        owl:onProperty obo:BFO_0000057 ;
+                        owl:someValuesFrom pc:GraspableObject ] ) ] ;
+    skos:relatedMatch soma:Grasping ;
+    iof-av:adaptedFrom soma:GraspingMotion .
+
+pc:GraspingState a owl:Class ;
+    rdfs:label "grasping state"@en ;
+    obo:IAO_0000115 "A specifically dependent continuant that inheres in a gripper during an interval in which a graspable object is held between its jaws."@en ;
+    obo:IAO_0000116 "The definition is new. A grasp initiates a grasping state, and the gripper opening that releases the object terminates it. soma:Holding is the task of keeping an object under kinematic control at a pose."@en ;
+    rdfs:comment "The gripper holding an object."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000197 ;
+            owl:someValuesFrom pc:Gripper ],
+        obo:BFO_0000020 ;
+    skos:relatedMatch soma:Holding .
+
+pc:LegoBrick a owl:Class ;
+    rdfs:label "Lego brick"@en ;
+    obo:IAO_0000115 "A graspable object that is a plastic toy brick with studs, made to interlock with other bricks of its kind."@en ;
+    obo:IAO_0000116 "The definition is new."@en ;
+    rdfs:comment "The brick that the arm picks and places in the pilot episodes."@en ;
+    rdfs:subClassOf pc:GraspableObject,
+        iof:MaterialArtifact .
+
+pc:PickAndPlaceEpisode a owl:Class ;
+    rdfs:label "pick and place episode"@en ;
+    obo:IAO_0000115 "A process in which a robot arm makes one attempt at a task that requires it to pick a graspable object from a work surface and to place it at a target, and that extends from the first to the last recorded frame of the attempt."@en ;
+    obo:IAO_0000116 "The definition is new. soma:PickingUp and soma:Placing are tasks, which are concepts that classify actions in the Descriptions and Situations pattern, and the class here is the process. An episode need not contain a grasp, and whether it contains one is a question for a rule. iof:PlannedProcess was considered as the genus and is not asserted, since the instruction given to the arm is not represented here as a plan specification."@en ;
+    rdfs:comment "One recorded attempt of the arm at the pick and place task."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom pc:RobotArm ],
+        obo:BFO_0000015 ;
+    skos:relatedMatch soma:PickingUp,
+        soma:Placing .
+
+pc:PoseHoldState a owl:Class ;
+    rdfs:label "pose hold state"@en ;
+    obo:IAO_0000115 "A specifically dependent continuant that inheres in a robot arm during an interval in which the commanded positions of its joints do not change."@en ;
+    obo:IAO_0000116 "The definition is new. States follow the pattern of the ProEthica core ontology, in which a state is a specifically dependent continuant and a fluent of the Event Calculus that one happening initiates and another terminates. iof:MaterialState, a process in which the condition of a participant remains unchanged, was considered as the genus and is not asserted."@en ;
+    rdfs:comment "The arm keeping one pose."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000197 ;
+            owl:someValuesFrom pc:RobotArm ],
+        obo:BFO_0000020 .
+
+pc:TargetSquare a owl:Class ;
+    rdfs:label "target square"@en ;
+    obo:IAO_0000115 "A site that is bounded below by a marked square of a work surface and in which a task requires a graspable object to be placed."@en ;
+    obo:IAO_0000116 "The definition is new. The marking is a two-dimensional boundary of the surface. The class is the three-dimensional site above it, since BFO defines a site as a three-dimensional immaterial entity whose boundaries coincide with, or are located in relation to, material entities."@en ;
+    rdfs:comment "The marked place on the work surface where the object is to be put."@en ;
+    rdfs:subClassOf obo:BFO_0000029 .
+
+pc:WorkCell a owl:Class ;
+    rdfs:label "work cell"@en ;
+    obo:IAO_0000115 "An engineered system whose members are a robot arm, the work surface that carries it, and the objects, markings and sensors arranged at that surface for a task."@en ;
+    obo:IAO_0000116 "The definition is new. The genus states that a work cell is a BFO object aggregate and an IOF engineered system. A search of the publicly hosted robotics ontologies found no class for a work cell."@en ;
+    rdfs:comment "The arm together with its table, the objects on the table and the cameras that observe them."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000115 ;
+            owl:someValuesFrom pc:RobotArm ],
+        iof:EngineeredSystem .
+
+pc:initiates a owl:ObjectProperty ;
+    rdfs:label "initiates"@en ;
+    obo:IAO_0000115 "A relation between a process and a specifically dependent continuant that begins to hold as a result of the process, the initiation of a fluent in the Event Calculus."@en ;
+    obo:IAO_0000116 "The property adapts proeth-core:initiates, whose domain and range are the Action, Event and State classes of the ProEthica core ontology. Domain and range here are the BFO classes, which keeps the axioms within OWL 2 EL."@en ;
+    obo:IAO_0000119 "Kowalski and Sergot (1986). A logic-based calculus of events. New Generation Computing 4(1): 67-95 (doi:10.1007/BF03037383)." ;
+    dcterms:source <https://doi.org/10.1007/BF03037383> ;
+    rdfs:comment "Relates a happening to a state that begins to hold as a result of it."@en ;
+    rdfs:domain obo:BFO_0000015 ;
+    rdfs:range obo:BFO_0000020 ;
+    skos:closeMatch proeth-core:initiates ;
+    iof-av:adaptedFrom proeth-core:initiates .
+
+pc:terminates a owl:ObjectProperty ;
+    rdfs:label "terminates"@en ;
+    obo:IAO_0000115 "A relation between a process and a specifically dependent continuant that ceases to hold as a result of the process, the termination of a fluent in the Event Calculus."@en ;
+    obo:IAO_0000116 "The property adapts proeth-core:terminates, with the BFO classes as domain and range for the reason given at initiates."@en ;
+    obo:IAO_0000119 "Kowalski and Sergot (1986). A logic-based calculus of events. New Generation Computing 4(1): 67-95 (doi:10.1007/BF03037383)." ;
+    dcterms:source <https://doi.org/10.1007/BF03037383> ;
+    rdfs:comment "Relates a happening to a state that ceases to hold as a result of it."@en ;
+    rdfs:domain obo:BFO_0000015 ;
+    rdfs:range obo:BFO_0000020 ;
+    skos:closeMatch proeth-core:terminates ;
+    iof-av:adaptedFrom proeth-core:terminates .
+
+iof-av:adaptedFrom a owl:AnnotationProperty .
+
+pc:GripperClosure a owl:Class ;
+    rdfs:label "gripper closure"@en ;
+    obo:IAO_0000115 "A process in which the jaws of a gripper move toward each other."@en ;
+    obo:IAO_0000116 "The definition is new."@en ;
+    rdfs:comment "The jaws of the gripper closing."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom pc:Gripper ],
+        obo:BFO_0000015 ;
+    owl:disjointWith pc:GripperOpening .
+
+pc:GripperOpening a owl:Class ;
+    rdfs:label "gripper opening"@en ;
+    obo:IAO_0000115 "A process in which the jaws of a gripper move apart."@en ;
+    obo:IAO_0000116 "The definition is new. soma:Releasing is the task of giving up kinematic control over an object, which a gripper opening brings about when an object is held."@en ;
+    rdfs:comment "The jaws of the gripper opening."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom pc:Gripper ],
+        obo:BFO_0000015 ;
+    skos:relatedMatch soma:Releasing .
+
+pc:Joint a owl:Class ;
+    rdfs:label "joint"@en ;
+    obo:IAO_0000115 "A material component of a robot arm that connects two links and permits one motion of one link relative to the other, a rotation about an axis or a translation along an axis."@en ;
+    obo:IAO_0000116 "The definition adapts soma:Joint and urdf:Joint, which describe a joint by its use, the articulation of links in a kinematic structure. The class here is the physical articulation with its actuator. The kinematic constraint between two links is an abstraction of it, and the commanded and measured positions of a joint are data about it. Neither is a class of this module."@en ;
+    rdfs:comment "An articulation of a robot arm, such as the shoulder pan or the elbow flex joint of the SO-101."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000176 ;
+            owl:someValuesFrom pc:RobotArm ],
+        iof:MaterialComponent ;
+    skos:closeMatch soma:Joint ;
+    iof-av:adaptedFrom urdf:Joint,
+        soma:Joint .
+
+pc:Link a owl:Class ;
+    rdfs:label "link"@en ;
+    obo:IAO_0000115 "A material component of a robot arm that is a rigid body connected by joints to the bodies next to it in the chain."@en ;
+    obo:IAO_0000116 "The definition adapts urdf:Link, which has no textual definition in the hosted file, and follows its place in the kinematic structure."@en ;
+    rdfs:comment "A rigid segment of a robot arm, such as its base, its upper arm or its wrist."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000176 ;
+            owl:someValuesFrom pc:RobotArm ],
+        iof:MaterialComponent ;
+    iof-av:adaptedFrom urdf:Link .
+
+pc:Affordance a owl:Class ;
+    rdfs:label "affordance"@en ;
+    obo:IAO_0000115 "A capability that inheres in a material entity and is realized in a process in which a robot acts on that entity."@en ;
+    obo:IAO_0000116 "The definition adapts soma:Disposition, the tendency of a bearer to make certain events happen with other objects. SOMA gives the name Affordance to a description of such a disposition, a relation of the Descriptions and Situations pattern, and the class here is the disposition. The genus is iof:Capability, a disposition in whose realization an agent has an interest."@en ;
+    rdfs:comment "What an object offers a robot to do with it, such as being grasped."@en ;
+    rdfs:subClassOf iof:Capability ;
+    skos:relatedMatch soma:Affordance,
+        soma:Graspability ;
+    iof-av:adaptedFrom soma:Disposition .
+
+pc:GraspableObject a owl:Class ;
+    rdfs:label "graspable object"@en ;
+    obo:IAO_0000115 "An object that bears an affordance which is realized when a gripper closes on the object and holds it."@en ;
+    obo:IAO_0000116 "The definition is new. soma:Graspability is the disposition of an object to afford grasping, and the class here is the bearer of such a disposition."@en ;
+    rdfs:comment "An object that the gripper can pick up, such as a brick."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000196 ;
+            owl:someValuesFrom pc:Affordance ],
+        obo:BFO_0000030 ;
+    skos:relatedMatch soma:Graspability .
+
+pc:Gripper a owl:Class ;
+    rdfs:label "gripper"@en ;
+    obo:IAO_0000115 "A material component of a robot arm that is mounted at the end of its chain of links and has jaws that close on an object to hold it and open to release it."@en ;
+    obo:IAO_0000116 "The definition combines parts of two sources. SOMA describes a gripper as a mechanical device that grasps and holds, and the SRDL2 component ontology of KnowRob describes a mechanical gripper as a robot hand with fingers. The differentia restricts the class to jaw grippers mounted on an arm. Suction and magnetic grippers are outside it."@en ;
+    rdfs:comment "The part at the end of the arm that holds objects between its jaws."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000176 ;
+            owl:someValuesFrom pc:RobotArm ],
+        iof:MaterialComponent ;
+    skos:closeMatch soma:Gripper ;
+    iof-av:adaptedFrom srdl2-comp:MechanicalGripper,
+        soma:Gripper .
+
+pc:RobotArm a owl:Class ;
+    rdfs:label "robot arm"@en ;
+    obo:IAO_0000115 "A material artifact that consists of links connected in a chain by joints and that is built to move the end of the chain, where a gripper or another tool is mounted, to commanded positions."@en ;
+    obo:IAO_0000116 "The definition combines parts of two sources. The genus states that a robot arm is a manufactured and causally unified whole, a BFO object and an IOF material artifact. SOMA describes an arm by its use for reaching, and the URDF ontology of KnowRob supplies the structure of links and joints. cora-bare:Robot has no textual definition in the hosted file."@en ;
+    rdfs:comment "A manipulator with a chain of links and joints that carries a gripper or another tool, such as the SO-101."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000178 ;
+            owl:someValuesFrom pc:Link ],
+        [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000178 ;
+            owl:someValuesFrom pc:Joint ],
+        iof:MaterialArtifact ;
+    skos:relatedMatch cora-bare:Robot ;
+    iof-av:adaptedFrom soma:Arm .
+

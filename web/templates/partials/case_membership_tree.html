@@ -1,0 +1,18 @@
+{% macro link(item) -%}
+  {% if item.href %}<a href="{{ item.href }}">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}
+{%- endmacro %}
+{% macro node(branch) -%}
+<li>
+  <span class="fw-semibold">{{ link(branch.set) }}</span>
+  {% if branch.complete %}<span class="small text-body-secondary">({{ branch.count }} case{{ 's' if branch.count != 1 }})</span>{% endif %}
+  {% if branch.document and branch.document.href %}<a class="small ms-1" href="{{ branch.document.href }}">Ontology</a>{% endif %}
+  {% if branch.children or branch.entries %}
+  <ul class="ps-3 ps-sm-4 mb-1">
+    {% for entry in branch.entries %}
+    <li>{{ link(entry.case) }}{% if entry.sources %} <span class="small text-body-secondary">(adapted from {% for source in entry.sources %}{{ link(source) }}{% if not loop.last %}, {% endif %}{% endfor %})</span>{% endif %}</li>
+    {% endfor %}
+    {% for child in branch.children %}{{ node(child) }}{% endfor %}
+  </ul>
+  {% endif %}
+</li>
+{%- endmacro %}

@@ -16,6 +16,8 @@ collection manifest, after ``normalize_credit`` has checked it:
     retrieved: YYYY-MM-DD
     modifications: str            # what OntServe changed
     used_in: [{text: str, reasoner: str}]
+    contributions: [{text: str, url: HTTP(S) URL or null}]
+    origin: project-authored | mixed | external (optional content classification)
     redistribution: hosted | reference-only
     version: str or null          # owl:versionInfo, filled by the header fallback
 
@@ -45,10 +47,12 @@ CREDIT_KEY = 'credit'
 HOSTED = 'hosted'
 REFERENCE_ONLY = 'reference-only'
 REDISTRIBUTION = (HOSTED, REFERENCE_ONLY)
+ORIGINS = ('project-authored', 'mixed', 'external')
 NO_LICENSE = 'none stated'
 
 _FIELDS = ('title', 'creators', 'publisher', 'license', 'source', 'homepage', 'citation',
            'retrieved', 'modifications', 'used_in', 'redistribution', 'version')
+_OPTIONAL_FIELDS = ('origin', 'contributions')
 _LICENSE_FIELDS = ('id', 'url')
 _SOURCE_FIELDS = ('repository', 'commit', 'paths', 'url')
 _CITATION_FIELDS = ('text', 'doi', 'url')
@@ -103,7 +107,7 @@ def normalize_date(value: Any, strict: bool = True) -> Optional[str]:
 
 
 def normalize_credit(raw: Any, retrieved: Any = None, strict: bool = True) -> Dict[str, Any]:
-    """The credit block in its stored shape: every key present, absent values
+    """The credit block in its stored shape: each standard field present, absent values
     None or empty lists. ``retrieved`` applies when the block has none (the
     manifest-wide date). With ``strict``, unknown keys, a missing title or
     license, an unknown redistribution value and a reference-only block
@@ -111,7 +115,7 @@ def normalize_credit(raw: Any, retrieved: Any = None, strict: bool = True) -> Di
     for display."""
     if not isinstance(raw, dict):
         raise CreditError('the credit block is not a mapping')
-    unknown = sorted(set(raw) - set(_FIELDS))
+    unknown = sorted(set(raw) - set(_FIELDS) - set(_OPTIONAL_FIELDS))
     if unknown and strict:
         raise CreditError(f"unknown credit keys: {', '.join(unknown)}")
 
@@ -144,6 +148,28 @@ def normalize_credit(raw: Any, retrieved: Any = None, strict: bool = True) -> Di
         'redistribution': redistribution,
         'version': _str(raw.get('version')),
     }
+    origin = _str(raw.get('origin'))
+    if origin in ORIGINS:
+        credit['origin'] = origin
+    elif origin and strict:
+        raise CreditError(f"credit.origin must be one of {', '.join(ORIGINS)}: {origin}")
+    contributions = raw.get('contributions') or []
+    if not isinstance(contributions, list):
+        if strict:
+            raise CreditError('credit.contributions must be a list')
+        contributions = []
+    for item in contributions:
+        contribution = _mapping(item, ('text', 'url'), 'text', 'contributions', strict)
+        if not contribution or not contribution['text']:
+            if strict:
+                raise CreditError('each credit.contributions entry requires text')
+            continue
+        url = contribution['url']
+        if url and not url.startswith(('https://', 'http://')):
+            if strict:
+                raise CreditError('a credit.contributions URL must use HTTP or HTTPS')
+            contribution['url'] = None
+        credit.setdefault('contributions', []).append(contribution)
     if credit['citation'] and credit['citation']['doi']:
         credit['citation']['doi'] = _DOI_PREFIX.sub('', credit['citation']['doi'])
     if strict:

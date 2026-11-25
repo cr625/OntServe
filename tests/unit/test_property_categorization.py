@@ -68,3 +68,52 @@ def test_source_excerpt_routes_to_the_definition_card():
     assert groups['source_excerpt'] == [excerpt]
     assert len(groups['definition_source']) == 2
     assert not groups['core']
+
+
+def test_focused_properties_keep_unpreviewed_values_and_other_cards():
+    from copy import deepcopy
+    from rdflib import URIRef
+    from web.class_hierarchy_display import Hierarchy, PREVIEW
+
+    ns = 'https://example.org/terms#'
+    targets = [ns + f'target{i}' for i in range(PREVIEW + 2)]
+    values = list(range(PREVIEW + 2))
+    rdf = f'''
+        @prefix t: <{ns}> .
+        @prefix owl: <http://www.w3.org/2002/07/owl#> .
+        @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+        <https://example.org/terms> a owl:Ontology .
+        t:Record a owl:Class .
+        t:record a t:Record ; t:related {', '.join('<'+v+'>' for v in targets)} ;
+            t:reading {', '.join(str(v) for v in values)} ;
+            t:zero 0 ; t:note "visible note" ; t:sourcetext "evidence" .
+        t:target0 rdfs:label "First linked target" .
+    '''
+    index = Hierarchy([('sample', 'https://example.org/terms', rdf)], [])
+    entity = SimpleNamespace(properties={
+        'related': targets, 'reading': values, 'zero': 0, 'note': 'visible note',
+        'sourcetext': 'evidence', 'additionalNote': 'only in the index',
+        'unrelated': targets[0],  # Same target under a different predicate remains.
+    })
+    original = deepcopy(entity.properties)
+    focus = index.entity(URIRef(ns + 'record'))
+    groups = categorize_entity_properties(entity, focus=focus)
+    fields = {f['property']['fragment']: f for g in focus['asserted'] for f in g['properties']}
+    visible_targets = {v['iri'] for v in fields['related']['values']}
+    remaining_targets = [v for v in targets if v not in visible_targets]
+    assert groups['relationships'] == [('related', remaining_targets), ('unrelated', [targets[0]])]
+    assert len(remaining_targets) == 2
+    core_values = [v for _, v in groups['core']]
+    assert core_values == [values[PREVIEW:], 'only in the index']
+    assert groups['evidence'] == [('Source text', 'evidence')]
+    assert entity.properties == original
+
+    # Full-IRI keys use the same exact predicate and target matching.
+    full_key = SimpleNamespace(properties={ns + 'related': targets})
+    assert categorize_entity_properties(full_key, focus=focus)['relationships'] == [(ns + 'related', remaining_targets)]
+
+    # A page without the focused assertion preview retains the original display.
+    ordinary = categorize_entity_properties(entity)
+    assert dict(ordinary['relationships'])['related'] == targets
+    assert 0 in [v for _, v in ordinary['core']]
+    assert categorize_entity_properties(entity, focus=index.entity(URIRef(ns+'Record'))) == ordinary

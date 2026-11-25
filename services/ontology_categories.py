@@ -83,7 +83,7 @@ CATEGORIES: Tuple[Category, ...] = (
              'authors and a link to their source.',
              header_credit=True),
     Category(PHYSICAL_SYSTEMS_CATEGORY, PHYSICAL_SYSTEMS_CATEGORY,
-             'Ontologies developed in the PhysicalSystems project.',
+             'Ontologies of robot arms and their tasks, placed under BFO 2020 and IOF Core.',
              header_credit=True),
     UNCATEGORIZED,
 )

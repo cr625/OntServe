@@ -262,53 +262,85 @@ def create_app(config_name=None):
         """Make app config available in templates."""
         return {'config': app.config}
 
-    # The ProEthica stack drives the navbar and the page headers: its levels in
-    # stack order and the cases category are globals (macros see them too), the
-    # navbar item of the current page comes from the context processor.
+    # The navbar follows the collection of the current page (services.collections).
+    # The ProEthica stack drives the navbar and the page headers of the ProEthica
+    # pages: its levels in stack order and the cases category are globals (macros
+    # see them too). The scope of the current page, its collection and its navbar
+    # item come from the context processor.
     from services import collections as coll
     from services import proethica_stack
     from services.ontology_categories import case_id_from_name
     app.jinja_env.globals['STACK_LEVELS'] = proethica_stack.LEVELS
     app.jinja_env.globals['CASES_CATEGORY'] = proethica_stack.CASES_CATEGORY
 
-    def _page_collection():
-        """The collection of the current page when it lies outside the
-        ProEthica scope (services.collections): the landing page of such a
-        collection, or the page of one of its ontologies. None otherwise."""
-        from flask import has_request_context, request
-        if not has_request_context():
-            return None
+    NAV_PROETHICA, NAV_COLLECTION, NAV_SERVER = 'proethica', 'collection', 'server'
+    INDEX_FILTERS = ('source', 'type', 'category', 'subcategory')
+
+    def _shown(collection):
+        """A collection that is not public shows to signed-in users only."""
+        from flask_login import current_user
+        return collection.public or current_user.is_authenticated
+
+    def _nav_scope():
+        """The navbar scope of the current page and, on the pages of a
+        collection other than ProEthica, that collection.
+
+        The landing page of a collection, the pages of its ontologies and the
+        flat list of a category it owns belong to the collection. The pages of
+        the ProEthica collection keep the levels and the cases of the stack in
+        the navbar, and so do the pages of an ontology of no collection and the
+        flat lists that no collection owns. Every other page, such as the
+        collections index and the search, belongs to the server, and its
+        navbar has the collections index and the search alone. A collection
+        that is not public counts for signed-in users only."""
+        from flask import request
+        config = coll.get_config()
         args = request.view_args or {}
+        name = args.get('ontology_name')
+        if not name and request.endpoint == 'uri.resolve_uri_path':
+            # /ontology/<name>/settings and /ontology/<name>/case-section/<id>
+            # arrive at the catch-all of web/uri_resolution.py, which calls
+            # their views directly, so the name is the first segment of its path.
+            name = (args.get('ontology_path') or '').split('/')[0]
         if request.endpoint == 'main.collection_landing':
             key = args.get('key')
-        elif args.get('ontology_name'):
+            if config.get(key) is None:
+                return NAV_SERVER, None
+        elif name:
             from sqlalchemy import select
             from web.models import Ontology
-            row = db.session.execute(
-                select(Ontology).where(Ontology.name == args['ontology_name'])).scalars().first()
-            key = coll.resolve(row) if row is not None else None
+            row = db.session.execute(select(Ontology).where(Ontology.name == name)).scalars().first()
+            if row is None:
+                return NAV_SERVER, None
+            key = coll.resolve(row)
+        elif request.endpoint == 'main.index' and any(request.args.get(k) for k in INDEX_FILTERS):
+            key = coll.collection_for_category(request.args.get('category') or '')
+        elif request.endpoint == 'main.index' and config.home == coll.HOME_DEFAULT:
+            key = config.default_collection
         else:
-            return None
-        return None if key in coll.proethica_scope() else coll.get_config().get(key)
+            return NAV_SERVER, None
+        collection = config.get(key)
+        if collection is None or collection.landing == 'proethica_stack':
+            return NAV_PROETHICA, None
+        return (NAV_COLLECTION, collection) if _shown(collection) else (NAV_SERVER, None)
 
-    def _nav_active(page_collection):
-        from flask import has_request_context, request
-        if not has_request_context():
-            return None
-        if page_collection is not None:
+    def _nav_active(scope):
+        from flask import request
+        if scope == NAV_COLLECTION:
             return 'collection'
-        name = (request.view_args or {}).get('ontology_name')
-        if name:
-            level = proethica_stack.level_for(name)
-            if level:
-                return level.key
-            return 'cases' if case_id_from_name(name) else None
-        if request.endpoint == 'main.index' and request.args.get('category') == proethica_stack.CASES_CATEGORY:
-            return 'cases'
+        if scope == NAV_PROETHICA:
+            name = (request.view_args or {}).get('ontology_name')
+            if name:
+                level = proethica_stack.level_for(name)
+                if level:
+                    return level.key
+                return 'cases' if case_id_from_name(name) else None
+            if request.endpoint == 'main.index' and request.args.get('category') == proethica_stack.CASES_CATEGORY:
+                return 'cases'
+            return None
         if request.endpoint == 'main.collections_index':
             return 'collections'
-        if (request.endpoint == 'main.index' and coll.get_config().home == coll.HOME_INDEX
-                and not any(request.args.get(k) for k in ('source', 'type', 'category', 'subcategory'))):
+        if request.endpoint == 'main.index' and not any(request.args.get(k) for k in INDEX_FILTERS):
             return 'collections'
         if request.endpoint == 'main.search':
             return 'search'
@@ -319,11 +351,17 @@ def create_app(config_name=None):
         from flask import has_request_context
         from web.main_routes import collections_index_url
         if not has_request_context():
-            return {'nav_active': None, 'page_collection': None, 'collections_url': None}
-        page_collection = _page_collection()
-        return {'nav_active': _nav_active(page_collection),
+            return {'nav_scope': NAV_SERVER, 'nav_active': None, 'page_collection': None,
+                    'collections_url': None}
+        scope, page_collection = _nav_scope()
+        return {'nav_scope': scope,
+                'nav_active': _nav_active(scope),
                 'page_collection': page_collection,
                 'collections_url': collections_index_url()}
+
+    # The images that depict an entity (foaf:depiction), for the entity page
+    from web.ontology_routes.helpers import depiction_images
+    app.jinja_env.globals['depiction_images'] = depiction_images
 
     # Add render_props as a Jinja global (available in macros too)
     from web.entity_display import render_entity_properties

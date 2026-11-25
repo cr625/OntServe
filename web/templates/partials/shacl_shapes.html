@@ -1,0 +1,49 @@
+{% macro term(item) -%}
+  {% if item.fragment and item.iri in shacl_indexed_uris %}
+    <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=item.fragment) }}" title="{{ item.iri }}">{{ item.text }}</a>
+  {% else %}
+    <code title="{{ item.iri or '' }}" style="overflow-wrap:anywhere">{{ item.text }}</code>
+  {% endif %}
+{%- endmacro %}
+{% macro constraints(items) -%}
+  <ul class="list-unstyled mb-0">
+    {% for item in items %}
+    <li>{{ term(item.predicate) }} <span class="ms-1">{{ term(item.value) }}</span></li>
+    {% endfor %}
+  </ul>
+{%- endmacro %}
+{% macro properties(rows) -%}
+  <div class="table-responsive mt-3">
+    <table class="table table-sm align-top mb-0">
+      <thead><tr><th scope="col">Property shape</th><th scope="col">Path</th><th scope="col">Constraints</th></tr></thead>
+      <tbody>{% for row in rows %}
+        <tr><th scope="row" class="fw-normal">{{ term(row.term) }}</th>
+          <td>{% if row.path %}{{ term(row.path) }}{% else %}Unspecified{% endif %}</td>
+          <td>{{ constraints(row.constraints) }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+{%- endmacro %}
+<section id="shacl" class="my-4" aria-labelledby="shacl-heading" style="scroll-margin-top:5rem">
+  <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2">
+    <h2 id="shacl-heading" class="h4 mb-0">SHACL constraints</h2>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('ontology.ontology_shacl_source', ontology_name=ontology.name) }}">Raw SHACL</a>
+  </div>
+  <p class="small text-body-secondary">{{ shacl.nodes|length }} node shapes · {{ shacl.property_count }} property shapes · ontology version {{ ontology.current_version.version_number }}.
+    Values below come from the stored RDF. SHACL validation is performed by the checker.</p>
+  {% for shape in shacl.nodes %}
+  <details class="border rounded p-3 mb-2"{% if loop.first %} open{% endif %}>
+    <summary class="fw-semibold">{{ shape.term.text }} <span class="chip ms-2">Node shape</span></summary>
+    {% if shape.ranges %}<p class="mt-2 mb-1">Uses observed range · {% for observation in shape.ranges %}{{ term(observation) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    <div class="mt-3">{{ constraints(shape.constraints) }}</div>
+    {{ properties(shape.properties) }}
+  </details>
+  {% endfor %}
+  {% if shacl.standalone %}
+  <details class="border rounded p-3 mb-2"{% if not shacl.nodes %} open{% endif %}>
+    <summary class="fw-semibold">Property shapes</summary>
+    {{ properties(shacl.standalone) }}
+  </details>
+  {% endif %}
+  <p class="small text-body-secondary mt-2">Source SHA-256 <code style="overflow-wrap:anywhere">{{ shacl.sha256 }}</code></p>
+</section>

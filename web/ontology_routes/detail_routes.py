@@ -15,8 +15,12 @@ from services.ontology_credit import credit_for
 from web import collection_scope
 from web import level_views
 from web.ontology_stats import build_stats_context
+from web.shacl_display import shacl_view
+from web.class_hierarchy_display import hosted_hierarchy
+from web.case_base_display import hosted_case_base
 from web.entity_extraction import extract_entities_from_content
 from web.ontology_routes.helpers import (
+    definitional_entity_for_uri,
     entity_semantic_links,
     entity_using_cases,
     categorize_entity_properties,
@@ -32,6 +36,7 @@ from web.ontology_routes.helpers import (
     entity_equivalent_class,
     entity_incoming_edges,
     entity_case_provenance,
+    natural_label_key,
 )
 
 
@@ -53,6 +58,29 @@ def _render_level_page(ontology, level):
     else:
         context['standards'] = level_views.build_standards(db.session)
     return render_template(LEVEL_TEMPLATES[level.view], **context)
+
+
+def _relationship_targets(relationships, ontology):
+    """Resolve cross-ontology edges by full IRI and keep external evidence URLs."""
+    local_namespace = ontology.base_uri.rstrip('/#') + '#'
+    iris = {iri for _, values in relationships for iri in values if not iri.startswith(local_namespace)}
+    if not iris:
+        return {}
+    ontology_urls = {
+        base_uri: url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=name)
+        for base_uri, name in db.session.execute(
+            select(Ontology.base_uri, Ontology.name).where(Ontology.base_uri.in_(iris))
+        )
+    }
+    urls = {}
+    for iri in iris:
+        target = definitional_entity_for_uri(iri)
+        if target and target.ontology:
+            fragment = iri.rsplit('#', 1)[-1].rsplit('/', 1)[-1]
+            urls[iri] = url_for('ontology.entity_detail', ontology_name=target.ontology.name, fragment=fragment)
+        else:
+            urls[iri] = ontology_urls.get(iri, iri)
+    return urls
 
 
 def register_detail_routes(bp):
@@ -307,6 +335,11 @@ def register_detail_routes(bp):
         # SKOS concepts (borrowed vocabulary terms) are listed alongside individuals so
         # they stay browsable; the entity page labels them "Concept", not "Individual".
         individuals = [e for e in all_entities if e.entity_type in ('individual', 'concept')]
+        # Outside the ProEthica scope the individuals are listed by label with the
+        # numbers in numeric order, so that the individuals of a case follow the
+        # case. The ProEthica pages keep the order of the extraction.
+        if coll.resolve(ontology) not in coll.proethica_scope():
+            individuals.sort(key=lambda e: natural_label_key(e.label or e.uri))
 
         entities = {
             'classes': classes,
@@ -362,17 +395,23 @@ def register_detail_routes(bp):
         # credit data, which covers every ProEthica ontology
         credit = credit_for(ontology) if level is None else None
 
+        indexed_uris = {entity.uri for entity in all_entities}
+
         return render_template('ontology_detail.html',
                              ontology=ontology,
                              level=level,
                              schema_of=schema_of,
+                             class_tree=hosted_hierarchy(ontology.name) if coll.resolve(ontology) == 'physical-systems' else None,
+                             case_base=hosted_case_base(ontology, indexed_uris),
                              credit=credit,
                              proethica_reasoning=policy.reasoning == 'proethica_merged',
                              entities=entities,
                              relationships=relationships,
                              versions=versions,
                              stats=stats,
-                             case_filter=case_filter)
+                             case_filter=case_filter,
+                             shacl=shacl_view(ontology.current_content, ontology.base_uri),
+                             shacl_indexed_uris=indexed_uris)
 
 
     @bp.route('/ontology/<ontology_name>/case-section/<section_id>')
@@ -417,6 +456,19 @@ def register_detail_routes(bp):
         return content, 200, {'Content-Type': 'text/plain; charset=utf-8'}
 
 
+    @bp.route('/ontology/<ontology_name>/shacl')
+    def ontology_shacl_source(ontology_name):
+        """Serve the stored shapes graph, including its vocabulary, without reserialization."""
+        ontology = db.one_or_404(select(Ontology).where(Ontology.name == ontology_name))
+        content = ontology.current_content
+        if not shacl_view(content, ontology.base_uri)['has_shapes']:
+            abort(404)
+        return content, 200, {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'X-Content-Type-Options': 'nosniff',
+        }
+
+
     @bp.route('/entity/<ontology_name>/<fragment>')
     def entity_detail(ontology_name, fragment):
         """Entity detail page showing current state of an entity."""
@@ -452,12 +504,20 @@ def register_detail_routes(bp):
                 abort(404)
 
         children = get_entity_children(ontology, entity)
+        # Outside the ProEthica scope the children are listed with the numbers of
+        # their labels in numeric order, as the individuals of the ontology page are
+        if coll.resolve(ontology) not in coll.proethica_scope():
+            children = sorted(children, key=lambda e: natural_label_key(e.label or e.uri))
         ttl_content = generate_entity_ttl_display(entity, ontology)
-        prop_groups = categorize_entity_properties(entity)
         semantic_links = entity_semantic_links(entity, ontology)
         using_cases = entity_using_cases(entity)
-        class_schema = class_property_schema(entity)
-        hierarchy = class_hierarchy(entity)
+        family_page = coll.resolve(ontology) in ('physical-systems', 'hub')
+        class_view = (hosted_hierarchy(ontology.name, entity.uri, request.args.get('instances_page', 1, type=int))
+                      if family_page else None)
+        prop_groups = categorize_entity_properties(entity, focus=class_view)
+        prop_groups['relationship_targets'] = _relationship_targets(prop_groups['relationships'], ontology)
+        class_schema = class_property_schema(entity, focus=class_view)
+        hierarchy = class_view['hierarchy'] if class_view else class_hierarchy(entity)
         disjoint_classes = entity_disjoint_classes(entity, ontology)
         secondary_parents = entity_secondary_parents(entity)
         equivalent_class = entity_equivalent_class(entity, ontology)
@@ -477,9 +537,14 @@ def register_detail_routes(bp):
             from web.ontology_routes.helpers import shape_attr_schema
             shape_fields = shape_attr_schema(fragment)
 
+        shacl = shacl_view(ontology.current_content, ontology.base_uri)
+        observed_ranges = [row for row in shacl['observed_ranges']
+                           if entity.uri in (row['range']['iri'], row['shape']['iri'])]
         return render_template('entity_detail.html',
                              ontology=ontology,
                              entity=entity,
+                             class_view=class_view,
+                             observed_ranges=observed_ranges,
                              fragment=fragment,
                              children=children,
                              hierarchy=hierarchy,
@@ -495,7 +560,8 @@ def register_detail_routes(bp):
                              using_cases=using_cases,
                              class_schema=class_schema,
                              version_tag=None,
-                             version_date=None)
+                             version_date=None,
+                             shacl_kind=shacl['entity_kinds'].get(entity.uri))
 
 
     @bp.route('/entity/<ontology_name>/version/<version_tag>/<fragment>')

@@ -217,7 +217,7 @@ def resolve_uri_path(ontology_path, entity_name):
     # Exclude reserved route names that have specific handlers.
     # Call the handler directly instead of redirecting to avoid redirect
     # loops (this catch-all route matches the same URL the redirect targets).
-    reserved_names = {'content', 'edit', 'save', 'settings', 'version', 'draft', 'save-draft'}
+    reserved_names = {'content', 'shacl', 'edit', 'save', 'settings', 'version', 'draft', 'save-draft'}
 
     if entity_name in reserved_names and '/' not in ontology_path:
         ontology_name = ontology_path
@@ -228,6 +228,8 @@ def resolve_uri_path(ontology_path, entity_name):
             # is imported module-level) rather than importing the nested function.
             # Still a direct call (no redirect loop).
             return current_app.view_functions['ontology.ontology_content'](ontology_name)
+        elif entity_name == 'shacl':
+            return current_app.view_functions['ontology.ontology_shacl_source'](ontology_name)
         elif entity_name == 'edit':
             # Direct call (not redirect): url_for would point back at this same
             # catch-all and loop. The direct call also lets edit_ontology's

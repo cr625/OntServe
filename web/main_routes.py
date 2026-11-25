@@ -109,7 +109,16 @@ def _render_landing(collection, canonical_url=None):
     if collection.landing == 'proethica_stack':
         return _render_stack(canonical_url)
     config = coll.get_config()
-    groups = coll.landing_groups(collection.key, _all_ontologies(), config)
+    ontologies = _all_ontologies()
+    if collection.catalog_ontology:
+        from web.collection_catalog import hosted_catalog
+        members = [o for o in ontologies if coll.resolve(o, config) == collection.key]
+        from web.class_hierarchy_display import hosted_hierarchy
+        catalog = hosted_catalog(collection.catalog_ontology, members)
+        class_tree = hosted_hierarchy(None) if collection.key == 'physical-systems' else None
+        return render_template('collection_catalog.html', collection=collection, catalog=catalog, class_tree=class_tree,
+                               uses=[config.get(key) for key in collection.uses], canonical_url=canonical_url)
+    groups = coll.landing_groups(collection.key, ontologies, config)
     members = [o for group in groups for _, rows in group.subgroups for o in rows]
     return render_template('collection_landing.html',
                            collection=collection,

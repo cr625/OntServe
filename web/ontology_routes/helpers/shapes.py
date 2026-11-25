@@ -137,19 +137,25 @@ def _class_shape_schemas(ancestor_list):
     return definitional, bearer
 
 
-def class_property_schema(entity):
+def class_property_schema(entity, *, focus=None):
     """For a CLASS entity, the property schema applicable to its instances:
     object, datatype, and annotation properties whose rdfs:domain is this class or an
     ancestor (annotation rows carry kind='annotation' and render with a marker), plus -- for
     roles (core:Role in the ancestor chain) -- the controlled role-attribute schema from the
     SHACL RolePropertyShape (those properties are deliberately domain-less / leak-safe).
+    A focused class page already lists its native OWL fields; supplement it with
+    additional direct declarations, incoming relations and shapes targeting that class.
     Read-only. Returns None for non-class entities or when nothing applies."""
     if not entity or entity.entity_type != "class":
         return None
-    # Drop the universal/abstract tops: properties domained to them (extraction provenance,
-    # over-broad structural predicates) apply to everything, not specifically to this class.
-    anc_list = _class_ancestor_uris_all(entity)
-    ancestor_set = set(anc_list) - _UNIVERSAL_TOP_URIS
+    if focus is None:
+        shape_targets = _class_ancestor_uris_all(entity)
+        property_classes = set(shape_targets) - _UNIVERSAL_TOP_URIS
+        displayed = set()
+    else:
+        shape_targets = [entity.uri]
+        property_classes = {entity.uri}
+        displayed = {field['property']['iri'] for field in focus['fields']}
 
     prop_rows = db.session.execute(
         select(OntologyEntity).where(OntologyEntity.entity_type == "property")
@@ -194,7 +200,7 @@ def class_property_schema(entity):
     for p in prop_rows:
         dom = p.domain
         dom_uris = dom if isinstance(dom, list) else [dom]
-        if not any(isinstance(d, str) and d in ancestor_set for d in dom_uris):
+        if p.uri in displayed or not any(isinstance(d, str) and d in property_classes for d in dom_uris):
             continue
         if not _local(p.uri) or (p.properties or {}).get('deprecated'):
             continue  # owl:deprecated property (e.g. the retired role-to-role duplicates); hide from the page
@@ -226,7 +232,7 @@ def class_property_schema(entity):
     for p in prop_rows:
         rng = p.range
         rng_uris = rng if isinstance(rng, list) else [rng]
-        if not any(isinstance(r, str) and r in ancestor_set for r in rng_uris):
+        if not any(isinstance(r, str) and r in property_classes for r in rng_uris):
             continue
         if not _local(p.uri) or (p.properties or {}).get('deprecated'):
             continue  # owl:deprecated property; hide from Referenced-By (mirrors the domain_props filter)
@@ -295,7 +301,7 @@ def class_property_schema(entity):
     # SHACL definitional/bearer schemas for ANY class a shape targets along its chain. Currently only
     # roles have such shapes, so non-role classes get empty lists; written generically so a future
     # per-component shape (e.g. a PrincipleDefinitionShape) renders through the same path with no change.
-    definitional, bearer = _class_shape_schemas(anc_list)
+    definitional, bearer = _class_shape_schemas(shape_targets)
     # Copy (the attr dicts come from a shared cache) and resolve each definitional/bearer attribute's
     # sh:path property to its home ontology, so the macro can LINK the property each field maps to --
     # demystifying where the schema comes from. render_iri_target falls back to a code label (full IRI
@@ -319,6 +325,14 @@ def class_property_schema(entity):
         {"domain_props": domain_props, "definitional": definitional,
          "bearer": bearer, "referenced_by": referenced_by}
     )
+    if focus is not None:
+        for group in groups:
+            if group['data_key'] == 'domain_props':
+                group.update(badge='rdfs:domain on this class',
+                             tooltip='Additional properties whose domain includes this class.', multi_suffix='')
+            elif group['data_key'] == 'referenced_by':
+                group.update(badge='rdfs:range on this class',
+                             tooltip='These properties have this class in their range. From shows the declared domain.')
     if not groups:
         return None
     return {"groups": groups}

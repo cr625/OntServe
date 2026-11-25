@@ -211,7 +211,7 @@
     <div class="relationship-row">
         <i class="bi bi-arrow-right-short"></i><span class="rel-predicate" title="{{ key|qualify_pred }}">{{ key }}</span>
         <span class="rel-targets">
-            {%- for iri in iris -%}{{ render_iri_target(iri, ontology.name) }}{% if not loop.last %}, {% endif %}{%- endfor -%}
+            {%- for iri in iris -%}{{ render_iri_target(iri, ontology.name, href=prop_groups.relationship_targets.get(iri)) }}{% if not loop.last %}, {% endif %}{%- endfor -%}
         </span>
     </div>
     {% endif %}
@@ -222,7 +222,15 @@
 <div class="property-row">
     <div class="property-key" title="Asserted rdfs:subClassOf parents beyond the primary hierarchy chain">Also subclass of</div>
     <div class="property-value">
-        {% for p in secondary_parents %}<a href="{{ url_for('ontology.entity_detail', ontology_name=p.ontology, fragment=p.fragment) }}">{{ p.label }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+        {% for p in secondary_parents -%}
+            {% if p.ontology -%}
+                <a href="{{ url_for('ontology.entity_detail', ontology_name=p.ontology, fragment=p.fragment) }}">{{ p.label }}</a>
+            {%- elif p.uri.startswith(('https://', 'http://')) -%}
+                <a href="{{ p.uri }}">{{ p.label }}</a>
+            {%- else -%}
+                <span title="{{ p.uri }}">{{ p.label }}</span>
+            {%- endif %}{% if not loop.last %}, {% endif %}
+        {%- endfor %}
         <div class="small text-muted">Additional asserted <code>rdfs:subClassOf</code> parents of a multi-parent class; the Class Hierarchy shows the primary chain.</div>
     </div>
 </div>
@@ -240,35 +248,60 @@
 
 
 {# Class Hierarchy: BFO-rooted ancestry chain + direct subclasses (with specialization/archetype axis badges). #}
-{% macro class_hierarchy_card(hierarchy, ontology) %}
+{% macro hierarchy_nodes(nodes) %}
+            {% for node in nodes %}
+            <li style="padding-left: min({{ node.depth|default(loop.index0) * 1.5 }}rem, {{ node.depth|default(loop.index0) * 3 }}vw);">
+                {% if node.depth|default(loop.index0) > 0 %}<span class="text-muted" title="{% if node.is_individual %}Instance of (rdf:type){% elif node.relation == 'equivalent' %}Equivalent class (owl:equivalentClass){% elif node.relation == 'universal' %}Every OWL class is a subclass of owl:Thing (entailed){% else %}Subclass of{% endif %}">{% if node.is_individual %}&#8712;&nbsp;{% elif node.relation == 'equivalent' %}&#8801;&nbsp;{% else %}&#8627; {% endif %}</span>{% endif %}
+                {% if node.is_current %}<strong>{{ node.label }}</strong>{% if node.is_individual %} <span class="chip" title="A named individual: an instance of the class above, not a subclass">individual</span>{% endif %}
+                {% elif node.linkable %}<a href="{{ url_for('ontology.entity_detail', ontology_name=node.ontology, fragment=node.fragment) }}">{{ node.label }}</a>
+                {% elif node.external %}<a href="{{ node.external }}" rel="noopener">{{ node.label }}</a>{% else %}{{ node.label }}{% endif %}
+                {% if node.ontology and not node.is_current %}<span class="text-muted small">({% if node.source_uri %}<a class="text-reset" href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=node.ontology) }}#credit">{{ node.ontology }}</a>{% else %}{{ node.ontology }}{% endif %})</span>{% endif %}
+                {% if node.source_uri %}<a href="{{ node.source_uri }}" target="_blank" rel="noopener" title="Canonical term IRI" aria-label="Canonical IRI of {{ node.label }}" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>{% elif node.purl %}<a href="https://ontobee.org/ontology/BFO?iri={{ node.purl }}" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>{% endif %}
+            </li>
+            {% endfor %}
+{% endmacro %}
+
+{% macro class_hierarchy_card(hierarchy, ontology, focus=none) %}
 {% if hierarchy and hierarchy.chain %}
-<div class="card mb-3">
+<div class="card mb-3" id="class-hierarchy" style="scroll-margin-top:5rem;overflow-wrap:anywhere">
     <div class="card-header"><h6 class="mb-0"><i class="bi bi-diagram-3"></i> Class Hierarchy</h6></div>
     <div class="card-body">
         <ul class="list-unstyled mb-0" style="font-family: var(--bs-font-monospace); font-size:.85rem; line-height:1.6;">
-            {% for node in hierarchy.chain %}
-            <li style="padding-left: {{ loop.index0 * 1.5 }}rem;">
-                {% if not loop.first %}<span class="text-muted" {% if node.is_individual %}title="instance of (rdf:type), not a subclass"{% endif %}>{% if node.is_individual %}&#8712;&nbsp;{% else %}&#8627; {% endif %}</span>{% endif %}
-                {% if node.is_current %}<strong>{{ node.label }}</strong>{% if node.is_individual %} <span class="chip" title="A named individual: an instance of the class above, not a subclass">individual</span>{% endif %}
-                {% elif node.linkable %}<a href="{{ url_for('ontology.entity_detail', ontology_name=node.ontology, fragment=node.fragment) }}">{{ node.label }}</a>
-                {% else %}{{ node.label }}{% endif %}
-                {% if node.ontology and not node.is_current %}<span class="text-muted small">({{ node.ontology }})</span>{% endif %}
-                {% if node.purl %}<a href="https://ontobee.org/ontology/BFO?iri={{ node.purl }}" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>{% endif %}
+            {% if focus %}
+            <li><strong>{{ focus.term.label }}</strong></li>
+            {% set related = focus.superclasses if focus.is_class else focus.direct_types %}
+            {% if related %}
+            <li>{{ 'Subclass of' if focus.is_class else 'Instance of' }}
+                {% from 'partials/class_hierarchy.html' import link %}{% for term in related %}{{ link(term) }}{% if not loop.last %}, {% endif %}{% endfor %}
             </li>
-            {% endfor %}
+            {% endif %}
+            {% if hierarchy.children %}<li class="mt-1">Direct subclasses</li>{% endif %}
+            {% else %}
+            {{ hierarchy_nodes(hierarchy.chain) }}
+            {% endif %}
+            {% set child_indent = 1 if focus else hierarchy.child_depth|default(hierarchy.chain|length) %}
             {% for child in hierarchy.children %}
-            <li style="padding-left: {{ hierarchy.chain|length * 1.5 }}rem;">
+            <li style="padding-left: min({{ child_indent * 1.5 }}rem, {{ child_indent * 3 }}vw);">
                 <span class="text-muted">&#8627; </span>
-                <a href="{{ url_for('ontology.entity_detail', ontology_name=child.ontology, fragment=child.fragment) }}">{{ child.label }}</a>
+                {% if child.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=child.ontology, fragment=child.fragment) }}">{{ child.label }}</a>{% elif child.external %}<a href="{{ child.external }}">{{ child.label }}</a>{% else %}{{ child.label }}{% endif %}
                 {% if child.specialization_axis %}{% if child.specialization_concept %}<a class="chip" href="{{ url_for('ontology.entity_detail', ontology_name=child.specialization_concept.ontology, fragment=child.specialization_concept.fragment) }}" title="{{ child.specialization_concept.definition }}">{{ child.specialization_axis }}</a>{% else %}<span class="chip" title="specialization axis">{{ child.specialization_axis }}</span>{% endif %}{% endif %}
                 {# archetype-axis ("occupational") badge intentionally NOT rendered: since the relational pole was retired as an annotation the axis is single-valued, so the badge always read "occupational" and distinguished nothing (confusing on participant heads especially). The marker stays in the ontology -- it is the load-bearing selector for the occupational resolver -- and it still drives the child ordering below (child.archetype_axis in the _rank sort); only the redundant badge is dropped. Specialization (discipline/function) still renders above. #}
-                {% if child.ontology != ontology.name %}<span class="text-muted small">({{ child.ontology }})</span>{% endif %}
+                {% if child.ontology and child.ontology != ontology.name %}<span class="text-muted small">({{ child.ontology }})</span>{% endif %}
             </li>
             {% endfor %}
             {% if hierarchy.children_overflow %}
-            <li style="padding-left: {{ hierarchy.chain|length * 1.5 }}rem;" class="text-muted small">... more subclasses</li>
+            <li style="padding-left: min({{ child_indent * 1.5 }}rem, {{ child_indent * 3 }}vw);" class="text-muted small">... more subclasses</li>
             {% endif %}
         </ul>
+        {% if focus %}
+        <details class="mt-2"><summary class="small">Full class hierarchy</summary>
+            {% for path in [hierarchy.chain] + hierarchy.alternatives %}<ul class="list-unstyled mt-2 mb-1" style="font-family: var(--bs-font-monospace); font-size:.85rem; line-height:1.6;">{{ hierarchy_nodes(path) }}</ul>{% endfor %}
+        </details>
+        {% elif hierarchy.alternatives %}
+        <details class="mt-2"><summary class="small">Other inheritance paths ({{ hierarchy.alternatives|length }})</summary>
+            {% for path in hierarchy.alternatives %}<ul class="list-unstyled mt-2 mb-1" style="font-family: var(--bs-font-monospace); font-size:.85rem; line-height:1.6;">{{ hierarchy_nodes(path) }}</ul>{% endfor %}
+        </details>
+        {% endif %}
     </div>
 </div>
 {% endif %}

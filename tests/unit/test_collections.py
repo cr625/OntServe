@@ -1,6 +1,7 @@
 """services.collections: the collections file, the resolution of an ontology
 to its collection, the scopes and the grouping of the landing pages."""
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -47,6 +48,7 @@ class TestShippedConfig:
         assert proethica.case_view and proethica.embeddings and proethica.reasoning == 'proethica_merged'
         assert not robotics.case_view and not robotics.embeddings and robotics.reasoning == 'none'
         assert config.get('physical-systems').default_visibility == 'private'
+        assert config.get('physical-systems').subcategories == ('Core modules', 'Cases')
 
 
 @pytest.mark.unit
@@ -144,6 +146,13 @@ class TestIndexAndLanding:
             ('Activities', ['knowrob', 'soma']), ('Automated driving', ['adas-car']),
             ('Upper ontologies', ['dul']), (None, ['pmk'])]
 
+    def test_landing_follows_the_listed_subcategories(self, config):
+        robotics = replace(config.get('robotics'), subcategories=('Upper ontologies', 'Automated driving'))
+        listed = replace(config, collections=tuple(
+            robotics if c.key == 'robotics' else c for c in config.collections))
+        [group] = coll.landing_groups('robotics', self.rows(), listed)
+        assert [sub for sub, _ in group.subgroups] == ['Upper ontologies', 'Automated driving', 'Activities', None]
+
     def test_landing_by_category(self, config):
         groups = coll.landing_groups('shared', self.rows(), config)
         assert [g.label for g in groups] == ['Foundation', 'External Vocabularies']
@@ -175,3 +184,24 @@ class TestParseConfig:
         data = {**self.BASE, **change}
         with pytest.raises(coll.CollectionsConfigError, match=message):
             coll.parse_config(data)
+
+
+@pytest.mark.unit
+class TestPublicOverride:
+
+    def test_named_collections_become_public(self, config):
+        opened = coll.with_public(config, ['physical-systems'])
+        assert opened.get('physical-systems').public and not config.get('physical-systems').public
+        assert [e.collection.key for e in coll.index_entries([], config=opened)][-1] == 'physical-systems'
+        assert coll.with_public(config, []) is config
+
+    def test_unknown_names_are_an_error(self, config):
+        with pytest.raises(coll.CollectionsConfigError, match='unknown collections: nowhere'):
+            coll.with_public(config, ['nowhere'])
+
+    def test_the_environment_names_them(self, monkeypatch, tmp_path):
+        path = tmp_path / 'collections.yaml'
+        path.write_text(coll.CONFIG_PATH.read_text(encoding='utf-8'), encoding='utf-8')
+        monkeypatch.setenv(coll.PUBLIC_ENV, 'physical-systems, robotics')
+        assert coll.get_config(path).get('physical-systems').public
+        assert not coll.get_config().get('physical-systems').public

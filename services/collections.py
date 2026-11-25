@@ -23,7 +23,8 @@ them. An ontology of no collection stays in the scope, as every ontology was
 before collections existed.
 """
 
-from dataclasses import dataclass
+import os
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple
 
@@ -43,6 +44,7 @@ HOME_DEFAULT = 'default_collection'
 LANDINGS = ('proethica_stack', 'generic')
 REASONING = ('proethica_merged', 'none')
 VISIBILITY = ('public', 'private')
+PUBLIC_ENV = 'ONTSERVE_PUBLIC_COLLECTIONS'   # collections that this deployment opens
 
 
 class CollectionsConfigError(ValueError):
@@ -62,6 +64,8 @@ class Collection:
     case_view: bool = False
     categories: Tuple[str, ...] = ()
     members: Tuple[str, ...] = ()
+    subcategories: Tuple[str, ...] = ()
+    catalog_ontology: Optional[str] = None
 
     @property
     def public(self) -> bool:
@@ -83,7 +87,7 @@ class CollectionsConfig:
 
 
 _FIELDS = {'title', 'description', 'landing', 'uses', 'default_visibility', 'embeddings',
-           'reasoning', 'case_view', 'categories', 'members'}
+           'reasoning', 'case_view', 'categories', 'members', 'subcategories', 'catalog_ontology'}
 
 
 def _names(value: Any, where: str) -> Tuple[str, ...]:
@@ -123,6 +127,8 @@ def parse_config(data: Any) -> CollectionsConfig:
             case_view=bool(spec.get('case_view', False)),
             categories=_names(spec.get('categories'), f'{key}.categories'),
             members=_names(spec.get('members'), f'{key}.members'),
+            subcategories=_names(spec.get('subcategories'), f'{key}.subcategories'),
+            catalog_ontology=str(spec['catalog_ontology']) if spec.get('catalog_ontology') else None,
         )
         for field, value, allowed in (('landing', item.landing, LANDINGS), ('reasoning', item.reasoning, REASONING),
                                       ('default_visibility', item.default_visibility, VISIBILITY)):
@@ -152,11 +158,27 @@ def parse_config(data: Any) -> CollectionsConfig:
     return CollectionsConfig(home=home, default_collection=default, collections=tuple(items))
 
 
+def with_public(config: CollectionsConfig, keys: Iterable[str]) -> CollectionsConfig:
+    """The config with the named collections public. A deployment names in
+    ``PUBLIC_ENV`` the collections that it opens to every visitor although
+    the file keeps them private."""
+    keys = {str(k).strip() for k in keys} - {''}
+    unknown = sorted(keys - set(config.by_key))
+    if unknown:
+        raise CollectionsConfigError(f"{PUBLIC_ENV} names unknown collections: {', '.join(unknown)}")
+    if not keys:
+        return config
+    return replace(config, collections=tuple(
+        replace(c, default_visibility='public') if c.key in keys else c for c in config.collections))
+
+
 _CACHE: Dict[str, Tuple[Optional[float], CollectionsConfig]] = {}
 
 
 def get_config(path: Optional[Path] = None) -> CollectionsConfig:
-    """The collections file, read again when its modification time changes."""
+    """The collections file, read again when its modification time changes.
+    The collections that ``PUBLIC_ENV`` names (separated by commas or spaces)
+    are public in the result."""
     path = Path(path or CONFIG_PATH)
     mtime = path.stat().st_mtime if path.exists() else None
     cached = _CACHE.get(str(path))
@@ -164,7 +186,8 @@ def get_config(path: Optional[Path] = None) -> CollectionsConfig:
         if mtime is None:
             raise CollectionsConfigError(f'collections file not found: {path}')
         data = yaml.safe_load(path.read_text(encoding='utf-8'))
-        _CACHE[str(path)] = (mtime, parse_config(data))
+        opened = os.environ.get(PUBLIC_ENV, '').replace(',', ' ').split()
+        _CACHE[str(path)] = (mtime, with_public(parse_config(data), opened))
     return _CACHE[str(path)][1]
 
 
@@ -333,8 +356,12 @@ class MemberGroup:
 def landing_groups(key: str, ontologies: Iterable[Any],
                    config: Optional[CollectionsConfig] = None) -> List[MemberGroup]:
     """The ontologies of one collection by category (catalog order) and
-    subcategory (alphabetical, the unlabelled ones last), names sorted."""
+    subcategory, names sorted. The subcategories that the collection lists
+    come first in that order, the others follow in alphabetical order and
+    the unlabelled ones come last."""
     config = config or get_config()
+    collection = config.get(key)
+    listed = {s: i for i, s in enumerate(collection.subcategories)} if collection else {}
     rows = sorted((o for o in ontologies if resolve(o, config) == key),
                   key=lambda o: (str(_attr(o, 'name', '') or '').lower()))
     groups = []
@@ -342,7 +369,10 @@ def landing_groups(key: str, ontologies: Iterable[Any],
         subs: Dict[Optional[str], List[Any]] = {}
         for o in grp.ontologies:
             subs.setdefault(categories.resolve(o).subcategory, []).append(o)
-        groups.append(MemberGroup(grp.category.label, [(s, subs[s]) for s, _ in grp.subgroups]))
+        # grp.subgroups is alphabetical with None last, and the sort is stable
+        ordered = sorted((s for s, _ in grp.subgroups),
+                         key=lambda s: (s is None, listed.get(s, len(listed))))
+        groups.append(MemberGroup(grp.category.label, [(s, subs[s]) for s in ordered]))
     if len(groups) == 1:
         groups[0].label = None
     return groups

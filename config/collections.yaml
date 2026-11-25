@@ -15,11 +15,16 @@ collections:
   #   uses                  collections whose ontologies this one imports or references
   #   default_visibility    public collections are listed on the index. The landing
   #                         page of another collection answers signed-in users only.
+  #                         The environment variable ONTSERVE_PUBLIC_COLLECTIONS names
+  #                         the collections that one deployment opens although this
+  #                         file keeps them private.
   #   embeddings            class rows receive embeddings (tools/populate_entity_embeddings.py)
   #   reasoning             proethica_merged (validation/pellet_validate.py) or none
   #   case_view             case ontologies render with the case page
   #   categories            categories whose ontologies belong to the collection
   #   members               ontology names that no rule assigns
+#   subcategories         subcategories in the order of the landing page. The
+#                         others follow in alphabetical order.
   proethica:
     title: ProEthica
     description: >-
@@ -40,7 +45,7 @@ collections:
       - ifc-roles
 
   shared:
-    title: Shared ontologies
+    title: Shared Ontologies
     description: >-
       Upper-level ontologies and vocabularies that other collections import or
       reference, such as BFO, IAO and the Relations Ontology.
@@ -57,11 +62,10 @@ collections:
       - w3c-prov-o
 
   hub:
-    title: BFO hub
+    title: BFO Hub
     description: >-
-      The upper-level hub of the BFO-as-hub alignment, hosted in full: the
-      Information Artifact Ontology, with BFO 2020, the Relations Ontology and
-      IOF Core to follow. The ProEthica rows keep their own subset copies.
+      Upper-level ontologies in their full releases, to which the other
+      collections align. It holds the Information Artifact Ontology.
     landing: generic
     default_visibility: public
 
@@ -76,9 +80,13 @@ collections:
     categories: [Robotics and Automation]
 
   physical-systems:
+    catalog_ontology: https://ontserve.ontorealm.net/ontology/physical-catalog
     title: Physical Systems
-    description: Ontologies developed in the PhysicalSystems project.
+    description: >-
+      Ontologies of robot arms and their tasks, placed under BFO 2020 and IOF
+      Core.
     landing: generic
     uses: [robotics, shared]
     default_visibility: private
     categories: [Physical Systems]
+    subcategories: [Core modules, Cases]

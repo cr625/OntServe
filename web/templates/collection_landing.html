@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/page_header.html" import collection_trail with context %}
 
 {% block title %}{{ collection.title }} - OntServe{% endblock %}
 
@@ -13,11 +14,7 @@
 {# The landing page of a collection (web/main_routes._render_landing): its
    ontologies by category and subcategory, each with the summary of its
    credit (services.ontology_credit.credit_for). #}
-<nav class="small mb-2" aria-label="Collections">
-    <a href="{{ collections_url }}">Collections</a>
-    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
-    <span aria-current="page">{{ collection.title }}</span>
-</nav>
+{{ collection_trail(collection) }}
 <div class="mb-4">
     <h1 class="mb-1">{{ collection.title }}</h1>
     {% if collection.description %}<p class="lead text-body-secondary mb-1">{{ collection.description }}</p>{% endif %}

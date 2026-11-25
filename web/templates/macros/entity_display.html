@@ -46,7 +46,7 @@
 
 {# Render one IRI value as a link to the target individual's entity page
    (falls back to a code span when no ontology context is available). #}
-{% macro render_iri_target(iri, ontology_name, code_style=false, label=none) %}
+{% macro render_iri_target(iri, ontology_name, code_style=false, label=none, href=none) %}
 {%- set frag = iri.split('#')[-1].split('/')[-1] -%}
 {# DISPLAY STANDARD (uniform across the entity pages): the fragment's first letter encodes the kind, per
    the ontology naming convention. PascalCase (uppercase first = a class or individual) is split into Title
@@ -60,7 +60,7 @@
    "process (BFO 0000015)" so the technical identifier stays visible but readable. #}
 {%- set frag_label = label ~ ' (' ~ frag_label ~ ')' if label else frag_label -%}
 {%- if ontology_name -%}
-<a href="{{ url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=frag) }}" class="rel-target-link{% if code_style %} sh-path-link{% endif %}" title="{{ iri }}">{% if code_style %}<code>{{ frag_label }}</code>{% else %}{{ frag_label }}{% endif %}</a>
+<a href="{{ href or url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=frag) }}" class="rel-target-link{% if code_style %} sh-path-link{% endif %}" title="{{ iri }}">{% if code_style %}<code>{{ frag_label }}</code>{% else %}{{ frag_label }}{% endif %}</a>
 {%- else -%}
 <code title="{{ iri }}">{{ frag_label }}</code>
 {%- endif -%}

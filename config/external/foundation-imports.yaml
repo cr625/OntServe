@@ -1,0 +1,93 @@
+category: Foundation
+collection: hub
+retrieved: "2026-11-07"
+ontologies:
+  - name: bfo-2020
+    display_name: Basic Formal Ontology (BFO 2020)
+    subcategory: Upper ontologies
+    iri: http://purl.obolibrary.org/obo/bfo.owl
+    description: The BFO 2020 release imported by IOF Core.
+    files:
+      - path: bfo-2020/bfo.rdf
+        format: rdf
+        sha256: 88ff27e1762d223a214744335a9b3f44242f354594ce92391d67227e9f9e3323
+    credit:
+      origin: external
+      title: BFO 2020
+      publisher: BFO project
+      license: {id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/"}
+      source:
+        repository: https://github.com/iofoundry/ontology
+        commit: 0c5af080dba16489db1b5c7a432a34222524c6e9
+        paths: [cache/bfo/2020/bfo.rdf]
+        url: https://github.com/iofoundry/ontology/blob/0c5af080dba16489db1b5c7a432a34222524c6e9/cache/bfo/2020/bfo.rdf
+      homepage: https://github.com/BFO-ontology/BFO-2020
+      modifications: RDF/XML serialized as Turtle; all named contributors and axioms retained.
+      redistribution: hosted
+  - name: iof-core-202603
+    display_name: IOF Core (202603)
+    subcategory: Industrial ontologies
+    iri: https://spec.industrialontologies.org/ontology/core/Core/
+    description: The Industrial Ontology Foundry core vocabulary, release 202603.
+    files:
+      - path: iof-core-202603/Core.rdf
+        format: rdf
+        sha256: bdd9271a6ed190e6c0ac8a01d2728ccd517ad33913c436b3882679dfcf94cfde
+    credit:
+      origin: external
+      title: Industrial Ontology Foundry (IOF) Core Ontology
+      creators: [IOF Core Working Group]
+      publisher: Industrial Ontology Foundry
+      license: {id: MIT, url: "https://opensource.org/license/mit"}
+      source:
+        repository: https://github.com/iofoundry/ontology
+        commit: 0c5af080dba16489db1b5c7a432a34222524c6e9
+        paths: [core/Core.rdf]
+        url: https://github.com/iofoundry/ontology/blob/0c5af080dba16489db1b5c7a432a34222524c6e9/core/Core.rdf
+      homepage: https://industrialontologies.org/
+      modifications: RDF/XML serialized as Turtle with the upstream MIT license in a comment.
+      redistribution: hosted
+  - name: iof-annotation-vocabulary-202603
+    display_name: IOF Annotation Vocabulary (202603 release)
+    subcategory: Industrial ontologies
+    iri: https://spec.industrialontologies.org/ontology/core/meta/AnnotationVocabulary/
+    description: The annotation vocabulary imported by the 202603 IOF Core release.
+    files:
+      - path: iof-core-202603/meta/AnnotationVocabulary.rdf
+        format: rdf
+        sha256: 26342082a23e629ea27777543b2e400fcd4feee8d6be22dedc72969917b01c00
+    credit:
+      origin: external
+      title: Industrial Ontology Foundry (IOF) Annotation Vocabulary
+      creators: [IOF Technical Oversight Board (TOB), "Evan Wallace, NIST", "Todd Schneider, Engineering Semantics, LLC"]
+      publisher: Industrial Ontology Foundry
+      license: {id: MIT, url: "https://opensource.org/license/mit"}
+      source:
+        repository: https://github.com/iofoundry/ontology
+        commit: 0c5af080dba16489db1b5c7a432a34222524c6e9
+        paths: [core/meta/AnnotationVocabulary.rdf]
+        url: https://github.com/iofoundry/ontology/blob/0c5af080dba16489db1b5c7a432a34222524c6e9/core/meta/AnnotationVocabulary.rdf
+      homepage: https://industrialontologies.org/
+      modifications: RDF/XML serialized as Turtle with the upstream MIT license in a comment.
+      redistribution: hosted
+  - name: prov-o
+    display_name: W3C PROV-O (2013 Recommendation)
+    subcategory: Provenance
+    iri: http://www.w3.org/ns/prov-o#
+    description: The W3C Provenance Ontology, Recommendation of 30 April 2013.
+    files:
+      - path: prov-o/prov-o.ttl
+        format: turtle
+        sha256: 7d203989f67b38bca572253942acc5a1bf24ce3ccfece16f072dcb4be2b79a96
+    credit:
+      origin: external
+      title: "PROV-O: The PROV Ontology"
+      creators: [W3C Provenance Working Group]
+      publisher: World Wide Web Consortium (W3C)
+      license: {id: W3C Document License, url: "https://www.w3.org/copyright/document-license/"}
+      source:
+        url: https://www.w3.org/ns/prov-o.ttl
+      homepage: https://www.w3.org/TR/2013/REC-prov-o-20130430/
+      modifications: Original W3C Turtle content.
+      retrieved: "2026-11-22"
+      redistribution: hosted

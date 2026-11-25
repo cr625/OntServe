@@ -1,0 +1,43 @@
+# Cases of the physical-systems core, generated in the Physical AI repository
+# by scripts/so101_cases.py and hosted here. Paths are relative to
+# ~/dev/physical/outputs/so101-cases. The episodes come from the dataset
+# RickRain/Imperio_train on Hugging Face, whose card states the Apache-2.0
+# licence. The generated file states the licence CC BY 4.0 and its creator in
+# its header.
+category: Physical Systems
+collection: physical-systems
+retrieved: "2026-11-11"
+ontologies:
+
+  - name: physical-cases
+    display_name: Physical Systems Cases
+    subcategory: Cases
+    description: >-
+      The 320 episodes of the dataset RickRain/Imperio_train as cases. A case
+      is a pick and place episode with its task, the instruction that the
+      dataset records for it, and with its descents, closures and openings of
+      the gripper, pose holds and grasping states as individuals of the classes
+      of physical-core. Version 0.1.0 is generated.
+    iri: https://ontserve.ontorealm.net/ontology/physical-cases
+    files:
+      - path: physical-cases.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: mixed
+      contributions:
+        - text: "RickRain/Imperio_train supplies the 320 recorded episodes and the wording of 36 task instructions. The dataset card lists Apache-2.0. Physical Systems generated the RDF descriptions and event classifications."
+          url: https://huggingface.co/datasets/RickRain/Imperio_train/tree/337a349fc71c84168720a17f3198097d9de86ac7
+      title: Physical Systems Cases (version 0.1.0, generated)
+      creators: ["Christopher Rauch"]
+      license: {id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/"}
+      source:
+        repository: https://huggingface.co/datasets/RickRain/Imperio_train
+        commit: 337a349fc71c84168720a17f3198097d9de86ac7
+        url: https://huggingface.co/datasets/RickRain/Imperio_train/tree/337a349fc71c84168720a17f3198097d9de86ac7
+      citation:
+        text: "Bühler, S. and Schutera, M. (2026). !Imperio, smolVLA: The Implications of Data Poisoning on Open Source Robotics. KI 2026. The episodes are those of the training dataset of the study, whose card states the Apache-2.0 licence."
+        doi: null
+        url: https://arxiv.org/abs/2607.04146
+      modifications: Generated from the joint positions of the dataset by the lifting pass of the Physical AI repository.
+      redistribution: hosted

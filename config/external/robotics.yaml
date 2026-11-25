@@ -106,7 +106,7 @@ ontologies:
       redistribution: hosted
 
   - name: knowrob
-    display_name: KnowRob ontology
+    display_name: KnowRob Ontology
     subcategory: Activities and manipulation
     files:
       - {path: knowrob/owl/knowrob.owl, url: "https://raw.githubusercontent.com/knowrob/knowrob/d03b865927d8634cef30e2e4ef9b60e948777b35/owl/knowrob.owl", format: rdfxml}
@@ -133,7 +133,7 @@ ontologies:
       redistribution: hosted
 
   - name: knowrob-urdf
-    display_name: KnowRob URDF ontology
+    display_name: KnowRob URDF Ontology
     subcategory: Robot description and capabilities
     files:
       - {path: knowrob/owl/URDF.owl, url: "https://raw.githubusercontent.com/knowrob/knowrob/d03b865927d8634cef30e2e4ef9b60e948777b35/owl/URDF.owl", format: rdfxml}
@@ -272,7 +272,7 @@ ontologies:
         text: "IEEE Std 1872.2-2021, IEEE Standard for Autonomous Robotics (AuR) Ontology. An overview of the standard appeared in IEEE Robotics and Automation Magazine (2021)."
         doi: 10.1109/MRA.2021.3095993
         url: https://standards.ieee.org/ieee/1872.2/7094/
-      modifications: None. The source is Turtle.
+      modifications: None.
       used_in: []
       redistribution: hosted
 
