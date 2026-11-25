@@ -108,6 +108,25 @@ ontologies:
       creators:
         - Christopher Rauch
 
+  - name: physical-hardware
+    display_name: Physical Systems Hardware
+    subcategory: Hardware
+    iri: https://ontserve.ontorealm.net/ontology/physical-hardware
+    files:
+      - path: modules/physical-hardware.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Physical Systems Hardware (version 0.2.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+      retrieved: '2026-11-24'
+      creators:
+        - Christopher Rauch
+
   - name: physical-case-schema
     display_name: Physical Systems case schema
     subcategory: Case vocabulary
@@ -194,7 +213,8 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems (version 0.2.0)
+      title: Physical Systems (version 0.3.0)
+      retrieved: '2026-11-24'
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
