@@ -7,8 +7,10 @@ first differing lines in the message.
 
 The level ontologies are seeded through the sync service from the TTL files in ontologies/,
 and the intermediate-extended layer, BFO and the fixture case from tests/fixtures/level_pages/.
-The comparison leaves out what a run cannot repeat: the dates of the seeded versions and the
-content versions of the static files.
+The comparison leaves out what a run cannot repeat: the dates of the seeded versions, the
+content versions of the static files and the row ids of the database. An id follows the order
+in which the application syncs the files of ontologies/ at its start, which is the order in
+which the file system lists that folder.
 
     ONTSERVE_UPDATE_GOLDEN=1 pytest tests/integration/test_golden_proethica_pages.py
 
@@ -48,13 +50,18 @@ PAGES = {
 _DATE = re.compile(r'\b20\d\d-\d\d-\d\d(?:[ T]\d\d:\d\d(?::\d\d)?)?\b')
 _ASSET = re.compile(r'(/static/[^"\'?\s]+)\?v=[0-9a-f]+')
 _BLANK = re.compile(r'\n\s*\n+')
+# The id of the entity in the API address of an entity page, and the id of a version in the
+# buttons of a version table
+_ROW_ID = re.compile(r'(/api/entity/|\b(?:viewVersion|makeVersionCurrent)\()\d+')
 
 
 def normalize(html: str) -> str:
     """The page without the dates of the seeded versions, the content versions of the static
-    files and the runs of blank lines that the template blocks leave."""
+    files, the row ids of the database and the runs of blank lines that the template blocks
+    leave."""
     html = _ASSET.sub(r'\1', html)
     html = _DATE.sub('DATE', html)
+    html = _ROW_ID.sub(r'\1ID', html)
     html = '\n'.join(line.rstrip() for line in html.splitlines())
     return _BLANK.sub('\n', html).strip() + '\n'
 
