@@ -1,0 +1,243 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix iof-av: <https://spec.industrialontologies.org/ontology/annotation/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix soma: <http://www.ease-crc.org/ont/SOMA.owl#> .
+@prefix srdl2-comp: <http://knowrob.org/kb/srdl2-comp.owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+obo:IAO_0000115 a owl:AnnotationProperty .
+
+obo:IAO_0000116 a owl:AnnotationProperty .
+
+obo:IAO_0000119 a owl:AnnotationProperty .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+dcterms:source a owl:AnnotationProperty .
+
+skos:closeMatch a owl:AnnotationProperty .
+
+skos:relatedMatch a owl:AnnotationProperty .
+
+phys:Descent a owl:Class ;
+    rdfs:label "descent"@en ;
+    obo:IAO_0000115 "A process in which a robot arm moves its gripper toward the work surface."@en ;
+    obo:IAO_0000116 "The definition is new. soma:Reaching is a task of moving an arm toward a location or an object, and soma:Lowering a task of reducing the elevation of a held item. Both are task concepts, and neither is restricted to motion toward the work surface."@en ;
+    rdfs:comment "A movement of the gripper down toward the work surface."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom phys:RobotArm ],
+        obo:BFO_0000015 ;
+    skos:relatedMatch soma:Lowering,
+        soma:Reaching .
+
+phys:GraspCandidate a owl:Class ;
+    rdfs:label "grasp candidate"@en ;
+    obo:IAO_0000115 "A gripper closure whose measurements satisfy a grasp detection profile."@en ;
+    obo:IAO_0000116 "The Imperio profile screens the settled difference between measured and commanded jaw position. An obstruction can satisfy the same profile as a pickup."@en ;
+    rdfs:comment "A closing stroke selected for a check of what the jaws held."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf phys:GripperClosure .
+
+phys:GraspingState a owl:Class ;
+    rdfs:label "grasping state"@en ;
+    obo:IAO_0000115 "A state that inheres in a gripper during an interval in which a graspable object is held between its jaws."@en ;
+    obo:IAO_0000116 "The definition is new. The genus is the state of Physical Systems Core. A grasp initiates a grasping state, and the gripper opening that releases the object terminates it. soma:Holding is the task of keeping an object under kinematic control at a pose."@en ;
+    rdfs:comment "The gripper holding an object."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000197 ;
+            owl:someValuesFrom phys:Gripper ],
+        phys:State ;
+    skos:relatedMatch soma:Holding .
+
+phys:Jaw a owl:Class ;
+    rdfs:label "jaw"@en ;
+    obo:IAO_0000115 "A material component of a gripper that has a surface which bears against an object when the gripper closes on the object."@en ;
+    obo:IAO_0000116 "Covers a fixed jaw and a moving jaw. A moving jaw is also a link of the arm, since a joint moves it relative to the body that carries it, and the class is therefore not disjoint with link. In the MJCF file of the SO-101 the moving jaw is the body moving_jaw_so101_v1, and the fixed jaw is a part of the body gripper. soma:Finger, a limb for grasping that is part of a hand, is a related term."@en ;
+    rdfs:comment "One of the parts of a gripper between which an object is held, such as the fixed jaw and the moving jaw of the SO-101."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000176 ;
+            owl:someValuesFrom phys:Gripper ],
+        iof:MaterialComponent ;
+    owl:disjointWith phys:Actuator,
+        phys:Gripper,
+        phys:Joint ;
+    skos:relatedMatch soma:Finger .
+
+phys:PickAndPlaceEpisode a owl:Class ;
+    rdfs:label "pick and place episode"@en ;
+    obo:IAO_0000115 "A planned process in which a robot arm makes one attempt at a task that requires it to pick a graspable object from a work surface and to place it at a target, and that extends from the first to the last recorded frame of the attempt."@en ;
+    obo:IAO_0000116 "The definition is new. The genus is the planned process of IOF Core, a process that a plan specification prescribes. The instruction that a dataset records for an episode is a task specification of the case schema, a plan specification that prescribes the episode. soma:PickingUp and soma:Placing are tasks, which are concepts that classify actions in the Descriptions and Situations pattern, and the class here is the process. An episode need not contain a grasp, and whether it contains one is a question for a rule."@en ;
+    rdfs:comment "One recorded attempt of the arm at the pick and place task."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom phys:RobotArm ],
+        iof:PlannedProcess ;
+    skos:relatedMatch soma:PickingUp,
+        soma:Placing .
+
+phys:WorkCell a owl:Class ;
+    rdfs:label "work cell"@en ;
+    obo:IAO_0000115 "An engineered system whose members are a robot arm, the work surface that carries it, and the objects, markings and sensors arranged at that surface for a task."@en ;
+    obo:IAO_0000116 "The definition is new. The genus states that a work cell is a BFO object aggregate and an IOF engineered system. A search of the publicly hosted robotics ontologies found no class for a work cell."@en ;
+    rdfs:comment "The arm together with its table, the objects on the table and the cameras that observe them."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000115 ;
+            owl:someValuesFrom phys:RobotArm ],
+        iof:EngineeredSystem .
+
+phys:WorkspaceZone a owl:Class ;
+    rdfs:label "workspace zone"@en ;
+    obo:IAO_0000115 "A site whose boundaries are fixed relative to the work surface or to the base of the robot arm of a work cell, and that a task or a rule refers to."@en ;
+    obo:IAO_0000116 "A norm about a zone, such as that the gripper is to stay out of it, belongs to a rule, and the class has no subclass for an excluded zone. The target square of the SO-101 module is a subclass. The trigger volume of a game engine, a region that reports the bodies which enter it, is a comparable notion. A site of an MJCF file that marks a frame is a reference frame, not a zone."@en ;
+    rdfs:comment "A bounded part of the space around the arm that a task or a rule refers to, such as the space above the target square or a region that the gripper is to stay out of."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf obo:BFO_0000029 .
+
+iof-av:adaptedFrom a owl:AnnotationProperty .
+
+phys:Grasp a owl:Class ;
+    rdfs:label "grasp"@en ;
+    obo:IAO_0000115 "A gripper closure in which a graspable object participates and at whose end the object is held between the jaws."@en ;
+    obo:IAO_0000116 "The definition adapts soma:GraspingMotion. The relation held object at closure end identifies the object over which the gripper gains control. A task target, a contact participant or a positive measurement of the jaw gap can be recorded before such a relation is established. A general class axiom classifies a gripper closure as a grasp when its held object and a holding evidence record are stated."@en ;
+    rdfs:comment "A closing stroke that ends with an object held between the jaws."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty phys:heldObjectAtClosureEnd ;
+            owl:someValuesFrom phys:GraspableObject ],
+        [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000055 ;
+            owl:someValuesFrom phys:Affordance ],
+        phys:GripperClosure ;
+    skos:relatedMatch soma:Grasping ;
+    iof-av:adaptedFrom soma:GraspingMotion .
+
+phys:GripperOpening a owl:Class ;
+    rdfs:label "gripper opening"@en ;
+    obo:IAO_0000115 "A process in which the jaws of a gripper move apart."@en ;
+    obo:IAO_0000116 "The definition is new. soma:Releasing is the task of giving up kinematic control over an object, which a gripper opening brings about when an object is held."@en ;
+    rdfs:comment "The jaws of the gripper opening."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom phys:Gripper ],
+        obo:BFO_0000015 ;
+    skos:relatedMatch soma:Releasing .
+
+phys:hasHoldingEvidence a owl:ObjectProperty ;
+    rdfs:label "has holding evidence"@en ;
+    obo:IAO_0000115 "A relation between a gripper closure and an information record that corroborates the identity and holding of an object at its end."@en ;
+    obo:IAO_0000116 "The relation is a subproperty of the IOF relation described by. Evidence belongs to a particular closing stroke. The same target can be involved in several strokes. The object that the evidence names through observed target is the object of the held object assertion."@en ;
+    rdfs:comment "Relates a closing stroke to the independent observation record that supports the statement of the object held at its end."@en ;
+    rdfs:domain phys:GripperClosure ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:range phys:HoldingEvidence ;
+    rdfs:subPropertyOf iof:describedBy .
+
+phys:Affordance a owl:Class ;
+    rdfs:label "affordance"@en ;
+    obo:IAO_0000115 "A capability that inheres in a material entity and is realized in a process in which a robot acts on that entity."@en ;
+    obo:IAO_0000116 "The definition adapts soma:Disposition, the tendency of a bearer to make certain events happen with other objects. SOMA gives the name Affordance to a description of such a disposition, a relation of the Descriptions and Situations pattern, and the class here is the disposition. The genus is iof:Capability, a disposition in whose realization an agent has an interest."@en ;
+    rdfs:comment "What an object offers a robot to do with it, such as being grasped."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf iof:Capability ;
+    skos:relatedMatch soma:Affordance,
+        soma:Graspability ;
+    iof-av:adaptedFrom soma:Disposition .
+
+phys:HoldingEvidence a owl:Class ;
+    rdfs:label "evidence of holding an identified object"@en ;
+    obo:IAO_0000115 "An observation record that identifies a graspable object and supports, independently of the grasp candidate signal, the conclusion that the gripper held that object when the closing stroke ended."@en ;
+    obo:IAO_0000116 "The parent is the observation record of the case schema, and the relation observed target of that schema identifies the object. In the synthetic shelf pickup the simulated contacts identify the brick between both jaws and its motion follows the gripper during withdrawal. A source and observation interval allow the conclusion to be checked."@en ;
+    rdfs:comment "A record of observations which corroborate that the gripper held a specific object when a particular closing stroke ended."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty phys:observedTarget ;
+            owl:someValuesFrom phys:GraspableObject ],
+        phys:Observation .
+
+phys:heldObjectAtClosureEnd a owl:ObjectProperty ;
+    rdfs:label "held object at closure end"@en ;
+    obo:IAO_0000115 "A participation relation between a gripper closure and the object held between its jaws at the end of the closure."@en ;
+    obo:IAO_0000116 "A lifted assertion requires independent holding evidence about the same object and closure. Ordinary participation can include contact with an object that the gripper never held."@en ;
+    rdfs:comment "Relates a closing stroke to the object that the jaws held at its end."@en ;
+    rdfs:domain phys:GripperClosure ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:range phys:GraspableObject ;
+    rdfs:subPropertyOf obo:BFO_0000057 .
+
+phys:GraspableObject a owl:Class ;
+    rdfs:label "graspable object"@en ;
+    obo:IAO_0000115 "An object that bears an affordance which is realized when a gripper closes on the object and holds it."@en ;
+    obo:IAO_0000116 "The definition is new. soma:Graspability is the disposition of an object to afford grasping, and the class here is the bearer of such a disposition."@en ;
+    rdfs:comment "An object that the gripper can pick up, such as a brick."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000196 ;
+            owl:someValuesFrom phys:Affordance ],
+        obo:BFO_0000030 ;
+    skos:relatedMatch soma:Graspability .
+
+phys:Gripper a owl:Class ;
+    rdfs:label "gripper"@en ;
+    obo:IAO_0000115 "A material component of a robot arm that is mounted at the end of its chain of links and has jaws that close on an object to hold it and open to release it."@en ;
+    obo:IAO_0000116 "The definition combines parts of two sources. SOMA describes a gripper as a mechanical device that grasps and holds, and the SRDL2 component ontology of KnowRob describes a mechanical gripper as a robot hand with fingers. The differentia restricts the class to jaw grippers mounted on an arm. Suction and magnetic grippers are outside it."@en ;
+    rdfs:comment "The part at the end of the arm that holds objects between its jaws."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000176 ;
+            owl:someValuesFrom phys:RobotArm ],
+        iof:MaterialComponent ;
+    owl:disjointWith phys:Actuator ;
+    skos:closeMatch soma:Gripper ;
+    iof-av:adaptedFrom srdl2-comp:MechanicalGripper,
+        soma:Gripper .
+
+phys:GripperClosure a owl:Class ;
+    rdfs:label "gripper closure"@en ;
+    obo:IAO_0000115 "A process in which the jaws of a gripper move toward each other."@en ;
+    obo:IAO_0000116 "The definition is new."@en ;
+    rdfs:comment "The jaws of the gripper closing."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom phys:Gripper ],
+        obo:BFO_0000015 ;
+    owl:disjointWith phys:GripperOpening .
+
+<https://ontserve.ontorealm.net/ontology/physical-manipulation> a owl:Ontology ;
+    rdfs:label "Physical Systems Manipulation"@en ;
+    dcterms:created "2026-11-12"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-23"^^xsd:date ;
+    rdfs:comment "Classes and relations for a robot arm that handles objects with a gripper. The module has the gripper and its jaws, the work cell and the zones of its workspace, the object that a gripper can hold with the affordance it bears, the happenings of a pick and place episode, the state of a gripper that holds an object, and the record that corroborates the holding of an identified object. A gripper closure whose measurements satisfy a detection profile is a grasp candidate. A grasp is a gripper closure at whose end an object is held, and a general class axiom classifies a closure as a grasp when its held object and a holding evidence record are stated. The module imports Physical Systems Mechanics, whose robot arm, joint and actuator its axioms name, and the Physical Systems case schema, whose observation record is the parent of the holding evidence. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms of the module stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.2.0 is a draft whose definitions were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    owl:versionInfo "0.2.0" .
+
+[] a owl:Class ;
+    rdfs:subClassOf phys:Grasp ;
+    owl:intersectionOf ( phys:GripperClosure [ a owl:Restriction ;
+                owl:onProperty phys:heldObjectAtClosureEnd ;
+                owl:someValuesFrom phys:GraspableObject ] [ a owl:Restriction ;
+                owl:onProperty phys:hasHoldingEvidence ;
+                owl:someValuesFrom phys:HoldingEvidence ] ) .
+

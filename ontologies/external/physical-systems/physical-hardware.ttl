@@ -1,0 +1,147 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rparts: <http://purl.org/ieee1872-owl/rparts#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix soma: <http://www.ease-crc.org/ont/SOMA.owl#> .
+@prefix sumo-cora: <http://purl.org/ieee1872-owl/sumo-cora#> .
+@prefix urdf: <http://knowrob.org/kb/urdf.owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+obo:IAO_0000115 a owl:AnnotationProperty .
+
+obo:IAO_0000116 a owl:AnnotationProperty .
+
+obo:IAO_0000119 a owl:AnnotationProperty .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+dcterms:source a owl:AnnotationProperty .
+
+skos:broadMatch a owl:AnnotationProperty .
+
+skos:relatedMatch a owl:AnnotationProperty .
+
+phys:PositionSensorOffset a owl:Class ;
+    rdfs:label "position sensor offset"@en ;
+    obo:IAO_0000115 "A value expression that contains the amount by which a servo shifts the position that its sensor measures before it reports the position."@en ;
+    obo:IAO_0000116 "An instance is one number for one servo of one arm under one calibration, and it names the servo with the relation for actuator. The offset fixes which configuration of the joint the servo reports as zero, so a joint position scale that a calibration fixes depends on it. Whether a servo adds the offset to the reading of its sensor or subtracts it depends on the family of the servo, and a family can have no offset. A value names the unit or the scale of its number with the relation has unit or scale. An offset that a calibration program derived from a reading is also a computed value expression of Physical Systems Core. The class is disjoint with the joint limit and with the commanded and the measured joint position, since an offset states a shift of the zero and no position of the joint. urdf:JointReferencePositions is a related term of the URDF ontology of KnowRob for the positions of a joint at which a rising and a falling edge are expected."@en ;
+    obo:IAO_0000119 "LeRobot, homing_offset of the calibration of a motor." ;
+    rdfs:comment "The number by which a servo shifts the reading of its position sensor, such as the homing offset of LeRobot, which is set for each servo of an arm so that the pose in which the arm was held reads as half a turn."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-hardware> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty phys:forActuator ;
+            owl:someValuesFrom phys:Servo ],
+        iof:ValueExpression ;
+    owl:disjointWith phys:CommandedJointPosition,
+        phys:JointLimit,
+        phys:MeasuredJointPosition ;
+    skos:relatedMatch urdf:JointReferencePositions .
+
+phys:RobotArmCalibrationRecord a owl:Class ;
+    rdfs:label "robot arm calibration record"@en ;
+    obo:IAO_0000115 "An observation record that states, for one robot arm, the values that relate the readings of the position sensors of its servos to the positions of its joints."@en ;
+    obo:IAO_0000116 "An instance is the record of one calibration of one arm, and a second calibration of the same arm is a second instance. The record names the arm with the relation observed target of the case schema. Each value is a part of the record and names its servo with the relation for actuator or its joint with the relation for joint. The two ends of the range of a joint are a lower and an upper joint limit of Mechanics. A joint position scale that a calibration fixes names the record with prov:wasDerivedFrom, and the file of the calibration is the evidence file of the record. A calibration record is evidence for the identity of an arm across recordings, which a robot arm identification record leaves open. The measurement information content entity of IOF Core is a related term, which IOF Core defines through a measured value expression among its parts and through the measurement process of which it is an output."@en ;
+    obo:IAO_0000119 "LeRobot, the calibration file of a robot, which is named by the identifier that the operator gave the arm and states for each motor the homing offset and the two ends of the range that the calibration recorded." ;
+    rdfs:comment "The values that the calibration of one arm found, such as the content of the file in which LeRobot stores the offset of the position sensor of each servo of an SO-101 and the two ends of the range of each joint."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-hardware> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty phys:observedTarget ;
+            owl:someValuesFrom phys:RobotArm ],
+        [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000178 ;
+            owl:someValuesFrom iof:ValueExpression ],
+        phys:Observation .
+
+phys:hasManufacturer a owl:ObjectProperty ;
+    rdfs:label "has manufacturer"@en ;
+    obo:IAO_0000115 "A relation between a part specification and the organization that manufactures the units which the specification prescribes."@en ;
+    obo:IAO_0000116 "The range is the manufacturer of IOF Core, an organization that has a manufacturer role. The relation names the maker of the units and no supplier from which a unit was bought."@en ;
+    rdfs:comment "Relates the specification of a part to the organization that makes the part, such as the specification of the STS3215 servo to Feetech."@en ;
+    rdfs:domain phys:PartSpecification ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-hardware> ;
+    rdfs:range iof:Manufacturer .
+
+phys:manufacturerPartNumber a owl:DatatypeProperty ;
+    rdfs:label "manufacturer part number"@en ;
+    obo:IAO_0000115 "A relation between a part specification and the text by which the manufacturer of the part identifies the model."@en ;
+    obo:IAO_0000116 "The value is the text as the manufacturer or the bill of materials writes it. IOF Core has the identifier, an information content entity that designates one entity, and the data property states the text of such an identifier without an instance of it."@en ;
+    rdfs:comment "The number or the code under which a manufacturer lists a model of a part, such as the code C001 of the STS3215 servo for 7.4 V with a gearing of 1/345."@en ;
+    rdfs:domain phys:PartSpecification ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-hardware> ;
+    rdfs:range xsd:string .
+
+phys:specifiesPart a owl:ObjectProperty ;
+    rdfs:label "specifies part"@en ;
+    obo:IAO_0000115 "A relation between a design specification and a part specification, which holds when the design specification states that the material entity it prescribes has as a component a unit that the part specification prescribes."@en ;
+    obo:IAO_0000116 "The relation states on the side of the description what two relations of IOF Core state for an arm that was built, where a body or a joint has a unit as a component part and a part specification prescribes the unit. A rigid body model names the parts of its body, a joint constraint names the servo of its joint, and a robot description names each part of the arm. A servo is a component of the joint it moves, as the definition of the actuator in Mechanics states, so a servo that a joint constraint specifies is the actuator of the joint. A design specification can specify several parts, and the relation states no number of units. Both terms of the relation are information content entities, and the relation states nothing about a particular unit."@en ;
+    obo:IAO_0000119 "URDF, transmission element, which names a joint and its actuator. MJCF, element of the actuator section, which names its joint. OpenUSD physics schema, PhysicsDriveAPI applied to a joint. A bill of materials, which names each part of an assembly." ;
+    rdfs:comment "Relates the element of a robot description that stands for a body or a joint to the specification of a part that the body or the joint has, such as the joint constraint of the elbow flex joint of the SO-101 to the specification of the STS3215 servo."@en ;
+    rdfs:domain iof:DesignSpecification ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-hardware> ;
+    rdfs:range phys:PartSpecification .
+
+phys:Servo a owl:Class ;
+    rdfs:label "servo"@en ;
+    obo:IAO_0000115 "An actuator that measures the position of its output shaft and has a controller of its own, which drives the shaft to a commanded position."@en ;
+    obo:IAO_0000116 "An instance is one physical unit in one joint of one arm, and two arms of one design have different instances. A unit that replaces another in a joint is a second instance. The axiom states the sensor as a measurement capability of IOF Core, which the servo bears. The model of a unit, such as the STS3215 with a gearing of 1/345, has a part specification, which prescribes the unit. The hosted robotics ontologies have no class for a servo or for the actuator of a joint. soma:DesignedComponent and the electric device of the SUMO module of IEEE 1872 are broader terms, and the bridge modules place both under classes of IOF Core, the first under the material component and the second, for a device that is a BFO object, under the material artifact. The ontology of robot parts of IEEE 1872 relates a device to its robot as an actuating part and as a sensing part."@en ;
+    obo:IAO_0000119 "LeRobot, a motor of a motors bus, which has an identifier on the bus, a model and a normalisation mode. MJCF file of the SO-101, the default class sts3215, which states the control model of the unit." ;
+    rdfs:comment "An actuator that measures the position of its own shaft and drives it to a commanded position, such as each of the six Feetech STS3215 units of an SO-101 follower arm."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-hardware> ;
+    rdfs:seeAlso rparts:robotActuatingPart,
+        rparts:robotSensingPart ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty iof:hasCapability ;
+            owl:someValuesFrom iof:MeasurementCapability ],
+        phys:Actuator ;
+    skos:broadMatch sumo-cora:ElectricDevice,
+        soma:DesignedComponent .
+
+phys:forActuator a owl:ObjectProperty ;
+    rdfs:label "for actuator"@en ;
+    obo:IAO_0000115 "A relation between an information content entity and the actuator whose offset, setting or specification the entity states."@en ;
+    obo:IAO_0000116 "The relation is a subproperty of the IOF relation is about, as the relations for joint and for robot of Mechanics are. A value that concerns the joint names the joint, and a value that concerns the unit names the actuator. The two differ where a unit is replaced, since the joint stays and the offset of the earlier unit does not hold for the later one."@en ;
+    rdfs:comment "Relates a value, a scale or a record to the actuator it is stated for, such as a position sensor offset to the servo of the elbow flex joint of one SO-101."@en ;
+    rdfs:domain iof:InformationContentEntity ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-hardware> ;
+    rdfs:range phys:Actuator ;
+    rdfs:subPropertyOf iof:isAbout .
+
+phys:PartSpecification a owl:Class ;
+    rdfs:label "part specification"@en ;
+    obo:IAO_0000115 "A design specification that prescribes each unit of one model of a part by the properties that the unit is built to have."@en ;
+    obo:IAO_0000116 "An instance is the specification of one model. It is distinct from each unit that is built to it and from the document that states it. A unit names its part specification with the IOF relation prescribed by, so two servos of one model in two arms are two instances of servo with one part specification. The specification names the organization that makes the units with the relation has manufacturer, it states the code under which that organization lists the model with the relation manufacturer part number, and dcterms:source gives the address of the specification sheet. A row of the part table of a bill of materials is an instance. A value that a specification states for a quality or a capability of a unit, such as a gearing or a stall torque, is a value expression of IOF Core. The class is disjoint with the robot description and with its rigid body models and joint constraints, since a part specification prescribes the units of a part and states no structure of bodies and joints. URDF, MJCF and the OpenUSD physics schema have no element for a part. The mesh file that a visual element names is the nearest element where a description has one mesh for each part, as the URDF file and the MJCF file of the SO-101 have."@en ;
+    obo:IAO_0000119 "SO-ARM100, the tables of the section Sourcing Parts, which name each servo of the SO-101 by its model, its voltage, its gearing and its code." ;
+    rdfs:comment "The specification of one model of a part, such as the specification of the Feetech STS3215 servo for 7.4 V with a gearing of 1/345."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-hardware> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty iof:prescribes ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        iof:DesignSpecification ;
+    owl:disjointWith phys:JointConstraint,
+        phys:RigidBodyModel,
+        phys:RobotDescription .
+
+<https://ontserve.ontorealm.net/ontology/physical-hardware> a owl:Ontology ;
+    rdfs:label "Physical Systems Hardware"@en ;
+    dcterms:created "2026-11-24"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-24"^^xsd:date ;
+    dcterms:source <https://github.com/TheRobotStudio/SO-ARM100>,
+        <https://huggingface.co/docs/lerobot/integrate_hardware>,
+        <https://huggingface.co/docs/lerobot/so101> ;
+    rdfs:comment "Classes and relations for the servos, the calibration and the parts of a robot arm. The module has the servo, the offset of its position sensor, the calibration record of an arm and the relation that names the actuator a value is stated for. Two arms of one design have different servos, and the values of a calibration hold for one arm alone. A calibration record states these values for one arm, which are the offset of the position sensor of each servo and the two ends of the range that each joint reached. The module has the part specification as well, which prescribes each unit of one model of a part. A part specification names the organization that makes the units and states the number under which that organization lists the model. The relation specifies part relates the element of a robot description that stands for a body or a joint to the specification of a part that the body or the joint has. URDF, MJCF and the OpenUSD physics schema describe the bodies and the joints of an arm and have no element for a part, so the part specification and its relations are drawn from the bill of materials of the SO-101. The other terms are drawn from the calibration of the motors of an arm in LeRobot. The module imports Physical Systems Mechanics, whose actuator, joint, robot arm, robot description, joint limit and joint position scale its terms use, and the Physical Systems case schema, whose observation record is the parent of the calibration record. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms of the module stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.2.0 is a draft whose definitions were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    owl:versionInfo "0.2.0" .
+

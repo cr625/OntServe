@@ -1,0 +1,122 @@
+@prefix ap: <https://ontserve.ontorealm.net/ontology/approach-so101#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix jr: <https://ontserve.ontorealm.net/ontology/joint-range#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+dcterms:source a owl:AnnotationProperty .
+
+dcterms:subject a owl:AnnotationProperty .
+
+ap:imperio-so101-approach-profile a owl:NamedIndividual,
+        phys:ApproachDetectionProfile,
+        phys:SO101ApproachDetectionProfile ;
+    rdfs:label "Imperio SO-101 approach detection" ;
+    dcterms:source ap:arm-model,
+        ap:joint-range-definition,
+        ap:replay,
+        ap:scene,
+        jr:binding ;
+    rdfs:comment "Restricted to the Imperio SO-101 setup and RickRain/Imperio_train at revision 337a349fc71c84168720a17f3198097d9de86ac7. Measured normalized joint values are mapped linearly to the ranges of the captured MuJoCo arm model, from which the gripper-frame height is computed. Hardware calibration and serial identity are unavailable, as recorded on the shared arm and command profile. Retreat, target-distance and time-gap limits remain unset. This profile is not executable and is not selected by the pilot." ;
+    owl:versionInfo "0.1.0-draft" ;
+    prov:wasDerivedFrom jr:calibration,
+        jr:thresholds ;
+    phys:candidateReversalMetres 0.005 ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:forRobot jr:imperio-so101-arm ;
+    phys:gripperBinding "individuals.gripper" ;
+    phys:readiness "incomplete" ;
+    phys:trackedSite "gripperframe" ;
+    phys:verticalProxyMinimumMetres 0.04790198541761347 .
+
+phys:candidateReversalMetres a owl:DatatypeProperty ;
+    rdfs:label "candidate movement reversal, metres"@en ;
+    rdfs:comment "The reversal used to locate candidate movement segments. It does not delimit pickup attempts."@en ;
+    rdfs:domain phys:ApproachDetectionProfile ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/approach-so101> ;
+    rdfs:range xsd:decimal .
+
+phys:gripperBinding a owl:DatatypeProperty ;
+    rdfs:label "gripper binding"@en ;
+    rdfs:comment "The key of the robot binding under which the gripper of a profile is named."@en ;
+    rdfs:domain phys:ApproachDetectionProfile ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/approach-so101> ;
+    rdfs:range xsd:string .
+
+phys:readiness a owl:DatatypeProperty ;
+    rdfs:label "profile readiness"@en ;
+    rdfs:comment "A statement of whether an approach detection profile is complete for use in a check."@en ;
+    rdfs:domain phys:ApproachDetectionProfile ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/approach-so101> ;
+    rdfs:range xsd:string .
+
+phys:trackedSite a owl:DatatypeProperty ;
+    rdfs:label "tracked model site"@en ;
+    rdfs:comment "The name of the site of the arm model whose position an approach detection follows."@en ;
+    rdfs:domain phys:ApproachDetectionProfile ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/approach-so101> ;
+    rdfs:range xsd:string .
+
+phys:verticalProxyMinimumMetres a owl:DatatypeProperty ;
+    rdfs:label "minimum descent in the experimental vertical proxy, metres"@en ;
+    rdfs:comment "The preserved descent amplitude from D0. This is not a universal requirement for Approach membership."@en ;
+    rdfs:domain phys:ApproachDetectionProfile ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/approach-so101> ;
+    rdfs:range xsd:decimal .
+
+ap:arm-model a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    phys:sha256 "d75253eb568e8a7214db9c631ab7bed4217f608a26f7276ebe9a7636cac82580" ;
+    phys:sourcePath "repos/SO-ARM100/Simulation/SO101/so101_new_calib.xml" .
+
+ap:joint-range-definition a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.5.0/sources/calibration/joint-range.ttl> ;
+    phys:sha256 "dbea380398f3e4641ac6ba79ab58a3a6acd69f27bcbd00b447357f566afde4f4" ;
+    phys:sourcePath "calibration/joint-range.ttl" .
+
+ap:replay a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    phys:sha256 "adb4a21c066502fa1e7266a8fcf0c1b644ae0a9929a3e2ae561ec4c8334b505a" ;
+    phys:sourcePath "scripts/so101_replay.py" .
+
+ap:scene a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    phys:sha256 "3b79a253a742f55ff0b16682173609229560d97744be472a238ea2e0a6a31ef6" ;
+    phys:sourcePath "repos/SO-ARM100/Simulation/SO101/scene.xml" .
+
+phys:SO101ApproachDetectionProfile a owl:Class ;
+    rdfs:label "SO-101 approach detection profile"@en ;
+    rdfs:comment "An approach detection profile for an SO-101 arm. A reasoner classifies a profile from the arm that it names."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/approach-so101> ;
+    rdfs:subClassOf phys:ApproachDetectionProfile ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( phys:ApproachDetectionProfile [ a owl:Restriction ;
+                        owl:onProperty phys:forRobot ;
+                        owl:someValuesFrom phys:SO101Arm ] ) ] .
+
+<https://ontserve.ontorealm.net/ontology/approach-so101> a owl:Ontology ;
+    rdfs:label "Imperio SO-101 approach profile" ;
+    dcterms:created "2026-11-22"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-23"^^xsd:date ;
+    dcterms:subject phys:SO101ApproachDetectionProfile ;
+    rdfs:comment "An incomplete detection profile for discussion. The arm, setup and dataset identifiers are the same ones used by joint-range. Grouping limits and executable checks have not been selected. The class and the properties have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The profile and the file records keep their IRIs in the namespace of this document. Version 0.2.0-draft has comments that were drafted or reworded with a language model and await review." ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/joint-range>,
+        <https://ontserve.ontorealm.net/ontology/physical-approach>,
+        <https://ontserve.ontorealm.net/ontology/physical-so101> ;
+    owl:versionInfo "0.2.0-draft" .
+

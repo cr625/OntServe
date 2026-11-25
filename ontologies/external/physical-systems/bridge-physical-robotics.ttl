@@ -1,0 +1,372 @@
+@prefix bv: <https://ontserve.ontorealm.net/ontology/bridge-vocabulary#> .
+@prefix cora: <http://purl.org/ieee1872-owl/cora-bare#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix knowrob: <http://knowrob.org/kb/knowrob.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix soma: <http://www.ease-crc.org/ont/SOMA.owl#> .
+@prefix sumo: <http://purl.org/ieee1872-owl/sumo-cora#> .
+@prefix urdf: <http://knowrob.org/kb/urdf.owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:source a owl:AnnotationProperty .
+
+<https://ontserve.ontorealm.net/ontology/bridge-physical-robotics> a owl:Ontology ;
+    rdfs:label "Bridge from the Physical Systems modules to the robot ontologies"@en ;
+    dcterms:created "2026-11-24"^^xsd:date ;
+    rdfs:comment "Relations from classes and relations of the Physical Systems modules to terms of SOMA, DUL, the URDF ontology of KnowRob and the SUMO module of IEEE 1872. Each axiom states that a class of the project is a subclass of a class of a robot ontology, or that a relation of the project is a subrelation of a relation of a robot ontology. No module of the project states such an axiom, so each class keeps the one asserted parent that its module gives it. The bridge requires the DUL bridge, the refinement bridge of SOMA and the bridge of the SUMO module, which place the robot ontologies under BFO 2020 and IOF Core 202603. With these bridges loaded, each class of the project has the BFO and the IOF superclasses that it has without this bridge. A relation that was considered and not stated is recorded with bv:consideredTarget and its reason. Draft of 2026-11-24, drafted with a language model and not reviewed."@en ;
+    owl:versionInfo "0.1.0" ;
+    bv:bridgesSource <https://ontserve.ontorealm.net/ontology/physical-systems> ;
+    bv:bridgesTarget <http://knowrob.org/kb/urdf.owl>,
+        <http://purl.org/ieee1872-owl/sumo-cora>,
+        <http://www.ease-crc.org/ont/DUL.owl>,
+        <http://www.ease-crc.org/ont/SOMA.owl> .
+
+bv:bridgesSource a owl:AnnotationProperty .
+
+bv:bridgesTarget a owl:AnnotationProperty .
+
+phys:Actuator a owl:Class ;
+    rdfs:subClassOf soma:DesignedComponent .
+
+phys:Affordance a owl:Class ;
+    bv:consideredTarget soma:Disposition .
+
+phys:ContactState a owl:Class ;
+    bv:consideredTarget soma:ContactState .
+
+phys:Grasp a owl:Class ;
+    bv:consideredTarget soma:Grasping .
+
+phys:Gripper a owl:Class ;
+    bv:consideredTarget soma:Gripper .
+
+phys:Jaw a owl:Class ;
+    rdfs:subClassOf soma:DesignedComponent .
+
+phys:Joint a owl:Class ;
+    rdfs:subClassOf soma:Joint .
+
+phys:JointConstraint a owl:Class ;
+    bv:consideredTarget urdf:Joint .
+
+phys:JointLimit a owl:Class ;
+    bv:consideredTarget soma:JointLimit .
+
+phys:Mass a owl:Class ;
+    bv:consideredTarget soma:MassAttribute .
+
+phys:PickAndPlaceEpisode a owl:Class ;
+    bv:consideredTarget dul:Action .
+
+phys:Pose a owl:Class ;
+    bv:consideredTarget soma:6DPose .
+
+phys:PrismaticJoint a owl:Class ;
+    rdfs:subClassOf soma:PrismaticJoint .
+
+phys:ReferenceFrame a owl:Class ;
+    bv:consideredTarget knowrob:FrameOfReference .
+
+phys:RevoluteJoint a owl:Class ;
+    rdfs:subClassOf soma:HingeJoint .
+
+phys:RobotDescription a owl:Class ;
+    rdfs:subClassOf soma:KinoDynamicData .
+
+phys:Servo a owl:Class ;
+    rdfs:subClassOf sumo:ElectricDevice .
+
+phys:WorkCell a owl:Class ;
+    bv:consideredTarget cora:RoboticSystem .
+
+phys:hasChildLink a owl:ObjectProperty ;
+    rdfs:subPropertyOf soma:hasChildLink .
+
+phys:hasParentLink a owl:ObjectProperty ;
+    rdfs:subPropertyOf soma:hasParentLink .
+
+knowrob:FrameOfReference a owl:Class .
+
+urdf:Joint a owl:Class .
+
+urdf:Link a owl:Class .
+
+cora:Robot a owl:Class .
+
+cora:RoboticSystem a owl:Class .
+
+sumo:ElectricDevice a owl:Class .
+
+soma:6DPose a owl:Class .
+
+soma:ContactState a owl:Class .
+
+soma:Disposition a owl:Class .
+
+soma:Grasping a owl:Class .
+
+soma:Gripper a owl:Class .
+
+soma:HingeJoint a owl:Class .
+
+soma:Joint a owl:Class .
+
+soma:JointLimit a owl:Class .
+
+soma:KinoDynamicData a owl:Class .
+
+soma:MassAttribute a owl:Class .
+
+soma:PrismaticJoint a owl:Class .
+
+soma:hasChildLink a owl:ObjectProperty .
+
+soma:hasParentLink a owl:ObjectProperty .
+
+dul:Action a owl:Class .
+
+dul:DesignedArtifact a owl:Class .
+
+phys:Link a owl:Class ;
+    rdfs:subClassOf urdf:Link,
+        soma:DesignedComponent .
+
+phys:RobotArm a owl:Class ;
+    rdfs:subClassOf dul:DesignedArtifact ;
+    bv:consideredTarget cora:Robot .
+
+soma:DesignedComponent a owl:Class .
+
+bv:consideredTarget a owl:AnnotationProperty .
+
+[] a owl:Axiom ;
+    dcterms:source <http://knowrob.org/kb/urdf.owl>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "The URDF ontology of KnowRob has the link as a DUL physical object and states no definition of it. The class is named for the link element of URDF, which describes one rigid body of a robot. Mechanics defines a link as a material component of a robot arm that is a rigid body connected by joints to the bodies next to it in the chain. The DUL bridge places the class of the URDF ontology under BFO independent continuant, a class above the link of Mechanics."@en ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource phys:Link ;
+    owl:annotatedTarget urdf:Link .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/DUL.owl>,
+        <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/bridge-soma-bfo-refinement>,
+        <https://ontserve.ontorealm.net/ontology/physical-hardware>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "SOMA defines a designed component as an object designed to be part or element of a larger whole. SOMA states that such a component has a disposition to connect with other objects, and DUL states that a designed artifact is described by a design. The refinement bridge of SOMA places the class under the IOF material component, the asserted parent of the class of the project. An actuator of Mechanics is a material component of a joint, built to exert the force or the torque that moves the joint. The servo of the hardware module is an actuator and has the SOMA class above it through this axiom."@en ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource phys:Actuator ;
+    owl:annotatedTarget soma:DesignedComponent .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/DUL.owl>,
+        <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/bridge-soma-bfo-refinement>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "SOMA defines a designed component as an object designed to be part or element of a larger whole. SOMA states that such a component has a disposition to connect with other objects, and DUL states that a designed artifact is described by a design. The refinement bridge of SOMA places the class under the IOF material component, the asserted parent of the class of the project. A link of Mechanics is a material component built as one body of the chain of a robot arm."@en ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource phys:Link ;
+    owl:annotatedTarget soma:DesignedComponent .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "SOMA defines a prismatic joint as a sliding joint that slides along an axis and has a limited range. The prismatic joint of Mechanics permits a motion in a straight line along a single axis. SOMA states exactly one joint limit for the class, which holds for a built joint, whose travel is finite."@en ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource phys:PrismaticJoint ;
+    owl:annotatedTarget soma:PrismaticJoint .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "SOMA defines a hinge joint as a joint that rotates along an axis. Its revolute joint is the hinge joint of limited range, and its continuous joint is the hinge joint without limits. The revolute joint of Mechanics permits a rotation about a single axis and has both kinds among its instances, since its definition source names the joint types revolute and continuous of URDF. The hinge joint is the SOMA class that has both."@en ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource phys:RevoluteJoint ;
+    owl:annotatedTarget soma:HingeJoint .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/DUL.owl>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "DUL defines a designed artifact as a physical artifact that is also described by a design. A robot arm of Mechanics is a material artifact built to move the end of its chain of links, and a robot description prescribes it. The DUL bridge places a designed artifact that is a BFO object under the IOF material artifact, the asserted parent of the robot arm."@en ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource phys:RobotArm ;
+    owl:annotatedTarget dul:DesignedArtifact .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "SOMA defines the relation as the one from a joint to the link it connects which is closer to the root of the kinematic chain. Mechanics defines its relation as the one from a joint to the link that is nearer to the base of the arm along the chain. The domain of the SOMA relation is the SOMA joint and its range the DUL physical object, which the axioms for the joint and the link meet."@en ;
+    owl:annotatedProperty rdfs:subPropertyOf ;
+    owl:annotatedSource phys:hasParentLink ;
+    owl:annotatedTarget soma:hasParentLink .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:comment "SOMA has the pose as a DUL space region, which the DUL bridge places under BFO spatial region. The pose of Core is a BFO relational quality. With a subclass axiom the pose is unsatisfiable, since a spatial region is an independent continuant and a quality is a specifically dependent continuant."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:Pose ;
+    owl:annotatedTarget soma:6DPose .
+
+[] a owl:Axiom ;
+    dcterms:source <http://purl.org/ieee1872-owl/cora-bare>,
+        <https://doi.org/10.1016/j.robot.2013.04.005>,
+        <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:comment "The OWL files of IEEE 1872 state no definition of the robotic system. A work cell of Manipulation has the objects of the task among its members, and whether a robotic system of the standard has them was not read in the text of the standard. The refinement bridge of CORA places the class under the IOF engineered system, the asserted parent of the work cell."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:WorkCell ;
+    owl:annotatedTarget cora:RoboticSystem .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:comment "SOMA has the contact state as a state type, a concept that classifies states in which objects are in contact. The contact state of Core is a BFO relational quality of the bodies in contact. The DUL bridge places concepts under BFO continuant through the DUL object, and a quality is a continuant as well, so a reasoner finds no conflict in a subclass axiom. The difference is stated here by hand, since a concept that classifies a state is not the quality."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:ContactState ;
+    owl:annotatedTarget soma:ContactState .
+
+[] a owl:Axiom ;
+    dcterms:source <http://knowrob.org/kb/urdf.owl>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "The URDF ontology of KnowRob has the joint as a DUL physical object. The joint constraint of Mechanics is an IOF design specification, the joint element of a description. With a subclass axiom the joint constraint is unsatisfiable, since an information content entity is a generically dependent continuant and a physical object is an independent continuant."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:JointConstraint ;
+    owl:annotatedTarget urdf:Joint .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:comment "SOMA has the mass attribute as a DUL physical attribute, a region of a quality space. The DUL bridge leaves regions unmapped, since BFO 2020 has no abstract entities. The mass of Core is a BFO quality. No axiom relates the DUL region to a BFO class, so a reasoner finds no conflict in a subclass axiom, and the difference is stated here by hand."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:Mass ;
+    owl:annotatedTarget soma:MassAttribute .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/DUL.owl>,
+        <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:comment "SOMA defines a gripper as a mechanical device that grasps and holds things, which agrees with the gripper of Manipulation. SOMA has the class under the physical effector, a functional part that belongs to an agent, and states that an effector is part of some DUL physical agent. The axiom would state that each arm with a gripper is or belongs to an agent. A leader arm, which a person moves, is none, and whether an arm that a policy drives is an agent is not decided."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:Gripper ;
+    owl:annotatedTarget soma:Gripper .
+
+[] a owl:Axiom ;
+    dcterms:source <http://purl.org/ieee1872-owl/cora-bare>,
+        <https://doi.org/10.1016/j.robot.2013.04.005>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "IEEE 1872 has the robot as a SUMO agent and a SUMO device, an agentive device. The axiom would state that each robot arm is an agent. A leader arm, which a person moves, is none, and whether an arm that a policy drives is an agent is not decided. The refinement bridge of CORA records the IOF material artifact and the IOF engineered system as considered targets of the CORA robot and leaves the choice to the modules."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:RobotArm ;
+    owl:annotatedTarget cora:Robot .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "SOMA defines a joint as an object that is used to articulate links in a kinematic structure. Mechanics defines a joint as a material component of a robot arm that connects two links and permits one motion of one link relative to the other. SOMA states that a joint has exactly one parent link and exactly one child link, which holds for a joint of Mechanics. The DUL bridge places the SOMA class under BFO material entity, a class that the joint of Mechanics has above its parent, the IOF material component."@en ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource phys:Joint ;
+    owl:annotatedTarget soma:Joint .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/bridge-soma-bfo-refinement>,
+        <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:comment "SOMA defines a disposition as the tendency of an object to make certain events happen with others, which agrees with the affordance of Manipulation, and the refinement bridge of SOMA places it under BFO disposition. SOMA states that each disposition is described by exactly one affordance description with a bearer role, a trigger role and an event type. The axiom would bind each affordance of Manipulation to the descriptions and situations pattern of DUL, which the DUL bridge leaves unmapped."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:Affordance ;
+    owl:annotatedTarget soma:Disposition .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "SOMA defines the relation as the one from a joint to the link it connects which is closer to the end of the kinematic chain. Mechanics defines its relation as the one from a joint to the link that is farther from the base of the arm along the chain. The domain of the SOMA relation is the SOMA joint and its range the DUL physical object, which the axioms for the joint and the link meet."@en ;
+    owl:annotatedProperty rdfs:subPropertyOf ;
+    owl:annotatedSource phys:hasChildLink ;
+    owl:annotatedTarget soma:hasChildLink .
+
+[] a owl:Axiom ;
+    dcterms:source <http://knowrob.org/kb/knowrob.owl>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:comment "KnowRob has the frame of reference as a DUL formal entity, an abstract, which the DUL bridge leaves unmapped. The reference frame of Core is an IOF information content entity. A reasoner finds no conflict in a subclass axiom, and the difference is stated here by hand."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:ReferenceFrame ;
+    owl:annotatedTarget knowrob:FrameOfReference .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/DUL.owl>,
+        <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:comment "DUL defines an action as an event with at least one agent that participates in it and that executes a task. A pick and place episode of Manipulation is a planned process in which a robot arm makes one attempt at a task. The axiom would state that an agent participates in each episode, which depends on the same open question as the axioms for the gripper and the robot arm."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:PickAndPlaceEpisode ;
+    owl:annotatedTarget dul:Action .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:comment "SOMA defines grasping as a task, a concept of the descriptions and situations pattern, which the DUL bridge places under BFO continuant through the DUL object. The grasp of Manipulation is a BFO process. With a subclass axiom the grasp is unsatisfiable, since BFO continuant and occurrent are disjoint."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:Grasp ;
+    owl:annotatedTarget soma:Grasping .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "SOMA defines kinodynamic data as an information object that contains data about how a physical object is put together such that its parts may move relative to each other, and what the physical characteristics of those parts are. A robot description of Mechanics prescribes the bodies of a robot and the joints between them, with their geometry, their masses and their limits. The DUL bridge places information objects under BFO generically dependent continuant, a class above the IOF design specification."@en ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource phys:RobotDescription ;
+    owl:annotatedTarget soma:KinoDynamicData .
+
+[] a owl:Axiom ;
+    dcterms:source <http://purl.org/ieee1872-owl/sumo-cora>,
+        <https://ontserve.ontorealm.net/ontology/bridge-sumo-cora-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-hardware> ;
+    rdfs:comment "The SUMO module of IEEE 1872 has the electric device as a kind of device and names the middle level of SUMO as its origin. The OWL file of the module states no definition of the class, so the name of the class and its place under device are the grounds of the axiom. A servo of the hardware module is an actuator with a position sensor and a controller of its own, which an electric motor drives. The bridge of the SUMO module places devices under BFO material entity, a class above the servo."@en ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource phys:Servo ;
+    owl:annotatedTarget sumo:ElectricDevice .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/DUL.owl>,
+        <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://doi.org/10.3233/FAIA210379>,
+        <https://ontserve.ontorealm.net/ontology/bridge-soma-bfo-refinement>,
+        <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    rdfs:comment "SOMA defines a designed component as an object designed to be part or element of a larger whole. SOMA states that such a component has a disposition to connect with other objects, and DUL states that a designed artifact is described by a design. The refinement bridge of SOMA places the class under the IOF material component, the asserted parent of the class of the project. A jaw of Manipulation is a material component of a gripper, built with a surface that bears against the object on which the gripper closes."@en ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource phys:Jaw ;
+    owl:annotatedTarget soma:DesignedComponent .
+
+[] a owl:Axiom ;
+    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
+        <https://ontserve.ontorealm.net/ontology/bridge-dul-bfo>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:comment "SOMA has the joint limit as a DUL physical attribute, a region of a quality space, which the DUL bridge leaves unmapped. The joint limit of Mechanics is an IOF value expression, an information content entity. A reasoner finds no conflict in a subclass axiom, and the difference is stated here by hand."@en ;
+    owl:annotatedProperty bv:consideredTarget ;
+    owl:annotatedSource phys:JointLimit ;
+    owl:annotatedTarget soma:JointLimit .
+

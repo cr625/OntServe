@@ -1,0 +1,253 @@
+@prefix review: <https://ontserve.ontorealm.net/ontology/imperio-case-reviews#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix episode: <https://ontserve.ontorealm.net/ontology/physical-cases#> .
+@prefix gr: <https://ontserve.ontorealm.net/ontology/grasp-occurs#> .
+@prefix jr: <https://ontserve.ontorealm.net/ontology/joint-range#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://ontserve.ontorealm.net/ontology/imperio-case-reviews> a owl:Ontology ;
+    rdfs:label "Recorded Imperio case reviews"@en ;
+    rdfs:comment "Case reviews of the recorded SO-101 arm, with synchronized camera observations and joint replay. Each review identifies its source recording, closure and evidence intervals. The two observation classes and the three properties of the reviews have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The reviews and their records keep their IRIs in the namespace of this document. Version 0.4.0 has comments that were drafted or reworded with a language model and await review."@en ;
+    phys:organizesCaseSet review:imperio-reviews ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
+        <https://ontserve.ontorealm.net/ontology/physical-manipulation>,
+        <https://ontserve.ontorealm.net/ontology/grasp-occurs>,
+        <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    owl:versionInfo "0.4.0" ;
+    dct:modified "2026-11-23"^^xsd:date ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> .
+
+dct:date a owl:AnnotationProperty .
+dct:references a owl:AnnotationProperty .
+dct:relation a owl:AnnotationProperty .
+
+phys:VisualCarriageObservation a owl:Class ;
+    rdfs:label "visual observation of carriage"@en ;
+    rdfs:subClassOf phys:Observation,
+        [ a owl:Restriction ; owl:onProperty phys:observedTarget ; owl:someValuesFrom phys:GraspableObject ] ;
+    rdfs:comment "A record, assessed from images, that an identified target moved with a gripper during a stated interval. The interval is that of the visual evidence for carriage."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/imperio-case-reviews> .
+
+phys:VisualReleaseObservation a owl:Class ;
+    rdfs:label "visual observation of release"@en ;
+    rdfs:subClassOf phys:Observation,
+        [ a owl:Restriction ; owl:onProperty phys:observedTarget ; owl:someValuesFrom phys:GraspableObject ] ;
+    rdfs:comment "A record of visual evidence that an identified object separates from the gripper that carried it. The frame interval is that of the visible transition."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/imperio-case-reviews> .
+
+phys:videoStartFrame a owl:DatatypeProperty ;
+    rdfs:label "first source video frame of episode"@en ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:comment "The index in the source video shard of the first sample of the reviewed episode, counted from zero."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/imperio-case-reviews> .
+
+phys:replayedGripperRiseMetres a owl:DatatypeProperty ;
+    rdfs:label "replayed gripper rise in metres"@en ;
+    rdfs:domain phys:Observation ; rdfs:range xsd:double ;
+    rdfs:comment "The change in the height of the model gripper from the first to the last sample of the observation."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/imperio-case-reviews> .
+
+phys:replayedGripperHorizontalMetres a owl:DatatypeProperty ;
+    rdfs:label "replayed horizontal gripper displacement in metres"@en ;
+    rdfs:domain phys:Observation ; rdfs:range xsd:double ;
+    rdfs:comment "The Euclidean distance in the horizontal plane between the first and the last position of the model gripper in the observation."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/imperio-case-reviews> .
+
+review:imperio-reviews a owl:NamedIndividual, phys:CaseSet ;
+    rdfs:label "Recorded Imperio reviews"@en ;
+    rdfs:comment "Reviews of individual episodes from the Imperio recordings. Each member is a case bundle."@en ;
+    phys:hasCase review:episode-319 .
+
+review:episode-319 a owl:NamedIndividual, phys:CaseBundle ;
+    rdfs:label "Episode 319 · blue brick withdrawal"@en ;
+    rdfs:comment "The jaw gap at the first closure identifies a grasp candidate. Camera observations follow the blue brick through withdrawal and release on the black field."@en ;
+    phys:hasTask episode:task-03 ; phys:hasSetup jr:imperio-so101-profile ;
+    phys:hasProfile gr:d0-profile ; phys:hasRecord review:episode-319-run ;
+    phys:hasAssessment review:episode-319-gap ;
+    phys:hasObservation review:episode-319-withdrawal, review:episode-319-replay,
+        review:episode-319-early-withdrawal, review:episode-319-late-carriage, review:episode-319-release ;
+    phys:documentsExecution episode:episode-319 ;
+    dct:references <https://dev.systemada.com/entity/physical-cases/episode-319> .
+
+review:episode-319-run a owl:NamedIndividual, phys:RunRecord ;
+    rdfs:label "Imperio training recording, episode 319"@en ;
+    rdfs:comment "376 synchronized samples at 30 Hz. All review intervals use zero-based, inclusive episode frames. Both video shards start this episode at source frame 25946."@en ;
+    phys:startFrame 0 ; phys:endFrame 375 ;
+    phys:documentsExecution episode:episode-319 ;
+    phys:forSetup jr:imperio-so101-profile ;
+    dct:identifier "RickRain/Imperio_train@337a349fc71c84168720a17f3198097d9de86ac7:episode-319" ;
+    dct:source <https://huggingface.co/datasets/RickRain/Imperio_train/tree/337a349fc71c84168720a17f3198097d9de86ac7> ;
+    phys:hasEvidence review:episode-index, review:joint-stream, review:webcam, review:wrist .
+
+review:episode-319-closure-1 a owl:NamedIndividual, phys:GripperClosure, phys:GraspCandidate ;
+    rdfs:label "Episode 319, first closure under the candidate screen"@en ;
+    rdfs:comment "Current lift of C1. The dated D0 interpretation of the same recorded stroke remains available in the historical graph."@en ;
+    phys:startFrame 156 ; phys:endFrame 215 ;
+    dct:references episode:episode-319-closure-1 ;
+    rdfs:seeAlso <https://dev.systemada.com/entity/physical-cases/episode-319-closure-1> .
+
+review:episode-319-gap a owl:NamedIndividual, phys:Assessment ;
+    rdfs:label "First closure, settled jaw gap"@en ;
+    phys:documentsExecution review:episode-319-closure-1 ;
+    phys:forRun review:episode-319-run ; phys:usesProfile gr:d0-profile ;
+    phys:appliesRule gr:rule ; phys:usesAssumption gr:candidate-assumption ;
+    phys:startFrame 216 ; phys:endFrame 230 ; phys:conforms true ;
+    phys:medianSettledJawGap "5.862234354019165"^^xsd:double ;
+    phys:hasEvidence review:joint-stream ;
+    prov:wasDerivedFrom review:joint-stream, <https://huggingface.co/spaces/systemada/physical-ai/resolve/grasp-occurs-v0.2.0/sources/ontology/grasp-occurs.ttl> .
+
+review:episode-319-replay a owl:NamedIndividual, phys:Observation ;
+    rdfs:label "Replayed gripper motion after C1"@en ;
+    rdfs:comment "From frames 237 to 263 the gripper frame rises 48.75 mm and moves 120.85 mm horizontally in the SO-101 kinematic replay. Recorded joint positions are mapped linearly onto the model ranges. The replay contains no brick pose."@en ;
+    phys:replayedGripperRiseMetres "0.048746179944"^^xsd:double ;
+    phys:replayedGripperHorizontalMetres "0.120845848126"^^xsd:double ;
+    phys:startFrame 237 ; phys:endFrame 263 ; phys:forRun review:episode-319-run ;
+    phys:documentsExecution episode:episode-319 ; phys:comparedWithAssessment review:episode-319-gap ;
+    phys:hasEvidence review:joint-stream ;
+    prov:wasDerivedFrom review:joint-stream, <https://github.com/TheRobotStudio/SO-ARM100/tree/a758567c3978dfeefe282ede0500085a48fe8f78/Simulation/SO101> .
+
+review:episode-319-blue-brick a owl:NamedIndividual, phys:GraspableObject ;
+    rdfs:label "Blue brick in recorded episode 319"@en ;
+    dct:references episode:task-03 .
+
+review:episode-index a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Episode index and camera timestamps"@en ;
+    dct:source <https://huggingface.co/datasets/RickRain/Imperio_train/resolve/337a349fc71c84168720a17f3198097d9de86ac7/meta/episodes/chunk-000/file-000.parquet> ;
+    phys:sha256 "cda3eb255cc7c2fca0ec819d776e8d74f5dd069eef7f8fb6812b9a823fde1d28" .
+
+review:joint-stream a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Recorded commands and joint positions"@en ;
+    dct:source <https://huggingface.co/datasets/RickRain/Imperio_train/resolve/337a349fc71c84168720a17f3198097d9de86ac7/data/chunk-000/file-000.parquet> ;
+    phys:sha256 "283a1c05ecd9508868ff55d97a27808120bb9a562f5df4a0777907e5405b4a5f" .
+
+review:webcam a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Fixed webcam source, episode 319"@en ;
+    dct:source <https://huggingface.co/datasets/RickRain/Imperio_train/resolve/337a349fc71c84168720a17f3198097d9de86ac7/videos/observation.images.webcam/chunk-000/file-003.mp4> ;
+    phys:videoStartFrame "25946"^^xsd:nonNegativeInteger ;
+    phys:sha256 "0a59d621f6b6e7623233b9b5c1480310f18e8e99684ca8a57ddfda91631103c4" .
+
+review:wrist a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Wrist camera source, episode 319"@en ;
+    dct:source <https://huggingface.co/datasets/RickRain/Imperio_train/resolve/337a349fc71c84168720a17f3198097d9de86ac7/videos/observation.images.wrist/chunk-000/file-001.mp4> ;
+    phys:videoStartFrame "25946"^^xsd:nonNegativeInteger ;
+    phys:sha256 "1068a29b0e97156a457953a27f1a99fcd9e7557c3e3eb43e99a13f4307ada552" .
+
+review:episode-319-withdrawal a owl:NamedIndividual, phys:Observation, phys:VisualCarriageObservation ;
+    rdfs:label "Blue brick travels with the gripper during withdrawal"@en ;
+    rdfs:comment "Across all 27 wrist frames the blue brick remains between the jaw tips as the table and black field move through the background. The fixed webcam shows the arm withdrawing and crossing the table, but the gripper hides the brick from that view. These images support carriage during frames 237 through 263. The brick is still tilting at the end of C1 (frame 215), so the review leaves holding at closure end open."@en ;
+    phys:observedTarget review:episode-319-blue-brick ;
+    phys:startFrame 237 ; phys:endFrame 263 ;
+    phys:forRun review:episode-319-run ;
+    phys:documentsExecution episode:episode-319 ;
+    dct:subject review:episode-319-closure-1 ;
+    phys:comparedWithAssessment review:episode-319-gap ;
+    phys:hasEvidence review:wrist, review:webcam, review:paired-clip, review:clip-provenance, review:wrist-centroids ;
+    prov:wasDerivedFrom review:wrist, review:webcam, review:episode-index .
+
+review:wrist-centroids a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Blue region in wrist image coordinates"@en ;
+    rdfs:comment "The center of the segmented blue region ranges from 301.152 to 302.114 pixels horizontally and 338.382 to 341.436 pixels vertically in the native wrist frames. The table and destination mark move through the same view."@en ;
+    phys:startFrame 237 ; phys:endFrame 263 ;
+    phys:sha256 "e0032739a7a30c3211c2444afb8baaa89ae71c2fe726723cdc24ff972a160264" ;
+    dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.1.0/cases/imperio-319/wrist-centroids.csv> ;
+    prov:wasDerivedFrom review:wrist, review:episode-index .
+
+review:paired-clip a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Synchronized withdrawal and release clip"@en ;
+    rdfs:comment "Left, fixed webcam. Right, wrist camera. Frame labels refer to episode 319."@en ;
+    phys:startFrame 202 ; phys:endFrame 375 ;
+    phys:sha256 "57782e6a097f815f44802908b080709a3e62fbfbde88181fa3f8ea374dd01e1c" ;
+    dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.1.0/cases/imperio-319/withdrawal.mp4> ;
+    prov:wasDerivedFrom review:webcam, review:wrist .
+
+review:clip-provenance a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Camera alignment and clip provenance"@en ;
+    phys:sha256 "dc6bc2e6641fef79f7756ea65ed7a8a21e5ca1356d1f6eb1ee8cb70e0232f259" ;
+    dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.1.0/cases/imperio-319/withdrawal-source.json> ;
+    prov:wasDerivedFrom review:webcam, review:wrist, review:episode-index .
+
+review:episode-319-early-withdrawal a owl:NamedIndividual, phys:Observation, phys:VisualCarriageObservation ;
+    rdfs:label "First visible carriage of the blue brick during withdrawal"@en ;
+    rdfs:comment "Frame 235 is the first frame in this review that supports carriage. Between frames 234 and 235 the tabletop shifts in the wrist view while the blue brick stays between the jaw tips. The same motion continues in frames 236 and 237. The brick is turning at closure end (215) and settles around frames 218 to 219. Little transport is evident through 231. Small changes at 232 to 234 leave the onset ambiguous. The arm obscures the target in the fixed view. Holding at frame 215 remains unresolved."@en ;
+    dct:date "2026-11-23"^^xsd:date ;
+    phys:observedTarget review:episode-319-blue-brick ;
+    phys:startFrame 235 ; phys:endFrame 237 ;
+    phys:forRun review:episode-319-run ;
+    phys:documentsExecution episode:episode-319 ;
+    dct:subject review:episode-319-closure-1 ;
+    phys:comparedWithAssessment review:episode-319-gap ;
+    dct:relation review:episode-319-withdrawal ;
+    phys:hasEvidence review:wrist, review:webcam, review:paired-clip, review:clip-provenance,
+        review:early-withdrawal-measurements, review:early-frame-comparison ;
+    prov:wasDerivedFrom review:wrist, review:webcam, review:episode-index, review:early-withdrawal-measurements .
+
+review:early-withdrawal-measurements a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Frame measurements from closure end through early withdrawal"@en ;
+    rdfs:comment "From frame 234 to 235 the lower tabletop landmark shifts 5 pixels left and 2 up. By 237 it has shifted 9 left and 6 up from 234. Across 234 to 237 the center of the segmented brick varies by less than 0.1 pixel on each axis in the wrist image. The CSV also records the earlier tilt, the second tabletop landmark and the fixed-camera arm patch."@en ;
+    phys:startFrame 215 ; phys:endFrame 237 ;
+    phys:sha256 "8c98b6fadc99aaa9e93d6ac0926fd978cc386f9b41b9311de74ce9cf25afcce5" ;
+    dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.2.0/cases/imperio-319/early-withdrawal.csv> ;
+    dct:references <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.2.0/cases/imperio-319/measure_episode319_early.py> ;
+    prov:wasDerivedFrom review:wrist, review:webcam, review:episode-index .
+
+review:early-frame-comparison a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Wrist view of the brick, jaws and tabletop landmark"@en ;
+    rdfs:comment "Matching crops at frames 215, 219, 234, 235 and 237. The upper row follows the blue brick and jaw tips. The lower row follows a tabletop landmark with a fixed image reference."@en ;
+    phys:startFrame 215 ; phys:endFrame 237 ;
+    phys:sha256 "ca1d076a98fdb759b3769911c3fa88aa18734c15522d2927a99d7ca52a4c5e2d" ;
+    dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.2.0/cases/imperio-319/early-frame-comparison.png> ;
+    dct:references <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.2.0/cases/imperio-319/render_episode319_early_comparison.py> ;
+    prov:wasDerivedFrom review:wrist, review:episode-index .
+
+review:episode-319-late-carriage a owl:NamedIndividual, phys:Observation, phys:VisualCarriageObservation ;
+    rdfs:label "Blue brick travels with the gripper toward the black field"@en ;
+    rdfs:comment "The wrist camera shows the blue brick between the jaw tips as the black field moves beneath them. The recorded arm motion slows around frame 290. The brick remains aligned with the nearly stationary gripper through frame 300. The images leave the time of first contact with the field open."@en ;
+    dct:date "2026-11-23"^^xsd:date ;
+    phys:observedTarget review:episode-319-blue-brick ;
+    phys:startFrame 263 ; phys:endFrame 290 ;
+    phys:forRun review:episode-319-run ;
+    phys:documentsExecution episode:episode-319 ;
+    dct:subject review:episode-319-closure-1 ;
+    phys:comparedWithAssessment review:episode-319-gap ;
+    dct:relation review:episode-319-withdrawal ;
+    phys:hasEvidence review:wrist, review:webcam, review:paired-clip, review:clip-provenance,
+        review:joint-stream, review:release-measurements, review:release-frame-comparison ;
+    prov:wasDerivedFrom review:wrist, review:webcam, review:episode-index, review:joint-stream,
+        review:release-measurements .
+
+review:episode-319-release a owl:NamedIndividual, phys:Observation, phys:VisualReleaseObservation ;
+    rdfs:label "First visible release of the blue brick"@en ;
+    rdfs:comment "At frame 300 the jaws still flank the brick. At 301 the brick shifts relative to the tips as the right jaw opens. Frame 302 shows a clear gap on the right. By 317 the wrist camera shows both tips withdrawing from the brick. By 340 the arm has cleared the field in the fixed camera, which shows the blue brick on the black field through the last frame, 375. The exact loss of contact is unresolved."@en ;
+    dct:date "2026-11-23"^^xsd:date ;
+    phys:observedTarget review:episode-319-blue-brick ;
+    phys:startFrame 301 ; phys:endFrame 302 ;
+    phys:forRun review:episode-319-run ;
+    phys:documentsExecution episode:episode-319 ;
+    dct:subject review:episode-319-closure-1 ;
+    phys:comparedWithAssessment review:episode-319-gap ;
+    dct:relation review:episode-319-late-carriage ;
+    phys:hasEvidence review:wrist, review:webcam, review:paired-clip, review:clip-provenance,
+        review:release-measurements, review:release-frame-comparison ;
+    prov:wasDerivedFrom review:wrist, review:webcam, review:episode-index, review:release-measurements .
+
+review:release-measurements a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Recorded measurements from late carriage through episode end"@en ;
+    rdfs:comment "The measured blue region shifts 13.31 pixels up in the wrist view from frame 300 to 301. In a window beside the brick, all 234 pixels show light tabletop at 302, compared with zero at 301. The file also records the commanded and measured jaw position and the coordinates of the visible blue region on the black field in the fixed camera. All image coordinates are in pixels."@en ;
+    phys:startFrame 263 ; phys:endFrame 375 ;
+    phys:sha256 "723af7b56f6689f6e0a129acd42b48980cb033205af62ab8bd7f10a16ce42bed" ;
+    dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.3.0/cases/imperio-319/release.csv> ;
+    dct:references <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.3.0/cases/imperio-319/measure_episode319_release.py> ;
+    prov:wasDerivedFrom review:wrist, review:webcam, review:episode-index, review:joint-stream .
+
+review:release-frame-comparison a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Wrist and fixed views of the blue brick during release"@en ;
+    rdfs:comment "Wrist camera frames 263, 290, 300, 301, 302 and 317 show the brick relative to the tips. Fixed camera frames 263, 300, 302, 317, 340 and 375 show the arm crossing and leaving the destination field. Each row uses the same crop and scale across its frames."@en ;
+    phys:startFrame 263 ; phys:endFrame 375 ;
+    phys:sha256 "30b8e5d9b60dcbd0d50a9592995348a7160267bb101717997d7efe60feb8aed0" ;
+    dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.3.0/cases/imperio-319/release-frame-comparison.png> ;
+    dct:references <https://huggingface.co/spaces/systemada/physical-ai/resolve/imperio-case-reviews-v0.3.0/cases/imperio-319/render_episode319_release_comparison.py> ;
+    prov:wasDerivedFrom review:wrist, review:webcam, review:episode-index .

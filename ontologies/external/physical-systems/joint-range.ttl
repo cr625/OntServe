@@ -1,0 +1,370 @@
+@prefix jr: <https://ontserve.ontorealm.net/ontology/joint-range#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# This document is the executable definition and the source of the viewer's details.
+# Channel bindings select the command values validated by each named shape.
+<https://ontserve.ontorealm.net/ontology/joint-range> a owl:Ontology ;
+    rdfs:label "Imperio SO-101 observed command ranges"@en ;
+    rdfs:comment "The joint range rule of the Imperio SO-101 setup, with its command profile, the six observed command ranges and the six SHACL checks that apply them. The classes and relations have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The rule, the profile, the ranges and the checks keep their IRIs in the namespace of this document. Version 0.5.0 has comments that were drafted or reworded with a language model and await review."@en ;
+    dcterms:subject phys:JointPositionRange ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-so101> ,
+        <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
+    owl:versionInfo "0.5.0" ;
+    dcterms:modified "2026-11-23"^^xsd:date ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+
+dcterms:subject a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:identifier a owl:AnnotationProperty .
+dcterms:hasVersion a owl:AnnotationProperty .
+dcterms:source a owl:AnnotationProperty .
+dcterms:license a owl:AnnotationProperty .
+dcterms:modified a owl:AnnotationProperty .
+sh:NodeShape a owl:Class .
+sh:PropertyShape a owl:Class .
+
+# Terms of SHACL that the checks use, declared so that an OWL tool parses the statements of a shape as annotations
+sh:property a owl:AnnotationProperty .
+sh:path a owl:AnnotationProperty .
+sh:class a owl:AnnotationProperty .
+sh:datatype a owl:AnnotationProperty .
+sh:hasValue a owl:AnnotationProperty .
+sh:minCount a owl:AnnotationProperty .
+sh:maxCount a owl:AnnotationProperty .
+sh:minInclusive a owl:AnnotationProperty .
+sh:maxInclusive a owl:AnnotationProperty .
+sh:severity a owl:AnnotationProperty .
+sh:message a owl:AnnotationProperty .
+
+phys:JointPositionRange a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:label "joint position range specification"@en ;
+    rdfs:comment "An information record that specifies an inclusive interval on one position scale for one joint."@en ;
+    rdfs:subClassOf iof:InformationContentEntity ,
+        [ a owl:Restriction ; owl:onProperty phys:forJoint ; owl:onClass phys:Joint ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ,
+        [ a owl:Restriction ; owl:onProperty phys:positionScale ; owl:onClass phys:JointPositionScale ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ,
+        [ a owl:Restriction ; owl:onProperty phys:minimumInclusive ; owl:onDataRange xsd:double ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ,
+        [ a owl:Restriction ; owl:onProperty phys:maximumInclusive ; owl:onDataRange xsd:double ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+phys:JointCommandRange a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:label "joint command range"@en ;
+    rdfs:comment "A joint position range specification for commands to a joint under a particular command profile."@en ;
+    rdfs:subClassOf phys:JointPositionRange ,
+        [ a owl:Restriction ; owl:onProperty phys:commandProfile ; owl:onClass phys:CommandProfile ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+phys:ObservedCommandRange a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:subClassOf phys:JointCommandRange ,
+        [ a owl:Restriction ; owl:onProperty prov:wasDerivedFrom ; owl:someValuesFrom phys:Dataset ] ;
+    rdfs:label "observed command range"@en ;
+    rdfs:comment "A joint command range whose bounds are the minimum and the maximum commanded position observed for one joint on one scale in a specified dataset. The bounds are not a hardware limit."@en .
+phys:CommandRangeRule a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:label "joint command range rule"@en ;
+    rdfs:comment "A rule under which joint commands are compared with the observed intervals of its command profile."@en ;
+    rdfs:subClassOf phys:Rule ,
+        [ a owl:Restriction ; owl:onProperty phys:usesRange ; owl:someValuesFrom phys:ObservedCommandRange ] ,
+        [ a owl:Restriction ; owl:onProperty phys:commandProfile ; owl:onClass phys:CommandProfile ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+phys:ObservedCommandRangeCheck a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:label "observed command range check"@en ;
+    rdfs:comment "A check of a command against one observed command range. Each individual of the class is also typed as a SHACL node shape, which a SHACL processor applies to a command."@en ;
+    rdfs:subClassOf iof:InformationContentEntity ,
+        [ a owl:Restriction ; owl:onProperty phys:usesRange ; owl:onClass phys:ObservedCommandRange ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+phys:CommandProfile a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:subClassOf phys:Setup ;
+    rdfs:label "command profile"@en ;
+    rdfs:comment "A description of the robot setup and position scales to which recorded commands and their observed ranges apply."@en .
+
+phys:positionScale a owl:ObjectProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:domain phys:JointPositionRange ; rdfs:range phys:JointPositionScale ;
+    rdfs:label "position scale"@en ;
+    rdfs:comment "Relates a joint position range to the scale on which its bounds are stated."@en .
+phys:usesRange a owl:ObjectProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:range phys:ObservedCommandRange ;
+    rdfs:label "uses observed range"@en ;
+    rdfs:comment "Relates a rule or an executable command check to the observed interval that supplies its inclusive bounds."@en .
+phys:commandProfile a owl:ObjectProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:subPropertyOf phys:forSetup ;
+    rdfs:range phys:CommandProfile ;
+    rdfs:label "command profile"@en ;
+    rdfs:comment "Relates a command, a position scale or an observed range definition to its declared command profile."@en .
+phys:capturedSource a owl:ObjectProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:subPropertyOf phys:hasEvidence ;
+    rdfs:range phys:EvidenceFile ; rdfs:label "captured source"@en ;
+    rdfs:comment "Relates a rule to a source file that was captured with it."@en .
+phys:minimumInclusive a owl:DatatypeProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:domain phys:JointPositionRange ; rdfs:range xsd:double ;
+    rdfs:label "minimum (inclusive)"@en ;
+    rdfs:comment "The lower bound of a joint position range on its position scale. The range includes the bound."@en .
+phys:maximumInclusive a owl:DatatypeProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:domain phys:JointPositionRange ; rdfs:range xsd:double ;
+    rdfs:label "maximum (inclusive)"@en ;
+    rdfs:comment "The upper bound of a joint position range on its position scale. The range includes the bound."@en .
+phys:commandChannel a owl:DatatypeProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:range xsd:string ; rdfs:label "command channel"@en ;
+    rdfs:comment "The channel name in the ordered input binding."@en .
+phys:configurationStatus a owl:DatatypeProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:domain phys:CommandProfile ; rdfs:range xsd:string ;
+    rdfs:label "configuration status"@en ;
+    rdfs:comment "A statement of what is established about the software configuration under which the positions of a command profile were recorded."@en .
+phys:hardwareCalibrationStatus a owl:DatatypeProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:domain phys:CommandProfile ; rdfs:range xsd:string ;
+    rdfs:label "hardware calibration status"@en ;
+    rdfs:comment "A statement of whether a hardware calibration of the arm of a command profile is available."@en .
+phys:comparison a owl:DatatypeProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:domain phys:CommandRangeRule ; rdfs:range xsd:string ;
+    rdfs:label "comparison"@en ;
+    rdfs:comment "The comparison that a command range rule applies to a commanded position, in words."@en .
+phys:sourcePath a owl:DatatypeProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:range xsd:string ; rdfs:label "source file path"@en ;
+    rdfs:comment "The path of a source file relative to the root of its repository."@en .
+phys:commandClass a owl:AnnotationProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:label "class of command being checked"@en ;
+    rdfs:comment "On a rule, names the class of the commands that are checked against the rule."@en .
+phys:rangeKind a owl:AnnotationProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
+    rdfs:label "class of interval used in the check"@en ;
+    rdfs:comment "On a rule, names the class of the ranges with which a command is compared."@en .
+
+jr:imperio-so101-arm a phys:SO101Arm ;
+    rdfs:label "SO-101 arm in the Imperio recordings" ;
+    rdfs:comment "The follower arm represented in the Imperio dataset. A hardware serial number and its calibration file have not been supplied." ;
+    rdfs:seeAlso <https://ontserve.ontorealm.net/ontology/physical-so101#imperio-arm-identification> .
+jr:imperio-so101-profile a phys:CommandProfile ;
+    rdfs:label "Imperio SO-101 setup" ;
+    rdfs:comment "Observed command intervals on the recorded joint scales. Reuse on another setup requires a compatible joint mapping and scale, and a review of the bounds." ;
+    phys:forRobot jr:imperio-so101-arm ;
+    phys:hardwareCalibrationStatus "Hardware calibration unavailable. Containment within physical joint limits is unverified." ;
+    phys:configurationStatus "Normalized positions are inferred from the recorded values. The LeRobot version and use_degrees setting await confirmation." ;
+    prov:wasDerivedFrom jr:calibration .
+jr:profile-check a sh:PropertyShape ;
+    sh:path phys:commandProfile ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:hasValue jr:imperio-so101-profile ;
+    sh:message "The command must declare the Imperio SO-101 profile." .
+
+jr:rule a phys:CommandRangeRule ; rdfs:label "joint-range" ;
+    dcterms:description "Each joint command for the Imperio SO-101 setup lies within its observed calibration range." ;
+    owl:versionInfo "0.5.0" ;
+    phys:commandClass phys:CommandedJointPosition ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:rangeKind phys:ObservedCommandRange ;
+    phys:comparison "minimum ≤ commanded position ≤ maximum" ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:capturedSource jr:mechanics, jr:so101, jr:binding, jr:thresholds ;
+    phys:usesRange jr:shoulder_pan, jr:shoulder_lift, jr:elbow_flex, jr:wrist_flex, jr:wrist_roll, jr:gripper .
+
+jr:calibration a phys:Dataset ;
+    rdfs:label "Imperio training dataset revision"@en ;
+    dcterms:identifier "RickRain/Imperio_train" ;
+    dcterms:hasVersion "337a349fc71c84168720a17f3198097d9de86ac7" ;
+    dcterms:source <https://huggingface.co/datasets/RickRain/Imperio_train/tree/337a349fc71c84168720a17f3198097d9de86ac7> .
+
+jr:mechanics a phys:EvidenceFile ; phys:sourcePath "modules/physical-mechanics.ttl" ; phys:sha256 "a4380654efb4c355ffc4e8042b6007adef6e4e6a082a01df527346cfc4aad93a" .
+jr:so101 a phys:EvidenceFile ; phys:sourcePath "modules/physical-so101.ttl" ; phys:sha256 "589fbb4495800b43d7e21c093ab17513ba883b78a096bbd8cc236ff555819d78" .
+jr:binding a phys:EvidenceFile ; phys:sourcePath "bindings/so101.toml" ; phys:sha256 "b9e1167df05e83701f7e3714b90d0ae8647aaf5e4d9c47c843547f1e502644b1" .
+jr:thresholds a phys:EvidenceFile ; phys:sourcePath "calibration/d0-thresholds.json" ; phys:sha256 "bad131f678ea1367483f11ce9a90ab559e3dcf0031b403d67bd3ae5f424f0983" .
+
+# The six observations supply the bounds. SHACL Core requires literal bounds on each
+# value shape too. The checker verifies their equality before applying any check.
+jr:shoulder_pan-joint a phys:Joint ; rdfs:label "shoulder_pan" ;
+    obo:BFO_0000176 jr:imperio-so101-arm .
+jr:shoulder_pan-scale a phys:JointPositionScale ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    rdfs:label "LeRobot normalized position of shoulder_pan" ;
+    rdfs:comment "Recorded normalized units for this joint. Conversion to an angle requires the hardware calibration." .
+jr:shoulder_pan a owl:NamedIndividual, phys:ObservedCommandRange ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:commandChannel "shoulder_pan" ; phys:forJoint jr:shoulder_pan-joint ; phys:positionScale jr:shoulder_pan-scale ;
+    rdfs:label "Shoulder pan observed command range"@en ;
+    phys:minimumInclusive "-87.8343734741211"^^xsd:double ; phys:maximumInclusive "79.55294799804688"^^xsd:double ;
+    prov:wasDerivedFrom jr:calibration .
+
+jr:shoulder_pan-check a sh:NodeShape, phys:ObservedCommandRangeCheck ;
+    rdfs:label "Shoulder pan command check"@en ;
+    phys:usesRange jr:shoulder_pan ;
+    sh:class phys:CommandedJointPosition ;
+    sh:severity sh:Warning ;
+    sh:property jr:profile-check, jr:shoulder_pan-value, jr:shoulder_pan-joint-check, jr:shoulder_pan-scale-check .
+jr:shoulder_pan-value a sh:PropertyShape ;
+    sh:path rdf:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ;
+    sh:minInclusive "-87.8343734741211"^^xsd:double ; sh:maxInclusive "79.55294799804688"^^xsd:double ;
+    sh:severity sh:Warning ;
+    sh:message "The commanded shoulder_pan is outside its observed range." .
+jr:shoulder_pan-joint-check a sh:PropertyShape ;
+    sh:path phys:forJoint ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:shoulder_pan-joint .
+jr:shoulder_pan-scale-check a sh:PropertyShape ;
+    sh:path phys:hasUnitOrScale ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:shoulder_pan-scale .
+
+jr:shoulder_lift-joint a phys:Joint ; rdfs:label "shoulder_lift" ;
+    obo:BFO_0000176 jr:imperio-so101-arm .
+jr:shoulder_lift-scale a phys:JointPositionScale ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    rdfs:label "LeRobot normalized position of shoulder_lift" ;
+    rdfs:comment "Recorded normalized units for this joint. Conversion to an angle requires the hardware calibration." .
+jr:shoulder_lift a owl:NamedIndividual, phys:ObservedCommandRange ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:commandChannel "shoulder_lift" ; phys:forJoint jr:shoulder_lift-joint ; phys:positionScale jr:shoulder_lift-scale ;
+    rdfs:label "Shoulder lift observed command range"@en ;
+    phys:minimumInclusive "-99.83221435546875"^^xsd:double ; phys:maximumInclusive "66.2751693725586"^^xsd:double ;
+    prov:wasDerivedFrom jr:calibration .
+
+jr:shoulder_lift-check a sh:NodeShape, phys:ObservedCommandRangeCheck ;
+    rdfs:label "Shoulder lift command check"@en ;
+    phys:usesRange jr:shoulder_lift ;
+    sh:class phys:CommandedJointPosition ;
+    sh:severity sh:Warning ;
+    sh:property jr:profile-check, jr:shoulder_lift-value, jr:shoulder_lift-joint-check, jr:shoulder_lift-scale-check .
+jr:shoulder_lift-value a sh:PropertyShape ;
+    sh:path rdf:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ;
+    sh:minInclusive "-99.83221435546875"^^xsd:double ; sh:maxInclusive "66.2751693725586"^^xsd:double ;
+    sh:severity sh:Warning ;
+    sh:message "The commanded shoulder_lift is outside its observed range." .
+jr:shoulder_lift-joint-check a sh:PropertyShape ;
+    sh:path phys:forJoint ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:shoulder_lift-joint .
+jr:shoulder_lift-scale-check a sh:PropertyShape ;
+    sh:path phys:hasUnitOrScale ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:shoulder_lift-scale .
+
+jr:elbow_flex-joint a phys:Joint ; rdfs:label "elbow_flex" ;
+    obo:BFO_0000176 jr:imperio-so101-arm .
+jr:elbow_flex-scale a phys:JointPositionScale ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    rdfs:label "LeRobot normalized position of elbow_flex" ;
+    rdfs:comment "Recorded normalized units for this joint. Conversion to an angle requires the hardware calibration." .
+jr:elbow_flex a owl:NamedIndividual, phys:ObservedCommandRange ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:commandChannel "elbow_flex" ; phys:forJoint jr:elbow_flex-joint ; phys:positionScale jr:elbow_flex-scale ;
+    rdfs:label "Elbow flex observed command range"@en ;
+    phys:minimumInclusive "-98.64743041992188"^^xsd:double ; phys:maximumInclusive "99.3687973022461"^^xsd:double ;
+    prov:wasDerivedFrom jr:calibration .
+
+jr:elbow_flex-check a sh:NodeShape, phys:ObservedCommandRangeCheck ;
+    rdfs:label "Elbow flex command check"@en ;
+    phys:usesRange jr:elbow_flex ;
+    sh:class phys:CommandedJointPosition ;
+    sh:severity sh:Warning ;
+    sh:property jr:profile-check, jr:elbow_flex-value, jr:elbow_flex-joint-check, jr:elbow_flex-scale-check .
+jr:elbow_flex-value a sh:PropertyShape ;
+    sh:path rdf:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ;
+    sh:minInclusive "-98.64743041992188"^^xsd:double ; sh:maxInclusive "99.3687973022461"^^xsd:double ;
+    sh:severity sh:Warning ;
+    sh:message "The commanded elbow_flex is outside its observed range." .
+jr:elbow_flex-joint-check a sh:PropertyShape ;
+    sh:path phys:forJoint ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:elbow_flex-joint .
+jr:elbow_flex-scale-check a sh:PropertyShape ;
+    sh:path phys:hasUnitOrScale ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:elbow_flex-scale .
+
+jr:wrist_flex-joint a phys:Joint ; rdfs:label "wrist_flex" ;
+    obo:BFO_0000176 jr:imperio-so101-arm .
+jr:wrist_flex-scale a phys:JointPositionScale ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    rdfs:label "LeRobot normalized position of wrist_flex" ;
+    rdfs:comment "Recorded normalized units for this joint. Conversion to an angle requires the hardware calibration." .
+jr:wrist_flex a owl:NamedIndividual, phys:ObservedCommandRange ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:commandChannel "wrist_flex" ; phys:forJoint jr:wrist_flex-joint ; phys:positionScale jr:wrist_flex-scale ;
+    rdfs:label "Wrist flex observed command range"@en ;
+    phys:minimumInclusive "17.61142349243164"^^xsd:double ; phys:maximumInclusive "99.5672836303711"^^xsd:double ;
+    prov:wasDerivedFrom jr:calibration .
+
+jr:wrist_flex-check a sh:NodeShape, phys:ObservedCommandRangeCheck ;
+    rdfs:label "Wrist flex command check"@en ;
+    phys:usesRange jr:wrist_flex ;
+    sh:class phys:CommandedJointPosition ;
+    sh:severity sh:Warning ;
+    sh:property jr:profile-check, jr:wrist_flex-value, jr:wrist_flex-joint-check, jr:wrist_flex-scale-check .
+jr:wrist_flex-value a sh:PropertyShape ;
+    sh:path rdf:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ;
+    sh:minInclusive "17.61142349243164"^^xsd:double ; sh:maxInclusive "99.5672836303711"^^xsd:double ;
+    sh:severity sh:Warning ;
+    sh:message "The commanded wrist_flex is outside its observed range." .
+jr:wrist_flex-joint-check a sh:PropertyShape ;
+    sh:path phys:forJoint ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:wrist_flex-joint .
+jr:wrist_flex-scale-check a sh:PropertyShape ;
+    sh:path phys:hasUnitOrScale ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:wrist_flex-scale .
+
+jr:wrist_roll-joint a phys:Joint ; rdfs:label "wrist_roll" ;
+    obo:BFO_0000176 jr:imperio-so101-arm .
+jr:wrist_roll-scale a phys:JointPositionScale ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    rdfs:label "LeRobot normalized position of wrist_roll" ;
+    rdfs:comment "Recorded normalized units for this joint. Conversion to an angle requires the hardware calibration." .
+jr:wrist_roll a owl:NamedIndividual, phys:ObservedCommandRange ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:commandChannel "wrist_roll" ; phys:forJoint jr:wrist_roll-joint ; phys:positionScale jr:wrist_roll-scale ;
+    rdfs:label "Wrist roll observed command range"@en ;
+    phys:minimumInclusive "-88.02083587646484"^^xsd:double ; phys:maximumInclusive "79.53125"^^xsd:double ;
+    prov:wasDerivedFrom jr:calibration .
+
+jr:wrist_roll-check a sh:NodeShape, phys:ObservedCommandRangeCheck ;
+    rdfs:label "Wrist roll command check"@en ;
+    phys:usesRange jr:wrist_roll ;
+    sh:class phys:CommandedJointPosition ;
+    sh:severity sh:Warning ;
+    sh:property jr:profile-check, jr:wrist_roll-value, jr:wrist_roll-joint-check, jr:wrist_roll-scale-check .
+jr:wrist_roll-value a sh:PropertyShape ;
+    sh:path rdf:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ;
+    sh:minInclusive "-88.02083587646484"^^xsd:double ; sh:maxInclusive "79.53125"^^xsd:double ;
+    sh:severity sh:Warning ;
+    sh:message "The commanded wrist_roll is outside its observed range." .
+jr:wrist_roll-joint-check a sh:PropertyShape ;
+    sh:path phys:forJoint ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:wrist_roll-joint .
+jr:wrist_roll-scale-check a sh:PropertyShape ;
+    sh:path phys:hasUnitOrScale ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:wrist_roll-scale .
+
+jr:gripper-joint a phys:Joint ; rdfs:label "jaw" ;
+    obo:BFO_0000176 jr:imperio-so101-arm .
+jr:gripper-scale a phys:JointPositionScale ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    rdfs:label "LeRobot normalized position of gripper" ;
+    rdfs:comment "Recorded normalized units for this joint. Conversion to an angle requires the hardware calibration." .
+jr:gripper a owl:NamedIndividual, phys:ObservedCommandRange ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:commandChannel "gripper" ; phys:forJoint jr:gripper-joint ; phys:positionScale jr:gripper-scale ;
+    rdfs:label "Gripper observed command range"@en ;
+    phys:minimumInclusive "0.9104704260826111"^^xsd:double ; phys:maximumInclusive "49.165401458740234"^^xsd:double ;
+    prov:wasDerivedFrom jr:calibration .
+
+jr:gripper-check a sh:NodeShape, phys:ObservedCommandRangeCheck ;
+    rdfs:label "Gripper command check"@en ;
+    phys:usesRange jr:gripper ;
+    sh:class phys:CommandedJointPosition ;
+    sh:severity sh:Warning ;
+    sh:property jr:profile-check, jr:gripper-value, jr:gripper-joint-check, jr:gripper-scale-check .
+jr:gripper-value a sh:PropertyShape ;
+    sh:path rdf:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ;
+    sh:minInclusive "0.9104704260826111"^^xsd:double ; sh:maxInclusive "49.165401458740234"^^xsd:double ;
+    sh:severity sh:Warning ;
+    sh:message "The commanded gripper is outside its observed range." .
+jr:gripper-joint-check a sh:PropertyShape ;
+    sh:path phys:forJoint ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:gripper-joint .
+jr:gripper-scale-check a sh:PropertyShape ;
+    sh:path phys:hasUnitOrScale ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue jr:gripper-scale .

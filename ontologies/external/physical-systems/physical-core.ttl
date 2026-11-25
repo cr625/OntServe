@@ -1,17 +1,15 @@
-@prefix cora-bare: <http://purl.org/ieee1872-owl/cora-bare#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
 @prefix iof-av: <https://spec.industrialontologies.org/ontology/annotation/> .
+@prefix knowrob: <http://knowrob.org/kb/knowrob.owl#> .
 @prefix obo: <http://purl.obolibrary.org/obo/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix pc: <https://ontserve.ontorealm.net/ontology/physical-core#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
 @prefix proeth-core: <http://proethica.org/ontology/core#> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix soma: <http://www.ease-crc.org/ont/SOMA.owl#> .
 @prefix srdl2-comp: <http://knowrob.org/kb/srdl2-comp.owl#> .
-@prefix urdf: <http://knowrob.org/kb/urdf.owl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 obo:IAO_0000115 a owl:AnnotationProperty .
@@ -26,225 +24,191 @@ dcterms:creator a owl:AnnotationProperty .
 
 dcterms:license a owl:AnnotationProperty .
 
+dcterms:modified a owl:AnnotationProperty .
+
 dcterms:source a owl:AnnotationProperty .
 
 skos:closeMatch a owl:AnnotationProperty .
 
 skos:relatedMatch a owl:AnnotationProperty .
 
-<https://ontserve.ontorealm.net/ontology/physical-core> a owl:Ontology ;
-    rdfs:label "Physical Systems Core"@en ;
-    dcterms:created "2026-11-10"^^xsd:date ;
-    dcterms:creator "Christopher Rauch" ;
-    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    rdfs:comment "Classes and relations for a robot arm at a work surface. The module covers the arm and its components, the objects and the target of a pick and place task, the happenings of an episode, and the states that happenings initiate and terminate. Every class is placed under a class of BFO 2020, with a class of IOF Core 202603 between the two where one fits. The axioms stay within the OWL 2 EL profile. Version 0.1.0 is a draft whose definitions were drafted with a language model and await review."@en ;
-    owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
-        <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
-    owl:versionInfo "0.1.0" .
+phys:PredictedValueExpression a owl:Class ;
+    rdfs:label "predicted value expression"@en ;
+    obo:IAO_0000115 "A computed value expression whose value a simulation derived for a time later than the times of the values it was derived from."@en ;
+    obo:IAO_0000116 "A predicted value is an estimate, since a simulator advances approximate equations of motion in time steps. It stays distinct from the value that is measured for the same quality after the motion. soma:Simulating, a task, and srdl2-comp:Simulator, a software component, are related terms. Haidu et al. (2018) name the prediction of the outcome of a manipulation action as a use of a game engine."@en ;
+    rdfs:comment "A computed value for a time that has not come, such as the pose that a simulation returns for the gripper at the end of a commanded motion."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:seeAlso <https://doi.org/10.1109/IROS.2018.8593935> ;
+    rdfs:subClassOf phys:ComputedValueExpression ;
+    skos:relatedMatch srdl2-comp:Simulator,
+        soma:Simulating .
 
-pc:Descent a owl:Class ;
-    rdfs:label "descent"@en ;
-    obo:IAO_0000115 "A process in which a robot arm moves its gripper toward the work surface."@en ;
-    obo:IAO_0000116 "The definition is new. soma:Reaching is a task of moving an arm toward a location or an object, and soma:Lowering a task of reducing the elevation of a held item. Both are task concepts, and neither is restricted to motion toward the work surface."@en ;
-    rdfs:comment "A movement of the gripper down toward the work surface."@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000057 ;
-            owl:someValuesFrom pc:RobotArm ],
-        obo:BFO_0000015 ;
-    skos:relatedMatch soma:Lowering,
-        soma:Reaching .
+phys:hasUnitOrScale a owl:ObjectProperty ;
+    rdfs:label "has unit or scale"@en ;
+    obo:IAO_0000115 "A relation between a value expression and the measurement unit or the scale in which its number is stated."@en ;
+    obo:IAO_0000116 "The target is a unit of a vocabulary of units, such as QUDT, or a joint position scale. IOF Core 202603 has no term for a unit."@en ;
+    rdfs:comment "Relates a value to the unit or the scale of its number, such as the kilogram for a mass or a joint position scale for a joint position."@en ;
+    rdfs:domain iof:ValueExpression ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> .
 
-pc:Grasp a owl:Class ;
-    rdfs:label "grasp"@en ;
-    obo:IAO_0000115 "A gripper closure in which a graspable object participates and at whose end the object is held between the jaws."@en ;
-    obo:IAO_0000116 "The definition adapts soma:GraspingMotion, a process type for a motion by which an end effector gains kinematic control over an object. The class here is the process and not its type. The equivalence axiom classifies a gripper closure that has a graspable object as participant as a grasp."@en ;
-    rdfs:comment "A closure of the gripper on an object."@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000055 ;
-            owl:someValuesFrom pc:Affordance ] ;
-    owl:equivalentClass [ a owl:Class ;
-            owl:intersectionOf ( pc:GripperClosure [ a owl:Restriction ;
-                        owl:onProperty obo:BFO_0000057 ;
-                        owl:someValuesFrom pc:GraspableObject ] ) ] ;
-    skos:relatedMatch soma:Grasping ;
-    iof-av:adaptedFrom soma:GraspingMotion .
+phys:holdsAtTime a owl:ObjectProperty ;
+    rdfs:label "holds at time"@en ;
+    obo:IAO_0000115 "A relation between a value expression and the temporal region at which the entity it is a value of has the value, is commanded to have it, or is predicted to have it."@en ;
+    obo:IAO_0000116 "The relations of IOF Core between a value expression and its entity hold at some time and do not name the time, which this relation does. The time of a predicted value expression is later than the times of the values it was derived from."@en ;
+    rdfs:comment "Relates a value to the time it is about, such as the frame of an episode at which a joint position was measured, or the time for which a pose is predicted."@en ;
+    rdfs:domain iof:ValueExpression ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range obo:BFO_0000008 .
 
-pc:GraspingState a owl:Class ;
-    rdfs:label "grasping state"@en ;
-    obo:IAO_0000115 "A specifically dependent continuant that inheres in a gripper during an interval in which a graspable object is held between its jaws."@en ;
-    obo:IAO_0000116 "The definition is new. A grasp initiates a grasping state, and the gripper opening that releases the object terminates it. soma:Holding is the task of keeping an object under kinematic control at a pose."@en ;
-    rdfs:comment "The gripper holding an object."@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000197 ;
-            owl:someValuesFrom pc:Gripper ],
-        obo:BFO_0000020 ;
-    skos:relatedMatch soma:Holding .
-
-pc:LegoBrick a owl:Class ;
-    rdfs:label "Lego brick"@en ;
-    obo:IAO_0000115 "A graspable object that is a plastic toy brick with studs, made to interlock with other bricks of its kind."@en ;
-    obo:IAO_0000116 "The definition is new."@en ;
-    rdfs:comment "The brick that the arm picks and places in the pilot episodes."@en ;
-    rdfs:subClassOf pc:GraspableObject,
-        iof:MaterialArtifact .
-
-pc:PickAndPlaceEpisode a owl:Class ;
-    rdfs:label "pick and place episode"@en ;
-    obo:IAO_0000115 "A process in which a robot arm makes one attempt at a task that requires it to pick a graspable object from a work surface and to place it at a target, and that extends from the first to the last recorded frame of the attempt."@en ;
-    obo:IAO_0000116 "The definition is new. soma:PickingUp and soma:Placing are tasks, which are concepts that classify actions in the Descriptions and Situations pattern, and the class here is the process. An episode need not contain a grasp, and whether it contains one is a question for a rule. iof:PlannedProcess was considered as the genus and is not asserted, since the instruction given to the arm is not represented here as a plan specification."@en ;
-    rdfs:comment "One recorded attempt of the arm at the pick and place task."@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000057 ;
-            owl:someValuesFrom pc:RobotArm ],
-        obo:BFO_0000015 ;
-    skos:relatedMatch soma:PickingUp,
-        soma:Placing .
-
-pc:PoseHoldState a owl:Class ;
-    rdfs:label "pose hold state"@en ;
-    obo:IAO_0000115 "A specifically dependent continuant that inheres in a robot arm during an interval in which the commanded positions of its joints do not change."@en ;
-    obo:IAO_0000116 "The definition is new. States follow the pattern of the ProEthica core ontology, in which a state is a specifically dependent continuant and a fluent of the Event Calculus that one happening initiates and another terminates. iof:MaterialState, a process in which the condition of a participant remains unchanged, was considered as the genus and is not asserted."@en ;
-    rdfs:comment "The arm keeping one pose."@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000197 ;
-            owl:someValuesFrom pc:RobotArm ],
-        obo:BFO_0000020 .
-
-pc:TargetSquare a owl:Class ;
-    rdfs:label "target square"@en ;
-    obo:IAO_0000115 "A site that is bounded below by a marked square of a work surface and in which a task requires a graspable object to be placed."@en ;
-    obo:IAO_0000116 "The definition is new. The marking is a two-dimensional boundary of the surface. The class is the three-dimensional site above it, since BFO defines a site as a three-dimensional immaterial entity whose boundaries coincide with, or are located in relation to, material entities."@en ;
-    rdfs:comment "The marked place on the work surface where the object is to be put."@en ;
-    rdfs:subClassOf obo:BFO_0000029 .
-
-pc:WorkCell a owl:Class ;
-    rdfs:label "work cell"@en ;
-    obo:IAO_0000115 "An engineered system whose members are a robot arm, the work surface that carries it, and the objects, markings and sensors arranged at that surface for a task."@en ;
-    obo:IAO_0000116 "The definition is new. The genus states that a work cell is a BFO object aggregate and an IOF engineered system. A search of the publicly hosted robotics ontologies found no class for a work cell."@en ;
-    rdfs:comment "The arm together with its table, the objects on the table and the cameras that observe them."@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000115 ;
-            owl:someValuesFrom pc:RobotArm ],
-        iof:EngineeredSystem .
-
-pc:initiates a owl:ObjectProperty ;
+phys:initiates a owl:ObjectProperty ;
     rdfs:label "initiates"@en ;
-    obo:IAO_0000115 "A relation between a process and a specifically dependent continuant that begins to hold as a result of the process, the initiation of a fluent in the Event Calculus."@en ;
-    obo:IAO_0000116 "The property adapts proeth-core:initiates, whose domain and range are the Action, Event and State classes of the ProEthica core ontology. Domain and range here are the BFO classes, which keeps the axioms within OWL 2 EL."@en ;
+    obo:IAO_0000115 "A relation between a process and a state that begins to hold as a result of the process, the initiation of a fluent in the Event Calculus."@en ;
+    obo:IAO_0000116 "The property adapts proeth-core:initiates, whose domain is the union of the Action and Event classes of the ProEthica core ontology and whose range is its State class. The domain here is the BFO process and the range is state, and both axioms are within OWL 2 EL."@en ;
     obo:IAO_0000119 "Kowalski and Sergot (1986). A logic-based calculus of events. New Generation Computing 4(1): 67-95 (doi:10.1007/BF03037383)." ;
     dcterms:source <https://doi.org/10.1007/BF03037383> ;
     rdfs:comment "Relates a happening to a state that begins to hold as a result of it."@en ;
     rdfs:domain obo:BFO_0000015 ;
-    rdfs:range obo:BFO_0000020 ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range phys:State ;
     skos:closeMatch proeth-core:initiates ;
     iof-av:adaptedFrom proeth-core:initiates .
 
-pc:terminates a owl:ObjectProperty ;
+phys:isStatedInFrame a owl:ObjectProperty ;
+    rdfs:label "is stated in frame"@en ;
+    obo:IAO_0000115 "A relation between a value expression of a pose, a position or an orientation and the reference frame in whose origin and axes the numbers of the value are read."@en ;
+    obo:IAO_0000116 "The relation applies to a value of a pose, of a position or of an orientation. Two values of one pose that name different frames differ in their numbers."@en ;
+    rdfs:comment "Relates a value of a pose to the frame in which its numbers are given, such as the base frame of the SO-101."@en ;
+    rdfs:domain iof:ValueExpression ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range phys:ReferenceFrame .
+
+phys:terminates a owl:ObjectProperty ;
     rdfs:label "terminates"@en ;
-    obo:IAO_0000115 "A relation between a process and a specifically dependent continuant that ceases to hold as a result of the process, the termination of a fluent in the Event Calculus."@en ;
-    obo:IAO_0000116 "The property adapts proeth-core:terminates, with the BFO classes as domain and range for the reason given at initiates."@en ;
+    obo:IAO_0000115 "A relation between a process and a state that ceases to hold as a result of the process, the termination of a fluent in the Event Calculus."@en ;
+    obo:IAO_0000116 "The property adapts proeth-core:terminates, with the BFO process as domain and state as range, as at initiates."@en ;
     obo:IAO_0000119 "Kowalski and Sergot (1986). A logic-based calculus of events. New Generation Computing 4(1): 67-95 (doi:10.1007/BF03037383)." ;
     dcterms:source <https://doi.org/10.1007/BF03037383> ;
     rdfs:comment "Relates a happening to a state that ceases to hold as a result of it."@en ;
     rdfs:domain obo:BFO_0000015 ;
-    rdfs:range obo:BFO_0000020 ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range phys:State ;
     skos:closeMatch proeth-core:terminates ;
     iof-av:adaptedFrom proeth-core:terminates .
 
 iof-av:adaptedFrom a owl:AnnotationProperty .
 
-pc:GripperClosure a owl:Class ;
-    rdfs:label "gripper closure"@en ;
-    obo:IAO_0000115 "A process in which the jaws of a gripper move toward each other."@en ;
-    obo:IAO_0000116 "The definition is new."@en ;
-    rdfs:comment "The jaws of the gripper closing."@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000057 ;
-            owl:someValuesFrom pc:Gripper ],
-        obo:BFO_0000015 ;
-    owl:disjointWith pc:GripperOpening .
+phys:ComputedValueExpression a owl:Class ;
+    rdfs:label "computed value expression"@en ;
+    obo:IAO_0000115 "A value expression whose value a computing process derived from other value expressions."@en ;
+    obo:IAO_0000116 "Examples are the pose of a body from forward kinematics over measured joint positions and a robot description, a velocity from two positions, and the pose of an object estimated from images. The provenance record of a value names its inputs, the program and its version, and the robot description where one is used. IOF Core counts a value that a simulation generates among the value expressions of an entity."@en ;
+    rdfs:comment "A value that a program worked out from other values, such as the pose of the gripper computed from the measured joint positions and a robot description."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:subClassOf iof:ValueExpression .
 
-pc:GripperOpening a owl:Class ;
-    rdfs:label "gripper opening"@en ;
-    obo:IAO_0000115 "A process in which the jaws of a gripper move apart."@en ;
-    obo:IAO_0000116 "The definition is new. soma:Releasing is the task of giving up kinematic control over an object, which a gripper opening brings about when an object is held."@en ;
-    rdfs:comment "The jaws of the gripper opening."@en ;
+phys:Mass a owl:Class ;
+    rdfs:label "mass"@en ;
+    obo:IAO_0000115 "A quality of a material entity that is the amount of its matter, in proportion to which the entity resists acceleration and is drawn by gravity."@en ;
+    obo:IAO_0000116 "The mass that a robot description states for a body is a value expression of this quality. soma:MassAttribute is the closest term and holds the value as a number on the attribute."@en ;
+    obo:IAO_0000119 "URDF, mass element of inertial. MJCF, mass attribute of inertial. OpenUSD physics schema, mass of PhysicsMassAPI." ;
+    rdfs:comment "How much matter a body has, such as the mass of a link or of the brick."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000057 ;
-            owl:someValuesFrom pc:Gripper ],
-        obo:BFO_0000015 ;
-    skos:relatedMatch soma:Releasing .
+            owl:onProperty obo:BFO_0000197 ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        obo:BFO_0000019 ;
+    owl:disjointWith phys:ContactState ;
+    skos:closeMatch soma:MassAttribute ;
+    iof-av:adaptedFrom soma:MassAttribute .
 
-pc:Joint a owl:Class ;
-    rdfs:label "joint"@en ;
-    obo:IAO_0000115 "A material component of a robot arm that connects two links and permits one motion of one link relative to the other, a rotation about an axis or a translation along an axis."@en ;
-    obo:IAO_0000116 "The definition adapts soma:Joint and urdf:Joint, which describe a joint by its use, the articulation of links in a kinematic structure. The class here is the physical articulation with its actuator. The kinematic constraint between two links is an abstraction of it, and the commanded and measured positions of a joint are data about it. Neither is a class of this module."@en ;
-    rdfs:comment "An articulation of a robot arm, such as the shoulder pan or the elbow flex joint of the SO-101."@en ;
+phys:ReferenceFrame a owl:Class ;
+    rdfs:label "reference frame"@en ;
+    obo:IAO_0000115 "An information content entity that fixes an origin and three mutually perpendicular directions relative to a material entity, so that a position or an orientation can be stated in numbers."@en ;
+    obo:IAO_0000116 "A frame is identified together with the description that defines it. The frame gripperframe of the MJCF file of the SO-101 and the frame gripper_frame_link of its URDF file have one origin and orientations 90 degrees apart. Two value expressions of one pose that are stated in different frames differ in their numbers and are about the same pose. knowrob:FrameOfReference, the context for the interpretation of data, is the closest term."@en ;
+    obo:IAO_0000119 "URDF, the frame of a link, where a fixed child link stands for a tool frame. MJCF, the frame of a body, a site or a frame element. OpenUSD, the local space of an Xformable prim." ;
+    rdfs:comment "An origin and three axes fixed to a body, in which positions and orientations are stated, such as the base frame and the gripper frame of the SO-101."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000176 ;
-            owl:someValuesFrom pc:RobotArm ],
-        iof:MaterialComponent ;
-    skos:closeMatch soma:Joint ;
-    iof-av:adaptedFrom urdf:Joint,
-        soma:Joint .
+            owl:onProperty iof:isAbout ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        iof:InformationContentEntity ;
+    owl:disjointWith iof:ValueExpression ;
+    skos:closeMatch knowrob:FrameOfReference ;
+    iof-av:adaptedFrom knowrob:FrameOfReference .
 
-pc:Link a owl:Class ;
-    rdfs:label "link"@en ;
-    obo:IAO_0000115 "A material component of a robot arm that is a rigid body connected by joints to the bodies next to it in the chain."@en ;
-    obo:IAO_0000116 "The definition adapts urdf:Link, which has no textual definition in the hosted file, and follows its place in the kinematic structure."@en ;
-    rdfs:comment "A rigid segment of a robot arm, such as its base, its upper arm or its wrist."@en ;
+phys:poseOf a owl:ObjectProperty ;
+    rdfs:label "pose of"@en ;
+    obo:IAO_0000115 "A relation between a pose and the material entity whose position and orientation the pose is."@en ;
+    obo:IAO_0000116 "The relation is a subproperty of the BFO relation inheres in. It is used together with pose relative to, which identifies the other bearer of the pose."@en ;
+    rdfs:comment "Relates a pose to the body whose pose it is, such as the gripper in the pose of the gripper relative to the base."@en ;
+    rdfs:domain phys:Pose ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:subPropertyOf obo:BFO_0000197 .
+
+phys:poseRelativeTo a owl:ObjectProperty ;
+    rdfs:label "pose relative to"@en ;
+    obo:IAO_0000115 "A relation between a pose and the material entity relative to which the position and the orientation of the pose hold."@en ;
+    obo:IAO_0000116 "The relation is a subproperty of the BFO relation inheres in. It is used together with pose of."@en ;
+    rdfs:comment "Relates a pose to the body of reference, such as the base in the pose of the gripper relative to the base."@en ;
+    rdfs:domain phys:Pose ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:subPropertyOf obo:BFO_0000197 .
+
+phys:ContactState a owl:Class ;
+    rdfs:label "contact state"@en ;
+    obo:IAO_0000115 "A relational quality of two material entities that holds while a part of the surface of one touches a part of the surface of the other."@en ;
+    obo:IAO_0000116 "The asserted parent is the relational quality of BFO. One happening initiates an instance and another terminates it, and a reasoner classifies such an instance as a state through the range of the two relations. soma:ContactState is a related term for a type that classifies such states. A simulator reports contact between the collision geometries of its model alone, and a contact state that is stated from such a report is a computed fact about the two bodies. Haidu et al. (2018) detect the start and the end of a contact in a game engine."@en ;
+    obo:IAO_0000119 "MuJoCo, an entry of the contact list of a simulation step, between two geoms." ;
+    rdfs:comment "Two bodies touching, such as a jaw touching the brick or the brick resting on the work surface."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:seeAlso <https://doi.org/10.1109/IROS.2018.8593935> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000176 ;
-            owl:someValuesFrom pc:RobotArm ],
-        iof:MaterialComponent ;
-    iof-av:adaptedFrom urdf:Link .
+            owl:onProperty obo:BFO_0000197 ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        obo:BFO_0000145 ;
+    skos:relatedMatch soma:ContactState ;
+    iof-av:adaptedFrom soma:ContactState .
 
-pc:Affordance a owl:Class ;
-    rdfs:label "affordance"@en ;
-    obo:IAO_0000115 "A capability that inheres in a material entity and is realized in a process in which a robot acts on that entity."@en ;
-    obo:IAO_0000116 "The definition adapts soma:Disposition, the tendency of a bearer to make certain events happen with other objects. SOMA gives the name Affordance to a description of such a disposition, a relation of the Descriptions and Situations pattern, and the class here is the disposition. The genus is iof:Capability, a disposition in whose realization an agent has an interest."@en ;
-    rdfs:comment "What an object offers a robot to do with it, such as being grasped."@en ;
-    rdfs:subClassOf iof:Capability ;
-    skos:relatedMatch soma:Affordance,
-        soma:Graspability ;
-    iof-av:adaptedFrom soma:Disposition .
-
-pc:GraspableObject a owl:Class ;
-    rdfs:label "graspable object"@en ;
-    obo:IAO_0000115 "An object that bears an affordance which is realized when a gripper closes on the object and holds it."@en ;
-    obo:IAO_0000116 "The definition is new. soma:Graspability is the disposition of an object to afford grasping, and the class here is the bearer of such a disposition."@en ;
-    rdfs:comment "An object that the gripper can pick up, such as a brick."@en ;
+phys:Pose a owl:Class ;
+    rdfs:label "pose"@en ;
+    obo:IAO_0000115 "A relational quality of a material entity that is its position and its orientation relative to another material entity."@en ;
+    obo:IAO_0000116 "A pose holds between two bodies whether or not a number is stated for it. The relation pose of identifies the body whose pose it is, and the relation pose relative to identifies the body of reference. A value expression of a pose is stated in a reference frame and is measured, computed or predicted. soma:6DPose with its subclass knowrob:Pose is a region of space, and knowrob:StampedPose is such a region with a time point."@en ;
+    rdfs:comment "Where a body is and how it is turned relative to another body, such as the pose of the gripper relative to the base of the arm."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000196 ;
-            owl:someValuesFrom pc:Affordance ],
-        obo:BFO_0000030 ;
-    skos:relatedMatch soma:Graspability .
-
-pc:Gripper a owl:Class ;
-    rdfs:label "gripper"@en ;
-    obo:IAO_0000115 "A material component of a robot arm that is mounted at the end of its chain of links and has jaws that close on an object to hold it and open to release it."@en ;
-    obo:IAO_0000116 "The definition combines parts of two sources. SOMA describes a gripper as a mechanical device that grasps and holds, and the SRDL2 component ontology of KnowRob describes a mechanical gripper as a robot hand with fingers. The differentia restricts the class to jaw grippers mounted on an arm. Suction and magnetic grippers are outside it."@en ;
-    rdfs:comment "The part at the end of the arm that holds objects between its jaws."@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000176 ;
-            owl:someValuesFrom pc:RobotArm ],
-        iof:MaterialComponent ;
-    skos:closeMatch soma:Gripper ;
-    iof-av:adaptedFrom srdl2-comp:MechanicalGripper,
-        soma:Gripper .
-
-pc:RobotArm a owl:Class ;
-    rdfs:label "robot arm"@en ;
-    obo:IAO_0000115 "A material artifact that consists of links connected in a chain by joints and that is built to move the end of the chain, where a gripper or another tool is mounted, to commanded positions."@en ;
-    obo:IAO_0000116 "The definition combines parts of two sources. The genus states that a robot arm is a manufactured and causally unified whole, a BFO object and an IOF material artifact. SOMA describes an arm by its use for reaching, and the URDF ontology of KnowRob supplies the structure of links and joints. cora-bare:Robot has no textual definition in the hosted file."@en ;
-    rdfs:comment "A manipulator with a chain of links and joints that carries a gripper or another tool, such as the SO-101."@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000178 ;
-            owl:someValuesFrom pc:Link ],
+            owl:onProperty phys:poseRelativeTo ;
+            owl:someValuesFrom obo:BFO_0000040 ],
         [ a owl:Restriction ;
-            owl:onProperty obo:BFO_0000178 ;
-            owl:someValuesFrom pc:Joint ],
-        iof:MaterialArtifact ;
-    skos:relatedMatch cora-bare:Robot ;
-    iof-av:adaptedFrom soma:Arm .
+            owl:onProperty phys:poseOf ;
+            owl:someValuesFrom obo:BFO_0000040 ],
+        obo:BFO_0000145 ;
+    owl:disjointWith phys:ContactState,
+        phys:Mass ;
+    skos:relatedMatch knowrob:Pose,
+        knowrob:StampedPose,
+        soma:6DPose .
+
+phys:State a owl:Class ;
+    rdfs:label "state"@en ;
+    obo:IAO_0000115 "A specifically dependent continuant that begins to hold as a result of one process and ceases to hold as a result of another."@en ;
+    obo:IAO_0000116 "The class adapts the State class of the ProEthica core ontology, in which a state is a specifically dependent continuant and a fluent of the Event Calculus that one happening initiates and another terminates. The relations initiates and terminates have the class as their range. A state is named for the condition that holds and not for the happening that produced it. BFO 2020 has no class for a state of affairs, so a state is stated as a condition that depends on its bearers. iof:MaterialState, a process in which the condition of a participant remains unchanged, was considered as the genus and is not asserted."@en ;
+    obo:IAO_0000119 "Kowalski and Sergot (1986). A logic-based calculus of events. New Generation Computing 4(1): 67-95 (doi:10.1007/BF03037383)." ;
+    dcterms:source <https://doi.org/10.1007/BF03037383> ;
+    rdfs:comment "A condition of a body or of several bodies that holds for a time, such as the arm keeping one pose or the gripper holding the brick."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:subClassOf obo:BFO_0000020 ;
+    skos:closeMatch proeth-core:State ;
+    iof-av:adaptedFrom proeth-core:State .
+
+<https://ontserve.ontorealm.net/ontology/physical-core> a owl:Ontology ;
+    rdfs:label "Physical Systems Core"@en ;
+    dcterms:created "2026-11-10"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-23"^^xsd:date ;
+    rdfs:comment "Classes and relations that hold for a physical system of any kind. The module has the mass of a material entity, the pose and the contact of two material entities, the state that one process initiates and another terminates, the reference frame in which a value is stated, the value that a program computes and the value that a simulation predicts. Its relations connect a process with a state that it initiates or terminates, a pose with its two bearers, and a value with its frame, its time and its unit or scale. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. No axiom of the module names a term of another module of the collection. The axioms stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.3.0 is a draft whose definitions were drafted with a language model and await review."@en ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
+        <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
+    owl:versionInfo "0.3.0" .
 

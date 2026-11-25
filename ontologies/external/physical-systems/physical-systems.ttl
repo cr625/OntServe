@@ -1,0 +1,271 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+dcterms:subject a owl:AnnotationProperty .
+
+skos:broader a owl:ObjectProperty .
+
+skos:hasTopConcept a owl:ObjectProperty .
+
+skos:inScheme a owl:ObjectProperty .
+
+skos:notation a owl:DatatypeProperty .
+
+phys:anchorClass a owl:AnnotationProperty ;
+    rdfs:label "anchor class"@en ;
+    rdfs:comment "On a category, names a class whose asserted subclasses belong to the category unless a nearer anchor places them in another. On a formulation, names a class that is a superclass of every class of the formulation."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-systems> .
+
+phys:capabilities-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Capabilities"@en ;
+    rdfs:comment "Realizable entities of a body, such as the affordance that a graspable object bears and a grasp realizes."@en ;
+    skos:broader phys:physical-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "Ca" ;
+    phys:anchorClass obo:BFO_0000017 ;
+    phys:categoryColour "#0dcaf0" ;
+    phys:categoryOrder 4 .
+
+phys:cases-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Cases"@en ;
+    rdfs:comment "Case sets, the case bundles that are their members with the components of a bundle, and the categories that classify a case."@en ;
+    skos:broader phys:information-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "Cs" ;
+    phys:anchorClass phys:CaseBundle,
+        phys:CaseCategory,
+        phys:CaseComponent,
+        phys:CaseSet ;
+    phys:categoryColour "#8a5a2b" ;
+    phys:categoryOrder 12 .
+
+phys:categoryColour a owl:AnnotationProperty ;
+    rdfs:label "category colour"@en ;
+    rdfs:comment "The colour that marks the letter of a category on a page, as a hexadecimal RGB value."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-systems> .
+
+phys:categoryOrder a owl:AnnotationProperty ;
+    rdfs:label "category order"@en ;
+    rdfs:comment "The position of a category or of a formulation in a list, as an integer that starts at 1."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-systems> .
+
+phys:descriptions-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Descriptions"@en ;
+    rdfs:comment "Specifications of a design or of a setup, such as a robot description, a joint constraint and the command profile of a recorded arm."@en ;
+    skos:broader phys:information-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "D" ;
+    phys:anchorClass phys:Setup,
+        iof:DesignSpecification ;
+    phys:categoryColour "#6610f2" ;
+    phys:categoryOrder 7 .
+
+phys:material-entities-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Material entities"@en ;
+    rdfs:comment "Bodies and assemblies of matter, such as the robot arm, its links and joints, the gripper and the object that the gripper handles."@en ;
+    skos:broader phys:physical-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "M" ;
+    phys:anchorClass obo:BFO_0000040 ;
+    phys:categoryColour "#0d6efd" ;
+    phys:categoryOrder 1 .
+
+phys:moduleOrder a owl:AnnotationProperty ;
+    rdfs:label "module order"@en ;
+    rdfs:comment "The position of a module in the list of the modules that the collection ontology imports, as an integer that starts at 1."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-systems> .
+
+phys:processes-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Processes"@en ;
+    rdfs:comment "Happenings in which bodies take part, such as a descent, a gripper closure, a grasp and a pick and place episode."@en ;
+    skos:broader phys:physical-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "P" ;
+    phys:anchorClass obo:BFO_0000015 ;
+    phys:categoryColour "#198754" ;
+    phys:categoryOrder 6 .
+
+phys:qualities-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Qualities"@en ;
+    rdfs:comment "Qualities that a body or several bodies bear, such as mass, pose, joint position and contact."@en ;
+    skos:broader phys:physical-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "Q" ;
+    phys:anchorClass obo:BFO_0000019 ;
+    phys:categoryColour "#fd7e14" ;
+    phys:categoryOrder 3 .
+
+phys:records-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Records"@en ;
+    rdfs:comment "Information that documents a run, an observation, an assessment, a file of evidence or a dataset."@en ;
+    skos:broader phys:information-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "Rc" ;
+    phys:anchorClass phys:Assessment,
+        phys:Dataset,
+        phys:EvidenceFile,
+        phys:Observation,
+        phys:RunRecord ;
+    phys:categoryColour "#6c757d" ;
+    phys:categoryOrder 11 .
+
+phys:rules-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Rules"@en ;
+    rdfs:comment "Requirements on a recorded or simulated episode, with the parameter profiles and the assumptions under which a rule is applied and the checks that test it."@en ;
+    skos:broader phys:information-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "R" ;
+    phys:anchorClass phys:Assumption,
+        phys:ObservedCommandRangeCheck,
+        phys:ParameterProfile,
+        phys:Rule ;
+    phys:categoryColour "#dc3545" ;
+    phys:categoryOrder 9 .
+
+phys:sites-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Sites"@en ;
+    rdfs:comment "Regions of space whose boundaries are located in relation to material entities, such as a zone of the workspace and the target square."@en ;
+    skos:broader phys:physical-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "Si" ;
+    phys:anchorClass obo:BFO_0000029 ;
+    phys:categoryColour "#20c997" ;
+    phys:categoryOrder 2 .
+
+phys:states-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "States"@en ;
+    rdfs:comment "Conditions of a body that begin and end with processes, such as the hold of a pose and the holding of an object."@en ;
+    skos:broader phys:physical-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "S" ;
+    phys:anchorClass phys:State ;
+    phys:categoryColour "#6f42c1" ;
+    phys:categoryOrder 5 .
+
+phys:tasks-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Tasks"@en ;
+    rdfs:comment "Specifications of what an episode is to achieve, such as the instruction that a dataset records for an episode."@en ;
+    skos:broader phys:information-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "T" ;
+    phys:anchorClass iof:PlanSpecification ;
+    phys:categoryColour "#d63384" ;
+    phys:categoryOrder 8 .
+
+phys:values-category a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Values"@en ;
+    rdfs:comment "Expressions of the value of a quality, such as a measured joint position, a joint limit and a parameter, with the frames, scales and ranges in which a value is stated."@en ;
+    skos:broader phys:information-formulation ;
+    skos:inScheme phys:term-categories ;
+    skos:notation "V" ;
+    phys:anchorClass phys:JointPositionRange,
+        phys:JointPositionScale,
+        phys:ReferenceFrame,
+        iof:ValueExpression ;
+    phys:categoryColour "#ffc107" ;
+    phys:categoryOrder 10 .
+
+skos:ConceptScheme a owl:Class .
+
+<https://ontserve.ontorealm.net/ontology/grasp-occurs> phys:moduleOrder 8 .
+
+<https://ontserve.ontorealm.net/ontology/imperio-case-reviews> phys:moduleOrder 12 .
+
+<https://ontserve.ontorealm.net/ontology/joint-range> phys:moduleOrder 7 .
+
+<https://ontserve.ontorealm.net/ontology/physical-case-library> phys:moduleOrder 13 .
+
+<https://ontserve.ontorealm.net/ontology/physical-case-schema> phys:moduleOrder 6 .
+
+<https://ontserve.ontorealm.net/ontology/physical-cases> phys:moduleOrder 10 .
+
+<https://ontserve.ontorealm.net/ontology/physical-core> phys:moduleOrder 1 .
+
+<https://ontserve.ontorealm.net/ontology/physical-hardware> phys:moduleOrder 5 .
+
+<https://ontserve.ontorealm.net/ontology/physical-manipulation> phys:moduleOrder 3 .
+
+<https://ontserve.ontorealm.net/ontology/physical-mechanics> phys:moduleOrder 2 .
+
+<https://ontserve.ontorealm.net/ontology/physical-so101> phys:moduleOrder 4 .
+
+<https://ontserve.ontorealm.net/ontology/progress> phys:moduleOrder 9 .
+
+<https://ontserve.ontorealm.net/ontology/shelf-cases> phys:moduleOrder 11 .
+
+<https://ontserve.ontorealm.net/ontology/physical-systems> a owl:Ontology ;
+    rdfs:label "Physical Systems"@en ;
+    dcterms:created "2026-11-12"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-24"^^xsd:date ;
+    dcterms:subject phys:term-categories ;
+    rdfs:comment "The modules of the Physical Systems collection as one ontology, with the categories of their terms. The ontology imports the four level modules, the hardware module, the case schema, the three rule modules and the four case bases, and it states the position of each of them in the list of its modules. It declares twelve categories in two formulations. The physical formulation has the material entities, the sites, the qualities, the capabilities, the states and the processes of a physical system. The information formulation has the descriptions, the tasks, the rules, the values, the records and the cases that are about them. A category names the classes that anchor it, and a class belongs to the category of the nearest anchor among its asserted superclasses. The ontology defines no class and no relation of the domain. The categories, the two formulations and the four annotation properties of the ontology have their IRIs in the namespace of the collection. Version 0.3.0 has comments that were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/grasp-occurs>,
+        <https://ontserve.ontorealm.net/ontology/imperio-case-reviews>,
+        <https://ontserve.ontorealm.net/ontology/joint-range>,
+        <https://ontserve.ontorealm.net/ontology/physical-case-library>,
+        <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
+        <https://ontserve.ontorealm.net/ontology/physical-cases>,
+        <https://ontserve.ontorealm.net/ontology/physical-core>,
+        <https://ontserve.ontorealm.net/ontology/physical-hardware>,
+        <https://ontserve.ontorealm.net/ontology/physical-manipulation>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics>,
+        <https://ontserve.ontorealm.net/ontology/physical-so101>,
+        <https://ontserve.ontorealm.net/ontology/progress>,
+        <https://ontserve.ontorealm.net/ontology/shelf-cases> ;
+    owl:versionInfo "0.3.0" .
+
+phys:information-formulation a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Information formulation"@en ;
+    rdfs:comment "The terms for the information content that is about a physical system, which are its descriptions, tasks, rules, values, records and cases. Each class of the formulation is a kind of the IOF information content entity."@en ;
+    skos:inScheme phys:term-categories ;
+    phys:anchorClass iof:InformationContentEntity ;
+    phys:categoryOrder 2 .
+
+phys:physical-formulation a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Physical formulation"@en ;
+    rdfs:comment "The terms for what exists and what happens in a physical system, which are its material entities with their sites, qualities, capabilities and states, and the processes in which they take part."@en ;
+    skos:inScheme phys:term-categories ;
+    phys:anchorClass obo:BFO_0000003,
+        obo:BFO_0000004,
+        obo:BFO_0000020 ;
+    phys:categoryOrder 1 .
+
+skos:Concept a owl:Class .
+
+phys:term-categories a owl:NamedIndividual,
+        skos:ConceptScheme ;
+    rdfs:label "Categories of the Physical Systems terms"@en ;
+    rdfs:comment "Twelve categories, six for each of two formulations. The letter of a category is its skos:notation. No class and no individual of the collection belongs to both formulations, and a relation of IOF Core relates an information content entity to the physical entity it is about."@en ;
+    skos:hasTopConcept phys:information-formulation,
+        phys:physical-formulation .
+

@@ -1,0 +1,179 @@
+@prefix cases: <https://ontserve.ontorealm.net/ontology/physical-cases#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix jr: <https://ontserve.ontorealm.net/ontology/joint-range#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pg: <https://ontserve.ontorealm.net/ontology/progress#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dcterms:description a owl:AnnotationProperty .
+
+dcterms:identifier a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+dcterms:references a owl:AnnotationProperty .
+
+dcterms:source a owl:AnnotationProperty .
+
+dcterms:subject a owl:AnnotationProperty .
+
+phys:eligibleHoldCount a owl:DatatypeProperty ;
+    rdfs:label "eligible pose holds"@en ;
+    rdfs:comment "The number of pose holds that began while the task was open and from which a selection run took the longest duration."@en ;
+    rdfs:domain iof:ComputingProcess ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/progress> ;
+    rdfs:range xsd:nonNegativeInteger .
+
+phys:framesPerSecond a owl:DatatypeProperty ;
+    rdfs:label "recording rate (frames per second)"@en ;
+    rdfs:comment "The rate at which the episodes of a calibration profile were recorded, in frames per second."@en ;
+    rdfs:domain phys:ProgressCalibrationProfile ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/progress> ;
+    rdfs:range xsd:positiveInteger .
+
+pg:rule a owl:NamedIndividual,
+        phys:OpenTaskPoseHoldRule ;
+    rdfs:label "Progress"@en ;
+    dcterms:description "The Python checker reads the lifted Event Calculus facts. For each idle state it tests task_open at the first frame and compares the entire inclusive frame count with the profile maximum. A hold ending after release still counts in full if it qualified at onset. The result describes a pause in the commanded pose."@en ;
+    dcterms:identifier "progress" ;
+    dcterms:references phys:PoseHoldState,
+        pg:checker ;
+    rdfs:comment "Continued gripper motion can satisfy this check while the intended brick stays on the shelf. Grasping and successful task completion require their own evidence."@en ;
+    rdfs:seeAlso <https://dev.systemada.com/entity/shelf-cases/grasp-obstruction-withdrawal>,
+        <https://huggingface.co/spaces/systemada/physical-ai/resolve/progress-v0.1.0/cases/progress/assessment.json> ;
+    phys:comparisonOperator ">" ;
+    phys:factKind "idle" ;
+    phys:hasEvidence pg:rule-selection ;
+    phys:onsetFluent "task_open" ;
+    phys:usesProfile pg:d0-profile .
+
+phys:comparisonOperator a owl:DatatypeProperty ;
+    rdfs:label "duration comparison operator"@en ;
+    rdfs:comment "The operator with which the rule compares the duration of a pose hold with the maximum of its profile."@en ;
+    rdfs:domain phys:OpenTaskPoseHoldRule ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/progress> ;
+    rdfs:range xsd:string .
+
+phys:factKind a owl:DatatypeProperty ;
+    rdfs:label "Event Calculus fact kind"@en ;
+    rdfs:comment "The kind of lifted Event Calculus fact to which the rule applies."@en ;
+    rdfs:domain phys:OpenTaskPoseHoldRule ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/progress> ;
+    rdfs:range xsd:string .
+
+phys:onsetFluent a owl:DatatypeProperty ;
+    rdfs:label "fluent required at onset"@en ;
+    rdfs:comment "The fluent that has to hold at the first frame of a pose hold for the rule to apply to the hold."@en ;
+    rdfs:domain phys:OpenTaskPoseHoldRule ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/progress> ;
+    rdfs:range xsd:string .
+
+pg:checker a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "Python progress checker"@en ;
+    dcterms:identifier "src/physical/pilot.py:progress" ;
+    phys:sha256 "c464c23be3c12b582effcbdb602dccec9ebaef6650ddde74d26e86f6928675e3" .
+
+pg:d0-profile a owl:NamedIndividual,
+        phys:ProgressCalibrationProfile ;
+    rdfs:label "Imperio D0 progress calibration"@en ;
+    rdfs:comment "Calibrated on the 320 recorded SO-101 training episodes with the D0 lifting thresholds. The event that opens the task occurs one frame before the first sample. An opening that ends a grasping state terminates the fluent for subsequent frames."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    prov:wasGeneratedBy pg:d0-selection ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:framesPerSecond "30"^^xsd:positiveInteger ;
+    phys:hasParameter pg:max-open-pause .
+
+pg:d0-selection a owl:NamedIndividual,
+        iof:ComputingProcess ;
+    rdfs:label "D0 longest eligible pose-hold selection"@en ;
+    dcterms:identifier "scripts/so101_rules.py select" ;
+    rdfs:comment "Takes the maximum full duration across pose holds that start while task_open holds. The D0 lifting pass finds runs of at least 15 consecutive frames in which every commanded joint step is below its motion floor."@en ;
+    rdfs:seeAlso <https://huggingface.co/spaces/systemada/physical-ai/resolve/joint-range-v0.4.0/sources/calibration/d0-thresholds.json> ;
+    prov:used jr:calibration,
+        jr:thresholds ;
+    phys:eligibleHoldCount "188"^^xsd:nonNegativeInteger .
+
+pg:max-open-pause a owl:NamedIndividual,
+        phys:MaximumOpenPauseDuration ;
+    rdfs:label "D0 maximum open-task pause (frames)"@en ;
+    dcterms:description "215 frames passes. With this profile, 216 frames is the shortest eligible hold that produces a finding."@en ;
+    prov:wasDerivedFrom pg:maximum-observation ;
+    phys:hasEvidence pg:rule-selection ;
+    phys:parameterValue 215 ;
+    phys:unit "frames" .
+
+pg:maximum-observation a owl:NamedIndividual,
+        phys:Observation ;
+    rdfs:label "Episode 125, pose hold 1"@en ;
+    dcterms:references cases:episode-125-hold-1 ;
+    rdfs:seeAlso <https://dev.systemada.com/entity/physical-cases/episode-125-hold-1> ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:endFrame 221 ;
+    phys:startFrame 7 .
+
+phys:MaximumOpenPauseDuration a owl:Class ;
+    rdfs:label "maximum open-task pause duration"@en ;
+    rdfs:comment "An inclusive upper bound on the duration in frames of a pose hold that begins while the task is open."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/progress> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom xsd:positiveInteger ;
+            owl:onProperty phys:parameterValue ],
+        [ a owl:Restriction ;
+            owl:hasValue "frames" ;
+            owl:onProperty phys:unit ],
+        [ a owl:Restriction ;
+            owl:cardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty phys:parameterValue ],
+        phys:Parameter .
+
+pg:rule-selection a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "D0 pilot rule selection"@en ;
+    dcterms:identifier "calibration/pilot-rules.toml [progress].max_pause" ;
+    dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/progress-v0.1.0/sources/calibration/pilot-rules.toml> ;
+    phys:sha256 "eae3fcbcfdb023acf9452d9be67d6cecdedccfcca202b16a02575a6ac02304aa" .
+
+phys:ProgressCalibrationProfile a owl:Class ;
+    rdfs:label "pose-hold duration calibration profile"@en ;
+    rdfs:comment "A parameter profile that states the maximum duration of an eligible pose hold for a particular recording and lifting method."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/progress> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty phys:hasParameter ;
+            owl:someValuesFrom phys:MaximumOpenPauseDuration ],
+        phys:ParameterProfile .
+
+phys:OpenTaskPoseHoldRule a owl:Class ;
+    rdfs:label "open-task pose-hold rule"@en ;
+    rdfs:comment "A rule under which each commanded pose hold whose onset falls within the open task and whose full duration exceeds the selected maximum is a finding."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/progress> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue ">" ;
+            owl:onProperty phys:comparisonOperator ],
+        [ a owl:Restriction ;
+            owl:hasValue "task_open" ;
+            owl:onProperty phys:onsetFluent ],
+        [ a owl:Restriction ;
+            owl:hasValue "idle" ;
+            owl:onProperty phys:factKind ],
+        [ a owl:Restriction ;
+            owl:onProperty phys:usesProfile ;
+            owl:someValuesFrom phys:ProgressCalibrationProfile ],
+        phys:Rule .
+
+<https://ontserve.ontorealm.net/ontology/progress> a owl:Ontology ;
+    rdfs:label "Progress rule and D0 calibration"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-23"^^xsd:date ;
+    dcterms:subject phys:OpenTaskPoseHoldRule ;
+    rdfs:comment "The progress rule with the calibration profile that states its longest eligible pose hold, the selection run that produced the profile and the observation with the longest hold. The classes and relations have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The rule, the profile, the parameter and the records keep their IRIs in the namespace of this document. Version 0.2.0 has comments that were drafted or reworded with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/joint-range>,
+        <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
+    owl:versionInfo "0.2.0" .
+

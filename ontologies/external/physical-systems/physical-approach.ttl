@@ -1,0 +1,100 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+obo:IAO_0000115 a owl:AnnotationProperty .
+
+obo:IAO_0000116 a owl:AnnotationProperty .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+dcterms:source a owl:AnnotationProperty .
+
+phys:ApproachDetectionProfile a owl:Class ;
+    rdfs:label "approach detection profile"@en ;
+    obo:IAO_0000115 "A parameter profile that specifies the robot setup, observation interpretation and parameters within which a method identifies approach movements."@en ;
+    obo:IAO_0000116 "The general Approach class has no numerical bounds or restriction to one arm model. A detection profile binds an operational method to a recorded arm and setup, with calibration and source provenance. A profile for one SO-101 setup does not automatically apply to another SO-101 or to a different recording revision. Incomplete profiles are drafts and must not be selected for execution. An assessment records the profile it used through the relation uses profile, while the observed process names the actual arm through has participant. The relation for robot of the mechanics module binds a profile to an individual arm, not to every member of a class of arm models."@en ;
+    rdfs:comment "The robot setup, observations, mappings and parameters for a particular method of identifying approach movements."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-approach> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty phys:forRobot ;
+            owl:someValuesFrom phys:RobotArm ],
+        phys:ParameterProfile .
+
+phys:hasApproach a owl:ObjectProperty ;
+    rdfs:label "has approach"@en ;
+    obo:IAO_0000115 "A relation between a pickup attempt and an approach that is an occurrent part of that attempt."@en ;
+    obo:IAO_0000116 "This relation records a supported grouping. It does not impose an approach on every attempt, and it does not identify an attempt from successful grasp evidence."@en ;
+    rdfs:comment "Relates a pickup attempt to an approach phase within it."@en ;
+    rdfs:domain phys:PickupAttempt ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-approach> ;
+    rdfs:range phys:Approach ;
+    rdfs:subPropertyOf obo:BFO_0000117 .
+
+phys:hasClosure a owl:ObjectProperty ;
+    rdfs:label "has acquisition closure"@en ;
+    obo:IAO_0000115 "A relation between a pickup attempt and the gripper closure directed at the acquisition of its intended target."@en ;
+    obo:IAO_0000116 "The closure may be empty or unsuccessful. A closure after release, a test closure or a homing closure is not linked to a pickup attempt without evidence of an acquisition goal. No OWL maximum cardinality is imposed. The proposed pilot convention associates one acquisition closure with one attempt, checked on the explicit record by a future validation shape."@en ;
+    rdfs:comment "Relates a pickup attempt to its acquisition closure, whether or not the closure holds an object."@en ;
+    rdfs:domain phys:PickupAttempt ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-approach> ;
+    rdfs:range phys:GripperClosure ;
+    rdfs:subPropertyOf obo:BFO_0000117 .
+
+phys:hasIntendedTarget a owl:ObjectProperty ;
+    rdfs:label "has intended pickup target"@en ;
+    obo:IAO_0000115 "A relation between a pickup attempt, an approach or an acquisition closure and an identified object intended for acquisition in that process."@en ;
+    obo:IAO_0000116 "Target identity must come from the task, controller or scene evidence, independently of whether contact or acquisition occurs. This property is not a subproperty of has participant. In particular, linking a closure to its intended target must not classify that closure as a Grasp. If an object cannot be identified, leave this link unresolved and record that uncertainty in the assessment. Do not invent a physical object from an expected but unobserved target, or infer identity from equal labels alone."@en ;
+    rdfs:comment "Relates a process to the object intended for acquisition, which is identified independently of the outcome."@en ;
+    rdfs:domain obo:BFO_0000015 ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-approach> ;
+    rdfs:range obo:BFO_0000030 .
+
+phys:Approach a owl:Class ;
+    rdfs:label "pickup approach"@en ;
+    obo:IAO_0000115 "A process that is part of a pickup attempt and in which a robot arm positions and orients its gripper in preparation for a closure directed at the intended pickup target."@en ;
+    obo:IAO_0000116 "The definition is new and proposed for review. Preparation need not reach its intended configuration or result in closure. Approach is not a subclass of Descent, and neither a minimum vertical displacement nor successful object acquisition is necessary for membership in this class. Grouping requires continuity of the arm, gripper and pickup goal, with evidence about the target or an explicitly unresolved target assignment. A detector profile specifies limits for corrective displacement, time gaps and departure from the target region. Event boundaries must be selected independently of whether a displacement threshold will pass. Approach can continue during closure, but an approach-before-closure assessment must use only its evidence up to closure onset. Movement segments that cross a process boundary are evidence about that process, not automatically complete occurrent parts of it. Hold states are continuants and must not be asserted as occurrent parts."@en ;
+    rdfs:comment "Positioning of the gripper for an attempted acquisition of a target. The process may include downward or lateral movements, changes of orientation, corrective reversals and pauses."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-approach> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom phys:RobotArm ],
+        [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000132 ;
+            owl:someValuesFrom phys:PickupAttempt ],
+        [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom phys:Gripper ],
+        obo:BFO_0000015 .
+
+phys:PickupAttempt a owl:Class ;
+    rdfs:label "pickup attempt"@en ;
+    obo:IAO_0000115 "A process in which a robot arm acts to acquire an intended target with its gripper during one engagement with a pickup goal."@en ;
+    obo:IAO_0000116 "The definition is new and proposed for review. Attempt identification must use a controller goal or a reviewed annotation of task and scene context available by closure onset. It must not require a valid Approach, an observed Grasp, a post-closure gripper gap, object retention or a later lift. No existential restriction requires an approach or a closure, so an attempt can lack an approach or end before closure. The proposed pilot convention ends one attempt when its associated closure finishes or when the pickup goal is abandoned or replaced. A renewed acquisition closure is a new attempt, even if it targets the same object. This boundary convention does not require every retry to repeat a vertical descent. The overall pick and place task can contain multiple attempts."@en ;
+    rdfs:comment "One engagement of a robot arm with the goal of acquiring an intended target with its gripper, whether the attempt succeeds, fails or is abandoned."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-approach> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000057 ;
+            owl:someValuesFrom phys:RobotArm ],
+        obo:BFO_0000015 .
+
+<https://ontserve.ontorealm.net/ontology/physical-approach> a owl:Ontology ;
+    rdfs:label "Physical pickup approaches"@en ;
+    dcterms:created "2026-11-22"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-23"^^xsd:date ;
+    dcterms:source <urn:physical-ai:approach-review:2026-11-22:episode219> ;
+    rdfs:comment "Draft process vocabulary for pickup attempts and their approach phases. It imports Physical Systems Manipulation without changing the published definitions or detector. Grouping observations into these processes requires a reviewed detector profile and evidence of the pickup goal. The ontology alone does not segment a trajectory. Every class has one asserted named parent. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.2.0-draft has comments that were drafted or reworded with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    owl:versionInfo "0.2.0-draft" .
+

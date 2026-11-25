@@ -1,0 +1,98 @@
+@prefix arm: <https://ontserve.ontorealm.net/ontology/physical-so101#> .
+@prefix cases: <https://ontserve.ontorealm.net/ontology/physical-cases#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix jr: <https://ontserve.ontorealm.net/ontology/joint-range#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+obo:IAO_0000115 a owl:AnnotationProperty .
+
+obo:IAO_0000116 a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+arm:imperio-arm-identification a owl:NamedIndividual,
+        phys:RobotArmIdentificationRecord ;
+    rdfs:label "Arm identification for the Imperio recordings"@en ;
+    obo:IAO_0000116 "Joint-range 0.2.0 attached data derivation to the physical arm. The evidence supports the identification recorded here. The original checker source retains its published checksum."@en ;
+    rdfs:comment "The dataset declares robot_type so101_follower. The episode export and the command profile each use an identifier for the recorded arm. This evidence establishes the design. The hardware serial number, calibration file and identity of an individual arm across recordings remain unknown."@en ;
+    prov:wasDerivedFrom <https://huggingface.co/datasets/RickRain/Imperio_train/blob/337a349fc71c84168720a17f3198097d9de86ac7/meta/info.json> ;
+    phys:observedTarget jr:imperio-so101-arm,
+        cases:so101-arm .
+
+phys:LegoBrick a owl:Class ;
+    rdfs:label "Lego brick"@en ;
+    obo:IAO_0000115 "A graspable object that is a plastic toy brick with studs, made to interlock with other bricks of its kind."@en ;
+    obo:IAO_0000116 "The definition is new. The asserted parent is the graspable object. A brick bears a designed function, and a reasoner classifies it from that restriction as a material artifact of IOF Core."@en ;
+    rdfs:comment "The brick that the arm picks and places in the pilot episodes."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-so101> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty obo:BFO_0000196 ;
+            owl:someValuesFrom iof:DesignedFunction ],
+        phys:GraspableObject .
+
+phys:SO101Episode a owl:Class ;
+    rdfs:label "SO-101 episode"@en ;
+    obo:IAO_0000115 "A pick and place episode in which an SO-101 arm participates."@en ;
+    obo:IAO_0000116 "The class is defined by equivalence, and a reasoner classifies a pick and place episode that has an SO-101 arm as participant as an SO-101 episode. The subclass axiom follows from the equivalence and is stated for tools that do not reason."@en ;
+    rdfs:comment "A pick and place episode of an SO-101 arm."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-so101> ;
+    rdfs:subClassOf phys:PickAndPlaceEpisode ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( phys:PickAndPlaceEpisode [ a owl:Restriction ;
+                        owl:onProperty obo:BFO_0000057 ;
+                        owl:someValuesFrom phys:SO101Arm ] ) ] .
+
+phys:TargetSquare a owl:Class ;
+    rdfs:label "target square"@en ;
+    obo:IAO_0000115 "A workspace zone that is bounded below by a marked square of a work surface and in which a task requires a graspable object to be placed."@en ;
+    obo:IAO_0000116 "The definition is new. The marking is a two-dimensional boundary of the surface. The class is the three-dimensional site above it, since BFO defines a site as a three-dimensional immaterial entity whose boundaries coincide with, or are located in relation to, material entities."@en ;
+    rdfs:comment "The marked place on the work surface where the object is to be put."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-so101> ;
+    rdfs:subClassOf phys:WorkspaceZone .
+
+jr:imperio-so101-arm a owl:NamedIndividual,
+        phys:SO101Arm .
+
+cases:so101-arm a owl:NamedIndividual,
+        phys:SO101Arm .
+
+phys:RobotArmIdentificationRecord a owl:Class ;
+    rdfs:label "robot arm identification record"@en ;
+    obo:IAO_0000115 "An observation record that states the design of a robot arm together with the evidence from which the design was identified."@en ;
+    obo:IAO_0000116 "The record identifies a design and leaves the identity of the individual machine open. It names the arm through the relation observed target of the case schema, a subproperty of the IOF relation describes, and the IOF relation designates is not used."@en ;
+    rdfs:comment "A record of the evidence for the design of the arm in a set of recordings."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-so101> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty phys:observedTarget ;
+            owl:someValuesFrom phys:RobotArm ],
+        phys:Observation .
+
+phys:SO101Arm a owl:Class ;
+    rdfs:label "SO-101 arm"@en ;
+    obo:IAO_0000115 "A robot arm built to the SO-101 design."@en ;
+    obo:IAO_0000116 "One class names the design in the recorded episodes, in the command profile and in the shelf cases. The command ranges of an arm depend on the joint, the scale and the recorded setup, and a command profile states them."@en ;
+    rdfs:comment "A robot arm of the SO-101 design, such as the follower arm of the Imperio recordings."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-so101> ;
+    rdfs:seeAlso <https://github.com/TheRobotStudio/SO-ARM100> ;
+    rdfs:subClassOf phys:RobotArm .
+
+<https://ontserve.ontorealm.net/ontology/physical-so101> a owl:Ontology ;
+    rdfs:label "Physical Systems SO-101"@en ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-23"^^xsd:date ;
+    rdfs:comment "The kinds of the SO-101 pilot and the record that identifies its arm. The module has the SO-101 arm, the Lego brick that the arm picks and places, the target square of the work surface, and the pick and place episode of an SO-101 arm. An identification record states the evidence for the design of the follower arm in the Imperio recordings. The module imports Physical Systems Manipulation. Every class has one asserted named parent, a class of the modules that this module imports. The axioms of the module stay within the OWL 2 EL profile. The classes have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.2.0 is a draft whose definitions were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    owl:versionInfo "0.2.0" .
+
