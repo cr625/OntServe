@@ -18,7 +18,8 @@ from web import level_views
 from web.ontology_stats import build_stats_context
 from web.shacl_display import shacl_view
 from web.class_hierarchy_display import family_index
-from web.collection_taxonomy import ontology_view, relation_view, scheme_of, term_category
+from web.collection_taxonomy import (
+    bridge_statements, bridge_view, ontology_view, relation_view, scheme_of, term_category)
 from web.case_base_display import hosted_case_base
 from web.entity_extraction import extract_entities_from_content
 from web.ontology_routes.helpers import (
@@ -76,6 +77,54 @@ def _family(ontology):
         return None, None
     scheme = scheme_of(index, coll.get_config().get(key).collection_ontology) if key == family else None
     return index, scheme
+
+
+def _bridge_index(ontology):
+    """The RDF index of the collection of an ontology, where the index holds
+    the ontology as a bridge (services.bridge_documents), else None."""
+    key = coll.resolve(ontology)
+    index = family_index(key) if key and coll.family_key(key) == key else None
+    return index if index is not None and ontology.name in index.bridges else None
+
+
+def _hosted(ontology):
+    """Two lookups for the views of a bridge (web.collection_taxonomy), over
+    the ontologies in the scope of the collection of ``ontology``
+    (services.collections.scope_of). ``term`` gives the label of a term and
+    the name of the ontology that hosts its page. The row of the ontology
+    whose IRI is the namespace of the term comes first, since an ontology that
+    uses a term of another stores a row for it as well. Among the other rows
+    the order of the lookup of /resolve applies (definitional_entity_for_uri).
+    ``document`` gives the name and the title of the ontology that has an IRI.
+    The ontologies are read at the first call."""
+    by_iri = {}
+
+    def ontologies():
+        if not by_iri:
+            keys = coll.scope_of(ontology)
+            for row in db.session.execute(select(Ontology).order_by(Ontology.name)).scalars():
+                if row.base_uri and coll.resolve(row) in keys:
+                    by_iri.setdefault(row.base_uri.rstrip('/#'), row)
+        return by_iri
+
+    def term(iri):
+        namespace = (iri.rsplit('#', 1)[0] if '#' in iri else iri.rsplit('/', 1)[0]).rstrip('/')
+        home = ontologies().get(namespace)
+        entity = db.session.execute(
+            select(OntologyEntity).where(OntologyEntity.uri == iri, OntologyEntity.ontology_id == home.id)
+        ).scalars().first() if home is not None else None
+        entity = entity or definitional_entity_for_uri(iri)
+        if entity is None or entity.ontology is None:
+            return None
+        return entity.label, entity.ontology.name
+
+    def document(iri):
+        row = ontologies().get(iri.rstrip('/#'))
+        if row is None:
+            return None
+        return row.name, (row.meta_data or {}).get(categories.DISPLAY_NAME_KEY)
+
+    return term, document
 
 
 def _relationship_targets(relationships, ontology):
@@ -326,6 +375,16 @@ def register_detail_routes(bp):
                                  citations=citations,
                                  conclusions=conclusions)
 
+        # A bridge of a collection renders from its contents: the ontologies that
+        # it names and its statements with their rationales
+        # (web.collection_taxonomy.bridge_view). ?view=standard keeps the generic page.
+        bridge_index = _bridge_index(ontology) if view_mode != 'standard' else None
+        if bridge_index is not None:
+            return render_template('ontology_bridge.html',
+                                   ontology=ontology,
+                                   view=bridge_view(bridge_index, ontology.name, *_hosted(ontology)),
+                                   credit=credit_for(ontology))
+
         # An ontology of a collection that declares categories renders from its
         # contents by category (web.collection_taxonomy). ?view=standard keeps
         # the generic page as its Schema view.
@@ -567,6 +626,9 @@ def register_detail_routes(bp):
         relation = relation_view(rdf_index, entity.uri) if rdf_index and entity.entity_type == 'property' else None
         if relation and relation['definition'] and not prop_groups['definition']:
             prop_groups['definition'] = [relation['definition']]
+        # What the bridges of the collection state of the term stands beside the
+        # parents that its module states (web.collection_taxonomy.bridge_statements)
+        bridged = bridge_statements(rdf_index, entity.uri, _hosted(ontology)[0]) if rdf_index else []
         prop_groups['relationship_targets'] = _relationship_targets(prop_groups['relationships'], ontology)
         class_schema = class_property_schema(entity, focus=class_view)
         hierarchy = class_view['hierarchy'] if class_view else class_hierarchy(entity)
@@ -598,6 +660,7 @@ def register_detail_routes(bp):
                              class_view=class_view,
                              term_category=category,
                              relation=relation,
+                             bridge_statements=bridged,
                              embeddings=coll.embeddings_allowed(ontology),
                              observed_ranges=observed_ranges,
                              fragment=fragment,

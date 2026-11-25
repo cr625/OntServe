@@ -416,6 +416,25 @@ a.chip.active {
     max-width: 60rem;
 }
 
+/* The page of a bridge (ontology_bridge.html): one relation with its
+   rationale and its sources. The relation that a link of a term page names is
+   marked at its left edge. */
+.bridge-statements > li {
+    margin: 0.9rem 0;
+    padding-left: 0.6rem;
+    border-left: 3px solid transparent;
+}
+
+.bridge-statements > li:target {
+    border-left-color: var(--bs-link-color);
+}
+
+.bridge-statements .tree-row > div.small {
+    margin-left: 0;
+    margin-top: 0.15rem;
+    max-width: 60rem;
+}
+
 .catalog-family {
     border-top: 1px solid var(--bs-border-color-translucent);
     padding: 0.4rem 0;

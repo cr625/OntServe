@@ -6,6 +6,11 @@ properties and the individuals of each document. The entity pages read the
 path of a class and the values of an individual from it, and the pages of a
 collection that declares categories (web/collection_taxonomy.py) read the
 header, the imports and the own terms of each document.
+
+A bridge of the collection (services/bridge_documents.py) stays outside the
+merged graph unless a document of the collection imports it. A class then
+keeps the parents that its module states, and ``bridges`` holds what each
+bridge states.
 """
 from collections import defaultdict
 from functools import lru_cache
@@ -13,6 +18,8 @@ import re
 
 from rdflib import BNode, Graph, Literal, OWL, RDF, RDFS, URIRef
 from rdflib.namespace import DCTERMS
+
+from services import bridge_documents
 
 # A type declaration for a class, property or axiom isn't a domain individual.
 META = {OWL.Class, RDFS.Class, OWL.NamedIndividual, OWL.Ontology, RDF.Property, RDFS.Datatype,
@@ -56,7 +63,9 @@ class Hierarchy:
     ``documents`` holds ``(name, iri, content)`` of the stored Turtle documents
     and ``indexed`` holds ``(name, uri, label)`` of their entity rows. The
     documents named in ``reference_names`` enter the index only when a
-    document outside that set imports them, directly or through another."""
+    document outside that set imports them, directly or through another. The
+    same holds for a bridge among the other documents, and ``bridges`` has
+    each bridge that no document imports, by its name."""
     def __init__(self, documents, indexed, reference_names=()):
         self.g = Graph()
         self.docs, self.doc_classes, self.doc_members = {}, defaultdict(set), defaultdict(set)
@@ -74,22 +83,28 @@ class Hierarchy:
         self.doc_properties, self.doc_named, self.doc_labelled = defaultdict(dict), {}, {}
         self.import_targets = {}    # header IRI and version IRI of a document to its name
         self.derived = {}           # what a view computes once per index (web.collection_taxonomy)
-        graphs, contents = {}, {}
+        self.bridges = {}           # name of a bridge outside the merged graph to what it states
+        graphs, contents, bridges = {}, {}, {}
         for name, iri, content in documents:
             doc = Graph().parse(data=content, format='turtle')
             graphs[name], contents[name] = (iri, doc), content
             for header in doc.subjects(RDF.type, OWL.Ontology):
                 for key in (header, *doc.objects(header, OWL.versionIRI)):
                     self.import_targets[key] = name
+            bridge = bridge_documents.read(doc) if name not in self.references else None
+            if bridge is not None:
+                bridges[name] = bridge
         # Follow the versioned imports of the collection. Other reference documents
-        # in the hub, even ones using the same class fragments, stay outside it.
-        selected = set(graphs) - self.references
+        # in the hub, even ones using the same class fragments, stay outside it,
+        # and so does a bridge, whose axioms would give a class a second parent.
+        selected = set(graphs) - self.references - set(bridges)
         pending = list(selected)
         while pending:
             _, doc = graphs[pending.pop()]
             imports = {self.import_targets[i] for i in doc.objects(None, OWL.imports) if i in self.import_targets}
             pending.extend(imports - selected)
             selected.update(imports)
+        self.bridges = {name: bridge for name, bridge in sorted(bridges.items()) if name not in selected}
         kinds = dict(PROPERTY_KINDS)
         ranks = {key: position for position, (_, key) in enumerate(PROPERTY_KINDS)}
         for name in sorted(selected):

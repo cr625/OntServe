@@ -15,6 +15,10 @@ read the RDF index of the collection (web/class_hierarchy_display.py):
                      its classes, individuals and relations
     term_category    the category of a class or of an individual, for its page
     relation_view    one relation, for its page
+    bridge_view      one bridge of the collection: the ontologies that it
+                     names and its statements with their rationales
+    bridge_statements  what the bridges of the collection state of one term,
+                     for its page
 
 A class belongs to the category of the nearest anchor among its asserted
 superclasses (web.taxonomy_views.nearest_anchor), and an individual to the
@@ -23,18 +27,29 @@ lists the classes and the relations that the ontology defines
 (``Hierarchy.defined``) and the individuals that it declares. The page of the
 collection ontology lists the classes of the modules it imports.
 
+A bridge of the collection (services/bridge_documents.py) relates terms of
+the modules to terms of other ontologies. The index keeps it outside the
+merged graph, so the path of a class has the parents that its module states,
+and the page of the class names what a bridge states of it on a line of its
+own. A target of a bridge can be a term of an ontology that the index does
+not hold. A view names such a term through ``lookup``, which gives the label
+of a term and the name of the ontology that hosts its page for an IRI, and an
+ontology through ``document``, which gives the name and the title of a hosted
+ontology for an IRI.
+
 A view holds plain data, and the templates build the links
-(collection_stack.html, ontology_taxonomy.html). Nothing here touches Flask
-or the database.
+(collection_stack.html, ontology_taxonomy.html, ontology_bridge.html).
+Nothing here touches Flask or the database.
 """
 
 import re
 from collections import defaultdict
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from rdflib import OWL, RDFS, URIRef
 from rdflib.namespace import SKOS, XSD
 
+from services.bridge_documents import CONSIDERED, Bridge, Statement
 from web.taxonomy_views import primary_forest, tree
 from web.term_categories import Category, Scheme, read_scheme
 
@@ -48,6 +63,12 @@ _DEFINITION = (URIRef('http://purl.obolibrary.org/obo/IAO_0000115'), SKOS.defini
 _KINDS = (('object', 'Object properties'), ('data', 'Data properties'),
           ('annotation', 'Annotation properties'), ('property', 'Other properties'))
 _SENTENCE = re.compile(r'(.+?[.!?])(?=\s+[A-Z(]|\s*$)', re.S)
+_DOI = ('https://doi.org/', 'http://doi.org/', 'https://dx.doi.org/', 'http://dx.doi.org/')
+# For the IRI of a term, its label and the name of the ontology that hosts its
+# page. For the IRI of an ontology, its name and its title. Each gives None
+# where OntServe hosts no such page.
+TermLookup = Callable[[str], Optional[Tuple[Optional[str], str]]]
+DocumentLookup = Callable[[str], Optional[Tuple[str, Optional[str]]]]
 
 
 def first_sentence(text: str) -> str:
@@ -398,9 +419,12 @@ def landing_view(index, scheme: Scheme) -> Dict[str, Any]:
         other = _document(index, name)
         other['summary'] = first_sentence(index.headers[name]['comment'])
         others.append(other)
+    bridges = [{**_bridge_document(name, bridge), 'summary': first_sentence(bridge.comment),
+                'stated': len(bridge.stated), 'considered': len(bridge.considered)}
+               for name, bridge in index.bridges.items()]
     return {'ontology': _document(index, root), 'comment': scheme.comment, 'modules': cards,
             'ordered': bool(modules) and all(index.headers[name]['iri'].rstrip('/#') in stated for name in modules),
-            'formulations': formulations, 'others': others,
+            'formulations': formulations, 'others': others, 'bridges': bridges,
             'classes': sum(len(v) for v in whole['classes'].values()),
             'outside': len(whole['classes'].get(None, ()))}
 
@@ -418,3 +442,114 @@ def term_category(index, scheme: Scheme, iri: str) -> Optional[Dict[str, Any]]:
     rank = {c.iri: position for position, c in enumerate(scheme.categories)}
     found = sorted((c for c in found if c is not None), key=lambda c: rank[c.iri])
     return _group_head(found[0]) if found else None
+
+
+def _bridge_document(name: str, bridge: Bridge) -> Dict[str, Any]:
+    """A bridge as ``_document`` gives a document of the index."""
+    return {'name': name, 'label': bridge.label or name, 'version': bridge.version,
+            'draft': 'draft' in bridge.version.lower(), 'reference': False}
+
+
+def statement_anchor(statement: Statement) -> str:
+    """The identifier of the row of a statement on the page of its bridge."""
+    parts = (str(statement.subject).rsplit('#', 1)[-1].rsplit('/', 1)[-1], statement.name)
+    return 'statement-' + '-'.join(re.sub(r'[^A-Za-z0-9]+', '-', part).strip('-') for part in parts)
+
+
+def _target(index, statement: Statement, lookup: Optional[TermLookup]) -> Dict[str, Any]:
+    """The target of a statement for a link. A term of a document of the index
+    is named as on the other pages. Another term has the label and the page that
+    ``lookup`` gives for it, else the name that the bridge abbreviates it to
+    and its IRI."""
+    ref = _ref(index, statement.target)
+    if ref['ontology']:
+        return ref
+    found = lookup(str(statement.target)) if lookup else None
+    if found:
+        label, ontology = found
+        ref.update(label=label or statement.name, ontology=ontology, external=None)
+    else:
+        ref['label'] = statement.name
+    return ref
+
+
+def bridge_statements(index, iri: str, lookup: Optional[TermLookup] = None) -> List[Dict[str, Any]]:
+    """What the bridges of the collection state of one term, for its page: one
+    row for each bridge and relation, with the targets of that relation. The
+    relations that a bridge records as considered and does not state follow
+    the stated ones. ``anchor`` of a target is the identifier of its row on
+    the page of the bridge."""
+    node = URIRef(iri)
+    rows = []
+    for name, bridge in index.bridges.items():
+        grouped: Dict[str, List[Statement]] = defaultdict(list)
+        for statement in bridge.of(node):
+            grouped[statement.relation].append(statement)
+        for relation in sorted(grouped, key=lambda found: (found == CONSIDERED, found)):
+            rows.append({'bridge': _bridge_document(name, bridge), 'relation': relation,
+                         'stated': relation != CONSIDERED,
+                         'targets': [{**_target(index, statement, lookup), 'anchor': statement_anchor(statement)}
+                                     for statement in grouped[relation]]})
+    return rows
+
+
+def _namespace(iri: str) -> str:
+    """The IRI of a term without its local name."""
+    return (iri.rsplit('#', 1)[0] if '#' in iri else iri.rsplit('/', 1)[0]).rstrip('/')
+
+
+def _named_document(index, iri: str, document: Optional[DocumentLookup],
+                    hosts: Optional[Dict[str, str]] = None, beside: str = '') -> Dict[str, Any]:
+    """An ontology, or another source, that a bridge names by its IRI. It has
+    a page where a document of the index or an ontology that ``document``
+    finds has this IRI, and where ``hosts`` names the ontology that hosts the
+    terms of this IRI. Another source is named by its IRI, a DOI as such.
+    ``absent`` marks an IRI of the namespace ``beside``, the one of the bridge
+    itself, that no hosted ontology has. Its last part is its name, and a
+    page shows it without a link, since the link would lead to no page."""
+    name = document_of(index, iri)
+    if name is not None:
+        return {'name': name, 'label': index.headers[name]['label'] or name, 'iri': iri, 'absent': False}
+    found = document(iri) if document else None
+    if found:
+        return {'name': found[0], 'label': found[1] or found[0], 'iri': iri, 'absent': False}
+    host = (hosts or {}).get(iri.rstrip('/#'))
+    if host:
+        return {'name': host, 'label': host, 'iri': iri, 'absent': False}
+    if beside and iri.startswith(beside) and '/' not in iri[len(beside):].rstrip('/#'):
+        return {'name': None, 'label': iri[len(beside):].rstrip('/#'), 'iri': iri, 'absent': True}
+    doi = next((iri[len(prefix):] for prefix in _DOI if iri.startswith(prefix)), None)
+    return {'name': None, 'label': f'doi:{doi}' if doi else iri, 'iri': iri, 'absent': False}
+
+
+def bridge_view(index, name: str, lookup: Optional[TermLookup] = None,
+                document: Optional[DocumentLookup] = None) -> Optional[Dict[str, Any]]:
+    """The page of a bridge of the collection, or None when the index holds no
+    bridge of this name: its header, the ontologies that it names as its
+    source and its targets, the relations that it states and the relations
+    that it records as considered, each by the label of its subject. The IRI
+    of an ontology that no hosted ontology has is linked to the ontology that
+    hosts the targets of that namespace. The ontologies with a page come first
+    among the ontologies and the sources that a row names."""
+    bridge = index.bridges.get(name)
+    if bridge is None:
+        return None
+    beside = bridge.iri.rstrip('/#').rsplit('/', 1)[0] + '/'
+    targets = {s: _target(index, s, lookup) for s in bridge.statements}
+    hosts: Dict[str, str] = {}
+    for statement, target in sorted(targets.items(), key=lambda item: str(item[0].target)):
+        if target['ontology']:
+            hosts.setdefault(_namespace(str(statement.target)), target['ontology'])
+
+    def named(iris):
+        found = [_named_document(index, iri, document, hosts, beside) for iri in iris]
+        return sorted(found, key=lambda doc: (doc['name'] is None, (doc['name'] or doc['label']).casefold()))
+
+    def rows(statements):
+        ordered = sorted(statements, key=lambda s: (index.sort_key(s.subject), str(s.subject), s.relation, s.name))
+        return [{'anchor': statement_anchor(s), 'subject': _ref(index, s.subject), 'relation': s.relation,
+                 'target': targets[s], 'rationale': s.rationale, 'sources': named(s.sources)} for s in ordered]
+    return {**_bridge_document(name, bridge), 'iri': bridge.iri,
+            'summary': first_sentence(bridge.comment), 'comment': bridge.comment,
+            'sources': named(bridge.sources), 'targets': named(bridge.targets),
+            'stated': rows(bridge.stated), 'considered': rows(bridge.considered)}

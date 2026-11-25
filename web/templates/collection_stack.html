@@ -2,8 +2,9 @@
 {# The landing page of a collection that declares categories
    (web/main_routes._render_modules, web/collection_taxonomy.landing_view):
    one card for each module in the order that the collection ontology states,
-   one card for each category under its formulation, the case library, and
-   the ontologies of the collection outside the imports. The header links the
+   one card for each category under its formulation, the case library, one
+   card for each bridge of the collection (ontology_bridge.html), and the
+   ontologies of the collection outside the imports. The header links the
    graph page of the collection (collection_graph.html). #}
 {% from "macros/page_header.html" import collection_trail with context %}
 {% from "macros/level_items.html" import component_letter, ref_link %}
@@ -111,6 +112,29 @@
     {% for library in case_library %}{% for group in library.sets %}
     <ul class="ps-3 case-membership-tree">{{ node(group.tree) }}</ul>
     {% endfor %}{% endfor %}
+</section>
+{% endif %}
+
+{% if view.bridges %}
+<section class="mb-5" id="bridges" aria-labelledby="bridges-heading">
+    <h2 id="bridges-heading" class="h4 mb-1">Bridges</h2>
+    <p class="small text-body-secondary mb-3">A bridge relates terms of the modules to terms of other ontologies. No module imports a bridge, and a class keeps the parents that its module states.</p>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        {% for bridge in view.bridges %}
+        <div class="col">
+            <div class="card h-100 stack-card" id="bridge-{{ bridge.name }}">
+                <div class="card-body d-flex flex-column">
+                    <h3 class="h5 card-title mb-1">
+                        <a href="{{ ontology_url(bridge.name) }}" class="stretched-link">{{ bridge.label }}</a>
+                    </h3>
+                    <div class="small font-monospace text-body-secondary mb-2">{{ bridge.name }}{% if bridge.version %} &middot; {{ bridge.version }}{% endif %}</div>
+                    {% if bridge.summary %}<p class="card-text small mb-3">{{ bridge.summary }}</p>{% endif %}
+                    <div class="stack-count mt-auto">{{ counted(bridge.stated, 'stated relation', 'stated relations') }} &middot; {{ '{:,}'.format(bridge.considered) }} considered and not stated</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
 </section>
 {% endif %}
 

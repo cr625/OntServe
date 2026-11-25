@@ -19,6 +19,10 @@ owl:NamedIndividual declarations without a namespace heuristic.
 build_entity_rows holds the passes without any database access;
 extract_entities_from_content wraps it with the parse, the clear and the
 embedding restore.
+
+A bridge (services/bridge_documents.py) gets no row. It declares terms of
+other ontologies in order to relate them, and a lookup by IRI could return a
+row of such a declaration for a term that another ontology defines.
 """
 
 import decimal
@@ -29,6 +33,7 @@ from rdflib import RDF, RDFS, OWL
 from rdflib.namespace import SKOS
 from sqlalchemy import select
 
+from services import bridge_documents
 from web.models import db, OntologyEntity
 
 # OWL/SKOS structural types to skip in the catch-all pass. ConceptScheme is
@@ -370,11 +375,14 @@ def build_entity_rows(ontology_id, g, base_parents=None, now=None):
         now: timestamp for updated_at (defaults to the current UTC time)
 
     Returns:
-        (rows, counts): the OntologyEntity instances and the counts by entity_type
+        (rows, counts): the OntologyEntity instances and the counts by entity_type.
+        A bridge gives no row.
     """
     base_parents = base_parents or {}
     now = now or datetime.now(timezone.utc)
     entity_counts = {'class': 0, 'property': 0, 'individual': 0}
+    if bridge_documents.is_bridge(g):
+        return [], entity_counts
     captured_uris = set()
     new_entities = []
 

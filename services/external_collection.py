@@ -31,7 +31,10 @@ there, and upsert_ontology creates or updates the row: source_system
 the metadata, and a new OntologyVersion with re-extracted entities only when
 the content hash differs from the current version. An unchanged entry changes
 neither the file nor the database. The import sets those fields on every run,
-so an edit made on the settings page is replaced by the next run.
+so an edit made on the settings page is replaced by the next run. An entry
+whose header names a source with bridgesSource is a bridge
+(services/bridge_documents.py): its row and its version are stored as those
+of the other entries, and the extraction stores no entity row for it.
 
 The startup sync reads only the top level of ontologies/, so the files under
 ontologies/external/ reach the database through this import alone.

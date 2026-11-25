@@ -1,4 +1,5 @@
 {% from "macros/entity_display.html" import render_iri_target %}
+{% from "macros/level_items.html" import bridge_statement %}
 {# Shared section macros for entity / core-component pages.
 
    Every macro here is driven by the schema DATA (what the ontology supplies), not by component type.
@@ -261,7 +262,10 @@
             {% endfor %}
 {% endmacro %}
 
-{% macro class_hierarchy_card(hierarchy, ontology, focus=none) %}
+{# ``bridged`` holds what the bridges of the collection state of the class
+   (web.collection_taxonomy.bridge_statements). Each of its rows is a line of
+   its own below the superclasses that the module of the class states. #}
+{% macro class_hierarchy_card(hierarchy, ontology, focus=none, bridged=none) %}
 {% if hierarchy and hierarchy.chain %}
 <div class="card mb-3" id="class-hierarchy" style="scroll-margin-top:5rem;overflow-wrap:anywhere">
     <div class="card-header"><h6 class="mb-0"><i class="bi bi-diagram-3"></i> Class Hierarchy</h6></div>
@@ -275,6 +279,9 @@
                 {% from 'partials/class_hierarchy.html' import link %}{% for term in related %}{{ link(term) }}{% if not loop.last %}, {% endif %}{% endfor %}
             </li>
             {% endif %}
+            {% for row in bridged or [] %}
+            <li class="class-bridge{{ ' text-muted' if not row.stated }}">{{ bridge_statement(row) }}</li>
+            {% endfor %}
             {% if hierarchy.children %}<li class="mt-1">Direct subclasses</li>{% endif %}
             {% else %}
             {{ hierarchy_nodes(hierarchy.chain) }}

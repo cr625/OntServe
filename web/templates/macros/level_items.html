@@ -20,6 +20,24 @@
 {%- endif -%}
 {% endmacro %}
 
+{# What a bridge of the collection states of a term
+   (web.collection_taxonomy.bridge_statements): the relation, each target with
+   the ontology that hosts its page, and the bridge. The name of the bridge
+   leads to the row of the statement on the page of the bridge, which has the
+   rationale and the sources. A relation that the bridge records as
+   considered is named as not stated. #}
+{% macro bridge_statement(row) %}
+{%- set bridge_url = url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=row.bridge.name) ~ '#' ~ row.targets[0].anchor -%}
+{%- set targets -%}
+{% for term in row.targets %}{{ ref_link(term) }}{% if term.ontology %} <span class="text-muted small">({{ term.ontology }})</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+{%- endset -%}
+{%- if row.stated -%}
+{{ row.relation|capitalize }} {{ targets }}, stated by the bridge <a href="{{ bridge_url }}" title="{{ row.bridge.label }}">{{ row.bridge.name }}</a>
+{%- else -%}
+Considered by the bridge <a href="{{ bridge_url }}" title="{{ row.bridge.label }}">{{ row.bridge.name }}</a> and not stated: {{ targets }}
+{%- endif -%}
+{% endmacro %}
+
 {# An item without a page of its own keeps the weight of the link. #}
 {% macro item_link(item, extra_class='') %}
 {% if item.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=item.ontology, fragment=item.fragment) }}" class="{{ extra_class }}">{{ item.label }}</a>{% elif item.external %}<a href="{{ item.external }}" class="{{ extra_class }}">{{ item.label }}</a>{% else %}<span class="{{ extra_class }}">{{ item.label }}</span>{% endif %}

@@ -8,6 +8,11 @@
 # stores a normalised Turtle, which writes an xsd:double value with seven
 # significant digits, and these three modules state measured values with more.
 # They are registered with their source text as it stands.
+#
+# bridge-physical-robotics is a bridge and no module
+# (services/bridge_documents.py). It relates terms of the modules to terms of
+# the robot ontologies, and its header states neither a licence nor a creator.
+# The import stores its row and its version, and no entity row.
 category: Physical Systems
 collection: physical-systems
 retrieved: '2026-11-23'
@@ -254,3 +259,19 @@ ontologies:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
       redistribution: hosted
+
+  - name: bridge-physical-robotics
+    display_name: Bridge from the Physical Systems modules to the robot ontologies
+    subcategory: Bridges
+    iri: https://ontserve.ontorealm.net/ontology/bridge-physical-robotics
+    files:
+      - path: alignment/bridges/bridge-physical-robotics.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Bridge from the Physical Systems modules to the robot ontologies (version 0.1.0)
+      license:
+        id: none stated
+      redistribution: hosted
+      retrieved: '2026-11-24'
