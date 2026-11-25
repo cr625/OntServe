@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Virtue Principle - proethica-intermediate - OntServe</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='3' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='3' cy='12' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='13' cy='12' r='2.2' fill='%230d6efd'/%3E%3Cpath d='M8 5v3M8 8L4 10.5M8 8l4 2.5' stroke='%230d6efd' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="df11828a-8c48-40a0-a9b6-763a142b9ab7"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+<style>
+    .entity-header {
+        border-left: 3px solid var(--bs-border-color);
+        padding-left: 1rem;
+    }
+    /* A long IRI wraps instead of widening the page on a phone */
+    .entity-header > .d-flex > div { min-width: 0; }
+    .entity-header code { overflow-wrap: anywhere; }
+    /* Wider, left-aligned tooltips for the Property structure info icons */
+    .desc-tip .tooltip-inner { max-width: 360px; text-align: left; }
+    /* TTL card collapse caret (rotates when the section is expanded) */
+    .collapse-caret { transition: transform 0.15s ease; }
+    [data-bs-toggle="collapse"]:not(.collapsed) .collapse-caret { transform: rotate(90deg); }
+    .property-row {
+        display: flex;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .property-row:last-child { border-bottom: none; }
+    .property-key {
+        min-width: 140px;
+        font-weight: 600;
+        color: #6c757d;
+    }
+    .property-value {
+        flex: 1;
+        word-break: break-word;
+    }
+    /* Relationship triples: the shared .entity-relationships rules in style.css.
+       sh:path column: pink (the code colour, matching the "(sh:path)" header) but still a link.
+       Colour the anchor directly -- the nested <code> inherits it (Bootstrap's code rule resolves
+       an empty --bs-code-color to no value, so <code> takes its parent's colour). */
+    .rel-target-link.sh-path-link, .rel-target-link.sh-path-link code { color: var(--bs-code-color, #d63384); }
+    .evidence-quote {
+        border-left: 3px solid #dee2e6;
+        padding-left: 0.75rem;
+        margin-bottom: 0.5rem;
+        color: #495057;
+        font-size: 0.9em;
+    }
+    .evidence-quote:last-child { margin-bottom: 0; }
+    .dict-table {
+        font-size: 0.85em;
+        margin-bottom: 0;
+    }
+    .dict-table td { padding: 0.25rem 0.5rem; }
+    .dict-table td:first-child {
+        font-weight: 600;
+        color: #6c757d;
+        white-space: nowrap;
+    }
+    .version-banner {
+        border-left: 3px solid var(--bs-border-color);
+    }
+    .edit-form .form-control:focus {
+        border-color: #ffc107;
+        box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+    }
+    .ttl-block {
+        font-family: 'Courier New', monospace;
+        font-size: 0.85em;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        padding: 1rem;
+        white-space: pre-wrap;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    #wolframResponse {
+        font-size: 0.85em;
+        max-height: 300px;
+        overflow-y: auto;
+        line-height: 1.5;
+    }
+    #wolframResponse p { margin-bottom: 0.4rem; }
+    #wolframResponse ul, #wolframResponse ol { padding-left: 1.2rem; }
+    #wolframResponse code { font-size: 0.9em; }
+</style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-diagram-3"></i> OntServe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/">Collections</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-core">Core</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page"
+                           href="/ontology/proethica-intermediate">Intermediate</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate-extended">Extended</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/engineering-ethics">Engineering ethics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/?category=Cases">Cases</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/search">Search</a>
+                    </li>
+                </ul>
+                <!-- User authentication -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/auth/login">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                </ul>
+                <!-- Environment Indicator (Development Only) -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <span class="navbar-text">
+                        </span>
+                    </li>
+                </ul>
+                <!-- Search bar -->
+                <form class="d-flex" action="/search" method="get">
+                    <input class="form-control me-2" type="search" name="q" placeholder="Search ontologies..."
+                        value="">
+                    <button class="btn btn-outline-light" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- Flash messages -->
+    <!-- Main content -->
+    <main class="container my-4">
+<div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item">
+                <a href="/ontology/proethica-intermediate">
+                    proethica-intermediate
+                </a>
+            </li>
+            <li class="breadcrumb-item active">Professional Virtue Principle</li>
+        </ol>
+    </nav>
+    <!-- Entity Header -->
+    <div class="entity-header type-class mb-4">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h1 class="mb-1">Professional Virtue Principle</h1>
+                <div class="mb-2">
+                    <span class="chip">Class</span>
+                </div>
+                <code class="text-muted small">http://proethica.org/ontology/intermediate#ProfessionalVirtuePrinciple</code>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <!-- Main content -->
+        <div class="col-md-8">
+            <!-- Display mode -->
+            <div id="displayMode">
+                <!-- Class Hierarchy (data-driven; see macros/component_sections.html) -->
+<div class="card mb-3" id="class-hierarchy" style="scroll-margin-top:5rem;overflow-wrap:anywhere">
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-diagram-3"></i> Class Hierarchy</h6></div>
+    <div class="card-body">
+        <ul class="list-unstyled mb-0" style="font-family: var(--bs-font-monospace); font-size:.85rem; line-height:1.6;">
+            <li style="padding-left: min(0.0rem, 0vw);">
+                <a href="/entity/bfo/BFO_0000001">entity</a>
+                <span class="text-muted small">(bfo)</span>
+                <a href="https://ontobee.org/ontology/BFO?iri=http://purl.obolibrary.org/obo/BFO_0000001" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>
+            </li>
+            <li style="padding-left: min(1.5rem, 3vw);">
+                <span class="text-muted" title="Subclass of">&#8627; </span>
+                <a href="/entity/proethica-foundation/BFO_0000002">continuant</a>
+                <span class="text-muted small">(proethica-foundation)</span>
+                <a href="https://ontobee.org/ontology/BFO?iri=http://purl.obolibrary.org/obo/BFO_0000002" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>
+            </li>
+            <li style="padding-left: min(3.0rem, 6vw);">
+                <span class="text-muted" title="Subclass of">&#8627; </span>
+                <a href="/entity/proethica-foundation/BFO_0000031">generically dependent continuant</a>
+                <span class="text-muted small">(proethica-foundation)</span>
+                <a href="https://ontobee.org/ontology/BFO?iri=http://purl.obolibrary.org/obo/BFO_0000031" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>
+            </li>
+            <li style="padding-left: min(4.5rem, 9vw);">
+                <span class="text-muted" title="Subclass of">&#8627; </span>
+                <a href="/entity/iao/IAO_0000030">information content entity</a>
+                <span class="text-muted small">(iao)</span>
+                <a href="https://ontobee.org/ontology/BFO?iri=http://purl.obolibrary.org/obo/IAO_0000030" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>
+            </li>
+            <li style="padding-left: min(6.0rem, 12vw);">
+                <span class="text-muted" title="Subclass of">&#8627; </span>
+                <a href="/entity/iao/IAO_0000033">directive information entity</a>
+                <span class="text-muted small">(iao)</span>
+                <a href="https://ontobee.org/ontology/BFO?iri=http://purl.obolibrary.org/obo/IAO_0000033" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>
+            </li>
+            <li style="padding-left: min(7.5rem, 15vw);">
+                <span class="text-muted" title="Subclass of">&#8627; </span>
+                <a href="/entity/proethica-core/Principle">Principle</a>
+                <span class="text-muted small">(proethica-core)</span>
+            </li>
+            <li style="padding-left: min(9.0rem, 18vw);">
+                <span class="text-muted" title="Subclass of">&#8627; </span>
+                <strong>Professional Virtue Principle</strong>
+            </li>
+            <li style="padding-left: min(10.5rem, 21vw);">
+                <span class="text-muted">&#8627; </span>
+                <a href="/entity/proethica-intermediate/CompetencePrinciple">Competence Principle</a>
+            </li>
+            <li style="padding-left: min(10.5rem, 21vw);">
+                <span class="text-muted">&#8627; </span>
+                <a href="/entity/proethica-intermediate/SelectiveReportingProhibitionPrinciple">Complete Reporting Principle</a>
+            </li>
+            <li style="padding-left: min(10.5rem, 21vw);">
+                <span class="text-muted">&#8627; </span>
+                <a href="/entity/proethica-intermediate/HonestyPrinciple">Honesty Principle</a>
+            </li>
+            <li style="padding-left: min(10.5rem, 21vw);">
+                <span class="text-muted">&#8627; </span>
+                <a href="/entity/proethica-intermediate/IntegrityPrinciple">Integrity Principle</a>
+            </li>
+            <li style="padding-left: min(10.5rem, 21vw);">
+                <span class="text-muted">&#8627; </span>
+                <a href="/entity/proethica-intermediate/ObjectivityPrinciple">Objectivity Principle</a>
+            </li>
+            <li style="padding-left: min(10.5rem, 21vw);">
+                <span class="text-muted">&#8627; </span>
+                <a href="/entity/proethica-intermediate/ProfessionalAccountabilityPrinciple">Professional Accountability Principle</a>
+            </li>
+            <li style="padding-left: min(10.5rem, 21vw);">
+                <span class="text-muted">&#8627; </span>
+                <a href="/entity/proethica-intermediate/SchedulePressureResistancePrinciple">Schedule Pressure Resistance Principle</a>
+            </li>
+            <li style="padding-left: min(10.5rem, 21vw);">
+                <span class="text-muted">&#8627; </span>
+                <a href="/entity/proethica-intermediate/WhistleblowerPersonalConsciencePrinciple">Whistleblower Personal Conscience Principle</a>
+            </li>
+        </ul>
+    </div>
+</div>
+                <!-- Definition (data-driven; see macros/component_sections.html) -->
+<div class="card mb-3">
+    <div class="card-header"><h6 class="mb-0">Definition</h6></div>
+    <div class="card-body">
+        <p class="mb-0">A character-based principle defining professional excellence and ethical sensitivities specific to professional identity (BFO: generically dependent continuant)</p>
+        <p class="mb-0 small text-muted mt-2">Examples: Integrity, Competence, Honesty, Professional Courage, Accountability. These shape professional character and decision-making.</p>
+        <div class="mt-2 pt-2 border-top">
+            <div class="text-uppercase text-muted mb-1" style="font-size:0.7em; letter-spacing:0.04em;">Definition source</div>
+            <ul class="small text-muted mb-0 ps-3">
+            <li>Oakley and Cocking (2001). Virtue Ethics and Professional Roles. Cambridge University Press.</li><li>Anderson and Anderson (2018). GenEth: a general ethical dilemma analyzer. Paladyn, Journal of Behavioral Robotics 9(1): 337-357 (doi:10.1515/pjbr-2018-0024).</li>
+            </ul>
+        </div>
+    </div>
+</div>
+                <!-- Defined as (owl:equivalentClass expression for defined classes) -->
+                <!-- Mappings & provenance (data-driven; see macros/component_sections.html) -->
+<div class="card mb-3">
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-link-45deg"></i> Mappings &amp; provenance</h6></div>
+    <div class="card-body">
+        <div class="property-row">
+            <div class="property-key">source</div>
+            <div class="property-value">
+                <a href="https://doi.org/10.1017/CBO9780511487118" target="_blank" rel="noopener">10.1017/CBO9780511487118 <i class="bi bi-box-arrow-up-right small"></i></a>
+            </div>
+        </div>
+        <div class="property-row">
+            <div class="property-key">source</div>
+            <div class="property-value">
+                <a href="https://doi.org/10.1515/pjbr-2018-0024" target="_blank" rel="noopener">10.1515/pjbr-2018-0024 <i class="bi bi-box-arrow-up-right small"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+                <!-- Properties -->
+                <!-- Property Structure (data-driven; see macros/component_sections.html) -->
+<div class="card mb-3">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-diagram-3"></i> Property Structure</h6>
+    </div>
+    <div class="card-body">
+        <div class="mb-3 ps-3 border-start border-3 border-success">
+            <div class="fw-bold text-success pb-1 mb-2 border-bottom">1 &middot; Object and Data Properties
+                <span class="chip fw-normal">rdfs:domain on this class or ancestor</span>
+                <i class="bi bi-info-circle text-success ms-1" style="cursor: help;" tabindex="0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="desc-tip" title="Object, data, and annotation properties whose &lt;code&gt;rdfs:domain&lt;/code&gt; is this class or an ancestor. On an instance, an object property is a graph &lt;strong&gt;edge&lt;/strong&gt; to another entity (its &lt;em&gt;Range&lt;/em&gt;) and a data property is a literal value; a marked annotation property is documentation vocabulary, not an instance assertion. Unlike the schemas below, these are relations in the graph, not declared attribute fields."></i></div>
+            <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr class="small text-muted"><th style="width:28%">Property</th><th style="width:22%">Range</th><th>Description</th></tr></thead>
+                <tbody>
+                <tr>
+                    <td><a href="/entity/proethica-intermediate/establishedBy" class="fst-italic" title="Inherited: rdfs:domain is an ancestor class">establishedBy</a></td>
+                    <td><span class="chip"><a href="/entity/proethica-core/CodeProvision" class="text-decoration-none" title="http://proethica.org/ontology/core#CodeProvision">CodeProvision</a></span></td>
+                    <td class="small text-muted">Indicates which code provision establishes this ethical concept.</td>
+                </tr>
+                <tr>
+                    <td><a href="/entity/proethica-intermediate/invokedBy" class="fst-italic" title="Inherited: rdfs:domain is an ancestor class">invokedBy</a></td>
+                    <td><span class="chip"><a href="/entity/proethica-core/Agent" class="text-decoration-none" title="http://proethica.org/ontology/core#Agent">Agent</a></span></td>
+                    <td class="small text-muted">Relates a Principle to the Agent(s) that invoke it in the case scenario (the parties who appeal to the principle to justify or evaluate conduct). May name several agents.</td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+        <div class="mb-1 ps-3 border-start border-3 border-info">
+            <div class="fw-bold text-info pb-1 mb-2 border-bottom">2 &middot; Referenced By
+                <span class="chip fw-normal">rdfs:range on this class or ancestor</span>
+                <i class="bi bi-info-circle text-info ms-1" style="cursor: help;" tabindex="0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="desc-tip" title="Incoming edges: object properties whose &lt;strong&gt;range&lt;/strong&gt; is this class or an ancestor, so they point AT instances of this class. &lt;em&gt;From&lt;/em&gt; is the class that declares the property (its &lt;code&gt;rdfs:domain&lt;/code&gt;); that is usually another class, but can be this class itself. This is the in-degree a domain-only view would hide, e.g. a Principle is referenced by Role, Obligation and Action."></i></div>
+            <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr class="small text-muted"><th style="width:28%">From</th><th style="width:22%">Property</th><th>Description</th></tr></thead>
+                <tbody>
+                <tr>
+                    <td><a href="/entity/proethica-core/Action" class="rel-target-link" title="http://proethica.org/ontology/core#Action">Action</a></td>
+                    <td class="fst-italic" title="Inherited: rdfs:range is an ancestor class"><a href="/entity/proethica-core/guidedByPrinciple" class="rel-target-link" title="http://proethica.org/ontology/core#guidedByPrinciple">guidedByPrinciple</a></td>
+                    <td class="small text-muted">Relates an action to a principle that directs it. The principle supplies the value the action is taken to serve.</td>
+                </tr>
+                <tr>
+                    <td><a href="/entity/proethica-core/CodeProvision" class="rel-target-link" title="http://proethica.org/ontology/core#CodeProvision">Code Provision</a></td>
+                    <td class="fst-italic" title="Inherited: rdfs:range is an ancestor class"><a href="/entity/proethica-core/establishes" class="rel-target-link" title="http://proethica.org/ontology/core#establishes">establishes</a></td>
+                    <td class="small text-muted">Relates a code provision to the ethical concepts (principles, obligations, constraints) it establishes or defines.</td>
+                </tr>
+                <tr>
+                    <td><a href="/entity/proethica-core/Obligation" class="rel-target-link" title="http://proethica.org/ontology/core#Obligation">Obligation</a></td>
+                    <td class="fst-italic" title="Inherited: rdfs:range is an ancestor class"><a href="/entity/proethica-core/derivedFromPrinciple" class="rel-target-link" title="http://proethica.org/ontology/core#derivedFromPrinciple">derivedFromPrinciple</a></td>
+                    <td class="small text-muted">Relates an obligation to the principle or principles it operationalizes. The obligation gives concrete directive force to the more abstract value the principle expresses (Dennis et al. 2016).</td>
+                </tr>
+                <tr>
+                    <td><a href="/entity/proethica-core/Role" class="rel-target-link" title="http://proethica.org/ontology/core#Role">Role</a></td>
+                    <td class="fst-italic" title="Inherited: rdfs:range is an ancestor class"><a href="/entity/proethica-core/adheresToPrinciple" class="rel-target-link" title="http://proethica.org/ontology/core#adheresToPrinciple">adheresToPrinciple</a></td>
+                    <td class="small text-muted">Relates a role to principles that guide its conduct; the role-relative applicability edge of the R-&gt;P-&gt;O chain (the role determines which principles apply to conduct in that standing).</td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+</div>
+                <!-- Source Evidence (data-driven; see macros/component_sections.html) -->
+                <!-- Children / subclasses (data-driven; see macros/component_sections.html) -->
+<div class="card mb-3">
+    <div class="card-header">
+        <h6 class="mb-0">
+            Subclasses
+            <span class="text-body-secondary fw-normal ms-1">8</span>
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+            <a href="/entity/proethica-intermediate/CompetencePrinciple"
+               class="list-group-item list-group-item-action">
+                <strong>Competence Principle</strong>
+                <br><small class="text-muted">The professional virtue principle requiring maintenance and application of professional knowledge and skill within areas...</small>
+            </a>
+            <a href="/entity/proethica-intermediate/SelectiveReportingProhibitionPrinciple"
+               class="list-group-item list-group-item-action">
+                <strong>Complete Reporting Principle</strong>
+                <br><small class="text-muted">The value that a professional reports findings completely and does not omit material facts that qualify or contradict a ...</small>
+            </a>
+            <a href="/entity/proethica-intermediate/HonestyPrinciple"
+               class="list-group-item list-group-item-action">
+                <strong>Honesty Principle</strong>
+                <br><small class="text-muted">The value that a professional is truthful and avoids deception or misrepresentation in professional dealings.</small>
+            </a>
+            <a href="/entity/proethica-intermediate/IntegrityPrinciple"
+               class="list-group-item list-group-item-action">
+                <strong>Integrity Principle</strong>
+                <br><small class="text-muted">The professional virtue principle of maintaining honesty, truthfulness, and ethical consistency in professional practice...</small>
+            </a>
+            <a href="/entity/proethica-intermediate/ObjectivityPrinciple"
+               class="list-group-item list-group-item-action">
+                <strong>Objectivity Principle</strong>
+                <br><small class="text-muted">The value that professional judgments and opinions are issued objectively and truthfully, free from bias or undue influe...</small>
+            </a>
+            <a href="/entity/proethica-intermediate/ProfessionalAccountabilityPrinciple"
+               class="list-group-item list-group-item-action">
+                <strong>Professional Accountability Principle</strong>
+                <br><small class="text-muted">The value that a professional takes personal responsibility for, and acknowledges error in, work performed under their a...</small>
+            </a>
+            <a href="/entity/proethica-intermediate/SchedulePressureResistancePrinciple"
+               class="list-group-item list-group-item-action">
+                <strong>Schedule Pressure Resistance Principle</strong>
+                <br><small class="text-muted">The value that a professional does not compromise technical or ethical standards in response to schedule or commercial p...</small>
+            </a>
+            <a href="/entity/proethica-intermediate/WhistleblowerPersonalConsciencePrinciple"
+               class="list-group-item list-group-item-action">
+                <strong>Whistleblower Personal Conscience Principle</strong>
+                <br><small class="text-muted">The value that a professional may act on personal conscience to disclose conduct that endangers the public, beyond the m...</small>
+            </a>
+        </div>
+    </div>
+</div>
+                <!-- Used in cases (data-driven; see macros/component_sections.html) -->
+                <!-- TTL (see macros/component_sections.html) -->
+<div class="card mb-3">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <a class="text-reset text-decoration-none d-flex align-items-center collapsed" style="cursor: pointer;" role="button" data-bs-toggle="collapse" data-bs-target="#ttlCollapse" aria-expanded="false" aria-controls="ttlCollapse">
+            <i class="bi bi-chevron-right collapse-caret me-2 small"></i>
+            <h6 class="mb-0"><i class="bi bi-file-code"></i> TTL</h6>
+        </a>
+        <button type="button" id="ttlCopyBtn" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Copy TTL to clipboard">
+            <i class="bi bi-clipboard"></i>
+        </button>
+    </div>
+    <div class="collapse" id="ttlCollapse">
+        <div class="card-body p-0">
+            <div class="ttl-block" id="ttlContent">@prefix dcterms: &lt;http://purl.org/dc/terms/&gt; .
+@prefix iao: &lt;http://purl.obolibrary.org/obo/IAO_&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix proeth: &lt;http://proethica.org/ontology/intermediate#&gt; .
+@prefix proeth-core: &lt;http://proethica.org/ontology/core#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix skos: &lt;http://www.w3.org/2004/02/skos/core#&gt; .
+proeth:ProfessionalVirtuePrinciple a owl:Class ;
+    rdfs:label &#34;Professional Virtue Principle&#34;@en ;
+    iao:0000115 &#34;A character-based principle defining professional excellence and ethical sensitivities specific to professional identity (BFO: generically dependent continuant)&#34;@en ;
+    iao:0000119 &#34;Anderson and Anderson (2018). GenEth: a general ethical dilemma analyzer. Paladyn, Journal of Behavioral Robotics 9(1): 337-357 (doi:10.1515/pjbr-2018-0024).&#34;,
+        &#34;Oakley and Cocking (2001). Virtue Ethics and Professional Roles. Cambridge University Press.&#34; ;
+    dcterms:source &lt;https://doi.org/10.1017/CBO9780511487118&gt;,
+        &lt;https://doi.org/10.1515/pjbr-2018-0024&gt; ;
+    rdfs:comment &#34;Examples: Integrity, Competence, Honesty, Professional Courage, Accountability. These shape professional character and decision-making.&#34;@en ;
+    rdfs:subClassOf proeth-core:Principle ;
+    skos:definition &#34;Professional virtue principles guide professional identity formation and ethical sensitivities (Oakley and Cocking 2001). These principles are learned through expert examples (Anderson and Anderson 2018) and exemplified through model professional behavior cases, creating role-generated moral demands that shape professional character.&#34;@en .
+</div>
+        </div>
+    </div>
+</div>
+            </div>
+            <!-- Edit mode (hidden by default) -->
+        </div>
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Metadata card -->
+            <div class="card mb-3">
+                <div class="card-header"><h6 class="mb-0">Metadata</h6></div>
+                <div class="card-body">
+                    <div class="property-row">
+                        <div class="property-key">Ontology</div>
+                        <div class="property-value">
+                            <a href="/ontology/proethica-intermediate">
+                                proethica-intermediate
+                            </a>
+                        </div>
+                    </div>
+                    <div class="property-row">
+                        <div class="property-key">Type</div>
+                        <div class="property-value">Class</div>
+                    </div>
+                    <div class="property-row">
+                        <div class="property-key">Last Updated</div>
+                        <div class="property-value">DATE</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Extraction provenance (for case entities); collapsed by default -->
+            <!-- Content negotiation links -->
+            <div class="card mb-3">
+                <div class="card-header"><h6 class="mb-0">Formats</h6></div>
+                <div class="card-body">
+                    <a href="/resolve?uri=http%3A//proethica.org/ontology/intermediate%23ProfessionalVirtuePrinciple" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary me-1 mb-1">
+                        <i class="bi bi-file-code"></i> TTL
+                    </a>
+                    <a href="/resolve?uri=http%3A//proethica.org/ontology/intermediate%23ProfessionalVirtuePrinciple" class="btn btn-sm btn-outline-secondary me-1 mb-1"
+                       onclick="event.preventDefault(); fetch(this.href, {headers:{'Accept':'application/json'}}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{const w=window.open('','_blank');w.document.write('<pre>'+JSON.stringify(d,null,2)+'</pre>');w.document.close()}).catch(e=>alert('Could not load JSON: '+e.message))">
+                        <i class="bi bi-braces"></i> JSON
+                    </a>
+                    <a href="/resolve/embedding?uri=http%3A//proethica.org/ontology/intermediate%23ProfessionalVirtuePrinciple" class="btn btn-sm btn-outline-secondary me-1 mb-1"
+                       title="Download the entity's vector embedding as CSV"
+                       onclick="event.preventDefault(); fetch(this.href).then(r=>{if(!r.ok)return r.json().then(d=>{throw new Error(d.error||('HTTP '+r.status))}); return r.blob()}).then(b=>{const u=window.URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='Professional_Virtue_Principle_embedding.csv'; document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(u)}).catch(e=>alert('Could not load embedding: '+e.message))">
+                        <i class="bi bi-grid-3x3"></i> Embedding
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+    window.ENTITY_DETAIL = { wolframQueryUrl: '/wolfram/query', entityApiUrl: '/api/entity/629' };
+</script>
+<script src="/static/js/entity_detail.js"></script>
+    </main>
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="text-center p-3 bg-body-secondary">
+            OntServe, ontology server for ProEthica
+        </div>
+    </footer>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core - OntServe</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='3' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='3' cy='12' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='13' cy='12' r='2.2' fill='%230d6efd'/%3E%3Cpath d='M8 5v3M8 8L4 10.5M8 8l4 2.5' stroke='%230d6efd' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="df11828a-8c48-40a0-a9b6-763a142b9ab7"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+<style>
+    .entity-list {
+        /* Full list displays; the page scrolls. The tab counts promise a number
+           and the pane delivers all of it (previously a 400px inner scrollbox
+           showed ~7 items against a count of 58). */
+    }
+    .ttl-content {
+        max-height: 500px;
+        overflow-y: auto;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9em;
+    }
+    .definition-card {
+        font-size: 0.9em;
+        line-height: 1.4;
+    }
+    .definition-card .text-muted {
+        font-size: inherit;
+    }
+</style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-diagram-3"></i> OntServe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/">Collections</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page"
+                           href="/ontology/proethica-core">Core</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate">Intermediate</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate-extended">Extended</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/engineering-ethics">Engineering ethics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/?category=Cases">Cases</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/search">Search</a>
+                    </li>
+                </ul>
+                <!-- User authentication -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/auth/login">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                </ul>
+                <!-- Environment Indicator (Development Only) -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <span class="navbar-text">
+                        </span>
+                    </li>
+                </ul>
+                <!-- Search bar -->
+                <form class="d-flex" action="/search" method="get">
+                    <input class="form-control me-2" type="search" name="q" placeholder="Search ontologies..."
+                        value="">
+                    <button class="btn btn-outline-light" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- Flash messages -->
+    <!-- Main content -->
+    <main class="container my-4">
+<div class="row">
+    <div class="col-12">
+<header class="mb-4">
+<nav class="small mb-2" aria-label="ProEthica stack">
+    <span class="text-body-secondary">ProEthica stack:</span>
+    <strong aria-current="page">Core</strong>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <a href="/ontology/proethica-intermediate">Intermediate</a>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <a href="/ontology/proethica-intermediate-extended">Intermediate-extended</a>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <a href="/ontology/engineering-ethics">Engineering ethics</a>
+</nav>
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="page-heading">
+            <h1 class="mb-1">Core</h1>
+            <p class="mb-1">The nine components of a professional ethics case, D = (R, P, O, S, Rs, A, E, Ca, Cs), grounded in BFO and IAO.</p>
+<p class="small text-body-secondary mb-0">
+    <span class="font-monospace">proethica-core</span>
+    &middot; <code class="text-body-secondary">http://proethica.org/ontology/core</code>
+    &middot; version 2, DATE
+</p>
+        </div>
+<div class="d-flex flex-wrap gap-2 page-actions">
+    <a href="/ontology/proethica-core/content" class="btn btn-sm btn-outline-secondary" target="_blank">View TTL</a>
+    <a href="/ontology/proethica-core?view=standard" class="btn btn-sm btn-outline-secondary">Schema view</a>
+    <a href="/editor/ontology/proethica-core/visualize" class="btn btn-sm btn-outline-secondary">Visualize</a>
+</div>
+    </div>
+    <p class="small mt-2 mb-0">
+        <span class="text-body-secondary">Supporting ontologies:</span>
+        <a href="/ontology/proethica-foundation">proethica-foundation</a>, <a href="/ontology/proethica-shapes">proethica-shapes</a>
+    </p>
+</header>
+        <!-- Description -->
+        <!-- Reasoned version note -->
+        <!-- Core: the nine components above the schema tabs -->
+        <section class="mb-4" id="components" aria-labelledby="components-heading">
+            <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2">
+                <h2 id="components-heading" class="h4 mb-0">Nine components</h2>
+                <code class="small text-body-secondary">D = ( R &middot; P &middot; O &middot; S &middot; Rs &middot; A &middot; E &middot; Ca &middot; Cs )</code>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+                <div class="col">
+                    <div class="card h-100 component-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                <span class="component-letter" title="Role" style="background: #0d6efd; border-color: #0d6efd; color: #ffffff;">R</span>
+                                <a href="/entity/proethica-core/Role" class="fw-semibold text-decoration-none">Role</a>
+                            </div>
+                            <div class="small text-body-secondary mb-1">Grounded in
+                                <a href="/entity/bfo/BFO_0000023">BFO role</a></div>
+                            <div class="small">A position or standing borne by an agent in professional practice, with the duties or stakes that standing carries.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 component-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                <span class="component-letter" title="Principle" style="background: #fd7e14; border-color: #fd7e14; color: #ffffff;">P</span>
+                                <a href="/entity/proethica-core/Principle" class="fw-semibold text-decoration-none">Principle</a>
+                            </div>
+                            <div class="small text-body-secondary mb-1">Grounded in
+                                <a href="/entity/iao/IAO_0000033">IAO directive information entity</a></div>
+                            <div class="small">A directive information entity representing ethical values and guidelines for conduct, prescribing professional behavior; principles gain operational meaning extensionally through the accumulated cases that instantiate them (McLaren 2003).</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 component-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                <span class="component-letter" title="Obligation" style="background: #dc3545; border-color: #dc3545; color: #ffffff;">O</span>
+                                <a href="/entity/proethica-core/Obligation" class="fw-semibold text-decoration-none">Obligation</a>
+                            </div>
+                            <div class="small text-body-secondary mb-1">Grounded in
+                                <a href="/entity/iao/IAO_0000033">IAO directive information entity</a></div>
+                            <div class="small">A directive information entity expressing required actions or behaviors in professional contexts. Obligations prescribe conduct and, when concretized by an agent, guide compliant behavior.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 component-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                <span class="component-letter" title="State" style="background: #6f42c1; border-color: #6f42c1; color: #ffffff;">S</span>
+                                <a href="/entity/proethica-core/State" class="fw-semibold text-decoration-none">State</a>
+                            </div>
+                            <div class="small text-body-secondary mb-1">Grounded in
+                                <a href="/entity/bfo/BFO_0000020">BFO specifically dependent continuant</a></div>
+                            <div class="small">A specifically dependent continuant representing conditions that affect ethical decisions and professional conduct.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 component-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                <span class="component-letter" title="Resource" style="background: #20c997; border-color: #20c997; color: #ffffff;">Rs</span>
+                                <a href="/entity/proethica-core/Resource" class="fw-semibold text-decoration-none">Resource</a>
+                            </div>
+                            <div class="small text-body-secondary mb-1">Grounded in
+                                <a href="/entity/iao/IAO_0000030">IAO information content entity</a></div>
+                            <div class="small">An information content entity that serves as a professional knowledge source for ethical decision-making. Resources include codes of ethics, case precedents, technical standards, and expert interpretations -- all generically dependent continuants with descriptive content about professional practice.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 component-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                <span class="component-letter" title="Action" style="background: #198754; border-color: #198754; color: #ffffff;">A</span>
+                                <a href="/entity/proethica-core/Action" class="fw-semibold text-decoration-none">Action</a>
+                            </div>
+                            <div class="small text-body-secondary mb-1">Grounded in
+                                <a href="/entity/bfo/BFO_0000015">BFO process</a></div>
+                            <div class="small">A volitional professional intervention an agent performs through deliberate choice, modeled as a BFO process.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 component-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                <span class="component-letter" title="Event" style="background: #ffc107; border-color: #ffc107; color: #212529;">E</span>
+                                <a href="/entity/proethica-core/Event" class="fw-semibold text-decoration-none">Event</a>
+                            </div>
+                            <div class="small text-body-secondary mb-1">Grounded in
+                                <a href="/entity/bfo/BFO_0000015">BFO process</a></div>
+                            <div class="small">A non-volitional occurrence in a professional context, individuated by its origin (agent-caused, exogenous, or automatic), modeled as a BFO process.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 component-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                <span class="component-letter" title="Capability" style="background: #0dcaf0; border-color: #0dcaf0; color: #212529;">Ca</span>
+                                <a href="/entity/proethica-core/Capability" class="fw-semibold text-decoration-none">Capability</a>
+                            </div>
+                            <div class="small text-body-secondary mb-1">Grounded in
+                                <a href="/entity/bfo/BFO_0000016">BFO disposition</a></div>
+                            <div class="small">A disposition that inheres in a professional agent and is realized through professional activities. Capabilities represent skills, competencies, and abilities that exist as potentials and are realized when the agent performs corresponding actions.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 component-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                <span class="component-letter" title="Constraint" style="background: #6c757d; border-color: #6c757d; color: #ffffff;">Cs</span>
+                                <a href="/entity/proethica-core/Constraint" class="fw-semibold text-decoration-none">Constraint</a>
+                            </div>
+                            <div class="small text-body-secondary mb-1">Grounded in
+                                <a href="/entity/iao/IAO_0000033">IAO directive information entity</a></div>
+                            <div class="small">A directive information entity expressing limitations or restrictions on professional actions or decisions. Constraints prescribe boundaries on permissible conduct.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="small text-body-secondary mt-3 mb-0">
+                Dependency: Role &rarr; adheres to Principle &rarr; derives Obligation. Defeasibility: competesWith,
+                prevailsOver, defeasibleUnder.
+            </p>
+        </section>
+        <h2 class="h4 mt-4 mb-2" id="schema-heading">Schema</h2>
+        <!-- Tabs for different views -->
+        <ul class="nav nav-tabs" id="ontologyTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="schema-tab" data-bs-toggle="tab" data-bs-target="#schema"
+                    type="button" title="Class definitions (TBox)">
+                    <i class="bi bi-box"></i> Classes
+                    <span class="tab-count">15</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="properties-tab" data-bs-toggle="tab" data-bs-target="#properties-pane"
+                    type="button" title="Property definitions (TBox)">
+                    <i class="bi bi-arrow-left-right"></i> Properties
+                    <span class="tab-count">58</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link " id="individuals-tab" data-bs-toggle="tab" data-bs-target="#individuals"
+                    type="button" title="Named individuals/instances (ABox in description logic)">
+                    <i class="bi bi-collection"></i> Individuals
+                    <span class="tab-count">1</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="axioms-tab" data-bs-toggle="tab" data-bs-target="#axioms"
+                    type="button" title="Logical axioms: subsumption hierarchy and property constraints">
+                    <i class="bi bi-arrow-left-right"></i> Axioms
+                    <span class="tab-count">66</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="versions-tab" data-bs-toggle="tab" data-bs-target="#versions"
+                    type="button">
+                    <i class="bi bi-clock-history"></i> Versions
+                    <span class="tab-count">2</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="metadata-tab" data-bs-toggle="tab" data-bs-target="#metadata"
+                    type="button">
+                    <i class="bi bi-info-circle"></i> Metadata
+                </button>
+            </li>
+        </ul>
+        <div class="tab-content mt-3" id="ontologyTabContent">
+            <!-- Classes Tab -->
+            <div class="tab-pane fade show active" id="schema" role="tabpanel">
+                <div class="row">
+                    <!-- Classes Section -->
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-box"></i> Classes</h5>
+                                <span class="text-body-secondary">15</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="entity-list list-group list-group-flush">
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Framework Components (9)</small>
+                                    </div>
+                                    <a href="/entity/proethica-core/Role"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Role</strong> <span class="component-letter" title="Role" style="background: #0d6efd; border-color: #0d6efd; color: #ffffff;">R</span>
+                                        <p class="text-muted small mb-1 mt-1">A realizable role (BFO) borne by an agent in virtue of a position or standing in professional practice, which determines (filters) the principles and obligations that apply to the agent in that standing. A professional role additionally generates obligations teleologically from the distinctive good the profession serves; a participant role (a client or owner, or an affected member of the public) carries standing in the case without profession-generated duties. The role is individuated by the principles and obligations it determines and the audience relationships it establishes, not by the occupant&#39;s attributes. This is the R component of the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs).</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#Role</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/Principle"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Principle</strong> <span class="component-letter" title="Principle" style="background: #fd7e14; border-color: #fd7e14; color: #ffffff;">P</span>
+                                        <p class="text-muted small mb-1 mt-1">A directive information entity (IAO) that expresses an ethical value or standard of professional conduct, prescribing behavior with a world-to-word direction of fit. A principle is an abstract, open-textured value individuated by the value it expresses, not by any occasion of its invocation or by the code provision that states it; it gains concrete operational meaning extensionally, through the accumulated professional-code cases that instantiate it (McLaren 2003). This is the P component of the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs).</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#Principle</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/Obligation"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Obligation</strong> <span class="component-letter" title="Obligation" style="background: #dc3545; border-color: #dc3545; color: #ffffff;">O</span>
+                                        <p class="text-muted small mb-1 mt-1">A directive information entity (IAO) that specifies a required action or duty of professional conduct, prescribing behavior with a world-to-word direction of fit. An obligation is individuated by the duty it states and the Principle it derives from along the Role-Principle-Obligation chain, not by who bears it on a given occasion or whether it was met, nor by the code provision that states it; it directs a role-bearer&#39;s conduct when concretized in a case. This is the O component of the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs).</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#Obligation</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/State"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>State</strong> <span class="component-letter" title="State" style="background: #6f42c1; border-color: #6f42c1; color: #ffffff;">S</span>
+                                        <p class="text-muted small mb-1 mt-1">A specifically dependent continuant (BFO) that inheres in one or more independent-continuant bearers (an agent, a project, or an affected system) and represents a condition that affects the ethical evaluation of professional conduct. The state is individuated by the condition it represents and its persistence type, an inertial fluent that holds until an event terminates it or a non-inertial fluent true at a single time point, not by whose condition it is or when it holds, nor by which obligations it activates in a given case. This is the S component of the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs).</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#State</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/Resource"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Resource</strong> <span class="component-letter" title="Resource" style="background: #20c997; border-color: #20c997; color: #ffffff;">Rs</span>
+                                        <p class="text-muted small mb-1 mt-1">An information content entity (IAO) that serves as a professional knowledge source consulted in the ethical evaluation of professional conduct, carrying descriptive content about professional practice with a word-to-world direction of fit. A resource is a generically dependent continuant that is not directive, which distinguishes it from the prescriptive Principle, Obligation, and Constraint components (directive information entities). The resource TYPE is individuated by its source kind, the category of professional knowledge it is (a code of ethics, a case precedent, a technical standard, a legal or regulatory resource, or reference material), not by the specific document that instances it, its topic, or who relied on or cited it in a given case; as a record of accumulated professional knowledge it gives abstract principles their extensional, precedent-based meaning. This is the Rs component of the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs).</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#Resource</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/Action"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Action</strong> <span class="component-letter" title="Action" style="background: #198754; border-color: #198754; color: #ffffff;">A</span>
+                                        <p class="text-muted small mb-1 mt-1">A process (BFO) that is a volitional, intentional intervention an agent performs through deliberate choice in a professional context, the temporal-dynamics counterpart of the Event. Whereas an Event is a non-volitional occurrence that happens to or around the agents in a case, an Action issues from an agent&#39;s deliberate choice and is therefore the occurrent to which professional responsibility, and the fulfillment or breach of obligations, attaches. As a happening in the Event-Calculus sense, an Action initiates and terminates the State fluents that carry the situation forward and stands as a cause in the case&#39;s causal chain, so responsibility for a downstream outcome can be attributed to it. The action TYPE is individuated by the kind of volitional intervention it is, not by who performs it, when it occurs, or the specific States it initiates in a given case; because actions are the particular occurrences of a single case timeline they are recorded as individuals of this class rather than through per-case subclasses. This is the A component of the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs).</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#Action</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/Event"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Event</strong> <span class="component-letter" title="Event" style="background: #ffc107; border-color: #ffc107; color: #212529;">E</span>
+                                        <p class="text-muted small mb-1 mt-1">A process (BFO) that occurs within a professional case timeline as a non-volitional occurrence, an occurrence not carried out as the deliberate intervention of an agent, that changes the situational state of the case by initiating or terminating the State fluents on which obligations depend. Whereas an Action is a volitional intervention the agent performs and for which the agent bears professional responsibility, an Event happens to the case, so the boundary separating the two is agency rather than temporal structure: both are BFO processes, and an instantaneous event is typed as a process for uniformity with durative events. An Event is individuated by its origin, one of three mutually disjoint kinds: agent-caused (a downstream consequence of an agent&#39;s action), exogenous (no proximate agent cause, originating outside the agents in the case), or automatic (following from a system or process operating under set rules once its preconditions, represented as fluents, hold without direct agent input). An Event is not individuated by when it happens, its duration, or the specific States it initiates or terminates in a given case. This is the E component of the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs).</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#Event</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/Capability"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Capability</strong> <span class="component-letter" title="Capability" style="background: #0dcaf0; border-color: #0dcaf0; color: #212529;">Ca</span>
+                                        <p class="text-muted small mb-1 mt-1">A disposition (BFO) that inheres in a professional agent and is realized through the professional activities that exercise it, representing a competence the agent possesses. Capabilities span a range from the recognition-and-reasoning competencies (perceiving a situation, knowing which norms apply and resolving their conflict, tracking evolving standards, and explaining and justifying decisions) to the enacted competence to devise and carry through a response to an ethical problem treated as a design problem. A capability is individuated by the competence it is, the canonical kind of disposition, not by who possesses it on a given occasion, the proficiency shown, or which obligations presuppose it in a given case; it exists as a potential and is realized when the agent performs the corresponding professional actions. This is the Ca component of the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs).</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#Capability</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/Constraint"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Constraint</strong> <span class="component-letter" title="Constraint" style="background: #6c757d; border-color: #6c757d; color: #ffffff;">Cs</span>
+                                        <p class="text-muted small mb-1 mt-1">A directive information entity (IAO) that prescribes a boundary on professional conduct by specifying a prohibited action, or the outer limit of the permissible-action space, that a bearer of the relevant role must not cross. Whereas an Obligation prescribes an action that is required and a Principle expresses an abstract value or aim, a Constraint carries the prohibition/boundary deontic modality, foreclosing a region of action-space rather than mandating an act or orienting toward a good. A Constraint is established by a source provision and ranges in force from an inviolable prohibition to a defeasible default that tolerates justified exceptions under specified circumstances. This is the Cs component of the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs).</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#Constraint</code>
+                                    </a>
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Supporting Classes (6)</small>
+                                    </div>
+                                    <a href="/entity/proethica-core/AgentCausedEvent"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Agent-Caused Event</strong>
+                                        <p class="text-muted small mb-1 mt-1">An event occurring as a downstream consequence of an agent&#39;s action.</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#AgentCausedEvent</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/ExogenousEvent"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Exogenous Event</strong>
+                                        <p class="text-muted small mb-1 mt-1">An event with no proximate agent cause, originating outside the agents in the case.</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#ExogenousEvent</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/AutomaticEvent"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Automatic Event</strong>
+                                        <p class="text-muted small mb-1 mt-1">An event following automatically from a system or process operating under set rules. When the proximate producer of a happening is such a system, it is typed AutomaticEvent even if an agent action supplied the preconditions (the enabling action is recorded via the causedByAction link); AgentCausedEvent is reserved for consequences not mediated by automated rule-following.</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#AutomaticEvent</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/CodeProvision"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Code Provision</strong>
+                                        <p class="text-muted small mb-1 mt-1">A discrete normative statement from a code of ethics that establishes ethical requirements for professional conduct.</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#CodeProvision</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/Guideline"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Guideline</strong>
+                                        <p class="text-muted small mb-1 mt-1">A formal document establishing ethical standards for a profession, containing individual CodeProvisions.</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#Guideline</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/Agent"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>Agent</strong>
+                                        <p class="text-muted small mb-1 mt-1">A material entity capable of bearing roles and performing intentional actions in professional contexts.</p>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#Agent</code>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Properties Tab -->
+            <div class="tab-pane fade" id="properties-pane" role="tabpanel">
+                <div class="row">
+                    <!-- Properties Section -->
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Properties</h5>
+                                <span class="text-body-secondary">58</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="entity-list list-group list-group-flush">
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Object Properties (46)</small>
+                                    </div>
+                                    <a href="/entity/proethica-core/activatedByEvent"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>activated by event</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: State</span>
+                                            <span class="small text-body-secondary">Range: Event</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#activatedByEvent</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/activatesConstraint"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>activates constraint</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: State</span>
+                                            <span class="small text-body-secondary">Range: Constraint</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#activatesConstraint</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/activatesObligation"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>activates obligation</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: State</span>
+                                            <span class="small text-body-secondary">Range: Obligation</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#activatesObligation</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/adheresToPrinciple"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>adheres to principle</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Role</span>
+                                            <span class="small text-body-secondary">Range: Principle</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#adheresToPrinciple</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/affects"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>affects</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: State</span>
+                                            <span class="small text-body-secondary">Range: Agent</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#affects</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/availableTo"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>available to</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Resource</span>
+                                            <span class="small text-body-secondary">Range: Agent</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#availableTo</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/citedByAgent"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>cited by agent</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Resource</span>
+                                            <span class="small text-body-secondary">Range: Agent</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#citedByAgent</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/citesProvision"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>cites provision</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: IAO_0000030</span>
+                                            <span class="small text-body-secondary">Range: CodeProvision</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#citesProvision</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/competesWith"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>competes with</strong>
+                                        <span class="chip ms-1">Symmetric</span>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Obligation</span>
+                                            <span class="small text-body-secondary">Range: Obligation</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#competesWith</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/constrainedBy"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>constrained by</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: Constraint</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#constrainedBy</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/constrainedEntity"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>constrained entity</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Constraint</span>
+                                            <span class="small text-body-secondary">Range: Agent</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#constrainedEntity</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/containsProvision"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>contains provision</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Guideline</span>
+                                            <span class="small text-body-secondary">Range: CodeProvision</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#containsProvision</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/defeasibleUnder"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>defeasible under</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Obligation</span>
+                                            <span class="small text-body-secondary">Range: State</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#defeasibleUnder</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/derivedFromPrinciple"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>derived from principle</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Obligation</span>
+                                            <span class="small text-body-secondary">Range: Principle</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#derivedFromPrinciple</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/employedBy"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>employed by</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Role</span>
+                                            <span class="small text-body-secondary">Range: Role</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#employedBy</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/establishedBy"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>established by</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Principle</span>
+                                            <span class="small text-body-secondary">Range: CodeProvision</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#establishedBy</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/establishes"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>establishes</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: CodeProvision</span>
+                                            <span class="small text-body-secondary">Range: Principle</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#establishes</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/fulfillsObligation"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>fulfills obligation</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: Obligation</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#fulfillsObligation</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/guidedByPrinciple"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>guided by principle</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: Principle</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#guidedByPrinciple</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/hasCapability"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>has capability</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Agent</span>
+                                            <span class="small text-body-secondary">Range: Capability</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#hasCapability</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/hasClient"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>has client</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Role</span>
+                                            <span class="small text-body-secondary">Range: Role</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#hasClient</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/hasObligation"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>has obligation</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Role</span>
+                                            <span class="small text-body-secondary">Range: Obligation</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#hasObligation</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/hasRole"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>has role</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Agent</span>
+                                            <span class="small text-body-secondary">Range: Role</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#hasRole</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/hasState"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>has state</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: State</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#hasState</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/initiates"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>initiates</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: State</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#initiates</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/invokedBy"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>invoked by</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Principle</span>
+                                            <span class="small text-body-secondary">Range: Agent</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#invokedBy</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/isPerformedBy"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>is performed by</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: Agent</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#isPerformedBy</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/isRoleOf"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>is role of</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Role</span>
+                                            <span class="small text-body-secondary">Range: Agent</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#isRoleOf</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/obligatedParty"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>obligated party</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Obligation</span>
+                                            <span class="small text-body-secondary">Range: Agent</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#obligatedParty</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/partOfGuideline"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>part of guideline</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: CodeProvision</span>
+                                            <span class="small text-body-secondary">Range: Guideline</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#partOfGuideline</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/performsAction"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>performs action</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Agent</span>
+                                            <span class="small text-body-secondary">Range: Action</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#performsAction</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/possessedBy"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>possessed by</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Capability</span>
+                                            <span class="small text-body-secondary">Range: Agent</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#possessedBy</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/prevailsOver"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>prevails over</strong>
+                                        <span class="chip ms-1">Asymmetric</span>
+                                        <span class="chip ms-1">Irreflexive</span>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Obligation</span>
+                                            <span class="small text-body-secondary">Range: Obligation</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#prevailsOver</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/professionalPeerOf"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>professional peer of</strong>
+                                        <span class="chip ms-1">Symmetric</span>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Role</span>
+                                            <span class="small text-body-secondary">Range: Role</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#professionalPeerOf</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/raisesObligation"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>raises obligation</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: Obligation</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#raisesObligation</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/realizesCapability"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>realizes capability</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: Capability</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#realizesCapability</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/refersToDocument"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>refers to document</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Resource</span>
+                                            <span class="small text-body-secondary">Range: IAO_0000310</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#refersToDocument</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/relatedTo"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>related to</strong>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#relatedTo</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/requiresCapability"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>requires capability</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Obligation</span>
+                                            <span class="small text-body-secondary">Range: Capability</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#requiresCapability</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/reviewsWorkOf"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>reviews work of</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Role</span>
+                                            <span class="small text-body-secondary">Range: Role</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#reviewsWorkOf</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/terminatedByEvent"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>terminated by event</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: State</span>
+                                            <span class="small text-body-secondary">Range: Event</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#terminatedByEvent</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/terminates"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>terminates</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: State</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#terminates</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/triggersEvent"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>triggers event</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: Event</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#triggersEvent</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/usesResource"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>uses resource</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: Resource</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#usesResource</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/violatesObligation"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>violates obligation</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Action</span>
+                                            <span class="small text-body-secondary">Range: Obligation</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#violatesObligation</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/workReviewedBy"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>work reviewed by</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: Role</span>
+                                            <span class="small text-body-secondary">Range: Role</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#workReviewedBy</code>
+                                    </a>
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Datatype Properties (3)</small>
+                                    </div>
+                                    <a href="/entity/proethica-core/provisionCategory"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>provision category</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: CodeProvision</span>
+                                            <span class="small text-body-secondary">Range: string</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#provisionCategory</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/provisionCode"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>provision code</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: CodeProvision</span>
+                                            <span class="small text-body-secondary">Range: string</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#provisionCode</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/provisionText"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>provision text</strong>
+                                        <div class="mt-1">
+                                            <span class="small text-body-secondary me-2">Domain: CodeProvision</span>
+                                            <span class="small text-body-secondary">Range: string</span>
+                                        </div>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#provisionText</code>
+                                    </a>
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Annotation Properties (9)</small>
+                                        <br><small class="text-muted fst-italic">Annotation properties carry no domain or range by design (OWL reasoners do not apply them).</small>
+                                    </div>
+                                    <a href="/entity/proethica-core/associatedVirtues"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>associated virtues</strong>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#associatedVirtues</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/componentOf"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>component of</strong>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#componentOf</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/dtupleComponent"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>D-tuple component symbol</strong>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#dtupleComponent</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/IAO_0000119"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>definition source</strong>
+                                        <code class="small text-muted">http://purl.obolibrary.org/obo/IAO_0000119</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/distinguishingFeatures"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>distinguishing features</strong>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#distinguishingFeatures</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/IAO_0000116"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>editor note</strong>
+                                        <code class="small text-muted">http://purl.obolibrary.org/obo/IAO_0000116</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/professionalScope"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>professional scope</strong>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#professionalScope</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/sourceExcerpt"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>source excerpt</strong>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#sourceExcerpt</code>
+                                    </a>
+                                    <a href="/entity/proethica-core/typicalQualifications"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>typical qualifications</strong>
+                                        <code class="small text-muted">http://proethica.org/ontology/core#typicalQualifications</code>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Individuals Tab (Named Instances) -->
+            <div class="tab-pane fade " id="individuals" role="tabpanel">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-collection"></i> Named Individuals</h5>
+                                <span class="text-body-secondary">1</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <a href="/entity/proethica-core/DTupleFramework"
+                                           class="card h-100 text-decoration-none">
+                                            <div class="card-body">
+                                                <h6>Nine-component D-tuple framework</h6>
+                                                <p class="text-muted small">The formal nine-component specification D=(R,P,O,S,Rs,A,E,Ca,Cs) that this ontology implements: the contextual components (Role, State, Resource), the normative components (Principle, Obligation, Capability, Constraint), and the temporal components (Action, Event). An information content entity: a formal representational specification.</p>
+                                                <code class="small">http://proethica.org/ontology/core#DTupleFramework</code>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Axioms Tab -->
+            <div class="tab-pane fade" id="axioms" role="tabpanel">
+                <div class="row">
+                    <!-- SubClassOf Axioms -->
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="bi bi-diagram-3"></i> Subsumption Hierarchy</h6>
+                                <span class="text-body-secondary">16</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div style="max-height: 350px; overflow-y: auto;">
+                                    <table class="table table-sm table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Subclass</th>
+                                                <th></th>
+                                                <th>Superclass</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><code class="small">Action</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">BFO process</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">Agent</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">BFO material entity</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">AgentCausedEvent</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">Event</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">AutomaticEvent</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">Event</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">Capability</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">BFO disposition</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">CodeProvision</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">IAO information content entity</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">Constraint</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">IAO directive information entity</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">Event</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">BFO process</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">ExogenousEvent</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">Event</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">Guideline</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">IAO_0000310</code><span class="text-muted"> , </span><code class="small">Resource</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">Obligation</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">IAO directive information entity</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">Principle</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">IAO directive information entity</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">Resource</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">IAO information content entity</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">Role</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">BFO role</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">State</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td><code class="small">BFO specifically dependent continuant</code></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Property Constraints -->
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="bi bi-arrow-left-right"></i> Property Constraints</h6>
+                                <span class="text-body-secondary">45</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div style="max-height: 350px; overflow-y: auto;">
+                                    <table class="table table-sm table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Property</th>
+                                                <th>Domain</th>
+                                                <th>Range</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><code class="small">activatedByEvent</code></td>
+                                                <td>
+                                                    <code class="small">State</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Event</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">activatesConstraint</code></td>
+                                                <td>
+                                                    <code class="small">State</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Constraint</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">activatesObligation</code></td>
+                                                <td>
+                                                    <code class="small">State</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">adheresToPrinciple</code></td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Principle</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">affects</code></td>
+                                                <td>
+                                                    <code class="small">State</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">availableTo</code></td>
+                                                <td>
+                                                    <code class="small">Resource</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">citedByAgent</code></td>
+                                                <td>
+                                                    <code class="small">Resource</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">citesProvision</code></td>
+                                                <td>
+                                                    <code class="small">IAO_0000030</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">CodeProvision</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">competesWith</code></td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">constrainedBy</code></td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Constraint</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">constrainedEntity</code></td>
+                                                <td>
+                                                    <code class="small">Constraint</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">containsProvision</code></td>
+                                                <td>
+                                                    <code class="small">Guideline</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">CodeProvision</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">defeasibleUnder</code></td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">State</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">derivedFromPrinciple</code></td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Principle</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">employedBy</code></td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">establishedBy</code></td>
+                                                <td>
+                                                    <code class="small">Principle or Obligation or Constraint</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">CodeProvision</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">establishes</code></td>
+                                                <td>
+                                                    <code class="small">CodeProvision</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Principle or Obligation or Constraint</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">fulfillsObligation</code></td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">guidedByPrinciple</code></td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Principle</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">hasCapability</code></td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Capability</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">hasClient</code></td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">hasObligation</code></td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">hasRole</code></td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">hasState</code></td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">State</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">initiates</code></td>
+                                                <td>
+                                                    <code class="small">Action or Event</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">State</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">invokedBy</code></td>
+                                                <td>
+                                                    <code class="small">Principle</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">isPerformedBy</code></td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">isRoleOf</code></td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">obligatedParty</code></td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">partOfGuideline</code></td>
+                                                <td>
+                                                    <code class="small">CodeProvision</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Guideline</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">performsAction</code></td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">possessedBy</code></td>
+                                                <td>
+                                                    <code class="small">Capability</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Agent</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">prevailsOver</code></td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">professionalPeerOf</code></td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">raisesObligation</code></td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">realizesCapability</code></td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Capability</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">refersToDocument</code></td>
+                                                <td>
+                                                    <code class="small">Resource</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">IAO_0000310</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">requiresCapability</code></td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Capability</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">reviewsWorkOf</code></td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">terminatedByEvent</code></td>
+                                                <td>
+                                                    <code class="small">State</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Event</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">terminates</code></td>
+                                                <td>
+                                                    <code class="small">Action or Event</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">State</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">triggersEvent</code></td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Event</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">usesResource</code></td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Resource</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">violatesObligation</code></td>
+                                                <td>
+                                                    <code class="small">Action</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Obligation</code>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><code class="small">workReviewedBy</code></td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                                <td>
+                                                    <code class="small">Role</code>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Equivalent and Disjoint Classes -->
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="bi bi-intersect"></i> Class Equivalence & Disjointness</h6>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="small text-muted">Mutually Disjoint Sets (owl:AllDisjointClasses)</h6>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <span class="text-body-secondary me-1">3-way:</span>
+                                        <code class="small">AgentCausedEvent</code><span class="text-muted"> | </span><code class="small">ExogenousEvent</code><span class="text-muted"> | </span><code class="small">AutomaticEvent</code>
+                                    </li>
+                                    <li class="mb-2">
+                                        <span class="text-body-secondary me-1">9-way:</span>
+                                        <code class="small">Role</code><span class="text-muted"> | </span><code class="small">Principle</code><span class="text-muted"> | </span><code class="small">Obligation</code><span class="text-muted"> | </span><code class="small">State</code><span class="text-muted"> | </span><code class="small">Resource</code><span class="text-muted"> | </span><code class="small">Action</code><span class="text-muted"> | </span><code class="small">Event</code><span class="text-muted"> | </span><code class="small">Capability</code><span class="text-muted"> | </span><code class="small">Constraint</code>
+                                    </li>
+                                    <li class="mb-2">
+                                        <span class="text-body-secondary me-1">2-way:</span>
+                                        <code class="small">BFO_0000002</code><span class="text-muted"> | </span><code class="small">BFO_0000003</code>
+                                    </li>
+                                </ul>
+                                <h6 class="small text-muted mt-3">Pairwise Disjoint Classes</h6>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <code class="small">Agent</code>
+                                        <span class="text-muted mx-1">owl:disjointWith</span>
+                                        <code class="small">Action</code><span class="text-muted"> | </span><code class="small">Capability</code><span class="text-muted"> | </span><code class="small">CodeProvision</code><span class="text-muted"> | </span><code class="small">Constraint</code><span class="text-muted"> | </span><code class="small">Event</code><span class="text-muted"> | </span><code class="small">Guideline</code><span class="text-muted"> | </span><code class="small">Obligation</code><span class="text-muted"> | </span><code class="small">Principle</code><span class="text-muted"> | </span><code class="small">Resource</code><span class="text-muted"> | </span><code class="small">Role</code><span class="text-muted"> | </span><code class="small">State</code>
+                                    </li>
+                                    <li class="mb-2">
+                                        <code class="small">CodeProvision</code>
+                                        <span class="text-muted mx-1">owl:disjointWith</span>
+                                        <code class="small">Resource</code>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Versions Tab -->
+            <div class="tab-pane fade" id="versions" role="tabpanel">
+                <!-- Tagged Releases Section -->
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0"><i class="bi bi-tags"></i> Tagged Releases</h6>
+                        <div id="currentDivergence"></div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="taggedReleasesTable">
+                            <div class="text-center text-muted py-3">
+                                <small>Loading tagged releases...</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Full Version History -->
+                <h6 class="text-muted mt-4 mb-2"><i class="bi bi-clock-history"></i> Full Version History</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm">
+                        <thead>
+                            <tr>
+                                <th>Version</th>
+                                <th>Tag</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Created By</th>
+                                <th>Summary</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong>v2</strong>
+                                    <span class="chip ms-1">Current</span>
+                                </td>
+                                <td>
+                                    -
+                                </td>
+                                <td>
+                                    Published
+                                </td>
+                                <td>DATE
+                                </td>
+                                <td>ontology_sync_service</td>
+                                <td>
+                                    -
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button class="btn btn-outline-primary" onclick="viewVersion(11)"
+                                            title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>v1</strong>
+                                </td>
+                                <td>
+                                    -
+                                </td>
+                                <td>
+                                    Published
+                                </td>
+                                <td>DATE
+                                </td>
+                                <td>ontology_sync_service</td>
+                                <td>
+                                    -
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button class="btn btn-outline-primary" onclick="viewVersion(10)"
+                                            title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button class="btn btn-outline-success"
+                                            onclick="makeVersionCurrent(10)" title="Make Current">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Metadata Tab -->
+            <div class="tab-pane fade" id="metadata" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Basic Information</h5>
+                        <dl class="row">
+                            <dt class="col-sm-4">ID:</dt>
+                            <dd class="col-sm-8"><code>http://proethica.org/ontology/core</code></dd>
+                            <dt class="col-sm-4">Format:</dt>
+                            <dd class="col-sm-8">turtle</dd>
+                            <dt class="col-sm-4">Created:</dt>
+                            <dd class="col-sm-8">DATE</dd>
+                            <dt class="col-sm-4">Updated:</dt>
+                            <dd class="col-sm-8">DATE</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Statistics</h5>
+                        <dl class="row">
+                            <dt class="col-sm-4">Triples:</dt>
+                            <dd class="col-sm-8">74</dd>
+                            <dt class="col-sm-4">Classes:</dt>
+                            <dd class="col-sm-8">15</dd>
+                            <dt class="col-sm-4">Properties:</dt>
+                            <dd class="col-sm-8">58</dd>
+                        </dl>
+                    </div>
+                </div>
+                <h5 class="mt-3">Additional Metadata</h5>
+                <pre class="bg-light p-3"><code>{
+  "version": "2.10.24"
+}</code></pre>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-8">
+<div class="card mb-4" id="reasoning-panel">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-semibold">
+            <i class="bi bi-cpu me-1"></i> OWL-DL Reasoning (Pellet)
+            <a tabindex="0" class="ms-1 text-muted" role="button" id="reasoningInfoIcon"
+               data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="bottom"
+               data-bs-title="Why few derived statements is expected"
+               data-bs-content="The extraction pipeline asserts at commit time most of what the reasoner licenses: explicit types, subclass chains to the nine components, materialized dependency and defeasibility edges. The reasoner's role is therefore verification, and the consistency verdict is the primary output. The constraints verified on a run (the disjointness axioms present, the property characteristics with the pairs examined, the domain and range constraints the ontology uses) are listed with its result under Checks applied. Statements listed below are the remainder: derivable from the axioms but asserted nowhere.">
+                <i class="bi bi-info-circle"></i>
+            </a>
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="reasoningRunBtn"
+                data-ontology="proethica-core">
+            <i class="bi bi-play-fill me-1"></i>Check Consistency &amp; Entailments
+        </button>
+    </div>
+    <div class="card-body" id="reasoningPanelBody">
+        <p class="text-muted small mb-0">
+            Runs the Pellet reasoner over the merged graph (foundation + core +
+            intermediate + this ontology): verifies that this ontology is logically
+            consistent against the base, then lists the statements the reasoner
+            derives about this ontology's own entities, each with the axiom set
+            that justifies it. Read-only; nothing is saved.
+        </p>
+    </div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    window.ONTOLOGY_DETAIL = { ontologyName: 'proethica-core' };
+</script>
+<script src="/static/js/ontology_detail.js"></script>
+<script src="/static/js/reasoning-panel.js"></script>
+    </main>
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="text-center p-3 bg-body-secondary">
+            OntServe, ontology server for ProEthica
+        </div>
+    </footer>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

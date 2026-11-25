@@ -7,6 +7,16 @@ whether it is listed, whether its classes receive embeddings, its reasoning
 recipe and whether its case ontologies render with the case page. Categories
 (services.ontology_categories) classify ontologies within a collection.
 
+A collection can name a collection ontology, which imports its modules and
+declares the categories of their terms (web/term_categories.py). Its landing
+page and the pages of its ontologies are then generated from the contents of
+the ontologies (web/collection_taxonomy.py). ``imports_from`` names the
+collections that host the ontologies its members import. The class pages
+read an imported ontology as a reference document, and the pages of the
+collection see the ontologies of those collections (``scope_keys``).
+``iri_map`` names a table of the terms that a revision renamed or moved
+(services/term_redirects.py).
+
 Every ontology resolves to one collection key or to None, in this order:
 ``metadata.collection`` when it names a configured collection, the
 ``members`` list of a collection, the ``categories`` list of a collection
@@ -65,7 +75,9 @@ class Collection:
     categories: Tuple[str, ...] = ()
     members: Tuple[str, ...] = ()
     subcategories: Tuple[str, ...] = ()
-    catalog_ontology: Optional[str] = None
+    collection_ontology: Optional[str] = None
+    imports_from: Tuple[str, ...] = ()
+    iri_map: Optional[str] = None
 
     @property
     def public(self) -> bool:
@@ -87,7 +99,8 @@ class CollectionsConfig:
 
 
 _FIELDS = {'title', 'description', 'landing', 'uses', 'default_visibility', 'embeddings',
-           'reasoning', 'case_view', 'categories', 'members', 'subcategories', 'catalog_ontology'}
+           'reasoning', 'case_view', 'categories', 'members', 'subcategories', 'collection_ontology',
+           'imports_from', 'iri_map'}
 
 
 def _names(value: Any, where: str) -> Tuple[str, ...]:
@@ -128,7 +141,10 @@ def parse_config(data: Any) -> CollectionsConfig:
             categories=_names(spec.get('categories'), f'{key}.categories'),
             members=_names(spec.get('members'), f'{key}.members'),
             subcategories=_names(spec.get('subcategories'), f'{key}.subcategories'),
-            catalog_ontology=str(spec['catalog_ontology']) if spec.get('catalog_ontology') else None,
+            collection_ontology=(str(spec['collection_ontology']).strip()
+                                 if spec.get('collection_ontology') else None),
+            imports_from=_names(spec.get('imports_from'), f'{key}.imports_from'),
+            iri_map=str(spec['iri_map']).strip() if spec.get('iri_map') else None,
         )
         for field, value, allowed in (('landing', item.landing, LANDINGS), ('reasoning', item.reasoning, REASONING),
                                       ('default_visibility', item.default_visibility, VISIBILITY)):
@@ -141,9 +157,12 @@ def parse_config(data: Any) -> CollectionsConfig:
     seen_members: Dict[str, str] = {}
     seen_categories: Dict[str, str] = {}
     for c in items:
-        unknown = sorted(set(c.uses) - keys)
-        if unknown:
-            raise CollectionsConfigError(f"{c.key}.uses names unknown collections: {', '.join(unknown)}")
+        for field, names in (('uses', c.uses), ('imports_from', c.imports_from)):
+            unknown = sorted(set(names) - keys)
+            if unknown:
+                raise CollectionsConfigError(f"{c.key}.{field} names unknown collections: {', '.join(unknown)}")
+        if c.key in c.imports_from:
+            raise CollectionsConfigError(f'{c.key}.imports_from names the collection itself')
         for name, seen, what in [(m, seen_members, 'member') for m in c.members] + \
                                 [(k, seen_categories, 'category') for k in c.categories]:
             if name in seen:
@@ -266,6 +285,20 @@ def uses_closure(key: str, config: Optional[CollectionsConfig] = None) -> Frozen
     return frozenset(seen)
 
 
+def family_key(key: Optional[str], config: Optional[CollectionsConfig] = None) -> Optional[str]:
+    """The collection whose RDF index serves the class pages of collection
+    ``key`` (web.class_hierarchy_display): the collection itself when it names
+    a collection ontology or imports from other collections, else the first
+    collection in file order that imports from it, else None."""
+    config = config or get_config()
+    collection = config.get(key)
+    if collection is None:
+        return None
+    if collection.collection_ontology or collection.imports_from:
+        return collection.key
+    return next((c.key for c in config.collections if key in c.imports_from), None)
+
+
 def proethica_scope(config: Optional[CollectionsConfig] = None) -> FrozenSet[Optional[str]]:
     """The collection keys of the ProEthica scope, None (no collection) included."""
     return uses_closure(PROETHICA, config) | {None}
@@ -273,10 +306,19 @@ def proethica_scope(config: Optional[CollectionsConfig] = None) -> FrozenSet[Opt
 
 def scope_keys(key: Optional[str], config: Optional[CollectionsConfig] = None) -> FrozenSet[Optional[str]]:
     """The keys whose ontologies the pages of collection ``key`` see: the
-    ProEthica scope for a key inside it, else the collection and those it uses."""
+    ProEthica scope for a key inside it, else the collection and those it uses.
+    A collection that imports from other collections sees itself, those
+    collections and the collections it names under ``uses``. The uses of a
+    used collection stay outside, so its pages read an imported IRI from the
+    collection that hosts the import and from no other."""
     config = config or get_config()
     base = proethica_scope(config)
-    return base if key in base else uses_closure(key, config)
+    if key in base:
+        return base
+    collection = config.get(key)
+    if collection is not None and collection.imports_from:
+        return frozenset({key, *collection.imports_from, *collection.uses})
+    return uses_closure(key, config)
 
 
 def scope_of(ontology: Any, config: Optional[CollectionsConfig] = None) -> FrozenSet[Optional[str]]:

@@ -101,12 +101,12 @@ def test_raw_shacl_route_preserves_source_through_uri_dispatch(monkeypatch):
 
 def test_observation_shape_and_evidence_keep_separate_identifiers():
     source = SOURCE + '''
-        @prefix jr: <https://ontserve.ontorealm.net/ontology/joint-range#> .
+        @prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
         @prefix dct: <http://purl.org/dc/terms/> .
         @prefix prov: <http://www.w3.org/ns/prov#> .
-        ex:joint jr:usesRange ex:observed .
-        ex:observed jr:minimumInclusive -3.5 ; jr:maximumInclusive 2.5 ;
-          jr:scale ex:scale ; jr:commandProfile ex:setup ; prov:wasDerivedFrom ex:source .
+        ex:joint phys:usesRange ex:observed .
+        ex:observed phys:minimumInclusive -3.5 ; phys:maximumInclusive 2.5 ;
+          phys:positionScale ex:scale ; phys:commandProfile ex:setup ; prov:wasDerivedFrom ex:source .
         ex:source dct:identifier "Example/data" ; dct:hasVersion "aabbcc" ; dct:source <https://example.org/data/aabbcc> .
     '''
     view = shacl_view(source, BASE)

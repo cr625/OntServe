@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intermediate-extended - OntServe</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='3' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='3' cy='12' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='13' cy='12' r='2.2' fill='%230d6efd'/%3E%3Cpath d='M8 5v3M8 8L4 10.5M8 8l4 2.5' stroke='%230d6efd' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="df11828a-8c48-40a0-a9b6-763a142b9ab7"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-diagram-3"></i> OntServe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/">Collections</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-core">Core</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate">Intermediate</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page"
+                           href="/ontology/proethica-intermediate-extended">Extended</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/engineering-ethics">Engineering ethics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/?category=Cases">Cases</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/search">Search</a>
+                    </li>
+                </ul>
+                <!-- User authentication -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/auth/login">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                </ul>
+                <!-- Environment Indicator (Development Only) -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <span class="navbar-text">
+                        </span>
+                    </li>
+                </ul>
+                <!-- Search bar -->
+                <form class="d-flex" action="/search" method="get">
+                    <input class="form-control me-2" type="search" name="q" placeholder="Search ontologies..."
+                        value="">
+                    <button class="btn btn-outline-light" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- Flash messages -->
+    <!-- Main content -->
+    <main class="container my-4">
+<header class="mb-4">
+<nav class="small mb-2" aria-label="ProEthica stack">
+    <span class="text-body-secondary">ProEthica stack:</span>
+    <a href="/ontology/proethica-core">Core</a>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <a href="/ontology/proethica-intermediate">Intermediate</a>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <strong aria-current="page">Intermediate-extended</strong>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <a href="/ontology/engineering-ethics">Engineering ethics</a>
+</nav>
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="page-heading">
+            <h1 class="mb-1">Intermediate-extended</h1>
+            <p class="mb-1">Classes minted from analysed cases, each placed under an intermediate or core kind and traced to the case passage it came from.</p>
+<p class="small text-body-secondary mb-0">
+    <span class="font-monospace">proethica-intermediate-extended</span>
+    &middot; <code class="text-body-secondary">http://proethica.org/ontology/intermediate-extended</code>
+    &middot; version 1, DATE
+</p>
+        </div>
+<div class="d-flex flex-wrap gap-2 page-actions">
+    <a href="/ontology/proethica-intermediate-extended/content" class="btn btn-sm btn-outline-secondary" target="_blank">View TTL</a>
+    <a href="/ontology/proethica-intermediate-extended?view=standard" class="btn btn-sm btn-outline-secondary">Schema view</a>
+    <a href="/editor/ontology/proethica-intermediate-extended/visualize" class="btn btn-sm btn-outline-secondary">Visualize</a>
+</div>
+    </div>
+    <p class="small mt-2 mb-0">
+        <span class="text-body-secondary">Supporting ontologies:</span>
+        <a href="/ontology/proethica-provenance">proethica-provenance</a>
+    </p>
+</header>
+<p class="text-body-secondary">
+    4 classes discovered in 3 cases. Each class is grouped under the
+    intermediate or core kind it specializes and shows the case it was first found in and its source passage.
+</p>
+<nav class="component-index mb-4" aria-label="Components">
+    <ul class="list-inline mb-0">
+        <li class="list-inline-item mb-1">
+            <a href="#component-r" class="chip"><span class="component-letter component-letter-sm" title="Role" style="background: #0d6efd; border-color: #0d6efd; color: #ffffff;">R</span> Roles <span class="chip-count">1</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-s" class="chip"><span class="component-letter component-letter-sm" title="State" style="background: #6f42c1; border-color: #6f42c1; color: #ffffff;">S</span> States <span class="chip-count">2</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-ca" class="chip"><span class="component-letter component-letter-sm" title="Capability" style="background: #0dcaf0; border-color: #0dcaf0; color: #212529;">Ca</span> Capabilities <span class="chip-count">1</span></a>
+        </li>
+    </ul>
+</nav>
+<section class="mb-5 level-group" id="component-r">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Role" style="background: #0d6efd; border-color: #0d6efd; color: #ffffff;">R</span><span>Roles</span>
+    <span class="fs-6 fw-normal text-body-secondary">1</span>
+</h2>
+    <details class="catalog-family">
+        <summary>
+            <span class="fw-semibold">Participant Role</span>
+            <span class="text-body-secondary">1</span>
+        </summary>
+        <p class="small text-body-secondary mb-2">Subclasses of <a href="/entity/proethica-intermediate/ParticipantRole">Participant Role</a>.</p>
+        <ul class="list-unstyled catalog-list">
+            <li class="catalog-entry">
+<a href="/entity/proethica-intermediate-extended/FixtureNeighborRole" class="fw-semibold">Fixture Neighbor Role</a>
+                <div class="small text-body-secondary">
+                    First found in
+                    Case 8
+                </div>
+                <blockquote class="catalog-excerpt small mb-0">A neighbor complained about the drainage.</blockquote>
+            </li>
+        </ul>
+    </details>
+</section>
+<section class="mb-5 level-group" id="component-s">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="State" style="background: #6f42c1; border-color: #6f42c1; color: #ffffff;">S</span><span>States</span>
+    <span class="fs-6 fw-normal text-body-secondary">2</span>
+</h2>
+    <details class="catalog-family">
+        <summary>
+            <span class="fw-semibold">Epistemic State</span>
+            <span class="text-body-secondary">2</span>
+        </summary>
+        <p class="small text-body-secondary mb-2">Subclasses of <a href="/entity/proethica-intermediate/EpistemicState">Epistemic State</a>.</p>
+        <ul class="list-unstyled catalog-list">
+            <li class="catalog-entry">
+<a href="/entity/proethica-intermediate-extended/FixtureDoubtState" class="fw-semibold">Fixture Doubt State</a>
+                <div class="small text-body-secondary">
+                    First found in
+                    <a href="/ontology/proethica-case-7">Case 7: Use of Artificial Intelligence in Engineering Practice</a>
+                </div>
+                <blockquote class="catalog-excerpt small mb-0">Engineer A was unsure whether the software output was accurate.</blockquote>
+            </li>
+            <li class="catalog-entry">
+<a href="/entity/proethica-intermediate-extended/FixtureLicensingState" class="fw-semibold">Fixture Licensing State</a>
+<span class="small text-body-secondary">also under <a href="/entity/proethica-intermediate/RegulatoryState">Regulatory State</a></span>
+                <div class="small text-body-secondary">
+                    First found in
+                    Case 8, and in 1 further case
+                </div>
+                <blockquote class="catalog-excerpt small mb-0">The board noted that the license had lapsed.</blockquote>
+            </li>
+        </ul>
+    </details>
+</section>
+<section class="mb-5 level-group" id="component-ca">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Capability" style="background: #0dcaf0; border-color: #0dcaf0; color: #212529;">Ca</span><span>Capabilities</span>
+    <span class="fs-6 fw-normal text-body-secondary">1</span>
+</h2>
+    <details class="catalog-family">
+        <summary>
+            <span class="fw-semibold">Capability</span>
+            <span class="text-body-secondary">1</span>
+        </summary>
+        <p class="small text-body-secondary mb-2">Subclasses of <a href="/entity/proethica-core/Capability">Capability</a>.</p>
+        <ul class="list-unstyled catalog-list">
+            <li class="catalog-entry">
+<a href="/entity/proethica-intermediate-extended/FixtureEstimatingCapability" class="fw-semibold">Fixture Estimating Capability</a>
+                <div class="small text-body-secondary">
+                    First found in
+                    Case 72
+                </div>
+                <blockquote class="catalog-excerpt small mb-0">Engineer B prepared the cost estimate.</blockquote>
+            </li>
+        </ul>
+    </details>
+</section>
+<div class="row mt-5">
+    <div class="col-lg-8">
+<div class="card mb-4" id="reasoning-panel">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-semibold">
+            <i class="bi bi-cpu me-1"></i> OWL-DL Reasoning (Pellet)
+            <a tabindex="0" class="ms-1 text-muted" role="button" id="reasoningInfoIcon"
+               data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="bottom"
+               data-bs-title="Why few derived statements is expected"
+               data-bs-content="The extraction pipeline asserts at commit time most of what the reasoner licenses: explicit types, subclass chains to the nine components, materialized dependency and defeasibility edges. The reasoner's role is therefore verification, and the consistency verdict is the primary output. The constraints verified on a run (the disjointness axioms present, the property characteristics with the pairs examined, the domain and range constraints the ontology uses) are listed with its result under Checks applied. Statements listed below are the remainder: derivable from the axioms but asserted nowhere.">
+                <i class="bi bi-info-circle"></i>
+            </a>
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="reasoningRunBtn"
+                data-ontology="proethica-intermediate-extended">
+            <i class="bi bi-play-fill me-1"></i>Check Consistency &amp; Entailments
+        </button>
+    </div>
+    <div class="card-body" id="reasoningPanelBody">
+        <p class="text-muted small mb-0">
+            Runs the Pellet reasoner over the merged graph (foundation + core +
+            intermediate + this ontology): verifies that this ontology is logically
+            consistent against the base, then lists the statements the reasoner
+            derives about this ontology's own entities, each with the axiom set
+            that justifies it. Read-only; nothing is saved.
+        </p>
+    </div>
+</div>
+    </div>
+</div>
+<script src="/static/js/reasoning-panel.js"></script>
+    </main>
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="text-center p-3 bg-body-secondary">
+            OntServe, ontology server for ProEthica
+        </div>
+    </footer>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

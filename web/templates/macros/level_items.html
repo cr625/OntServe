@@ -1,36 +1,48 @@
-{# Items of the ProEthica level pages: links to classes, the component
-   letter, heading and index, and one node of the intermediate subclass tree.
-   The builders are in web/level_views.py. The nine concept colours mark the
-   component letters only (config/case_display.yaml, the palette of the
-   ProEthica color-scheme docs page). #}
+{# Items of the taxonomy pages: links to classes, the letter of a component
+   or a category with its heading and index, and one node of a subclass tree.
+   The ProEthica level pages build their items in web/level_views.py, and the
+   pages of a collection that declares categories build theirs in
+   web/collection_taxonomy.py. The nine concept colours mark the component
+   letters only (config/case_display.yaml, the palette of the ProEthica
+   color-scheme docs page). A category has its colour in its collection
+   ontology (web/term_categories.py). #}
 
-{# A class reference from ClassIndex.ref: linked when its ontology is loaded,
-   plain text otherwise (a BFO or IAO parent). #}
+{# A class reference from ClassIndex.ref or collection_taxonomy: linked when
+   its ontology is loaded, linked to its IRI when the reference has one as
+   external, plain text otherwise (a BFO or IAO parent). #}
 {% macro ref_link(ref) %}
 {%- if ref and ref.ontology -%}
 <a href="{{ url_for('ontology.entity_detail', ontology_name=ref.ontology, fragment=ref.fragment) }}">{{ ref.label }}</a>
+{%- elif ref and ref.external -%}
+<a href="{{ ref.external }}">{{ ref.label }}</a>
 {%- elif ref -%}
 {{ ref.label }}
 {%- endif -%}
 {% endmacro %}
 
+{# An item without a page of its own keeps the weight of the link. #}
 {% macro item_link(item, extra_class='') %}
-<a href="{{ url_for('ontology.entity_detail', ontology_name=item.ontology, fragment=item.fragment) }}" class="{{ extra_class }}">{{ item.label }}</a>
+{% if item.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=item.ontology, fragment=item.fragment) }}" class="{{ extra_class }}">{{ item.label }}</a>{% elif item.external %}<a href="{{ item.external }}" class="{{ extra_class }}">{{ item.label }}</a>{% else %}<span class="{{ extra_class }}">{{ item.label }}</span>{% endif %}
 {%- endmacro %}
 
 {% macro also_under(refs) %}
 {% if refs %}<span class="small text-body-secondary">also under {% for r in refs %}{{ ref_link(r) }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
 {% endmacro %}
 
-{# The letter of a component in its concept colour. #}
-{% macro component_letter(letter, extra_class='') %}
+{# The letter of a component in its concept colour. A category passes its
+   own name and colours as meta, and a category without a colour keeps the
+   plain letter. #}
+{% macro component_letter(letter, extra_class='', meta=none) %}
 {%- if letter -%}
-{%- set m = component_meta(letter) -%}
-<span class="component-letter{{ ' ' ~ extra_class if extra_class }}" title="{{ m.name if m else 'D-tuple component ' ~ letter }}"{% if m %} style="background: {{ m.color }}; border-color: {{ m.color }}; color: {{ m.text_color }};"{% endif %}>{{ letter }}</span>
+{%- set m = meta if meta else component_meta(letter) -%}
+<span class="component-letter{{ ' ' ~ extra_class if extra_class }}" title="{{ m.name if m else 'D-tuple component ' ~ letter }}"{% if m and m.color %} style="background: {{ m.color }}; border-color: {{ m.color }}; color: {{ m.text_color }};"{% endif %}>{{ letter }}</span>
 {%- endif -%}
 {% endmacro %}
 
-{% macro group_id(group) %}component-{{ (group.letter or 'other')|lower }}{% endmacro %}
+{# A count with separators of thousands. A text that a page passes in the place of a count stays as it is. #}
+{% macro number(n) %}{% if n is number %}{{ '{:,}'.format(n) }}{% else %}{{ n }}{% endif %}{% endmacro %}
+
+{% macro group_id(group) %}{% if group.anchor %}{{ group.anchor }}{% else %}component-{{ (group.letter or 'other')|lower }}{% endif %}{% endmacro %}
 
 {# Anchor links to the component sections with their counts. #}
 {% macro component_index(groups, label='Components') %}
@@ -38,29 +50,43 @@
     <ul class="list-inline mb-0">
         {% for group in groups %}
         <li class="list-inline-item mb-1">
-            <a href="#{{ group_id(group) }}" class="chip">{% if group.letter %}{{ component_letter(group.letter, 'component-letter-sm') }} {% endif %}{{ group.label }} <span class="chip-count">{{ group.count }}</span></a>
+            <a href="#{{ group_id(group) }}" class="chip">{% if group.letter %}{{ component_letter(group.letter, 'component-letter-sm', group.meta) }} {% endif %}{{ group.label }} <span class="chip-count">{{ number(group.count) }}</span></a>
         </li>
         {% endfor %}
     </ul>
 </nav>
 {% endmacro %}
 
-{% macro component_heading(group, tag='h2', size='h4') %}
+{# The count of a group, or the text that a page passes in its place. #}
+{% macro component_heading(group, tag='h2', size='h4', count=none) %}
 <{{ tag }} class="{{ size }} d-flex align-items-baseline gap-2 mb-2">
-    {{ component_letter(group.letter) }}<span>{{ group.label }}</span>
-    <span class="fs-6 fw-normal text-body-secondary">{{ group.count }}</span>
+    {{ component_letter(group.letter, '', group.meta) }}<span>{{ group.label }}</span>
+    <span class="fs-6 fw-normal text-body-secondary">{{ number(group.count if count is none else count) }}</span>
 </{{ tag }}>
 {% endmacro %}
 
-{# One class of the intermediate tree, its definition clamped to two lines,
-   then its subclasses. #}
+{# The first individuals of a class, and a link to the class page for the others. #}
+{% macro individuals_line(node) %}
+{% set members = node.individuals %}
+<div class="small tree-individuals">
+    <span class="text-body-secondary">{{ number(members.total) }} individual{{ 's' if members.total != 1 }}</span>
+    {% for member in members.shown %}{{ ref_link(member) }}{% if not loop.last %}, {% endif %}{% endfor %}
+    {% if members.more and node.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=node.ontology, fragment=node.fragment) }}#class-instances">and {{ number(members.more) }} more</a>{% elif members.more %}<span class="text-body-secondary">and {{ number(members.more) }} more</span>{% endif %}
+</div>
+{% endmacro %}
+
+{# One class of a tree, its definition clamped to two lines, then its
+   subclasses. A node of a collection page can name the ontology that defines
+   the class and the individuals of the class. #}
 {% macro tree_node(node) %}
 <li>
     <div class="tree-row">
         {{ item_link(node, 'fw-semibold') }}
         {% if node.under %}<span class="small text-body-secondary">under {{ ref_link(node.under) }}</span>{% endif %}
         {{ also_under(node.also_under) }}
+        {% if node.module %}<span class="small font-monospace text-body-secondary">{{ node.module }}</span>{% endif %}
         {% if node.definition %}<div class="small text-body-secondary line-clamp-2">{{ node.definition }}</div>{% endif %}
+        {% if node.individuals %}{{ individuals_line(node) }}{% endif %}
     </div>
     {% if node.children %}
     <ul class="taxonomy-tree">

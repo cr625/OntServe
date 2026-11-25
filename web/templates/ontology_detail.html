@@ -99,9 +99,6 @@
         {% elif ontology.description and not level %}
         <p class="mb-3">{{ ontology.description }}</p>
         {% endif %}
-        {% if class_tree %}
-        {% from 'partials/class_hierarchy.html' import overview %}{{ overview(class_tree, compact=not shacl.observed_ranges) }}
-        {% endif %}
         {% if case_base %}{% include 'partials/physical_case_base.html' %}{% endif %}
         {#- Source and credit: only rows with credit data (services.ontology_credit),
             so the ProEthica pages render as before #}
@@ -130,7 +127,7 @@
         {% set axiom_count = stats.axioms.subclass|length + stats.axioms.property_constraints|length + stats.axioms.equivalent|length + stats.axioms.disjoint|length + stats.axioms.all_disjoint|length %}
         {% set has_schema = (stats.class_count + stats.property_count) > 0 %}
         {% set domain_individuals = (stats.ttl_individuals if stats.from_ttl and stats.ttl_individuals else entities.individuals) %}
-        {% set paged = class_tree and domain_individuals|length > 48 %}
+        {% set paged = paged_individuals and domain_individuals|length > 48 %}
         {% set page_count = ((domain_individuals|length + 47) // 48) if paged else 1 %}
         {% set page = [[request.args.get('individuals_page', 1)|int(default=1), 1]|max, page_count]|min %}
         {% set default_tab = 'individuals' if (paged and 'individuals_page' in request.args) else ('schema' if has_schema else ('individuals' if stats.individual_count > 0 else 'schema')) %}
@@ -446,7 +443,8 @@
                             </div>
                             <div class="card-body">
                                 {% if paged %}<nav class="small mb-2" aria-label="Named individual pages">
-                                  {% if page > 1 %}<a href="?individuals_page={{ page-1 }}#individuals">Previous</a> · {% endif %}Page {{ page }} of {{ page_count }}{% if page < page_count %} · <a href="?individuals_page={{ page+1 }}#individuals">Next</a>{% endif %}
+                                  {% set view_arg = 'view=standard&' if schema_of else '' %}
+                                  {% if page > 1 %}<a href="?{{ view_arg }}individuals_page={{ page-1 }}#individuals">Previous</a> · {% endif %}Page {{ page }} of {{ page_count }}{% if page < page_count %} · <a href="?{{ view_arg }}individuals_page={{ page+1 }}#individuals">Next</a>{% endif %}
                                 </nav>{% endif %}
                                 {% if stats.from_ttl and stats.ttl_individuals %}
                                 <div class="row">

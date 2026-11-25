@@ -1,58 +1,236 @@
-# Modules of the physical-systems core, written in the Physical AI repository
-# and hosted here. Paths are relative to ~/dev/physical/modules. Each module
-# states the licence CC BY 4.0 and its creator in its header.
+# Modules of the Physical Systems collection, written in the Physical AI
+# repository and hosted here. Paths are relative to the root of that
+# repository, ~/dev/physical. Each module states the licence CC BY 4.0 and its
+# creator in its header, and the description of a row is the comment of that
+# header. physical-systems-cases.yaml names the generated episodes.
+#
+# joint-range, grasp-occurs and imperio-case-reviews have no entry. The import
+# stores a normalised Turtle, which writes an xsd:double value with seven
+# significant digits, and these three modules state measured values with more.
+# They are registered with their source text as it stands.
 category: Physical Systems
 collection: physical-systems
-retrieved: "2026-11-11"
+retrieved: '2026-11-23'
 ontologies:
 
   - name: physical-core
     display_name: Physical Systems Core
     subcategory: Core modules
-    description: >-
-      Classes and relations for a robot arm at a work surface, placed under
-      BFO 2020 and IOF Core 202603. Version 0.1.0 is a draft.
     iri: https://ontserve.ontorealm.net/ontology/physical-core
     files:
-      - path: physical-core.ttl
+      - path: modules/physical-core.ttl
         format: turtle
     drop_imports: []
     credit:
       origin: mixed
       contributions:
-        - text: "Physical Systems adapts SOMA concepts for the arm, joint, gripper, grasping motion and disposition. The class definitions are worded for this project."
+        - text: The mass and the contact state adapt the SOMA terms MassAttribute and ContactState.
           url: https://github.com/ease-crc/soma/tree/5d27187e587a7b91e82361e3c52b05eb5d933dd3/owl
-        - text: "KnowRob provides the URDF link and joint concepts and the SRDL2 mechanical gripper concept."
+        - text: The reference frame adapts the KnowRob term FrameOfReference.
           url: https://github.com/knowrob/knowrob/tree/d03b865927d8634cef30e2e4ef9b60e948777b35/owl
-        - text: "ProEthica Core supplies the initiation and termination relations adapted here for physical processes and states."
+        - text: The state and the relations initiates and terminates adapt the terms of the same names in the ProEthica
+            core ontology.
           url: https://dev.systemada.com/ontology/proethica-core
-      title: Physical Systems Core (version 0.1.0, draft)
-      creators: ["Christopher Rauch"]
-      license: {id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/"}
+      title: Physical Systems Core (version 0.3.0)
+      creators:
+        - Christopher Rauch
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
       modifications: None.
       redistribution: hosted
 
   - name: physical-mechanics
     display_name: Physical Systems Mechanics
     subcategory: Core modules
-    description: >-
-      Classes for the mechanics of a robot arm, with terms drawn from URDF,
-      MJCF and the OpenUSD physics schema, placed under BFO 2020 and IOF Core
-      202603. The module imports physical-core. Version 0.2.0 is a draft.
     iri: https://ontserve.ontorealm.net/ontology/physical-mechanics
     files:
-      - path: physical-mechanics.ttl
+      - path: modules/physical-mechanics.ttl
         format: turtle
     drop_imports: []
     credit:
       origin: mixed
       contributions:
-        - text: "Physical Systems adapts SOMA concepts for hinge and prismatic joints, joint limits, mass and contact. The definitions describe their use in this project."
+        - text: The robot arm, the joint, the revolute joint, the prismatic joint and the range of motion adapt the
+            SOMA terms Arm, Joint, HingeJoint, PrismaticJoint and JointLimit.
           url: https://github.com/ease-crc/soma/tree/5d27187e587a7b91e82361e3c52b05eb5d933dd3/owl
-        - text: "KnowRob and its URDF ontology supply reference-frame, joint, joint-limit and parent/child-link concepts."
+        - text: The link, the joint, the revolute joint, the prismatic joint, the joint limit and the relations has
+            parent link and has child link adapt terms of the URDF ontology of KnowRob.
           url: https://github.com/knowrob/knowrob/tree/d03b865927d8634cef30e2e4ef9b60e948777b35/owl
-      title: Physical Systems Mechanics (version 0.2.0, draft)
-      creators: ["Christopher Rauch"]
-      license: {id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/"}
+      title: Physical Systems Mechanics (version 0.4.0)
+      creators:
+        - Christopher Rauch
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
       modifications: None.
+      redistribution: hosted
+
+  - name: physical-manipulation
+    display_name: Physical Systems Manipulation
+    subcategory: Core modules
+    iri: https://ontserve.ontorealm.net/ontology/physical-manipulation
+    files:
+      - path: modules/physical-manipulation.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: mixed
+      creators:
+        - Christopher Rauch
+      modifications: None.
+      redistribution: hosted
+      title: Physical Systems Manipulation (version 0.2.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      contributions:
+        - text: The gripper, the grasp and the affordance adapt the SOMA terms Gripper, GraspingMotion and Disposition.
+          url: https://github.com/ease-crc/soma/tree/5d27187e587a7b91e82361e3c52b05eb5d933dd3/owl
+        - text: The gripper also adapts the term MechanicalGripper of the SRDL2 component ontology of KnowRob.
+          url: https://github.com/knowrob/knowrob/tree/d03b865927d8634cef30e2e4ef9b60e948777b35/owl
+
+  - name: physical-so101
+    display_name: Physical Systems SO-101
+    subcategory: Hardware
+    iri: https://ontserve.ontorealm.net/ontology/physical-so101
+    files:
+      - path: modules/physical-so101.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Physical Systems SO-101 (version 0.2.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+      creators:
+        - Christopher Rauch
+
+  - name: physical-case-schema
+    display_name: Physical Systems case schema
+    subcategory: Case vocabulary
+    iri: https://ontserve.ontorealm.net/ontology/physical-case-schema
+    files:
+      - path: modules/physical-case-schema.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Physical Systems case schema (version 0.5.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+      creators:
+        - Christopher Rauch
+
+  - name: progress
+    display_name: Progress rule and D0 calibration
+    subcategory: Rules
+    iri: https://ontserve.ontorealm.net/ontology/progress
+    files:
+      - path: calibration/progress.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Progress rule and D0 calibration (version 0.2.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+      creators:
+        - Christopher Rauch
+
+  - name: shelf-cases
+    display_name: Low shelf experiment cases
+    subcategory: Cases
+    iri: https://ontserve.ontorealm.net/ontology/shelf-cases
+    files:
+      - path: modules/shelf-cases.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Low shelf experiment cases (version 0.8.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+      creators:
+        - Christopher Rauch
+
+  - name: physical-case-library
+    display_name: Physical Systems case library
+    subcategory: Case library
+    iri: https://ontserve.ontorealm.net/ontology/physical-case-library
+    files:
+      - path: modules/physical-case-library.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Physical Systems case library (version 0.3.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+      creators:
+        - Christopher Rauch
+
+  - name: physical-systems
+    display_name: Physical Systems
+    subcategory: Collection ontology
+    iri: https://ontserve.ontorealm.net/ontology/physical-systems
+    files:
+      - path: modules/physical-systems.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      creators:
+        - Christopher Rauch
+      modifications: None.
+      redistribution: hosted
+      title: Physical Systems (version 0.2.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+
+  - name: physical-approach
+    display_name: Physical pickup approaches
+    subcategory: Draft vocabulary
+    iri: https://ontserve.ontorealm.net/ontology/physical-approach
+    files:
+      - path: modules/drafts/physical-approach.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Physical pickup approaches (version 0.2.0-draft)
+      creators:
+        - Christopher Rauch
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+
+  - name: approach-so101
+    display_name: Imperio SO-101 approach profile
+    subcategory: Draft calibration profiles
+    iri: https://ontserve.ontorealm.net/ontology/approach-so101
+    files:
+      - path: calibration/drafts/approach-so101.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Imperio SO-101 approach profile (version 0.2.0-draft)
+      creators:
+        - Christopher Rauch
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
       redistribution: hosted

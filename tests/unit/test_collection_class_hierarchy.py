@@ -4,7 +4,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 import pytest
 from rdflib import Graph, RDF, RDFS, OWL, URIRef
 
-from web.class_hierarchy_display import Hierarchy, PAGE_SIZE
+from web.class_hierarchy_display import Hierarchy, PAGE_SIZE, import_order
 
 
 NS = 'https://example.org/terms#'
@@ -45,20 +45,14 @@ def index():
                for node,_ in Graph().parse(data=data,format='turtle').subject_objects(RDF.type) if isinstance(node,URIRef)]
     return Hierarchy(docs,indexed)
 
-def descendants(rows):
-    for row in rows:
-        yield row
-        yield from descendants(row.get('children', []))
-
 def test_schema_and_focal_subclasses_have_qualified_bounds_and_inherited_values(index):
-    root, = index.overview('ranges')
-    assert root['term']['owner']=='vocabulary'
-    mid, = root['children']; observed, = mid['children']; sample, = observed['members']
-    assert [x['term']['fragment'] for x in (root,mid,observed)]==['Range','CommandRange','Observed']
-    field, unused = root['fields']
+    root, mid, observed = (URIRef(NS+name) for name in ('Range','CommandRange','Observed'))
+    assert index.term(root)['owner']=='vocabulary'
+    assert index.children[root] & index.classes == {mid} and index.children[mid] & index.classes == {observed}
+    field, unused = index.fields(root)
     assert field['target']['fragment']=='double' and field['constraint']=='exactly 1'
     assert unused['property']['fragment'] == 'unused'
-    assert sample['fragment']=='value' and sample['values'][0]['value']=='-87.8343734741211'
+    assert index.instances[observed] == {URIRef(NS+'value')}
     instance=index.entity(URIRef(NS+'value'))
     own, other = instance['asserted']
     assert [c['fragment'] for c in own['classes']] == ['Observed']
@@ -74,9 +68,9 @@ def test_schema_and_focal_subclasses_have_qualified_bounds_and_inherited_values(
     assert class_page['members'][0]['owner']=='ranges'
 
 def test_case_containment_is_an_instance_property(index):
-    library, = index.overview('library')
-    assert library['term']['fragment']=='CaseSet' and not library['children']
-    assert [r['fragment'] for r in library['members']]==['library']
+    assert index.doc_members['library'] == {URIRef(NS+'library')}
+    assert index.specific_types(URIRef(NS+'library')) == {URIRef(NS+'CaseSet')}
+    assert not index.children[URIRef(NS+'CaseSet')] & index.classes
     case=index.entity(URIRef(NS+'library'))
     group, = case['asserted']
     assert [c['fragment'] for c in group['classes']] == ['CaseSet']
@@ -173,8 +167,7 @@ def test_standard_proethica_card_still_leads_with_its_full_chain(templates):
     assert 'Full class hierarchy' not in card and '<details' not in card
 
 def test_named_individual_pages_bound_the_recorded_set(index):
-    node, = index.overview('recordings')
-    assert node['total']==320 and len(node['members'])==6
+    assert len(index.instances[URIRef(NS+'Recording')])==320
     first=index.entity(URIRef(NS+'Recording'),0); second=index.entity(URIRef(NS+'Recording'),2)
     assert len(first['members'])==PAGE_SIZE and first['page']==1 and second['members'][0]['fragment']==f'r{PAGE_SIZE}'
     assert index.entity(URIRef(NS+'Recording'),999)['page']==14
@@ -182,8 +175,9 @@ def test_named_individual_pages_bound_the_recorded_set(index):
 @pytest.mark.parametrize(('name','fragment'), [('hardware','Hardware'),('profile','Profile'),('catalog','RuleEntry'),
     ('vocabulary','Range'),('shelf','CaseSet')])
 def test_local_instance_data_and_shared_schema_have_native_owners(index,name,fragment):
-    found=next(r for r in descendants(index.overview(name)) if r['term']['fragment']==fragment)
-    assert found['term']['owner']==('catalog' if name=='catalog' else 'vocabulary')
+    cls = URIRef(NS+fragment)
+    assert cls in index.doc_classes[name] | set().union(*(index.types[m] for m in index.doc_members[name]))
+    assert index.term(cls)['owner']==('catalog' if name=='catalog' else 'vocabulary')
 
 
 def test_new_classes_use_versioned_imports_multiple_parents_and_native_template():
@@ -220,3 +214,76 @@ def test_unresolved_parent_and_cycles_remain_unresolved():
     assert [n['label'] for n in chain]==['Missing','Fresh']
     assert not chain[0]['linkable'] and chain[0]['external']==NS+'Missing'
     assert not index.entity(URIRef(NS+'Loop'))['hierarchy']['chain']
+
+
+# The documents below state what the pages of a collection with categories
+# read from the index (web/collection_taxonomy.py): the header of a document,
+# its imports in the order of its text, and the terms that it defines.
+MODULES = 'https://example.org/'
+PREFIXES = HEAD + '@prefix sh: <http://www.w3.org/ns/shacl#> .\n'
+
+
+def module(name, body, imports=(), header=''):
+    iri = MODULES + name
+    listed = ''.join(f' ;\n    owl:imports <{MODULES}{target}>' for target in imports)
+    return name, iri, f'{PREFIXES}<{iri}> a owl:Ontology{listed}{header} .\n{body}'
+
+
+@pytest.fixture(scope='module')
+def modules():
+    return Hierarchy([
+        module('core', '''
+            t:Body a owl:Class ; rdfs:label "body" ; rdfs:isDefinedBy <https://example.org/core> .
+            t:Value a owl:Class ; rdfs:label "value" .
+            t:about a owl:ObjectProperty ; rdfs:label "about" ; rdfs:isDefinedBy <https://example.org/core> .
+            t:amount a owl:DatatypeProperty, rdf:Property ; rdfs:label "amount" .
+            t:note a owl:AnnotationProperty .
+        '''.replace('rdf:Property', '<http://www.w3.org/1999/02/22-rdf-syntax-ns#Property>'),
+               header=' ;\n    rdfs:label "Core"@en, "Kern"@de ; rdfs:comment "First  line.\\nSecond line." ;\n'
+                      '    owl:versionInfo "1.2.0" ; dct:subject t:Body, "bodies"'),
+        module('arm', '''
+            t:Arm a owl:Class ; rdfs:label "arm" ; rdfs:subClassOf t:Body ; rdfs:isDefinedBy <https://example.org/arm> .
+            t:Body a owl:Class ; rdfs:label "body" .
+            sh:NodeShape a owl:Class .
+            t:left a t:Arm, t:Body .
+        ''', imports=('core',)),
+        module('all', '', imports=('arm', 'core', 'missing')),
+    ], [])
+
+
+def test_import_order_follows_the_text_after_the_first_import():
+    text = '<https://example.org/b> a owl:Thing .\n<x> owl:imports <https://example.org/c> ,\n  <https://example.org/b> .'
+    assert import_order(text, {'https://example.org/b', 'https://example.org/c', 'https://example.org/a'}) == [
+        'https://example.org/c', 'https://example.org/b', 'https://example.org/a']
+
+
+def test_headers_and_imports_of_the_documents(modules):
+    core = modules.headers['core']
+    assert (core['iri'], core['label'], core['version']) == (MODULES + 'core', 'Core', '1.2.0')
+    assert core['comment'] == 'First line. Second line.' and core['subjects'] == [URIRef(NS + 'Body')]
+    assert modules.headers['arm']['label'] == '' and modules.headers['arm']['version'] == ''
+    # The order of the text, and no entry for an import that no document of the index answers
+    assert modules.doc_imports == {'core': [], 'arm': ['core'], 'all': ['arm', 'core']}
+
+
+def test_a_document_defines_what_names_it_or_what_it_labels(modules):
+    body, value, arm = (URIRef(NS + name) for name in ('Body', 'Value', 'Arm'))
+    classes, properties = modules.defined('core')
+    assert classes == {body, value}
+    # An annotation property without a label belongs to another vocabulary
+    assert properties == {URIRef(NS + 'about'), URIRef(NS + 'amount')}
+    # The arm module repeats the body with a label, and the body names the core as its definition
+    assert modules.defined('arm') == ({arm}, set())
+    assert modules.defined('all') == (set(), set()) and modules.defined('nowhere') == (set(), set())
+
+
+def test_the_most_specific_kind_of_a_property_is_kept(modules):
+    assert modules.doc_properties['core'] == {
+        URIRef(NS + 'about'): 'object', URIRef(NS + 'amount'): 'data', URIRef(NS + 'note'): 'annotation'}
+
+
+def test_specific_types_leave_out_an_ancestor_of_another_type(modules):
+    left = URIRef(NS + 'left')
+    assert modules.types[left] == {URIRef(NS + 'Arm'), URIRef(NS + 'Body')}
+    assert modules.specific_types(left) == {URIRef(NS + 'Arm')}
+    assert modules.specific_types(URIRef(NS + 'nothing')) == set()

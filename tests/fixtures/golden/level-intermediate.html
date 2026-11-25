@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intermediate - OntServe</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='3' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='3' cy='12' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='13' cy='12' r='2.2' fill='%230d6efd'/%3E%3Cpath d='M8 5v3M8 8L4 10.5M8 8l4 2.5' stroke='%230d6efd' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="df11828a-8c48-40a0-a9b6-763a142b9ab7"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-diagram-3"></i> OntServe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/">Collections</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-core">Core</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page"
+                           href="/ontology/proethica-intermediate">Intermediate</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate-extended">Extended</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/engineering-ethics">Engineering ethics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/?category=Cases">Cases</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/search">Search</a>
+                    </li>
+                </ul>
+                <!-- User authentication -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/auth/login">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                </ul>
+                <!-- Environment Indicator (Development Only) -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <span class="navbar-text">
+                        </span>
+                    </li>
+                </ul>
+                <!-- Search bar -->
+                <form class="d-flex" action="/search" method="get">
+                    <input class="form-control me-2" type="search" name="q" placeholder="Search ontologies..."
+                        value="">
+                    <button class="btn btn-outline-light" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- Flash messages -->
+    <!-- Main content -->
+    <main class="container my-4">
+<header class="mb-4">
+<nav class="small mb-2" aria-label="ProEthica stack">
+    <span class="text-body-secondary">ProEthica stack:</span>
+    <a href="/ontology/proethica-core">Core</a>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <strong aria-current="page">Intermediate</strong>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <a href="/ontology/proethica-intermediate-extended">Intermediate-extended</a>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <a href="/ontology/engineering-ethics">Engineering ethics</a>
+</nav>
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="page-heading">
+            <h1 class="mb-1">Intermediate</h1>
+            <p class="mb-1">Curated kinds that specialize the nine components, such as professional roles, principle families, obligations and states.</p>
+<p class="small text-body-secondary mb-0">
+    <span class="font-monospace">proethica-intermediate</span>
+    &middot; <code class="text-body-secondary">http://proethica.org/ontology/intermediate</code>
+    &middot; version 2, DATE
+</p>
+        </div>
+<div class="d-flex flex-wrap gap-2 page-actions">
+    <a href="/ontology/proethica-intermediate/content" class="btn btn-sm btn-outline-secondary" target="_blank">View TTL</a>
+    <a href="/ontology/proethica-intermediate?view=standard" class="btn btn-sm btn-outline-secondary">Schema view</a>
+    <a href="/editor/ontology/proethica-intermediate/visualize" class="btn btn-sm btn-outline-secondary">Visualize</a>
+</div>
+    </div>
+</header>
+<p class="text-body-secondary">
+    126 classes, each under the core component it specializes. A class sits under its
+    primary parent; its other parents are listed as "also under". Deprecated classes are left out.
+</p>
+<nav class="component-index mb-4" aria-label="Components">
+    <ul class="list-inline mb-0">
+        <li class="list-inline-item mb-1">
+            <a href="#component-r" class="chip"><span class="component-letter component-letter-sm" title="Role" style="background: #0d6efd; border-color: #0d6efd; color: #ffffff;">R</span> Roles <span class="chip-count">34</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-p" class="chip"><span class="component-letter component-letter-sm" title="Principle" style="background: #fd7e14; border-color: #fd7e14; color: #ffffff;">P</span> Principles <span class="chip-count">28</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-o" class="chip"><span class="component-letter component-letter-sm" title="Obligation" style="background: #dc3545; border-color: #dc3545; color: #ffffff;">O</span> Obligations <span class="chip-count">11</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-s" class="chip"><span class="component-letter component-letter-sm" title="State" style="background: #6f42c1; border-color: #6f42c1; color: #ffffff;">S</span> States <span class="chip-count">10</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-rs" class="chip"><span class="component-letter component-letter-sm" title="Resource" style="background: #20c997; border-color: #20c997; color: #ffffff;">Rs</span> Resources <span class="chip-count">5</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-a" class="chip"><span class="component-letter component-letter-sm" title="Action" style="background: #198754; border-color: #198754; color: #ffffff;">A</span> Actions <span class="chip-count">0</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-e" class="chip"><span class="component-letter component-letter-sm" title="Event" style="background: #ffc107; border-color: #ffc107; color: #212529;">E</span> Events <span class="chip-count">0</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-ca" class="chip"><span class="component-letter component-letter-sm" title="Capability" style="background: #0dcaf0; border-color: #0dcaf0; color: #212529;">Ca</span> Capabilities <span class="chip-count">19</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-cs" class="chip"><span class="component-letter component-letter-sm" title="Constraint" style="background: #6c757d; border-color: #6c757d; color: #ffffff;">Cs</span> Constraints <span class="chip-count">10</span></a>
+        </li>
+        <li class="list-inline-item mb-1">
+            <a href="#component-other" class="chip">Other <span class="chip-count">9</span></a>
+        </li>
+    </ul>
+</nav>
+<section class="mb-5 level-group" id="component-r">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Role" style="background: #0d6efd; border-color: #0d6efd; color: #ffffff;">R</span><span>Roles</span>
+    <span class="fs-6 fw-normal text-body-secondary">34</span>
+</h2>
+    <p class="small text-body-secondary mb-2">Kinds of <a href="/entity/proethica-core/Role">Role</a> (core).</p>
+    <ul class="taxonomy-tree taxonomy-root">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ParticipantRole" class="fw-semibold">Participant Role</a>
+        <div class="small text-body-secondary line-clamp-2">A role borne by a party with standing in a case (a client, owner, employer, contractor, or affected member of the public) whose role type does not itself generate profession-based obligations and is not governed by a professional ethical code. Duties a participant holds from contract or law are case facts on the individual, not commitments of the role type. Examples include Client, Owner, Contractor, and Public.</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ClientRole" class="fw-semibold">Client Role</a>
+        <div class="small text-body-secondary line-clamp-2">The role borne by the party that commissions the project work. This is the occupational archetype; the duty relationship is carried separately by :ProviderClientRole.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ContractorRole" class="fw-semibold">Contractor Role</a>
+        <div class="small text-body-secondary line-clamp-2">The role borne by the party contracted to carry out construction work.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EmployerRole" class="fw-semibold">Employer Role</a>
+        <div class="small text-body-secondary line-clamp-2">The role borne by the employing organization as a participant in the case. The duty relationship is carried separately by :EmployerRelationshipRole. No IFC equivalent.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/OwnerRole" class="fw-semibold">Owner Role</a>
+        <div class="small text-body-secondary line-clamp-2">The role borne by the party that owns the asset or project.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/PublicRole" class="fw-semibold">Public Role</a>
+        <div class="small text-body-secondary line-clamp-2">The occupational role borne by members of the public and affected community stakeholders in a case; the role side of the collective party :PublicInterest. The professional duty side is :PublicResponsibilityRole. No IFC equivalent, since IFC has no public or society role.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/RegulatoryAuthorityRole" class="fw-semibold">Regulatory Authority Role</a>
+        <div class="small text-body-secondary line-clamp-2">The role borne by a body or official exercising statutory oversight of engineering practice (a licensure board, a code-enforcement agency, an inspector, or an ethics review board) as a participant in the case. Oversight duties are statutory or institutional case facts, not profession-generated obligations; the engineer-side duty toward such bodies is carried by the reporting and disclosure obligations of the professional roles. No IFC equivalent (IFC has no regulator role).</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/SupplierRole" class="fw-semibold">Supplier Role</a>
+        <div class="small text-body-secondary line-clamp-2">The role borne by the party that supplies materials, products, equipment, or components.</div>
+    </div>
+</li>
+    </ul>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ProfessionalRole" class="fw-semibold">Professional Role</a>
+        <div class="small text-body-secondary line-clamp-2">A role borne by an agent who practices a profession. A professional role carries obligations that derive from the recognized ends of the profession (in engineering, safeguarding public safety, health, and welfare and delivering competent technical work) and that are codified in an ethical code such as the NSPE Code of Ethics. The code binds whoever claims the professional standing; licensure is a fact about the individual bearer, not part of the role type (Davis 1991). Examples include Engineer, Project Manager, Architect, and Consultant.</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ArchitectRole" class="fw-semibold">Architect Role</a>
+        <div class="small text-body-secondary line-clamp-2">Professional responsible for building design and construction oversight.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ConsultantRole" class="fw-semibold">Consultant Role</a>
+        <div class="small text-body-secondary line-clamp-2">A professional role engaged for expert advice on a specific aspect of a project. Engineering consultants are classified under EngineerRole (the engineer engagement idiom is :ConsultantEngineerRole); this head covers non-engineering advisory roles.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EngineerRole" class="fw-semibold">Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">A professional role involving engineering practice and responsibilities. Occupational archetype head for all engineer specializations and extracted engineer-role leaves.</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CivilEngineerRole" class="fw-semibold">Civil Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">Engineer specializing in infrastructure and the built environment.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ConsultantEngineerRole" class="fw-semibold">Consultant Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">An engineer engaged in a consulting or advisory capacity to a client. An engagement-capacity idiom under EngineerRole, not a discipline or function specialization.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/DesignEngineerRole" class="fw-semibold">Design Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">An engineer responsible for producing a design (plans, calculations, specifications, drawings) for a project. Project and discipline are case context, not separate role kinds.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ElectricalEngineerRole" class="fw-semibold">Electrical Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">Engineer specializing in electrical systems and power.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EnvironmentalEngineerRole" class="fw-semibold">Environmental Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">An engineer whose practice area is environmental engineering (site assessment, contamination, wetlands, permitting).</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ForensicExpertWitnessEngineerRole" class="fw-semibold">Forensic Expert Witness Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">An engineer retained to provide forensic analysis and expert testimony in a dispute or litigation. Inferred :ProviderClientRole via proeth-core:hasClient (the retained provider side).</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/GeotechnicalEngineerRole" class="fw-semibold">Geotechnical Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">An engineer whose practice area is geotechnical engineering (soils and foundations, including site observation).</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/MechanicalEngineerRole" class="fw-semibold">Mechanical Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">Engineer specializing in mechanical systems.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/MentorEngineerRole" class="fw-semibold">Mentor Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">An experienced engineer who mentors another. Inferred :ProfessionalPeerRole via proeth-core:professionalPeerOf. Availability such as retired status is a State, not a role kind.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/MunicipalEngineerRole" class="fw-semibold">Municipal Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">An engineer engaged by a municipality to advise on and approve public engineering works. An employer-sector idiom, not a discipline or function specialization.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/QualityEngineerRole" class="fw-semibold">Quality Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">Engineer responsible for implementing quality management systems and ensuring compliance with quality standards. Applies across engineering disciplines.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ResponsibleChargeEngineerRole" class="fw-semibold">Responsible Charge Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">An engineer in responsible charge of work, with direct control and personal supervision of the work in the sense of engineering licensure law, including responsible charge exercised through detailed review of work prepared by others. An occupational mode of practice, not a duty-relationship archetype.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/SafetyEngineerRole" class="fw-semibold">Safety Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">Engineer specializing in safety analysis and compliance with safety standards. Applies across engineering disciplines.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/StandardsEngineerRole" class="fw-semibold">Standards Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">Engineer responsible for ensuring compliance with applicable technical standards and regulations. Applies across engineering disciplines.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/StructuralEngineerRole" class="fw-semibold">Structural Engineer Role</a>
+        <div class="small text-body-secondary line-clamp-2">Engineer specializing in load-bearing structure and structural integrity.</div>
+    </div>
+</li>
+    </ul>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ProjectManagerRole" class="fw-semibold">Project Manager Role</a>
+        <div class="small text-body-secondary line-clamp-2">A professional role that plans and coordinates the delivery of a project, accountable for its competent execution.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/PublicResponsibilityRole" class="fw-semibold">Public Responsibility Role</a>
+<span class="small text-body-secondary">also under <a href="/entity/proethica-intermediate/RelationalRole">Relational Role</a></span>
+        <div class="small text-body-secondary line-clamp-2">Professional role defining obligations to the broader public and society, creating duties of public welfare protection that can override client or employer interests, grounded in NSPE Fundamental Canon 1 (hold paramount the safety, health, and welfare of the public).</div>
+    </div>
+</li>
+    </ul>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/RelationalRole" class="fw-semibold">Relational Role</a>
+        <div class="small text-body-secondary line-clamp-2">A role individuated by the duty relationship it establishes toward a counterparty audience, the party toward which the duties of the role run, not by the occupation or attributes of its bearer. Its subtypes are the four relational archetypes derived from the audience categories of Kong et al. (2020), :ProviderClientRole (duties toward a client), :ProfessionalPeerRole (duties toward practitioner peers), :EmployerRelationshipRole (duties toward an employing organization), and :PublicResponsibilityRole (duties toward the general public). Structural head of the relational archetype axis, complementary to the occupational axis headed by :ProfessionalRole and :ParticipantRole.</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EmployerRelationshipRole" class="fw-semibold">Employer Relationship Role</a>
+        <div class="small text-body-secondary line-clamp-2">Professional role defining relationships between professionals and their employing organizations, creating duties of loyalty, competent performance, and honest reporting while maintaining professional independence. Wendel (2024) grounds the role-morality reading: the employment role generates duties distinct from ordinary moral expectations.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ProfessionalPeerRole" class="fw-semibold">Professional Peer Role</a>
+        <div class="small text-body-secondary line-clamp-2">Professional role defining relationships between practitioners within the same professional domain. Kong et al. (2020) identify the professional peer as a core audience category, marked by collegiality, cooperation, referral, and peer-to-peer communication; this ontology additionally covers mentoring engagements under the relation.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ProviderClientRole" class="fw-semibold">Provider-Client Role</a>
+        <div class="small text-body-secondary line-clamp-2">Professional role defining relationships between service providers and their clients, creating duties of confidentiality, conflict-of-interest avoidance, and protection of client interests per the Kong et al. (2020) identity-role analysis; competent service delivery attaches through the obligation layer (Kong codes competence under the General category, not provider-to-client).</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/NonEngineerExpertWitnessRole" class="fw-semibold">Non-Engineer Expert Witness Role</a>
+        <div class="small text-body-secondary line-clamp-2">An expert witness who is not an engineer, kept distinct from ForensicExpertWitnessEngineerRole because the engineer-versus-non-engineer distinction carries different professional obligations. Asserted directly under :ProviderClientRole (the retained provider side); it carries no engineer occupational parent because the bearer is not an engineer.</div>
+    </div>
+</li>
+    </ul>
+</li>
+    </ul>
+</li>
+    </ul>
+</section>
+<section class="mb-5 level-group" id="component-p">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Principle" style="background: #fd7e14; border-color: #fd7e14; color: #ffffff;">P</span><span>Principles</span>
+    <span class="fs-6 fw-normal text-body-secondary">28</span>
+</h2>
+    <p class="small text-body-secondary mb-2">Kinds of <a href="/entity/proethica-core/Principle">Principle</a> (core).</p>
+    <ul class="taxonomy-tree taxonomy-root">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/DomainSpecificPrinciple" class="fw-semibold">Domain-Specific Principle</a>
+        <div class="small text-body-secondary line-clamp-2">A principle particular to professional domain contexts that bridges general ethics to specific technical practices (BFO: generically dependent continuant)</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CorrectiveActionMonitoringPrinciple" class="fw-semibold">Corrective Action Monitoring Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional monitors a hazardous or deficient condition through to the completion of corrective action.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EnvironmentalStewardshipPrinciple" class="fw-semibold">Environmental Stewardship Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The domain-specific principle in engineering requiring consideration of environmental impact and sustainability (BFO: generically dependent continuant)</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/SelfCertificationProhibitionPrinciple" class="fw-semibold">Independent Review Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional does not certify or approve their own work in a capacity meant to provide independent oversight.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/JurisdictionalLicensureCompliancePrinciple" class="fw-semibold">Jurisdictional Licensure Compliance Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional practices only within the jurisdictions and license scope for which the professional is authorized.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/NonEngineeringExpertServicesPrinciple" class="fw-semibold">Non-Engineering Expert Services Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value governing an engineer who provides expert services outside engineering, that such services not trade on engineering authority they do not warrant.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/PeerReviewCooperationPrinciple" class="fw-semibold">Peer Review Cooperation Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that an engineer cooperates with the peer review of another&#39;s work; the confidentiality of the reviewed material is a State context, not part of the value.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ToolSubstitutionProhibitionPrinciple" class="fw-semibold">Professional Judgment Primacy Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a tool or technology does not substitute for the professional judgment and competence the work requires.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ResponsibleChargePrinciple" class="fw-semibold">Responsible Charge Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that an engineer in responsible charge exercises actual direct control and personal supervision over the work for which responsibility is taken.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ReviewAdequacyPrinciple" class="fw-semibold">Review Adequacy Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional reviews work in sufficient depth to take responsibility for its correctness before relying on or adopting it.</div>
+    </div>
+</li>
+    </ul>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/FundamentalEthicalPrinciple" class="fw-semibold">Fundamental Ethical Principle</a>
+        <div class="small text-body-secondary line-clamp-2">A universal moral foundation that serves as the highest-level abstraction in professional ethics, requiring extensive interpretation through concrete cases (BFO: generically dependent continuant)</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EvolvingStandardsResponsivenessPrinciple" class="fw-semibold">Evolving Standards Responsiveness Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional keeps current with and applies evolving technical and ethical standards of practice.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ExpertiseCalibratedDisclosurePrinciple" class="fw-semibold">Expertise-Calibrated Disclosure Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that the scope and certainty of professional statements is calibrated to the professional&#39;s actual expertise in the matter.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/PublicWelfarePrinciple" class="fw-semibold">Public Welfare Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The fundamental principle that public safety, health, and welfare must be held paramount in professional practice (BFO: generically dependent continuant)</div>
+    </div>
+</li>
+    </ul>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ProfessionalVirtuePrinciple" class="fw-semibold">Professional Virtue Principle</a>
+        <div class="small text-body-secondary line-clamp-2">A character-based principle defining professional excellence and ethical sensitivities specific to professional identity (BFO: generically dependent continuant)</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CompetencePrinciple" class="fw-semibold">Competence Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The professional virtue principle requiring maintenance and application of professional knowledge and skill within areas of competence (BFO: generically dependent continuant)</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/SelectiveReportingProhibitionPrinciple" class="fw-semibold">Complete Reporting Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional reports findings completely and does not omit material facts that qualify or contradict a favored conclusion.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/HonestyPrinciple" class="fw-semibold">Honesty Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional is truthful and avoids deception or misrepresentation in professional dealings.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/IntegrityPrinciple" class="fw-semibold">Integrity Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The professional virtue principle of maintaining honesty, truthfulness, and ethical consistency in professional practice (BFO: generically dependent continuant)</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ObjectivityPrinciple" class="fw-semibold">Objectivity Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that professional judgments and opinions are issued objectively and truthfully, free from bias or undue influence.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ProfessionalAccountabilityPrinciple" class="fw-semibold">Professional Accountability Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional takes personal responsibility for, and acknowledges error in, work performed under their authority.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/SchedulePressureResistancePrinciple" class="fw-semibold">Schedule Pressure Resistance Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional does not compromise technical or ethical standards in response to schedule or commercial pressure.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/WhistleblowerPersonalConsciencePrinciple" class="fw-semibold">Whistleblower Personal Conscience Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional may act on personal conscience to disclose conduct that endangers the public, beyond the minimum the rules compel.</div>
+    </div>
+</li>
+    </ul>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/RelationalPrinciple" class="fw-semibold">Relational Principle</a>
+        <div class="small text-body-secondary line-clamp-2">A principle governing professional relationships and establishing frameworks for trust and stakeholder interactions (BFO: generically dependent continuant)</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ConfidentialityPrinciple" class="fw-semibold">Confidentiality Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The relational principle protecting client information and maintaining trust in professional relationships (BFO: generically dependent continuant)</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ConflictOfInterestDisclosurePrinciple" class="fw-semibold">Conflict of Interest Disclosure Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional discloses, and where required avoids, conflicts of interest affecting professional judgment.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/LoyaltyPrinciple" class="fw-semibold">Loyalty Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The value that a professional acts as a faithful agent or trustee for the client or employer in professional matters.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/TransparencyPrinciple" class="fw-semibold">Transparency Principle</a>
+        <div class="small text-body-secondary line-clamp-2">The relational principle requiring openness and disclosure in professional communications and decision-making (BFO: generically dependent continuant)</div>
+    </div>
+</li>
+    </ul>
+</li>
+    </ul>
+</section>
+<section class="mb-5 level-group" id="component-o">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Obligation" style="background: #dc3545; border-color: #dc3545; color: #ffffff;">O</span><span>Obligations</span>
+    <span class="fs-6 fw-normal text-body-secondary">11</span>
+</h2>
+    <p class="small text-body-secondary mb-2">Kinds of <a href="/entity/proethica-core/Obligation">Obligation</a> (core).</p>
+    <ul class="taxonomy-tree taxonomy-root">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/AttributionObligation" class="fw-semibold">Attribution Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">Duty to give credit for engineering work to those to whom credit is due and to recognize the proprietary interests of others, including appropriate citation of documents of technical authority and credit for tool-assisted or AI-assisted content (NSPE III.9)</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CollegialObligation" class="fw-semibold">Collegial Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">Duties toward professional peers including respect, fairness, and credit for work</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CompetenceObligation" class="fw-semibold">Competence Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">Requirement to perform services only in areas of competence (NSPE II.2)</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ConfidentialityObligation" class="fw-semibold">Confidentiality Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">Duty to protect confidential information of clients or employers (NSPE III.4)</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/DisclosureObligation" class="fw-semibold">Disclosure Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">Requirement to inform stakeholders about conflicts, limitations, or risks (NSPE II.3.a and II.4.a)</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EthicalObligation" class="fw-semibold">Ethical Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">An obligation individuated by its source of bindingness: it binds because the profession&#39;s ethical code or an ethical principle requires it, independently of legal enactment. Contrast LegalObligation (bindingness from law or regulation). The source axis is orthogonal to the topic axis of the sibling classes (safety, disclosure, confidentiality, ...): an obligation may bear one type from each axis.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/LegalObligation" class="fw-semibold">Legal Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">An obligation individuated by its source of bindingness: it binds because a law or regulation requires it. Contrast EthicalObligation (bindingness from the ethical code or an ethical principle). The source axis is orthogonal to the topic axis of the sibling classes (safety, disclosure, confidentiality, ...): an obligation may bear one type from each axis.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ProfessionalObligation" class="fw-semibold">Professional Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">The umbrella for duties that arise specifically from bearing a professional role or from professional standards, and the parent of role-derived duty kinds such as FaithfulAgentObligation. Distinguished from its parent proeth-core:Obligation, which covers any professional-ethics obligation regardless of how it arises. As a directive information entity (IAO:0000033 via proeth-core:Obligation), it is a generically dependent continuant, not a realizable entity.</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/FaithfulAgentObligation" class="fw-semibold">Faithful Agent Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">Duty of an engineer to act as a faithful agent or trustee of an employer or client (NSPE Fundamental Canon I.4; Rule of Practice II.4). Defeasible under states that confirm public-safety risk.</div>
+    </div>
+</li>
+    </ul>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ReportingObligation" class="fw-semibold">Reporting Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">Duty to report violations or unsafe conditions to appropriate authorities (NSPE II.1.f and II.1.a)</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/SafetyObligation" class="fw-semibold">Safety Obligation</a>
+        <div class="small text-body-secondary line-clamp-2">Duty to hold paramount the safety, health, and welfare of the public (NSPE I.1)</div>
+    </div>
+</li>
+    </ul>
+</section>
+<section class="mb-5 level-group" id="component-s">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="State" style="background: #6f42c1; border-color: #6f42c1; color: #ffffff;">S</span><span>States</span>
+    <span class="fs-6 fw-normal text-body-secondary">10</span>
+</h2>
+    <p class="small text-body-secondary mb-2">Kinds of <a href="/entity/proethica-core/State">State</a> (core).</p>
+    <ul class="taxonomy-tree taxonomy-root">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CompetenceState" class="fw-semibold">Competence State</a>
+        <div class="small text-body-secondary line-clamp-2">A condition bearing on whether a role-bearer has the capacity, expertise, qualification, or means to carry out a duty. As a content kind it describes the standing of the agent&#39;s competence for the work at hand. Its deontic relevance follows the ought-implies-can principle, whose computational analogue Stenseke (2024) develops: a competence shortfall renders an attached duty defeasible or shifts it, for example to refer or disclose.</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CompetenceGapState" class="fw-semibold">Competence Gap State</a>
+        <div class="small text-body-secondary line-clamp-2">A condition in which an agent lacks, has insufficient, or has not exercised the competence required for the work at hand, undercutting the obligations that attach to it.</div>
+    </div>
+</li>
+    </ul>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ConflictOfInterestState" class="fw-semibold">Conflict Of Interest State</a>
+        <div class="small text-body-secondary line-clamp-2">A condition in which an agent holds competing interests or loyalties, or competing role-derived duties, that cannot all be fully served and that bias or constrain the exercise of professional judgment. As a content kind it is the standing tension among interests, covering both conflict of interest and competing duties. Its deontic relevance is that it renders the affected obligations defeasible against one another and grounds the competesWith, prevailsOver, and defeasibleUnder edge family.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/DisclosureState" class="fw-semibold">Disclosure State</a>
+        <div class="small text-body-secondary line-clamp-2">A condition of what information has been disclosed, withheld, concealed, or selectively presented among the parties, including states of confidentiality and of omission. As a content kind it is the standing of information flow between agents, distinct from EpistemicState, which is what a single agent knows. Its deontic relevance is that it activates disclosure, notification, confidentiality, and reporting obligations.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EmergencyState" class="fw-semibold">Emergency State</a>
+        <div class="small text-body-secondary line-clamp-2">An acute, time-critical condition demanding immediate response. As a content kind it is distinguished from RiskState by acuteness. Its deontic relevance is that it can activate emergency-response obligations and license suspension of constraints that normally bound action.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EpistemicState" class="fw-semibold">Epistemic State</a>
+        <div class="small text-body-secondary line-clamp-2">A condition of what an agent knows, believes, or is uncertain of with respect to facts material to a decision. As a content kind it captures the agent&#39;s knowledge state, the classical Aristotelian epistemic condition for responsibility: an agent is answerable for conduct in proportion to what the agent knew or should have known; Sarmiento et al. (2022) name epistemic aspects fundamental for moving beyond causality to responsibility. Its deontic relevance is that knowledge conditions the obligations governing informed decision and decision-under-uncertainty.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/RegulatoryState" class="fw-semibold">Regulatory State</a>
+        <div class="small text-body-secondary line-clamp-2">A condition in which a code provision, standard, statute, permit, or contractual requirement is in force for the situation, including states of compliance and of violation. As a content kind it is the regulatory standing of the situation. Its deontic relevance is that it activates a constraint or compliance obligation on the available actions.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ResourceState" class="fw-semibold">Resource State</a>
+        <div class="small text-body-secondary line-clamp-2">A condition of availability or scarcity of the means to act: time, budget, personnel, safeguards, or access to information. As a content kind it is the standing of the means available, distinct from the Resource (Rs) component, which is a knowledge artifact. Its deontic relevance is that it conditions the feasibility of obligations; context determines dynamic priorities among duties (Almpani and Stefaneas 2022), and a means-constrained context reorders them accordingly.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/RiskState" class="fw-semibold">Risk State</a>
+        <div class="small text-body-secondary line-clamp-2">A condition of hazard exposure: potential harm to public welfare, safety, or a protected interest. As a content kind it is the situation of exposure itself, independent of which obligation it activates. Its deontic relevance is that a hazard condition bears on the protective obligations a role exists to discharge and can license defeat of competing duties such as confidentiality when the harm is grave, the context-dependent priority reordering Almpani and Stefaneas (2022) formalize.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/TemporalState" class="fw-semibold">Temporal State</a>
+        <div class="small text-body-secondary line-clamp-2">A condition defined by phase or timing: a pre- or post-termination phase, a before- or after-notification window, a deadline window. As a content kind it is the temporal standing of the situation. Its deontic relevance is that it bounds when a time-relative obligation holds: the phase is an Event Calculus fluent, initiated and terminated by events and inertial or non-inertial in the sense of Berreby et al. (2017); reading the bounded duty off the fluent span is this design&#39;s own move.</div>
+    </div>
+</li>
+    </ul>
+</section>
+<section class="mb-5 level-group" id="component-rs">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Resource" style="background: #20c997; border-color: #20c997; color: #ffffff;">Rs</span><span>Resources</span>
+    <span class="fs-6 fw-normal text-body-secondary">5</span>
+</h2>
+    <p class="small text-body-secondary mb-2">Kinds of <a href="/entity/proethica-core/Resource">Resource</a> (core).</p>
+    <ul class="taxonomy-tree taxonomy-root">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CasePrecedent" class="fw-semibold">Case Precedent</a>
+        <div class="small text-body-secondary line-clamp-2">Documented cases from ethics review boards providing precedential knowledge and analogical reasoning patterns for similar situations.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EthicalCode" class="fw-semibold">Ethical Code</a>
+        <span class="small text-body-secondary">under <a href="/entity/proethica-core/Guideline">Guideline</a></span>
+        <div class="small text-body-secondary line-clamp-2">A formal document that codifies ethical principles and professional conduct requirements for a profession (e.g. the NSPE, IEEE, or ACM code of ethics). As a document (IAO:0000310 via Guideline) it contains principles, obligations, and constraints, and is itself a professional-knowledge Resource; it is not itself a principle.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/LegalResource" class="fw-semibold">Legal Resource</a>
+        <div class="small text-body-secondary line-clamp-2">Laws, regulations, and statutes governing professional practice that establish legal boundaries and compliance requirements for professional activities.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ReferenceMaterial" class="fw-semibold">Reference Material</a>
+        <div class="small text-body-secondary line-clamp-2">Handbooks, manuals, guides, and other documentation supporting professional practice with technical and procedural knowledge.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/TechnicalStandard" class="fw-semibold">Technical Standard</a>
+        <div class="small text-body-secondary line-clamp-2">Industry standards and specifications defining acceptable practice (e.g., ISO, IEEE, ASME standards) that embody collective professional agreement on technical acceptability and minimum competence benchmarks.</div>
+    </div>
+</li>
+    </ul>
+</section>
+<section class="mb-5 level-group" id="component-a">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Action" style="background: #198754; border-color: #198754; color: #ffffff;">A</span><span>Actions</span>
+    <span class="fs-6 fw-normal text-body-secondary">0</span>
+</h2>
+    <p class="small text-body-secondary mb-2">Kinds of <a href="/entity/proethica-core/Action">Action</a> (core).</p>
+    <p class="mb-0">Intermediate adds no kinds here. The class is <a href="/entity/proethica-core/Action">Action</a> in core.</p>
+</section>
+<section class="mb-5 level-group" id="component-e">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Event" style="background: #ffc107; border-color: #ffc107; color: #212529;">E</span><span>Events</span>
+    <span class="fs-6 fw-normal text-body-secondary">0</span>
+</h2>
+    <p class="small text-body-secondary mb-2">Kinds of <a href="/entity/proethica-core/Event">Event</a> (core).</p>
+    <p class="mb-0">Intermediate adds no kinds here. Core defines
+        <a href="/entity/proethica-core/AgentCausedEvent">Agent-Caused Event</a>, <a href="/entity/proethica-core/AutomaticEvent">Automatic Event</a> and <a href="/entity/proethica-core/ExogenousEvent">Exogenous Event</a>.</p>
+</section>
+<section class="mb-5 level-group" id="component-ca">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Capability" style="background: #0dcaf0; border-color: #0dcaf0; color: #212529;">Ca</span><span>Capabilities</span>
+    <span class="fs-6 fw-normal text-body-secondary">19</span>
+</h2>
+    <p class="small text-body-secondary mb-2">Kinds of <a href="/entity/proethica-core/Capability">Capability</a> (core).</p>
+    <ul class="taxonomy-tree taxonomy-root">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/AdequacyAssessmentCapability" class="fw-semibold">Adequacy Assessment Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to judge whether a document, analysis, review, or process meets the standard required.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CompetenceSelfAssessmentCapability" class="fw-semibold">Competence Self-Assessment Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to honestly appraise and verify one&#39;s own qualifications before undertaking work.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ConfidentialityJudgmentCapability" class="fw-semibold">Confidentiality Judgment Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to determine the boundaries of confidentiality and when an overriding duty such as public safety licenses disclosure.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/DisclosureCapability" class="fw-semibold">Disclosure Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to communicate material facts, risks, limitations, or affiliations to the parties entitled to them. The subject of the disclosure is context, not a distinct capability.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/FactGatheringDiligenceCapability" class="fw-semibold">Fact Gathering Diligence Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to gather, consult, and weigh the witnesses, records, and evidence needed to reach a sound professional conclusion.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/JudgmentNonSubstitutionCapability" class="fw-semibold">Judgment Non-Substitution Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to retain personal professional judgment rather than substituting a tool&#39;s, delegate&#39;s, or third party&#39;s output for it.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/NormativeFrameworkAssessmentCapability" class="fw-semibold">Normative Framework Assessment Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to identify and apply the governing canon, code, standard, or precedent to a situation.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ObjectivityMaintenanceCapability" class="fw-semibold">Objectivity Maintenance Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to maintain independent, unbiased professional judgment under pressure, advocacy, solicitation, or cost-rationalization influence.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/PrecedentReasoningCapability" class="fw-semibold">Precedent Reasoning Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to retrieve, distinguish, and reason analogically from prior cases and precedents.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ProfessionalAccountabilityCapability" class="fw-semibold">Professional Accountability Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to accept responsibility for one&#39;s work and cooperate in error correction, peer review, and oversight.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/RepresentationAccuracyCapability" class="fw-semibold">Representation Accuracy Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to represent one&#39;s credentials, licensure, and qualifications accurately and without deception.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/RiskAssessmentCapability" class="fw-semibold">Risk Assessment Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to identify, characterize, and weigh risks bearing on a professional decision.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ScopeBoundaryRecognitionCapability" class="fw-semibold">Scope Boundary Recognition Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to recognize the limits of one&#39;s role, discipline, scope of practice, or authority.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/SituationRecognitionCapability" class="fw-semibold">Situation Recognition Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to perceive that an ethically salient condition such as a conflict, violation, harm, override, or boundary is present in a situation.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/SupervisoryControlCapability" class="fw-semibold">Supervisory Control Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to exercise responsible-charge control, direct supervision, and sealing authority over work product.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ThresholdDistinctionCapability" class="fw-semibold">Threshold Distinction Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to discriminate the threshold at which a concern, consent, or scope condition changes the required professional response.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ToolAttributionCapability" class="fw-semibold">Tool Attribution Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to attribute the contribution of a professional tool or software to a work product and give due credit for its role (e.g. CAD, analysis, or simulation software). The genus of tool-attribution competencies; AI attribution is a distinguished kind because generative AI can author substantive content.</div>
+    </div>
+    <ul class="taxonomy-tree">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/AIAttributionCapability" class="fw-semibold">AI Attribution Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to attribute AI-tool contribution in a work product and its representations. A distinct kind of tool attribution because generative AI can author substantive content, so its unattributed use misrepresents professional authorship and provenance in ways a conventional tool such as CAD does not.</div>
+    </div>
+</li>
+    </ul>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/WorkRefusalJudgmentCapability" class="fw-semibold">Work Refusal Judgment Capability</a>
+        <div class="small text-body-secondary line-clamp-2">The competence to determine when professional duty requires declining or ceasing a task.</div>
+    </div>
+</li>
+    </ul>
+</section>
+<section class="mb-5 level-group" id="component-cs">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Constraint" style="background: #6c757d; border-color: #6c757d; color: #ffffff;">Cs</span><span>Constraints</span>
+    <span class="fs-6 fw-normal text-body-secondary">10</span>
+</h2>
+    <p class="small text-body-secondary mb-2">Kinds of <a href="/entity/proethica-core/Constraint">Constraint</a> (core).</p>
+    <ul class="taxonomy-tree taxonomy-root">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CompetenceConstraint" class="fw-semibold">Competence Constraint</a>
+        <div class="small text-body-secondary line-clamp-2">A boundary statement limiting the permissible action space by reference to the competence or technical limitations of the agent: it states what may not be undertaken beyond demonstrated capability, rather than describing the capability itself.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ConfidentialityConstraint" class="fw-semibold">Confidentiality Constraint</a>
+        <div class="small text-body-secondary line-clamp-2">Boundaries on information disclosure and privacy.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EthicalConstraint" class="fw-semibold">Ethical Constraint</a>
+        <div class="small text-body-secondary line-clamp-2">Professional ethical boundaries beyond legal requirements.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/JurisdictionalConstraint" class="fw-semibold">Jurisdictional Constraint</a>
+        <div class="small text-body-secondary line-clamp-2">Boundaries of authority and geographical or organizational scope.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/LegalConstraint" class="fw-semibold">Legal Constraint</a>
+        <div class="small text-body-secondary line-clamp-2">Constraints arising from legal requirements and statutes that establish inviolable boundaries on professional action.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ProceduralConstraint" class="fw-semibold">Procedural Constraint</a>
+        <div class="small text-body-secondary line-clamp-2">Forbids carrying out professional work outside a mandated process or protocol; an act that skips or bypasses a required procedural step (a review, approval, or notification) falls outside the permissible action space.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/RegulatoryConstraint" class="fw-semibold">Regulatory Constraint</a>
+        <div class="small text-body-secondary line-clamp-2">Constraints from regulatory bodies and professional standards organizations.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ResourceConstraint" class="fw-semibold">Resource Constraint</a>
+        <div class="small text-body-secondary line-clamp-2">A boundary statement limiting the permissible action space by reference to available time, budget, materials, or personnel: it states what may not be undertaken given the resource situation, rather than describing the resources themselves.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/SafetyConstraint" class="fw-semibold">Safety Constraint</a>
+        <div class="small text-body-secondary line-clamp-2">Forbids actions that would breach applicable safety requirements, bounding the permissible action space to conduct that keeps those requirements satisfied.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/TemporalConstraint" class="fw-semibold">Temporal Constraint</a>
+        <div class="small text-body-secondary line-clamp-2">Time-based limitations and deadlines.</div>
+    </div>
+</li>
+    </ul>
+</section>
+<section class="mb-5 level-group" id="component-other">
+<h2 class="h4 d-flex align-items-baseline gap-2 mb-2">
+    <span>Other</span>
+    <span class="fs-6 fw-normal text-body-secondary">9</span>
+</h2>
+    <p class="small text-body-secondary mb-2">Classes outside the nine components.</p>
+    <ul class="taxonomy-tree taxonomy-root">
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ActionType" class="fw-semibold">Action Type</a>
+        <span class="small text-body-secondary">under EntityType</span>
+        <div class="small text-body-secondary line-clamp-2">Meta-class for specific action types recognized by the ProEthica system</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CaseDocument" class="fw-semibold">Case Document</a>
+        <span class="small text-body-secondary">under IAO information content entity</span>
+        <div class="small text-body-secondary line-clamp-2">An information content entity that a participant produces, holds, or consults within the events of a case, such as a report, a data set, drawings, inspection records, or photographs, whose content concerns the case situation. It is not a Resource: a Resource is a source of professional knowledge individuated by its source kind (a code, a precedent, a standard, a legal or regulatory text, reference material), while a case document is individuated by the situation it records.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/CausalChain" class="fw-semibold">Causal Chain</a>
+        <div class="small text-body-secondary line-clamp-2">A cause-to-effect linkage in the case timeline carrying a NESS responsibility analysis (Sarmiento et al. 2022). Not one of the nine disjoint D-tuple categories.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/End" class="fw-semibold">End/Goal</a>
+        <span class="small text-body-secondary">under BFO_0000031</span>
+        <div class="small text-body-secondary line-clamp-2">A characteristic end of professional practice toward which a role is directed and by whose service the role is evaluated, qualifying by the key human good it serves (in engineering: protecting public safety, serving the public welfare, providing competent service).</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/EventType" class="fw-semibold">Event Type</a>
+        <span class="small text-body-secondary">under EntityType</span>
+        <div class="small text-body-secondary line-clamp-2">Meta-class for specific event types recognized by the ProEthica system</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/GuidelineConceptType" class="fw-semibold">Guideline Concept Type</a>
+        <span class="small text-body-secondary">under EntityType</span>
+        <div class="small text-body-secondary line-clamp-2">A type of entity specifically extracted from ethical guidelines and standards. These are the eight core categories used for concept extraction from guideline documents.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/PublicInterest" class="fw-semibold">Public Interest (General Public)</a>
+        <span class="small text-body-secondary">under <a href="/entity/proethica-core/Agent">Agent</a></span>
+        <div class="small text-body-secondary line-clamp-2">The general public as the collective party toward which public-protection duties are owed (the defining counterparty of :PublicResponsibilityRole). The occupational role borne by this party is :PublicRole.</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/ResourceType" class="fw-semibold">Resource Type</a>
+        <span class="small text-body-secondary">under EntityType</span>
+        <div class="small text-body-secondary line-clamp-2">Meta-class for specific resource types recognized by the ProEthica system</div>
+    </div>
+</li>
+<li>
+    <div class="tree-row">
+<a href="/entity/proethica-intermediate/TemporalRelation" class="fw-semibold">Temporal Relation</a>
+        <div class="small text-body-secondary line-clamp-2">A reified Allen interval algebra relation between two happenings (Actions or Events) of the case timeline. Carries the Allen relation name (proeth:allenRelation) and the prefixed OWL-Time property name (proeth:owlTimeProperty); the endpoint phrasings are carried on the fromEntityText/toEntityText literals and resolved to the fromEntity/toEntity object properties at commit.</div>
+    </div>
+</li>
+    </ul>
+</section>
+<div class="row mt-5">
+    <div class="col-lg-8">
+<div class="card mb-4" id="reasoning-panel">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-semibold">
+            <i class="bi bi-cpu me-1"></i> OWL-DL Reasoning (Pellet)
+            <a tabindex="0" class="ms-1 text-muted" role="button" id="reasoningInfoIcon"
+               data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="bottom"
+               data-bs-title="Why few derived statements is expected"
+               data-bs-content="The extraction pipeline asserts at commit time most of what the reasoner licenses: explicit types, subclass chains to the nine components, materialized dependency and defeasibility edges. The reasoner's role is therefore verification, and the consistency verdict is the primary output. The constraints verified on a run (the disjointness axioms present, the property characteristics with the pairs examined, the domain and range constraints the ontology uses) are listed with its result under Checks applied. Statements listed below are the remainder: derivable from the axioms but asserted nowhere.">
+                <i class="bi bi-info-circle"></i>
+            </a>
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="reasoningRunBtn"
+                data-ontology="proethica-intermediate">
+            <i class="bi bi-play-fill me-1"></i>Check Consistency &amp; Entailments
+        </button>
+    </div>
+    <div class="card-body" id="reasoningPanelBody">
+        <p class="text-muted small mb-0">
+            Runs the Pellet reasoner over the merged graph (foundation + core +
+            intermediate + this ontology): verifies that this ontology is logically
+            consistent against the base, then lists the statements the reasoner
+            derives about this ontology's own entities, each with the axiom set
+            that justifies it. Read-only; nothing is saved.
+        </p>
+    </div>
+</div>
+    </div>
+</div>
+<script src="/static/js/reasoning-panel.js"></script>
+    </main>
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="text-center p-3 bg-body-secondary">
+            OntServe, ontology server for ProEthica
+        </div>
+    </footer>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

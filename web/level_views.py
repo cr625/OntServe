@@ -11,10 +11,14 @@ ontologies a page loads (``parent_uri`` plus ``properties.rdf_superclasses``)
 and answers, per class, the nearest of the nine core components. The same
 index serves the intermediate taxonomy, the intermediate-extended catalog,
 the engineering-ethics standards view, the core grid and the headline counts.
+
+The search for the nearest component and the trees of the taxonomy are the
+shared functions of web/taxonomy_views.py, which the pages of a collection
+with categories use as well (web/collection_taxonomy.py).
 """
 
 import re
-from collections import defaultdict, deque
+from collections import defaultdict
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urlparse
 
@@ -22,6 +26,7 @@ from sqlalchemy import func, select
 
 from services import proethica_stack as stack
 from web.models import Ontology, OntologyEntity
+from web.taxonomy_views import nearest_anchor, primary_forest, size, tree
 
 CORE_NS = 'http://proethica.org/ontology/core#'
 CASES_NS = 'http://proethica.org/ontology/cases#'
@@ -99,28 +104,12 @@ class ClassIndex:
         self._component: Dict[str, Optional[str]] = {}
 
     def component(self, uri: str) -> Optional[str]:
-        if uri in self._component:
-            return self._component[uri]
-        order = {ltr: i for i, ltr in enumerate(stack.DTUPLE_ORDER)}
-        found: Optional[str] = None
-        seen = {uri}
-        frontier = deque([uri])
-        while frontier and found is None:
-            # One breadth-first layer at a time, so the nearest component wins
-            hits = []
-            for _ in range(len(frontier)):
-                node = frontier.popleft()
-                if node in self.letters:
-                    hits.append(node)
-                    continue
-                for parent in self.parents.get(node, []):
-                    if parent not in seen:
-                        seen.add(parent)
-                        frontier.append(parent)
-            if hits:
-                found = min(hits, key=lambda u: order.get(self.letters[u], len(order)))
-        self._component[uri] = found
-        return found
+        if uri not in self._component:
+            order = {ltr: i for i, ltr in enumerate(stack.DTUPLE_ORDER)}
+            self._component[uri] = nearest_anchor(
+                uri, lambda node: self.parents.get(node, []), self.letters.__contains__,
+                lambda anchor: order.get(self.letters[anchor], len(order)))
+        return self._component[uri]
 
     def letter(self, uri: str) -> Optional[str]:
         comp = self.component(uri)
@@ -321,54 +310,22 @@ def taxonomy_from_rows(rows: List[Any]) -> Dict[str, Any]:
     core, intermediate = _ontology('core'), _ontology('intermediate')
     index = ClassIndex(rows)
     own = [r for r in rows if r.ontology == intermediate and not is_deprecated(r)]
-    own_uris = {r.uri for r in own}
+    # The trees cover every live class once (web.taxonomy_views.primary_forest)
+    roots, children = primary_forest(own, key=lambda r: r.uri, parent=lambda r: r.parent_uri, order=_label_key)
 
-    children: Dict[str, List[Any]] = defaultdict(list)
-    roots: List[Any] = []
-    for r in own:
-        if r.parent_uri in own_uris and r.parent_uri != r.uri:
-            children[r.parent_uri].append(r)
-        else:
-            roots.append(r)
-
-    def node(row: Any, seen: frozenset) -> Dict[str, Any]:
-        seen = seen | {row.uri}
-        kids = [k for k in sorted(children.get(row.uri, []), key=_label_key) if k.uri not in seen]
+    def describe(row: Any) -> Dict[str, Any]:
         return {
             'label': row.label or fragment(row.uri),
             'fragment': fragment(row.uri),
             'ontology': intermediate,
             'definition': (row.comment or '').strip(),
             'also_under': [index.ref(p) for p in extra_parents(row)],
-            'children': [node(k, seen) for k in kids],
         }
-
-    def size(n: Dict[str, Any]) -> int:
-        return 1 + sum(size(c) for c in n['children'])
-
-    # A primary-parent cycle inside intermediate is reached from no root; its
-    # first class by label becomes a root, so the trees cover every live class once.
-    reached = set()
-
-    def mark(start: Any) -> None:
-        pending = [start]
-        while pending:
-            row = pending.pop()
-            if row.uri not in reached:
-                reached.add(row.uri)
-                pending.extend(children.get(row.uri, []))
-
-    for row in roots:
-        mark(row)
-    for row in sorted(own, key=_label_key):
-        if row.uri not in reached:
-            roots.append(row)
-            mark(row)
 
     by_letter: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for r in sorted(roots, key=_label_key):
         letter = index.letter(r.uri) or OTHER
-        item = node(r, frozenset())
+        item = tree(r, children, lambda row: row.uri, _label_key, describe)
         comp = index.component(r.uri)
         # A root hanging off a core class other than its component, such as
         # EthicalCode under core:Guideline, names that parent.

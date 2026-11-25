@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Point - proethica-cases - OntServe</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='3' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='3' cy='12' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='13' cy='12' r='2.2' fill='%230d6efd'/%3E%3Cpath d='M8 5v3M8 8L4 10.5M8 8l4 2.5' stroke='%230d6efd' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="df11828a-8c48-40a0-a9b6-763a142b9ab7"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+<style>
+    .entity-header {
+        border-left: 3px solid var(--bs-border-color);
+        padding-left: 1rem;
+    }
+    /* A long IRI wraps instead of widening the page on a phone */
+    .entity-header > .d-flex > div { min-width: 0; }
+    .entity-header code { overflow-wrap: anywhere; }
+    /* Wider, left-aligned tooltips for the Property structure info icons */
+    .desc-tip .tooltip-inner { max-width: 360px; text-align: left; }
+    /* TTL card collapse caret (rotates when the section is expanded) */
+    .collapse-caret { transition: transform 0.15s ease; }
+    [data-bs-toggle="collapse"]:not(.collapsed) .collapse-caret { transform: rotate(90deg); }
+    .property-row {
+        display: flex;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .property-row:last-child { border-bottom: none; }
+    .property-key {
+        min-width: 140px;
+        font-weight: 600;
+        color: #6c757d;
+    }
+    .property-value {
+        flex: 1;
+        word-break: break-word;
+    }
+    /* Relationship triples: the shared .entity-relationships rules in style.css.
+       sh:path column: pink (the code colour, matching the "(sh:path)" header) but still a link.
+       Colour the anchor directly -- the nested <code> inherits it (Bootstrap's code rule resolves
+       an empty --bs-code-color to no value, so <code> takes its parent's colour). */
+    .rel-target-link.sh-path-link, .rel-target-link.sh-path-link code { color: var(--bs-code-color, #d63384); }
+    .evidence-quote {
+        border-left: 3px solid #dee2e6;
+        padding-left: 0.75rem;
+        margin-bottom: 0.5rem;
+        color: #495057;
+        font-size: 0.9em;
+    }
+    .evidence-quote:last-child { margin-bottom: 0; }
+    .dict-table {
+        font-size: 0.85em;
+        margin-bottom: 0;
+    }
+    .dict-table td { padding: 0.25rem 0.5rem; }
+    .dict-table td:first-child {
+        font-weight: 600;
+        color: #6c757d;
+        white-space: nowrap;
+    }
+    .version-banner {
+        border-left: 3px solid var(--bs-border-color);
+    }
+    .edit-form .form-control:focus {
+        border-color: #ffc107;
+        box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+    }
+    .ttl-block {
+        font-family: 'Courier New', monospace;
+        font-size: 0.85em;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        padding: 1rem;
+        white-space: pre-wrap;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    #wolframResponse {
+        font-size: 0.85em;
+        max-height: 300px;
+        overflow-y: auto;
+        line-height: 1.5;
+    }
+    #wolframResponse p { margin-bottom: 0.4rem; }
+    #wolframResponse ul, #wolframResponse ol { padding-left: 1.2rem; }
+    #wolframResponse code { font-size: 0.9em; }
+</style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-diagram-3"></i> OntServe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/">Collections</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-core">Core</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate">Intermediate</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate-extended">Extended</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/engineering-ethics">Engineering ethics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/?category=Cases">Cases</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/search">Search</a>
+                    </li>
+                </ul>
+                <!-- User authentication -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/auth/login">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                </ul>
+                <!-- Environment Indicator (Development Only) -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <span class="navbar-text">
+                        </span>
+                    </li>
+                </ul>
+                <!-- Search bar -->
+                <form class="d-flex" action="/search" method="get">
+                    <input class="form-control me-2" type="search" name="q" placeholder="Search ontologies..."
+                        value="">
+                    <button class="btn btn-outline-light" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- Flash messages -->
+    <!-- Main content -->
+    <main class="container my-4">
+<div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item">
+                <a href="/ontology/proethica-cases">
+                    proethica-cases
+                </a>
+            </li>
+            <li class="breadcrumb-item active">Decision Point</li>
+        </ol>
+    </nav>
+    <!-- Entity Header -->
+    <div class="entity-header type-class mb-4">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h1 class="mb-1">Decision Point</h1>
+                <div class="mb-2">
+                    <span class="chip">Class</span>
+                </div>
+                <code class="text-muted small">http://proethica.org/ontology/cases#DecisionPoint</code>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <!-- Main content -->
+        <div class="col-md-8">
+            <!-- Display mode -->
+            <div id="displayMode">
+                <!-- Class Hierarchy (data-driven; see macros/component_sections.html) -->
+<div class="card mb-3" id="class-hierarchy" style="scroll-margin-top:5rem;overflow-wrap:anywhere">
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-diagram-3"></i> Class Hierarchy</h6></div>
+    <div class="card-body">
+        <ul class="list-unstyled mb-0" style="font-family: var(--bs-font-monospace); font-size:.85rem; line-height:1.6;">
+            <li style="padding-left: min(0.0rem, 0vw);">
+                <a href="/entity/bfo/BFO_0000001">entity</a>
+                <span class="text-muted small">(bfo)</span>
+                <a href="https://ontobee.org/ontology/BFO?iri=http://purl.obolibrary.org/obo/BFO_0000001" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>
+            </li>
+            <li style="padding-left: min(1.5rem, 3vw);">
+                <span class="text-muted" title="Subclass of">&#8627; </span>
+                <a href="/entity/proethica-foundation/BFO_0000002">continuant</a>
+                <span class="text-muted small">(proethica-foundation)</span>
+                <a href="https://ontobee.org/ontology/BFO?iri=http://purl.obolibrary.org/obo/BFO_0000002" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>
+            </li>
+            <li style="padding-left: min(3.0rem, 6vw);">
+                <span class="text-muted" title="Subclass of">&#8627; </span>
+                <a href="/entity/proethica-foundation/BFO_0000031">generically dependent continuant</a>
+                <span class="text-muted small">(proethica-foundation)</span>
+                <a href="https://ontobee.org/ontology/BFO?iri=http://purl.obolibrary.org/obo/BFO_0000031" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>
+            </li>
+            <li style="padding-left: min(4.5rem, 9vw);">
+                <span class="text-muted" title="Subclass of">&#8627; </span>
+                <a href="/entity/iao/IAO_0000030">information content entity</a>
+                <span class="text-muted small">(iao)</span>
+                <a href="https://ontobee.org/ontology/BFO?iri=http://purl.obolibrary.org/obo/IAO_0000030" target="_blank" rel="noopener" title="View in Ontobee" class="text-muted ms-1"><i class="bi bi-box-arrow-up-right" style="font-size:.7rem;"></i></a>
+            </li>
+            <li style="padding-left: min(6.0rem, 12vw);">
+                <span class="text-muted" title="Subclass of">&#8627; </span>
+                <strong>Decision Point</strong>
+            </li>
+        </ul>
+    </div>
+</div>
+                <!-- Definition (data-driven; see macros/component_sections.html) -->
+<div class="card mb-3">
+    <div class="card-header"><h6 class="mb-0">Definition</h6></div>
+    <div class="card-body">
+        <p class="mb-0">A point in an ethics case where a professional actor must make a choice between ethically significant alternatives.</p>
+    </div>
+</div>
+                <!-- Defined as (owl:equivalentClass expression for defined classes) -->
+                <!-- Mappings & provenance (data-driven; see macros/component_sections.html) -->
+                <!-- Properties -->
+                <div class="card mb-3">
+                    <div class="card-header"><h6 class="mb-0">Properties</h6></div>
+                    <div class="card-body">
+                        <!-- Relationships + secondary parents + disjointness (data-driven; see macros/component_sections.html) -->
+<div class="property-row">
+    <div class="property-key" title="owl:disjointWith plus owl:AllDisjointClasses membership">Disjoint with</div>
+    <div class="property-value">
+        <a href="/entity/proethica-cases/CausalNormativeLink">Causal Normative Link</a>, <a href="/entity/proethica-cases/CodeProvisionReference">Code Provision Reference</a>, <a href="/entity/proethica-cases/EthicalConclusion">Ethical Conclusion</a>, <a href="/entity/proethica-cases/EthicalQuestion">Ethical Question</a>, <a href="/entity/proethica-cases/PrecedentCaseReference">Precedent Case Reference</a>, <a href="/entity/proethica-cases/QuestionEmergence">Question Emergence</a>, <a href="/entity/proethica-cases/ResolutionPattern">Resolution Pattern</a>
+        <div class="small text-muted">From <code>owl:disjointWith</code> and <code>owl:AllDisjointClasses</code> membership; the listed classes are pairwise disjoint with this one.</div>
+    </div>
+</div>
+                    </div>
+                </div>
+                <!-- Property Structure (data-driven; see macros/component_sections.html) -->
+<div class="card mb-3">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-diagram-3"></i> Property Structure</h6>
+    </div>
+    <div class="card-body">
+        <div class="mb-1 ps-3 border-start border-3 border-success">
+            <div class="fw-bold text-success pb-1 mb-2 border-bottom">Object and Data Properties
+                <span class="chip fw-normal">rdfs:domain on this class or ancestor</span>
+                <i class="bi bi-info-circle text-success ms-1" style="cursor: help;" tabindex="0" data-bs-toggle="tooltip" data-bs-html="true" data-bs-custom-class="desc-tip" title="Object, data, and annotation properties whose &lt;code&gt;rdfs:domain&lt;/code&gt; is this class or an ancestor. On an instance, an object property is a graph &lt;strong&gt;edge&lt;/strong&gt; to another entity (its &lt;em&gt;Range&lt;/em&gt;) and a data property is a literal value; a marked annotation property is documentation vocabulary, not an instance assertion."></i></div>
+            <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr class="small text-muted"><th style="width:28%">Property</th><th style="width:22%">Range</th><th>Description</th></tr></thead>
+                <tbody>
+                <tr>
+                    <td><a href="/entity/proethica-cases/addressesQuestion">addressesQuestion</a></td>
+                    <td><span class="chip"><a href="/entity/proethica-cases/EthicalQuestion" class="text-decoration-none" title="http://proethica.org/ontology/cases#EthicalQuestion">EthicalQuestion</a></span></td>
+                    <td class="small text-muted">Links a decision point to an ethical question its choice bears on. Broader than decidesQuestion; repeated per question.</td>
+                </tr>
+                <tr>
+                    <td><a href="/entity/proethica-cases/alignsWithConclusion">alignsWithConclusion</a></td>
+                    <td><span class="chip"><a href="/entity/proethica-cases/EthicalConclusion" class="text-decoration-none" title="http://proethica.org/ontology/cases#EthicalConclusion">EthicalConclusion</a></span></td>
+                    <td class="small text-muted">Links a decision point to the ethical conclusion that records how the board&#39;s reasoning resolves the decision.</td>
+                </tr>
+                <tr>
+                    <td><a href="/entity/proethica-cases/decidedByAgent">decidedByAgent</a></td>
+                    <td><span class="chip"><a href="/entity/proethica-core/Agent" class="text-decoration-none" title="http://proethica.org/ontology/core#Agent">Agent</a></span></td>
+                    <td class="small text-muted">Links a decision point to the case agent who faces the choice. The roleLabel literal names the professional capacity; this edge grounds the actor.</td>
+                </tr>
+                <tr>
+                    <td><a href="/entity/proethica-cases/decidesQuestion">decidesQuestion</a></td>
+                    <td><span class="chip"><a href="/entity/proethica-cases/EthicalQuestion" class="text-decoration-none" title="http://proethica.org/ontology/cases#EthicalQuestion">EthicalQuestion</a></span></td>
+                    <td class="small text-muted">Links a decision point to the ethical question its choice primarily decides (the aligned question of the Step-4 synthesis).</td>
+                </tr>
+                <tr>
+                    <td><a href="/entity/proethica-cases/involvesAction">involvesAction</a></td>
+                    <td><span class="chip"><a href="/entity/proethica-core/Action" class="text-decoration-none" title="http://proethica.org/ontology/core#Action">Action</a></span></td>
+                    <td class="small text-muted">Links a decision point to a committed Action individual realized by one of its alternatives. Repeated per action.</td>
+                </tr>
+                <tr>
+                    <td><a href="/entity/proethica-cases/involvesConstraint">involvesConstraint</a></td>
+                    <td><span class="chip"><a href="/entity/proethica-core/Constraint" class="text-decoration-none" title="http://proethica.org/ontology/core#Constraint">Constraint</a></span></td>
+                    <td class="small text-muted">Links a decision point to a constraint bounding its alternatives. Sparse: emitted only when the synthesis identified one. Distinct from the reserved core enrichment family on Actions.</td>
+                </tr>
+                <tr>
+                    <td><a href="/entity/proethica-cases/involvesObligation">involvesObligation</a></td>
+                    <td><span class="chip"><a href="/entity/proethica-core/Obligation" class="text-decoration-none" title="http://proethica.org/ontology/core#Obligation">Obligation</a></span></td>
+                    <td class="small text-muted">Links a decision point to the case obligation most at stake in the choice.</td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+</div>
+                <!-- Source Evidence (data-driven; see macros/component_sections.html) -->
+                <!-- Children / subclasses (data-driven; see macros/component_sections.html) -->
+                <!-- Used in cases (data-driven; see macros/component_sections.html) -->
+                <!-- TTL (see macros/component_sections.html) -->
+<div class="card mb-3">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <a class="text-reset text-decoration-none d-flex align-items-center collapsed" style="cursor: pointer;" role="button" data-bs-toggle="collapse" data-bs-target="#ttlCollapse" aria-expanded="false" aria-controls="ttlCollapse">
+            <i class="bi bi-chevron-right collapse-caret me-2 small"></i>
+            <h6 class="mb-0"><i class="bi bi-file-code"></i> TTL</h6>
+        </a>
+        <button type="button" id="ttlCopyBtn" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Copy TTL to clipboard">
+            <i class="bi bi-clipboard"></i>
+        </button>
+    </div>
+    <div class="collapse" id="ttlCollapse">
+        <div class="card-body p-0">
+            <div class="ttl-block" id="ttlContent">@prefix iao: &lt;http://purl.obolibrary.org/obo/IAO_&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix proeth-cases: &lt;http://proethica.org/ontology/cases#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix skos: &lt;http://www.w3.org/2004/02/skos/core#&gt; .
+proeth-cases:DecisionPoint a owl:Class ;
+    rdfs:label &#34;Decision Point&#34;@en ;
+    rdfs:comment &#34;A point in an ethics case where a professional actor must make a choice between ethically significant alternatives.&#34;@en ;
+    rdfs:subClassOf iao:0000030 ;
+    skos:changeNote &#34;v2.4.2: Added to cases namespace. 845 case instances reference proeth-cases:DecisionPoint but the class was previously only defined in intermediate namespace (intermediate#DecisionPoint).&#34;@en,
+        &#34;v3.0.1 (DATE): re-anchored from proeth-core:Event to IAO information content entity. The committed individuals are composed Step-4 analysis records (identifier, decision question, options, role) with no temporal participation, and the core Event definition (v2.10) restricts Event to NON-volitional occurrences, which a choice juncture is definitionally not. The juncture&#39;s temporal reality is carried by the Step-3 Action/Event timeline; the DecisionPoint record is the analytic artifact marking it, uniform with the rest of the analysis layer.&#34;@en,
+        &#34;v3.6.0 (DATE): citation verification. The dcterms:source DOI resolved to Setbon, Raude, Fischler and Flahault, &#39;Risk Perception of the Mad Cow Disease in France&#39; (Risk Analysis 25(4), 2005), unrelated to this class, and the definition&#39;s &#39;Per Hobbs and Moore (2005) scenario-directed decision analysis&#39; attribution matches no locatable work. Both removed; the definitional content is retained as design language per the two-register rule.&#34;@en ;
+    skos:definition &#34;Decision points mark critical junctures in ethics cases where actors face choices between alternatives with ethical implications. These points structure the ethical problem space of the case and support the analysis of options, constraints, and outcomes.&#34;@en .
+</div>
+        </div>
+    </div>
+</div>
+            </div>
+            <!-- Edit mode (hidden by default) -->
+        </div>
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Metadata card -->
+            <div class="card mb-3">
+                <div class="card-header"><h6 class="mb-0">Metadata</h6></div>
+                <div class="card-body">
+                    <div class="property-row">
+                        <div class="property-key">Ontology</div>
+                        <div class="property-value">
+                            <a href="/ontology/proethica-cases">
+                                proethica-cases
+                            </a>
+                        </div>
+                    </div>
+                    <div class="property-row">
+                        <div class="property-key">Type</div>
+                        <div class="property-value">Class</div>
+                    </div>
+                    <div class="property-row">
+                        <div class="property-key">Last Updated</div>
+                        <div class="property-value">DATE</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Extraction provenance (for case entities); collapsed by default -->
+            <!-- Content negotiation links -->
+            <div class="card mb-3">
+                <div class="card-header"><h6 class="mb-0">Formats</h6></div>
+                <div class="card-body">
+                    <a href="/resolve?uri=http%3A//proethica.org/ontology/cases%23DecisionPoint" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary me-1 mb-1">
+                        <i class="bi bi-file-code"></i> TTL
+                    </a>
+                    <a href="/resolve?uri=http%3A//proethica.org/ontology/cases%23DecisionPoint" class="btn btn-sm btn-outline-secondary me-1 mb-1"
+                       onclick="event.preventDefault(); fetch(this.href, {headers:{'Accept':'application/json'}}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{const w=window.open('','_blank');w.document.write('<pre>'+JSON.stringify(d,null,2)+'</pre>');w.document.close()}).catch(e=>alert('Could not load JSON: '+e.message))">
+                        <i class="bi bi-braces"></i> JSON
+                    </a>
+                    <a href="/resolve/embedding?uri=http%3A//proethica.org/ontology/cases%23DecisionPoint" class="btn btn-sm btn-outline-secondary me-1 mb-1"
+                       title="Download the entity's vector embedding as CSV"
+                       onclick="event.preventDefault(); fetch(this.href).then(r=>{if(!r.ok)return r.json().then(d=>{throw new Error(d.error||('HTTP '+r.status))}); return r.blob()}).then(b=>{const u=window.URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='Decision_Point_embedding.csv'; document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(u)}).catch(e=>alert('Could not load embedding: '+e.message))">
+                        <i class="bi bi-grid-3x3"></i> Embedding
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+    window.ENTITY_DETAIL = { wolframQueryUrl: '/wolfram/query', entityApiUrl: '/api/entity/952' };
+</script>
+<script src="/static/js/entity_detail.js"></script>
+    </main>
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="text-center p-3 bg-body-secondary">
+            OntServe, ontology server for ProEthica
+        </div>
+    </footer>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

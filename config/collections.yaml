@@ -25,6 +25,20 @@ collections:
   #   members               ontology names that no rule assigns
 #   subcategories         subcategories in the order of the landing page. The
 #                         others follow in alphabetical order.
+  #   collection_ontology   IRI of the ontology that imports the modules of the
+  #                         collection and declares the categories of their terms
+  #                         (web/term_categories.py). The landing page and the pages
+  #                         of the ontologies are then generated from the contents
+  #                         of the ontologies (web/collection_taxonomy.py).
+  #   imports_from          collections that host the ontologies its members import.
+  #                         The class pages read an imported ontology as a
+  #                         reference document (web/class_hierarchy_display.py),
+  #                         and the pages of the collection see these collections
+  #                         and the ones under uses, without the uses of those.
+  #   iri_map               tab-separated table of the terms that a revision renamed
+  #                         or moved, relative to this directory. The entity page of
+  #                         an earlier term redirects to the page of the term
+  #                         (services/term_redirects.py).
   proethica:
     title: ProEthica
     description: >-
@@ -80,13 +94,15 @@ collections:
     categories: [Robotics and Automation]
 
   physical-systems:
-    catalog_ontology: https://ontserve.ontorealm.net/ontology/physical-catalog
+    collection_ontology: https://ontserve.ontorealm.net/ontology/physical-systems
+    imports_from: [hub]
+    iri_map: external/physical-systems-iri-map.tsv
     title: Physical Systems
     description: >-
       Ontologies of robot arms and their tasks, placed under BFO 2020 and IOF
       Core.
     landing: generic
-    uses: [robotics, shared]
+    uses: [robotics]
     default_visibility: private
     categories: [Physical Systems]
     subcategories: [Core modules, Cases]

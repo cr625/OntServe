@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fixture Case on Drainage Design - Case - OntServe</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='3' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='3' cy='12' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='13' cy='12' r='2.2' fill='%230d6efd'/%3E%3Cpath d='M8 5v3M8 8L4 10.5M8 8l4 2.5' stroke='%230d6efd' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="df11828a-8c48-40a0-a9b6-763a142b9ab7"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/ontology_case.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-diagram-3"></i> OntServe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/">Collections</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-core">Core</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate">Intermediate</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate-extended">Extended</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/engineering-ethics">Engineering ethics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page"
+                           href="/?category=Cases">Cases</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/search">Search</a>
+                    </li>
+                </ul>
+                <!-- User authentication -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/auth/login">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                </ul>
+                <!-- Environment Indicator (Development Only) -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <span class="navbar-text">
+                        </span>
+                    </li>
+                </ul>
+                <!-- Search bar -->
+                <form class="d-flex" action="/search" method="get">
+                    <input class="form-control me-2" type="search" name="q" placeholder="Search ontologies..."
+                        value="">
+                    <button class="btn btn-outline-light" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- Flash messages -->
+    <!-- Main content -->
+    <main class="container my-4">
+<header class="mb-3">
+    <nav class="small mb-2" aria-label="Case trail">
+        <a href="/?category=Cases">ProEthica cases</a>
+        <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+        <a href="/?category=Cases&amp;subcategory=1990s">1990s</a>
+        <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+        <span aria-current="page">Case 9901</span>
+    </nav>
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="page-heading">
+            <h1 class="mb-1">Fixture Case on Drainage Design</h1>
+            <p class="small text-body-secondary mb-0">
+                <span title="NSPE Board of Ethical Review case number">NSPE 99-1</span> &middot;
+                <span class="font-monospace">proethica-case-9901</span>
+                &middot; version 1
+                &middot; <code class="text-body-secondary">http://proethica.org/ontology/case/9901</code>
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 page-actions">
+            <a href="https://proethica.example/cases/9901" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener"
+               title="Open this case in ProEthica, where the analysis behind this ontology lives">Open in ProEthica</a>
+            <a href="/ontology/proethica-case-9901/content" class="btn btn-sm btn-outline-secondary" target="_blank">View TTL</a>
+            <a href="/ontology/proethica-case-9901?view=standard" class="btn btn-sm btn-outline-secondary">Schema view</a>
+            <a href="/editor/ontology/proethica-case-9901/visualize" class="btn btn-sm btn-outline-secondary">Visualize</a>
+        </div>
+    </div>
+    <p class="small mt-2 mb-0">
+        Individuals are typed with
+        <a href="/ontology/proethica-intermediate">proethica-intermediate</a>
+        and <a href="/ontology/proethica-intermediate-extended?case=9901" title="The classes minted from this case">its extension</a>,
+        and analysis records with
+        <a href="/ontology/proethica-cases">proethica-cases</a>.
+        Conclusions cite the
+        <a href="/ontology/NSPE%20Code%20of%20Ethics">NSPE Code of Ethics</a>.
+    </p>
+</header>
+<p class="case-summary">
+    <a href="#part-entities">2 named individuals</a>
+</p>
+<div class="row">
+    <!-- Sidebar: the parts and their sections -->
+    <div class="col-lg-3 order-lg-2">
+        <nav class="case-nav" aria-label="Case sections">
+            <div class="case-nav-part"><a href="#part-entities">Case entities</a></div>
+            <ul class="list-unstyled">
+                <li><a class="nav-link" href="#section-nine_concepts">Nine components <span class="nav-count">2</span></a></li>
+            </ul>
+            <div class="case-nav-part"><a href="#part-provenance">Provenance and support</a></div>
+            <ul class="list-unstyled">
+                <li><a class="nav-link" href="#section-support">Support nodes <span class="nav-count">1</span></a></li>
+            </ul>
+            <div class="case-nav-part"><a href="#part-reasoning">Reasoning</a></div>
+        </nav>
+    </div>
+    <!-- Body -->
+    <div class="col-lg-9 order-lg-1">
+        <section class="case-part" id="part-entities" aria-labelledby="part-entities-title">
+            <h2 class="case-part-title" id="part-entities-title">Case entities</h2>
+<div class="case-section" id="section-nine_concepts">
+    <h3 class="case-section-title">
+        Nine components <span class="section-count">2</span>
+    </h3>
+    <p class="section-description">Named individuals of the case, grouped by the nine components of D = (R, P, O, S, Rs, A, E, Ca, Cs)</p>
+<nav class="component-legend" aria-label="Components">
+    <a href="#subsection-roles" class="legend-item">
+        <span class="component-letter component-letter-sm" title="Role" style="background: #0d6efd; border-color: #0d6efd; color: #ffffff;">R</span>
+        <span>Roles</span>
+        <span class="legend-count">1</span>
+    </a>
+    <a href="#subsection-principles" class="legend-item empty">
+        <span class="component-letter component-letter-sm" title="Principle" style="background: #fd7e14; border-color: #fd7e14; color: #ffffff;">P</span>
+        <span>Principles</span>
+        <span class="legend-count">0</span>
+    </a>
+    <a href="#subsection-obligations" class="legend-item">
+        <span class="component-letter component-letter-sm" title="Obligation" style="background: #dc3545; border-color: #dc3545; color: #ffffff;">O</span>
+        <span>Obligations</span>
+        <span class="legend-count">1</span>
+    </a>
+    <a href="#subsection-states" class="legend-item empty">
+        <span class="component-letter component-letter-sm" title="State" style="background: #6f42c1; border-color: #6f42c1; color: #ffffff;">S</span>
+        <span>States</span>
+        <span class="legend-count">0</span>
+    </a>
+    <a href="#subsection-resources" class="legend-item empty">
+        <span class="component-letter component-letter-sm" title="Resource" style="background: #20c997; border-color: #20c997; color: #ffffff;">Rs</span>
+        <span>Resources</span>
+        <span class="legend-count">0</span>
+    </a>
+    <a href="#subsection-actions" class="legend-item empty">
+        <span class="component-letter component-letter-sm" title="Action" style="background: #198754; border-color: #198754; color: #ffffff;">A</span>
+        <span>Actions</span>
+        <span class="legend-count">0</span>
+    </a>
+    <a href="#subsection-events" class="legend-item empty">
+        <span class="component-letter component-letter-sm" title="Event" style="background: #ffc107; border-color: #ffc107; color: #212529;">E</span>
+        <span>Events</span>
+        <span class="legend-count">0</span>
+    </a>
+    <a href="#subsection-capabilities" class="legend-item empty">
+        <span class="component-letter component-letter-sm" title="Capability" style="background: #0dcaf0; border-color: #0dcaf0; color: #212529;">Ca</span>
+        <span>Capabilities</span>
+        <span class="legend-count">0</span>
+    </a>
+    <a href="#subsection-constraints" class="legend-item empty">
+        <span class="component-letter component-letter-sm" title="Constraint" style="background: #6c757d; border-color: #6c757d; color: #ffffff;">Cs</span>
+        <span>Constraints</span>
+        <span class="legend-count">0</span>
+    </a>
+</nav>
+    <div id="content-nine_concepts">
+<div class="subsection" id="subsection-roles" style="--subsection-color: #0d6efd;">
+    <div class="subsection-header">
+        <span class="component-letter" title="Role" style="background: #0d6efd; border-color: #0d6efd; color: #ffffff;">R</span>
+        <span class="subsection-title">Roles</span>
+        <span class="subsection-count">1</span>
+    </div>
+<div class="entity-list" id="list-nine_concepts-roles">
+<div class="entity-card individual-card">
+    <div class="individual-head">
+        <span class="entity-label">
+            <a href="/entity/proethica-case-9901/Engineer_A_Design_Engineer"
+               class="entity-link">
+                Engineer A Design Engineer
+            </a>
+        </span>
+    </div>
+    <div class="instance-of">
+        <span class="instance-of-label">instance of</span>
+        <i class="bi bi-chevron-right"></i>
+        <a href="/entity/proethica-case-9901/EngineerRole"
+           class="instance-of-link" title="http://proethica.org/ontology/intermediate#EngineerRole">Engineer Role</a>
+    </div>
+    <p class="entity-comment">The engineer who designed the drainage system.</p>
+</div>
+</div>
+</div>
+<div class="subsection" id="subsection-obligations" style="--subsection-color: #dc3545;">
+    <div class="subsection-header">
+        <span class="component-letter" title="Obligation" style="background: #dc3545; border-color: #dc3545; color: #ffffff;">O</span>
+        <span class="subsection-title">Obligations</span>
+        <span class="subsection-count">1</span>
+    </div>
+<div class="entity-list" id="list-nine_concepts-obligations">
+<div class="entity-card individual-card">
+    <div class="individual-head">
+        <span class="entity-label">
+            <a href="/entity/proethica-case-9901/Engineer_A_Public_Safety_Duty"
+               class="entity-link">
+                Engineer A Public Safety Duty
+            </a>
+        </span>
+    </div>
+    <div class="instance-of">
+        <span class="instance-of-label">instance of</span>
+        <i class="bi bi-chevron-right"></i>
+        <a href="/entity/proethica-case-9901/Obligation"
+           class="instance-of-link" title="http://proethica.org/ontology/core#Obligation">Obligation</a>
+    </div>
+    <p class="entity-comment">The duty to protect the public from flooding.</p>
+</div>
+</div>
+</div>
+    </div>
+</div>
+        </section>
+        <section class="case-part" id="part-provenance" aria-labelledby="part-provenance-title">
+            <h2 class="case-part-title" id="part-provenance-title">Provenance and support</h2>
+<div class="case-section" id="section-support">
+    <h3 class="case-section-title">
+        Support nodes <span class="section-count">1</span>
+    </h3>
+    <p class="section-description">Edge provenance (PROV-O derivations), OWL-Time instants and intervals, and property declarations behind the case graph</p>
+    <p class="small text-body-secondary mb-2">
+        Derivation 1
+    </p>
+    <div class="deferred-body" id="content-support">
+        <a href="/ontology/proethica-case-9901/case-section/support" rel="nofollow" class="btn btn-sm btn-outline-secondary deferred-load"
+           data-fragment="/ontology/proethica-case-9901/case-section/support?fragment=1">Show the 1 entries</a>
+    </div>
+</div>
+        </section>
+        <section class="case-part" id="part-reasoning" aria-labelledby="part-reasoning-title">
+            <h2 class="case-part-title" id="part-reasoning-title">Reasoning</h2>
+<div class="card mb-4" id="reasoning-panel">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-semibold">
+            <i class="bi bi-cpu me-1"></i> OWL-DL Reasoning (Pellet)
+            <a tabindex="0" class="ms-1 text-muted" role="button" id="reasoningInfoIcon"
+               data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="bottom"
+               data-bs-title="Why few derived statements is expected"
+               data-bs-content="The extraction pipeline asserts at commit time most of what the reasoner licenses: explicit types, subclass chains to the nine components, materialized dependency and defeasibility edges. The reasoner's role is therefore verification, and the consistency verdict is the primary output. The constraints verified on a run (the disjointness axioms present, the property characteristics with the pairs examined, the domain and range constraints the ontology uses) are listed with its result under Checks applied. Statements listed below are the remainder: derivable from the axioms but asserted nowhere.">
+                <i class="bi bi-info-circle"></i>
+            </a>
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="reasoningRunBtn"
+                data-ontology="proethica-case-9901">
+            <i class="bi bi-play-fill me-1"></i>Check Consistency &amp; Entailments
+        </button>
+    </div>
+    <div class="card-body" id="reasoningPanelBody">
+        <p class="text-muted small mb-0">
+            Runs the Pellet reasoner over the merged graph (foundation + core +
+            intermediate + this ontology): verifies that this ontology is logically
+            consistent against the base, then lists the statements the reasoner
+            derives about this ontology's own entities, each with the axiom set
+            that justifies it. Read-only; nothing is saved.
+        </p>
+    </div>
+</div>
+        </section>
+    </div>
+</div>
+    </main>
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="text-center p-3 bg-body-secondary">
+            OntServe, ontology server for ProEthica
+        </div>
+    </footer>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/ontology_case.js"></script>
+<script src="/static/js/reasoning-panel.js"></script>
+</body>
+</html>

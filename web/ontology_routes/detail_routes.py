@@ -11,12 +11,14 @@ from web.models import db, Ontology, OntologyEntity, OntologyVersion
 from services import collections as coll
 from services import ontology_categories as categories
 from services import proethica_stack as stack
+from services import term_redirects
 from services.ontology_credit import credit_for
 from web import collection_scope
 from web import level_views
 from web.ontology_stats import build_stats_context
 from web.shacl_display import shacl_view
-from web.class_hierarchy_display import hosted_hierarchy
+from web.class_hierarchy_display import family_index
+from web.collection_taxonomy import ontology_view, relation_view, scheme_of, term_category
 from web.case_base_display import hosted_case_base
 from web.entity_extraction import extract_entities_from_content
 from web.ontology_routes.helpers import (
@@ -58,6 +60,22 @@ def _render_level_page(ontology, level):
     else:
         context['standards'] = level_views.build_standards(db.session)
     return render_template(LEVEL_TEMPLATES[level.view], **context)
+
+
+def _family(ontology):
+    """The RDF index that serves the class pages of an ontology, with the
+    categories of its collection, as ``(index, scheme)``. The index is None
+    for an ontology outside the collections that have one
+    (services.collections.family_key). The scheme is None unless the
+    collection of the ontology names a collection ontology whose categories
+    the index holds (web.collection_taxonomy)."""
+    key = coll.resolve(ontology)
+    family = coll.family_key(key)
+    index = family_index(family) if family else None
+    if index is None or ontology.name not in index.docs:
+        return None, None
+    scheme = scheme_of(index, coll.get_config().get(key).collection_ontology) if key == family else None
+    return index, scheme
 
 
 def _relationship_targets(relationships, ontology):
@@ -308,6 +326,21 @@ def register_detail_routes(bp):
                                  citations=citations,
                                  conclusions=conclusions)
 
+        # An ontology of a collection that declares categories renders from its
+        # contents by category (web.collection_taxonomy). ?view=standard keeps
+        # the generic page as its Schema view.
+        rdf_index, scheme = _family(ontology)
+        taxonomy = ontology_view(rdf_index, scheme, ontology.name) if scheme else None
+        if taxonomy is not None and view_mode != 'standard':
+            indexed_uris = {entity.uri for entity in all_entities}
+            return render_template('ontology_taxonomy.html',
+                                   ontology=ontology,
+                                   view=taxonomy,
+                                   case_base=hosted_case_base(ontology, indexed_uris),
+                                   credit=credit_for(ontology),
+                                   shacl=shacl_view(ontology.current_content, ontology.base_uri),
+                                   shacl_indexed_uris=indexed_uris)
+
         # Optional case filter: ?case=7 filters classes/individuals by discoveredInCase property
         case_filter = request.args.get('case', type=int)
 
@@ -385,11 +418,13 @@ def register_detail_routes(bp):
         # Counts, axioms and, on the core level page, the D-tuple grid
         stats = build_stats_context(ontology, entities, relationships, level=level)
 
-        # The Schema view of a level or case ontology links back to its page
+        # The Schema view of a level or case ontology, or of an ontology with a
+        # page by category, links back to its page
         schema_of = None
         if view_mode == 'standard':
             home = stack.level_for(ontology.name)
-            schema_of = home.label if home else ('Case' if categories.case_id_from_name(ontology.name) else None)
+            schema_of = home.label if home else ('Case' if categories.case_id_from_name(ontology.name) else
+                                                 ('Category' if taxonomy is not None else None))
 
         # Source and credit panel of the generic page: None for a row without
         # credit data, which covers every ProEthica ontology
@@ -401,7 +436,7 @@ def register_detail_routes(bp):
                              ontology=ontology,
                              level=level,
                              schema_of=schema_of,
-                             class_tree=hosted_hierarchy(ontology.name) if coll.resolve(ontology) == 'physical-systems' else None,
+                             paged_individuals=rdf_index is not None,
                              case_base=hosted_case_base(ontology, indexed_uris),
                              credit=credit,
                              proethica_reasoning=policy.reasoning == 'proethica_merged',
@@ -484,6 +519,13 @@ def register_detail_routes(bp):
 
         entity = find_entity_by_fragment(ontology, fragment) if ontology else None
 
+        # The page of a term that a revision of its collection renamed or moved
+        # answers with a redirect to the page of the term (services.term_redirects)
+        if not entity:
+            moved = term_redirects.target(ontology_name, fragment)
+            if moved:
+                return redirect(url_for('ontology.entity_detail', ontology_name=moved[0], fragment=moved[1]), code=301)
+
         # Cross-ontology fallback: entity may be in a related ontology
         # (e.g., classes targeted to proethica-intermediate are in proethica-intermediate-extended).
         # A shared class exists both in the definitional ontology (intermediate / extended,
@@ -511,10 +553,20 @@ def register_detail_routes(bp):
         ttl_content = generate_entity_ttl_display(entity, ontology)
         semantic_links = entity_semantic_links(entity, ontology)
         using_cases = entity_using_cases(entity)
-        family_page = coll.resolve(ontology) in ('physical-systems', 'hub')
-        class_view = (hosted_hierarchy(ontology.name, entity.uri, request.args.get('instances_page', 1, type=int))
-                      if family_page else None)
+        # The path of a class and the values of an individual come from the RDF
+        # index of the collection where one exists, and its category from the
+        # collection ontology
+        rdf_index, scheme = _family(ontology)
+        class_view = (rdf_index.entity(rdflib.URIRef(entity.uri), request.args.get('instances_page', 1, type=int))
+                      if rdf_index else None)
+        category = term_category(rdf_index, scheme, entity.uri) if scheme else None
         prop_groups = categorize_entity_properties(entity, focus=class_view)
+        # A relation of a collection with an RDF index is read from the index, as
+        # the page of its ontology reads it. Its definition leads the Definition
+        # card, and the comment of the row follows it.
+        relation = relation_view(rdf_index, entity.uri) if rdf_index and entity.entity_type == 'property' else None
+        if relation and relation['definition'] and not prop_groups['definition']:
+            prop_groups['definition'] = [relation['definition']]
         prop_groups['relationship_targets'] = _relationship_targets(prop_groups['relationships'], ontology)
         class_schema = class_property_schema(entity, focus=class_view)
         hierarchy = class_view['hierarchy'] if class_view else class_hierarchy(entity)
@@ -544,6 +596,9 @@ def register_detail_routes(bp):
                              ontology=ontology,
                              entity=entity,
                              class_view=class_view,
+                             term_category=category,
+                             relation=relation,
+                             embeddings=coll.embeddings_allowed(ontology),
                              observed_ranges=observed_ranges,
                              fragment=fragment,
                              children=children,

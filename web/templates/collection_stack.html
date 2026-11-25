@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{# The landing page of a collection that declares categories
+   (web/main_routes._render_modules, web/collection_taxonomy.landing_view):
+   one card for each module in the order that the collection ontology states,
+   one card for each category under its formulation, the case library, and
+   the ontologies of the collection outside the imports. #}
+{% from "macros/page_header.html" import collection_trail with context %}
+{% from "macros/level_items.html" import component_letter, ref_link %}
+{% from "partials/case_membership_tree.html" import node %}
+
+{% block title %}{{ collection.title }} - OntServe{% endblock %}
+
+{% block extra_css %}{% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}{% endblock %}
+
+{% macro counted(n, one, many) -%}{{ '{:,}'.format(n) }} {{ one if n == 1 else many }}{%- endmacro %}
+
+{# The anchor classes of a category. A class of a reference ontology names that ontology. #}
+{% macro anchor_classes(terms) -%}
+{% for term in terms %}{{ ref_link(term) }}{% if term.reference %} <span class="font-monospace">{{ term.ontology }}</span>{% endif %}{% if loop.revindex == 2 %} or {% elif not loop.last %}, {% endif %}{% endfor %}
+{%- endmacro %}
+
+{% macro ontology_url(name) -%}{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=name) }}{%- endmacro %}
+
+{% block content %}
+{{ collection_trail(collection) }}
+<div class="mb-4">
+    <h1 class="mb-1">{{ collection.title }}</h1>
+    {% if collection.description %}<p class="lead text-body-secondary mb-1">{{ collection.description }}</p>{% endif %}
+    <p class="small text-body-secondary mb-0">
+        {{ counted(view.modules|length, 'module', 'modules') }} &middot; {{ counted(view.classes, 'class', 'classes') }}
+        {% if imports_from %}&middot; imports from {% for other in imports_from %}<a href="{{ url_for('main.collection_landing', key=other.key) }}">{{ other.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+        {% if uses %}&middot; uses {% for other in uses %}<a href="{{ url_for('main.collection_landing', key=other.key) }}">{{ other.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+    </p>
+</div>
+
+<section class="mb-5" id="modules" aria-labelledby="modules-heading">
+    <h2 id="modules-heading" class="h4 mb-1">Modules</h2>
+    <p class="small text-body-secondary mb-3">
+        <a href="{{ ontology_url(view.ontology.name) }}" class="font-monospace">{{ view.ontology.name }}</a> imports these modules{% if view.ordered %} and states their order{% endif %}.
+        A number beside a letter counts the classes and the individuals of the module in that category.
+    </p>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        {% for module in view.modules %}
+        <div class="col">
+            <div class="card h-100 stack-card" id="module-{{ module.name }}">
+                <div class="card-body d-flex flex-column">
+                    <h3 class="h5 card-title mb-1">
+                        <a href="{{ ontology_url(module.name) }}" class="stretched-link">{{ module.label }}</a>
+                    </h3>
+                    <div class="small font-monospace text-body-secondary mb-2">{{ module.name }}{% if module.version %} &middot; {{ module.version }}{% endif %}</div>
+                    {% if module.summary %}<p class="card-text small mb-3">{{ module.summary }}</p>{% endif %}
+                    {% if module.categories %}
+                    <ul class="list-inline mt-auto mb-2 stack-categories">
+                        {% for category in module.categories %}
+                        <li class="list-inline-item mb-1">
+                            <a href="{{ ontology_url(module.name) }}#{{ category.anchor }}" class="chip" title="{{ category.label }}, {{ category.detail }}">{% if category.letter %}{{ component_letter(category.letter, 'component-letter-sm', category.meta) }}{% else %}Other{% endif %} <span class="chip-count">{{ '{:,}'.format(category.count) }}</span></a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    <div class="stack-count{{ ' mt-auto' if not module.categories }}">
+                        {% set parts = [] %}
+                        {% if module.classes %}{% set _ = parts.append(counted(module.classes, 'class', 'classes')) %}{% endif %}
+                        {% if module.relations %}{% set _ = parts.append(counted(module.relations, 'relation', 'relations')) %}{% endif %}
+                        {% if module.individuals %}{% set _ = parts.append(counted(module.individuals, 'individual', 'individuals')) %}{% endif %}
+                        {{ parts|join(' · ') if parts else 'No terms of its own' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="mb-5" id="categories" aria-labelledby="categories-heading">
+    <h2 id="categories-heading" class="h4 mb-1">Categories</h2>
+    {% if view.comment %}<p class="small text-body-secondary mb-3">{{ view.comment }}</p>{% endif %}
+    {% for formulation in view.formulations %}
+    <div class="{{ 'mb-0' if loop.last else 'mb-4' }}" id="formulation-{{ formulation.key }}">
+        <h3 class="h5 mb-1">{{ formulation.label }} <span class="fs-6 fw-normal text-body-secondary">{{ counted(formulation.count, 'class', 'classes') }}</span></h3>
+        {% if formulation.comment %}<p class="small text-body-secondary mb-3">{{ formulation.comment }}</p>{% endif %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+            {% for category in formulation.categories %}
+            <div class="col">
+                <div class="card h-100 stack-card">
+                    <div class="card-body d-flex flex-column">
+                        <h4 class="h6 card-title d-flex align-items-center gap-2 mb-1">
+                            {{ component_letter(category.letter, '', category.meta) }}
+                            <a href="{{ ontology_url(view.ontology.name) }}#{{ category.anchor }}" class="stretched-link">{{ category.label }}</a>
+                        </h4>
+                        {% if category.anchors %}<p class="small text-body-secondary mb-2 stack-anchors">Classes under {{ anchor_classes(category.anchors) }}</p>{% endif %}
+                        {% if category.comment %}<p class="card-text small mb-3">{{ category.comment }}</p>{% endif %}
+                        <div class="stack-count mt-auto">{{ counted(category.count, 'class', 'classes') }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+    {% if view.outside %}
+    <p class="small mt-3 mb-0"><a href="{{ ontology_url(view.ontology.name) }}#category-other">{{ counted(view.outside, 'class reaches', 'classes reach') }} no anchor class of a category.</a></p>
+    {% endif %}
+</section>
+
+{% if case_library %}
+<section class="mb-5" id="case-library" aria-labelledby="case-library-heading">
+    <h2 id="case-library-heading" class="h4">Case library</h2>
+    {% for library in case_library %}{% for group in library.sets %}
+    <ul class="ps-3 case-membership-tree">{{ node(group.tree) }}</ul>
+    {% endfor %}{% endfor %}
+</section>
+{% endif %}
+
+{% if view.others %}
+<details class="mb-5 reference-list" id="other-ontologies">
+    <summary class="h5 mb-0">Ontologies outside the imports <span class="text-body-secondary fw-normal">({{ view.others|length }})</span></summary>
+    <ul class="list-unstyled mt-3 mb-0">
+        {% for other in view.others %}
+        <li class="reference-item mb-1">
+            <a href="{{ ontology_url(other.name) }}">{{ other.name }}</a>
+            {% if other.draft %}<span class="chip">Draft</span>{% endif %}
+            {% if other.summary %}<span class="reference-description text-body-secondary small">{{ other.summary }}</span>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</details>
+{% endif %}
+{% endblock %}

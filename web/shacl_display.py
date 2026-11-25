@@ -1,7 +1,9 @@
 """Read SHACL shapes from stored RDF for the ontology browser.
 
 This is a view of the authored graph, not a validator. No imports are fetched
-and no graph is serialized back into the stored source.
+and no graph is serialized back into the stored source. The observed ranges of
+a shape are read with the relations of the Physical Systems collection
+(usesRange, minimumInclusive, maximumInclusive, positionScale, commandProfile).
 """
 from functools import lru_cache
 from hashlib import sha256
@@ -10,8 +12,9 @@ from rdflib import BNode, Graph, Literal, Namespace, RDF, RDFS, URIRef
 
 from rdflib.namespace import DCTERMS, PROV
 
+from web.case_base_display import PHYS
+
 SH = Namespace('http://www.w3.org/ns/shacl#')
-JR = Namespace('https://ontserve.ontorealm.net/ontology/joint-range#')
 
 
 @lru_cache(maxsize=16)
@@ -90,10 +93,10 @@ def shacl_view(content, base_uri):
             result = graph.value(observation, predicate)
             return term(result) if result is not None else None
 
-        return {'range': term(observation), 'shape': term(shape), 'minimum': value(JR.minimumInclusive),
-                'maximum': value(JR.maximumInclusive), 'scale': value(JR.scale),
-                'profile': value(JR.commandProfile), 'sources': sources,
-                'scope': (str(graph.value(observation, JR.commandProfile) or ''),
+        return {'range': term(observation), 'shape': term(shape), 'minimum': value(PHYS.minimumInclusive),
+                'maximum': value(PHYS.maximumInclusive), 'scale': value(PHYS.positionScale),
+                'profile': value(PHYS.commandProfile), 'sources': sources,
+                'scope': (str(graph.value(observation, PHYS.commandProfile) or ''),
                           tuple(source['record']['iri'] or source['name'] for source in sources))}
 
     observed = []
@@ -101,7 +104,7 @@ def shacl_view(content, base_uri):
     for subject in sorted(nodes, key=str):
         children = sorted(set(graph.objects(subject, SH.property)), key=str)
         attached.update(children)
-        ranges = sorted(graph.objects(subject, JR.usesRange), key=str)
+        ranges = sorted(graph.objects(subject, PHYS.usesRange), key=str)
         observed.extend(observed_range(subject, obs) for obs in ranges)
         rows.append({'term': term(subject), 'ranges': [term(obs) for obs in ranges],
                      'constraints': constraints(subject, {SH.property, SH.name, SH.description}),

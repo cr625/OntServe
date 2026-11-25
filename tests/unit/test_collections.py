@@ -39,7 +39,7 @@ def config():
 class TestShippedConfig:
 
     def test_keys_order_and_home(self, config):
-        assert [c.key for c in config.collections] == ['proethica', 'shared', 'robotics', 'physical-systems']
+        assert [c.key for c in config.collections] == ['proethica', 'shared', 'hub', 'robotics', 'physical-systems']
         assert (config.home, config.default_collection) == ('index', 'proethica')
         assert config.get('proethica').landing == 'proethica_stack'
 
@@ -49,6 +49,14 @@ class TestShippedConfig:
         assert not robotics.case_view and not robotics.embeddings and robotics.reasoning == 'none'
         assert config.get('physical-systems').default_visibility == 'private'
         assert config.get('physical-systems').subcategories == ('Core modules', 'Cases')
+
+    def test_physical_systems_names_its_collection_ontology(self, config):
+        physical = config.get('physical-systems')
+        assert physical.collection_ontology == 'https://ontserve.ontorealm.net/ontology/physical-systems'
+        assert (physical.imports_from, physical.uses) == (('hub',), ('robotics',))
+        assert (coll.CONFIG_PATH.parent / physical.iri_map).is_file()
+        assert all(c.collection_ontology is None and not c.imports_from and c.iri_map is None
+                   for c in config.collections if c.key != 'physical-systems')
 
 
 @pytest.mark.unit
@@ -101,9 +109,22 @@ class TestScopes:
 
     def test_scope_keys(self, config):
         assert coll.scope_keys('robotics', config) == {'robotics', 'shared'}
-        assert coll.scope_keys('physical-systems', config) == {'physical-systems', 'robotics', 'shared'}
+        assert coll.scope_keys('hub', config) == {'hub'}
         for key in ('proethica', 'shared', None):
             assert coll.scope_keys(key, config) == coll.proethica_scope(config)
+
+    def test_a_collection_that_imports_sees_no_use_of_a_used_collection(self, config):
+        """Physical Systems imports BFO from the hub. The shared collection, which
+        robotics uses, holds another copy of BFO and stays outside the scope."""
+        assert coll.uses_closure('physical-systems', config) == {'physical-systems', 'robotics', 'shared'}
+        assert coll.scope_keys('physical-systems', config) == {'physical-systems', 'robotics', 'hub'}
+
+    def test_family_key(self, config):
+        assert coll.family_key('physical-systems', config) == 'physical-systems'
+        # The pages of the hub read the index of the collection that imports from it
+        assert coll.family_key('hub', config) == 'physical-systems'
+        for key in ('proethica', 'shared', 'robotics', 'nowhere', None):
+            assert coll.family_key(key, config) is None
 
     def test_ids_in_scope(self, config):
         rows = [ont('proethica-core', 'core', oid=1), ont('soma', meta={'collection': 'robotics'}, oid=2),
@@ -134,7 +155,8 @@ class TestIndexAndLanding:
 
     def test_index_entries(self, config):
         entries = coll.index_entries(self.rows(), config=config)
-        assert [(e.collection.key, e.count) for e in entries] == [('proethica', 1), ('shared', 2), ('robotics', 5)]
+        assert [(e.collection.key, e.count) for e in entries] == [
+            ('proethica', 1), ('shared', 2), ('hub', 0), ('robotics', 5)]
         assert [e.collection.key for e in coll.index_entries([], include_private=True, config=config)][-1] \
             == 'physical-systems'
         assert [o.name for o in coll.unassigned(self.rows(), config)] == ['mystery']
@@ -168,9 +190,23 @@ class TestParseConfig:
         assert cfg.home == 'index' and cfg.default_collection == 'proethica'
         assert cfg.get('robotics').landing == 'generic' and not cfg.get('robotics').embeddings
 
+    def test_collection_ontology_imports_and_iri_map(self):
+        data = {'collections': {**self.BASE['collections'], 'arms': {
+            'title': 'Arms', 'uses': ['robotics'], 'imports_from': ['proethica'],
+            'collection_ontology': ' https://example.org/arms ', 'iri_map': 'external/arms.tsv'}}}
+        cfg = coll.parse_config(data)
+        arms = cfg.get('arms')
+        assert (arms.collection_ontology, arms.imports_from, arms.iri_map) == (
+            'https://example.org/arms', ('proethica',), 'external/arms.tsv')
+        assert coll.family_key('arms', cfg) == 'arms'
+        assert coll.scope_keys('arms', cfg) == {'arms', 'proethica', 'robotics'}
+
     @pytest.mark.parametrize('change, message', [
         ({'collections': {'robotics': {'title': 'R'}}}, 'proethica is required'),
         ({'collections': {'proethica': {'title': 'P', 'uses': ['nowhere']}}}, 'unknown collections'),
+        ({'collections': {'proethica': {'title': 'P', 'imports_from': ['nowhere']}}},
+         'imports_from names unknown collections'),
+        ({'collections': {'proethica': {'title': 'P', 'imports_from': ['proethica']}}}, 'names the collection itself'),
         ({'collections': {'proethica': {'title': 'P', 'members': ['bfo']}, 'shared': {'title': 'S', 'members': ['bfo']}}},
          'listed by'),
         ({'collections': {'proethica': {'title': 'P', 'landing': 'custom'}}}, 'landing'),

@@ -115,6 +115,14 @@ def case_base_view(content, base_uri, resolve, load_import=None):
             "sets": details, "definitions": [term(t) for t in (PHYS.CaseSet, PHYS.CaseBundle, PHYS.CaseComponent)]}
 
 
+def root_case_documents(graph):
+    """The IRIs of the documents that organize a case set which is the subset
+    of no other case set. Such a document is the entry of a case library."""
+    subsets = set(graph.objects(None, PHYS.hasCaseSubset))
+    return sorted({str(doc) for doc, root in graph.subject_objects(PHYS.organizesCaseSet)
+                   if isinstance(doc, URIRef) and root not in subsets})
+
+
 def hosted_case_base(ontology, indexed_uris=()):
     """Build the view using native term routes and approved local collection data."""
     from flask import url_for

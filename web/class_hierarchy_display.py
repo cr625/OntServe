@@ -1,4 +1,12 @@
-"""Browse asserted OWL classes, restrictions and named instances across one hosted collection."""
+"""Browse asserted OWL classes, restrictions and named instances across one hosted collection.
+
+``Hierarchy`` is the RDF index of a collection: the merged graph of its
+documents and of the reference documents they import, with the classes, the
+properties and the individuals of each document. The entity pages read the
+path of a class and the values of an individual from it, and the pages of a
+collection that declares categories (web/collection_taxonomy.py) read the
+header, the imports and the own terms of each document.
+"""
 from collections import defaultdict
 from functools import lru_cache
 import re
@@ -13,6 +21,9 @@ META = {OWL.Class, RDFS.Class, OWL.NamedIndividual, OWL.Ontology, RDF.Property, 
         OWL.AsymmetricProperty, OWL.IrreflexiveProperty, OWL.SymmetricProperty,
         OWL.AllDisjointClasses, OWL.AllDifferent, OWL.Axiom}
 PREVIEW, PAGE_SIZE = 6, 24
+# The kinds of property, the most specific first
+PROPERTY_KINDS = ((OWL.ObjectProperty, 'object'), (OWL.DatatypeProperty, 'data'),
+                  (OWL.AnnotationProperty, 'annotation'), (RDF.Property, 'property'))
 QUANTIFIERS = (
     (OWL.qualifiedCardinality, 'exactly'), (OWL.minQualifiedCardinality, 'at least'),
     (OWL.maxQualifiedCardinality, 'at most'), (OWL.cardinality, 'exactly'),
@@ -25,38 +36,75 @@ def local_name(node):
     return str(node).rsplit('#', 1)[-1].rstrip('/').rsplit('/', 1)[-1]
 
 
+def import_order(content, imports):
+    """The imported IRIs of a Turtle document in the order in which its text
+    lists them after the first ``owl:imports``. An IRI that the text does not
+    write in full comes last, by name. A parsed graph does not keep the order
+    of the statements, and a collection ontology lists its modules from the
+    core to the case bases."""
+    start = max(content.find('owl:imports'), 0)
+
+    def position(iri):
+        at = content.find(f'<{iri}>', start)
+        return (at < 0, at, str(iri))
+    return sorted(imports, key=position)
+
+
 class Hierarchy:
-    """Schema is shared across documents; instance assertions retain their document of origin."""
+    """Schema is shared across documents; instance assertions retain their document of origin.
+
+    ``documents`` holds ``(name, iri, content)`` of the stored Turtle documents
+    and ``indexed`` holds ``(name, uri, label)`` of their entity rows. The
+    documents named in ``reference_names`` enter the index only when a
+    document outside that set imports them, directly or through another."""
     def __init__(self, documents, indexed, reference_names=()):
         self.g = Graph()
         self.docs, self.doc_classes, self.doc_members = {}, defaultdict(set), defaultdict(set)
         self.owners, self.labels = defaultdict(set), {}
         self.classes, self.types, self.instances = set(), defaultdict(set), defaultdict(set)
         self.parents, self.children, self.local_fields = defaultdict(set), defaultdict(set), defaultdict(list)
-        self.focus = {}
         self.references = set(reference_names)
         self.declaring = defaultdict(set)
         self.equivalents = defaultdict(set)
-        graphs, import_targets = {}, {}
+        # Per document: the header (IRI, label, comment, version, subjects), the
+        # documents it imports in the order of its text, the properties it
+        # declares with their kind, the terms that name it with rdfs:isDefinedBy
+        # and the classes and properties that it declares with a label
+        self.headers, self.doc_imports = {}, {}
+        self.doc_properties, self.doc_named, self.doc_labelled = defaultdict(dict), {}, {}
+        self.import_targets = {}    # header IRI and version IRI of a document to its name
+        self.derived = {}           # what a view computes once per index (web.collection_taxonomy)
+        graphs, contents = {}, {}
         for name, iri, content in documents:
             doc = Graph().parse(data=content, format='turtle')
-            graphs[name] = (iri, doc)
+            graphs[name], contents[name] = (iri, doc), content
             for header in doc.subjects(RDF.type, OWL.Ontology):
                 for key in (header, *doc.objects(header, OWL.versionIRI)):
-                    import_targets[key] = name
+                    self.import_targets[key] = name
         # Follow the versioned imports of the collection. Other reference documents
         # in the hub, even ones using the same class fragments, stay outside it.
         selected = set(graphs) - self.references
         pending = list(selected)
         while pending:
             _, doc = graphs[pending.pop()]
-            imports = {import_targets[i] for i in doc.objects(None, OWL.imports) if i in import_targets}
+            imports = {self.import_targets[i] for i in doc.objects(None, OWL.imports) if i in self.import_targets}
             pending.extend(imports - selected)
             selected.update(imports)
+        kinds = dict(PROPERTY_KINDS)
+        ranks = {key: position for position, (_, key) in enumerate(PROPERTY_KINDS)}
         for name in sorted(selected):
             iri, doc = graphs[name]
             self.docs[name] = iri
-            self.focus[name] = set(doc.objects(URIRef(iri), DCTERMS.subject))
+            header = self._header(iri, doc)
+            self.headers[name] = {
+                'iri': str(header), 'label': self._text(doc, header, RDFS.label),
+                'comment': self._text(doc, header, RDFS.comment),
+                'version': self._text(doc, header, OWL.versionInfo),
+                'subjects': sorted(s for s in doc.objects(header, DCTERMS.subject) if isinstance(s, URIRef))}
+            targets = [i for i in import_order(contents[name], set(doc.objects(header, OWL.imports)))
+                       if i in self.import_targets]
+            self.doc_imports[name] = list(dict.fromkeys(self.import_targets[i] for i in targets))
+            self.doc_named[name] = {s for s in doc.subjects(RDFS.isDefinedBy, header) if isinstance(s, URIRef)}
             for subject, kind in doc.subject_objects(RDF.type):
                 if not isinstance(subject, URIRef) or not isinstance(kind, URIRef):
                     continue
@@ -64,10 +112,16 @@ class Hierarchy:
                     self.classes.add(subject)
                     self.declaring[subject].add(name)
                     self.doc_classes[name].add(subject)
+                elif kind in kinds:
+                    known = self.doc_properties[name].get(subject)
+                    if known is None or ranks[kinds[kind]] < ranks[known]:
+                        self.doc_properties[name][subject] = kinds[kind]
                 elif kind not in META:
                     self.doc_members[name].add(subject)
                     self.types[subject].add(kind)
                     self.instances[kind].add(subject)
+            self.doc_labelled[name] = {t for t in self.doc_classes[name] | set(self.doc_properties[name])
+                                       if (t, RDFS.label, None) in doc}
             for prefix, uri in doc.namespaces():
                 self.g.bind(prefix, uri)
             self.g += doc
@@ -98,6 +152,25 @@ class Hierarchy:
             restricted = {p for p, constraint, _ in rows if constraint != 'domain'}
             self.local_fields[cls] = sorted({r for r in rows if r[1] != 'domain' or r[0] not in restricted},
                                             key=lambda r: (self.sort_key(r[0]), r[1], str(r[2])))
+
+    @staticmethod
+    def _header(iri, doc):
+        """The ontology node of a document: the one that its IRI names, else its only one."""
+        wanted = str(iri).rstrip('/#')
+        headers = sorted(h for h in doc.subjects(RDF.type, OWL.Ontology) if isinstance(h, URIRef))
+        named = next((h for h in headers if str(h).rstrip('/#') == wanted), None)
+        return named or (headers[0] if len(headers) == 1 else URIRef(iri))
+
+    @staticmethod
+    def _text(doc, node, predicate):
+        """One literal value with its white space collapsed, the English one first."""
+        values = sorted((v for v in doc.objects(node, predicate) if isinstance(v, Literal)),
+                        key=lambda v: (v.language not in ('en', None), str(v)))
+        return ' '.join(str(values[0]).split()) if values else ''
+
+    def text(self, node, predicate):
+        """One literal value of a term in the merged graph, as ``_text`` gives it."""
+        return self._text(self.g, node, predicate)
 
     def _class_expression(self, cls, expression, seen=frozenset()):
         if expression in seen:
@@ -179,15 +252,6 @@ class Hierarchy:
         return [{'classes': [self.term(cls) for cls in owners], 'properties': groups[owners]}
                 for owners in sorted(groups, key=lambda group: (not group, [self.sort_key(c) for c in group]))]
 
-    def sample(self, subject, properties):
-        item = self.term(subject)
-        item['values'] = []
-        for prop in properties:
-            for value in self.g.objects(subject, prop):
-                if isinstance(value, Literal) and isinstance(value.toPython(), (int, float)) and not isinstance(value.toPython(), bool):
-                    item['values'].append({'property': self.term(prop), 'value': str(value)})
-        return item
-
     def subclass_members(self, cls, allowed):
         pending, seen, members = list(self.children[cls] & allowed), {cls}, set()
         while pending:
@@ -198,53 +262,29 @@ class Hierarchy:
                 pending.extend(self.children[child] & allowed)
         return members
 
-    def overview(self, doc=None):
-        # Leaf individuals come from the document being viewed. Schema pages can show
-        # use of their own classes in other documents of the same collection.
-        focus = self.focus.get(doc, set()) & self.classes
-        project_classes = set().union(*(self.doc_classes[n] for n in self.docs if n not in self.references))
-        own = self.doc_classes[doc] if doc else project_classes
-        scope = self.doc_members[doc] if doc else set().union(*(self.doc_members[n] for n in self.docs if n not in self.references))
-        relevant = set(own)
-        for member in scope:
-            relevant.update(t for t in self.types[member] if t in project_classes)
-        if not relevant:
-            return []
-        visible = self.ancestors(relevant) & self.classes
-        if focus:
-            visible = self.ancestors(focus) & self.classes
-            pending = list(focus)
-            expanded = set()
-            while pending:
-                cls = pending.pop()
-                if cls not in expanded:
-                    expanded.add(cls)
-                    pending.extend(self.children[cls] & self.classes)
-            visible.update(expanded)
-        if doc not in self.references:
-            visible &= project_classes
-        roots = {cls for cls in visible if not (self.parents[cls] & visible)}
-        seen = set()
-        def branch(cls, path):
-            if cls in path:
-                return None
-            if cls in seen:
-                return {'term': self.term(cls), 'reference': True}
-            seen.add(cls)
-            allowed = visible
-            explicit = self.instances.get(cls, set())
-            local = explicit & scope
-            candidates = explicit if not local and cls in own else local
-            # Show records once along a branch even if broader types are also asserted.
-            members = sorted(candidates - self.subclass_members(cls, allowed), key=self.sort_key)
-            props = {p for anc in self.ancestors([cls]) for p, _, _ in self.local_fields.get(anc, ())} if focus else set()
-            literal_props = sorted((p for p in props if (p, RDF.type, OWL.DatatypeProperty) in self.g), key=self.sort_key)
-            children = self.children[cls] & visible
-            return {'term': self.term(cls), 'fields': self.fields(cls), 'total': len(members),
-                    'members': [self.sample(n, literal_props[:4]) for n in members[:PREVIEW]],
-                    'children': [row for c in sorted(children, key=self.sort_key)
-                                 if (row := branch(c, path | {cls}))]}
-        return [branch(root, set()) for root in sorted(roots, key=self.sort_key)]
+    def defined(self, name):
+        """The classes and the properties that a document defines, as two sets.
+        A term with rdfs:isDefinedBy belongs to the document that the statement
+        names. A term without the statement belongs to the document that
+        declares it with a label. A term declared without a label, as
+        sh:NodeShape is where a module declares it for an OWL tool, belongs to
+        another vocabulary."""
+        if name not in self.derived.setdefault('defined', {}):
+            named, labelled = self.doc_named.get(name, set()), self.doc_labelled.get(name, set())
+
+            def own(terms):
+                return {t for t in terms
+                        if t in named or (t in labelled and (t, RDFS.isDefinedBy, None) not in self.g)}
+            self.derived['defined'][name] = (own(self.doc_classes.get(name, set())),
+                                             own(set(self.doc_properties.get(name, {}))))
+        return self.derived['defined'][name]
+
+    def specific_types(self, node):
+        """The asserted classes of an individual without those that are an
+        ancestor of another asserted class of it."""
+        direct = self.types.get(node, set()) & self.classes
+        above = {t: self.ancestors(self.parents[t]) for t in direct}
+        return {t for t in direct if not any(t in above[u] for u in direct if u != t)}
 
     def class_paths(self, node, seen=frozenset()):
         """Root-first paths. Each row carries the relation from that node to its parent."""
@@ -344,17 +384,28 @@ def _current_family(binding, versions):
     return Hierarchy(docs, indexed, reference_names=[name for _, _, name in versions if name])
 
 
-def hosted_hierarchy(name, entity=None, page=1):
+def family_index(key):
+    """The index of the collection ``key`` (services.collections.family_key):
+    the current versions of its ontologies, and those of the collections it
+    imports from as reference documents. None for an unknown collection. The
+    index is kept until a current version of the family changes."""
     from sqlalchemy import select
+    from services import collections as coll
     from web.models import db, Ontology, OntologyVersion
-    group = Ontology.meta_data['collection'].as_string()
-    versions = tuple((oid, vid, name if collection == 'hub' else None) for oid, vid, name, collection in db.session.execute(
-        select(Ontology.id, OntologyVersion.id, Ontology.name, group).join(OntologyVersion, OntologyVersion.ontology_id == Ontology.id)
-        .where(OntologyVersion.is_current.is_(True), group.in_(('physical-systems', 'hub')))
-        .order_by(Ontology.id)))
-    index = _current_family(str(db.engine.url), versions)
-    if name is not None and name not in index.docs:
+    config = coll.get_config()
+    collection = config.get(key)
+    if collection is None:
         return None
-    if entity:
-        return index.entity(URIRef(entity), page)
-    return index.overview(name)
+    rows = {}
+    for ontology in db.session.execute(select(Ontology)).scalars():
+        member = coll.resolve(ontology, config)
+        if member == key or member in collection.imports_from:
+            rows[ontology.id] = (ontology.name, member != key)
+    if not rows:
+        return None
+    current = db.session.execute(
+        select(OntologyVersion.ontology_id, OntologyVersion.id)
+        .where(OntologyVersion.is_current.is_(True), OntologyVersion.ontology_id.in_(list(rows)))
+        .order_by(OntologyVersion.ontology_id)).all()
+    versions = tuple((oid, vid, rows[oid][0] if rows[oid][1] else None) for oid, vid in current)
+    return _current_family(str(db.engine.url), versions)

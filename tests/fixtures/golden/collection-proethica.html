@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OntServe, ontology server for ProEthica</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='3' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='3' cy='12' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='13' cy='12' r='2.2' fill='%230d6efd'/%3E%3Cpath d='M8 5v3M8 8L4 10.5M8 8l4 2.5' stroke='%230d6efd' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="df11828a-8c48-40a0-a9b6-763a142b9ab7"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-diagram-3"></i> OntServe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/">Collections</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-core">Core</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate">Intermediate</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate-extended">Extended</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/engineering-ethics">Engineering ethics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/?category=Cases">Cases</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/search">Search</a>
+                    </li>
+                </ul>
+                <!-- User authentication -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/auth/login">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                </ul>
+                <!-- Environment Indicator (Development Only) -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <span class="navbar-text">
+                        </span>
+                    </li>
+                </ul>
+                <!-- Search bar -->
+                <form class="d-flex" action="/search" method="get">
+                    <input class="form-control me-2" type="search" name="q" placeholder="Search ontologies..."
+                        value="">
+                    <button class="btn btn-outline-light" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- Flash messages -->
+    <!-- Main content -->
+    <main class="container my-4">
+<div class="mb-4">
+    <h1 class="mb-1">OntServe</h1>
+    <p class="lead text-body-secondary mb-0">Ontology server for ProEthica</p>
+</div>
+<section class="mb-5" aria-labelledby="stack-heading">
+    <h2 id="stack-heading" class="visually-hidden">ProEthica stack</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
+        <div class="col">
+            <div class="card h-100 stack-card" id="level-core">
+                <div class="card-body d-flex flex-column">
+                    <h3 class="h5 card-title mb-1">
+                        <a href="/ontology/proethica-core" class="stretched-link">Core</a>
+                    </h3>
+                    <div class="small font-monospace text-body-secondary mb-2">proethica-core</div>
+                    <p class="card-text small mb-3">The nine components of a professional ethics case, D = (R, P, O, S, Rs, A, E, Ca, Cs), grounded in BFO and IAO.</p>
+                    <div class="stack-count mt-auto">9 components</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 stack-card" id="level-intermediate">
+                <div class="card-body d-flex flex-column">
+                    <h3 class="h5 card-title mb-1">
+                        <a href="/ontology/proethica-intermediate" class="stretched-link">Intermediate</a>
+                    </h3>
+                    <div class="small font-monospace text-body-secondary mb-2">proethica-intermediate</div>
+                    <p class="card-text small mb-3">Curated kinds that specialize the nine components, such as professional roles, principle families, obligations and states.</p>
+                    <div class="stack-count mt-auto">126 classes</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 stack-card" id="level-extended">
+                <div class="card-body d-flex flex-column">
+                    <h3 class="h5 card-title mb-1">
+                        <a href="/ontology/proethica-intermediate-extended" class="stretched-link">Intermediate-extended</a>
+                    </h3>
+                    <div class="small font-monospace text-body-secondary mb-2">proethica-intermediate-extended</div>
+                    <p class="card-text small mb-3">Classes minted from analysed cases, each placed under an intermediate or core kind and traced to the case passage it came from.</p>
+                    <div class="stack-count mt-auto">4 classes</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 stack-card" id="level-engineering-ethics">
+                <div class="card-body d-flex flex-column">
+                    <h3 class="h5 card-title mb-1">
+                        <a href="/ontology/engineering-ethics" class="stretched-link">Engineering ethics</a>
+                    </h3>
+                    <div class="small font-monospace text-body-secondary mb-2">engineering-ethics</div>
+                    <p class="card-text small mb-3">Named technical standards cited in engineering cases, with a short vocabulary for standards compliance.</p>
+                    <div class="stack-count mt-auto">14 standards</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="mb-5" id="cases" aria-labelledby="cases-heading">
+    <h2 id="cases-heading" class="h4">Cases</h2>
+    <p class="mb-2">Analysed NSPE cases, one ontology each, written in the vocabulary above.</p>
+    <ul class="list-inline mb-2" aria-label="Cases by decade">
+        <li class="list-inline-item mb-1">
+            <a href="/?category=Cases&amp;subcategory=1990s" class="chip">1990s <span class="chip-count">1</span></a>
+        </li>
+    </ul>
+    <p class="mb-2"><a href="/?category=Cases">Browse all 2 cases</a></p>
+    <p class="small text-body-secondary mb-0">
+        Analysis records are typed with <a href="/ontology/proethica-cases">proethica-cases</a>.
+        Conclusions cite the <a href="/ontology/NSPE%20Code%20of%20Ethics">NSPE Code of Ethics</a>.
+    </p>
+</section>
+<details class="mb-5 reference-list" id="reference">
+    <summary class="h5 mb-0">Reference and supporting ontologies <span class="text-body-secondary fw-normal">(6)</span></summary>
+    <h3 class="h6 mt-3 mb-2">ProEthica support</h3>
+    <ul class="list-unstyled mb-0">
+        <li class="reference-item mb-1">
+            <a href="/ontology/proethica-foundation">proethica-foundation</a>
+            <span class="reference-description text-body-secondary small">Curated BFO 2020 / IAO / RO subset: the foundational terms proethica-core references, declared locally so the alignment resolves and is reasoned. Not a substitute for the upstream ontologies; holds only the cited terms.</span>
+        </li>
+        <li class="reference-item mb-1">
+            <a href="/ontology/proethica-shapes">proethica-shapes</a>
+            <span class="reference-description text-body-secondary small">The descriptive SHACL schema contract for the nine ProEthica core components: per-component definition shapes (type-level fields such as principleCategory or extensionalCases) and per-case property shapes (individual bearer fields such as license, specialty, employer), plus the two validation rules the conformance tool enforces. The Property Structure sections of the component class pages, the schema blocks of the extraction prompts, and the conformance MCP tools all derive from these shapes. SHACL node shapes are individuals, so on the ontology page the shapes appear under Individuals, not Classes. Single source: validation/shapes/core-shapes.ttl, registered in OntServe as proethica-shapes via symlink.</span>
+        </li>
+        <li class="reference-item mb-1">
+            <a href="/ontology/proethica-provenance">proethica-provenance</a>
+            <span class="reference-description text-body-secondary small">Provenance tracking for entities extracted from NSPE Board of Ethical Review cases. Tracks discovery context including case ID, pipeline step, section type, and source text.</span>
+        </li>
+    </ul>
+    <h3 class="h6 mt-3 mb-2">Uncategorized</h3>
+    <ul class="list-unstyled mb-0">
+        <li class="reference-item mb-1">
+            <a href="/ontology/bfo">bfo</a>
+            <span class="reference-description text-body-secondary small">Auto-imported from bfo.ttl</span>
+        </li>
+        <li class="reference-item mb-1">
+            <a href="/ontology/iao">iao</a>
+            <span class="reference-description text-body-secondary small">The IAO information-entity terms proethica-core references, declared locally as their canonical browseable home. Verbatim IAO definitions; holds only the cited terms. Not loaded by the reasoner.</span>
+        </li>
+        <li class="reference-item mb-1">
+            <a href="/ontology/ifc-roles">ifc-roles</a>
+            <span class="reference-description text-body-secondary small">A locally-held crosswalk vocabulary of the standard roles parties play on a building/infrastructure project. The terms are NOT invented here: they are the IfcRoleEnum values from IFC (Industry Foundation Classes), the open ISO 16739-1 data standard published by buildingSMART for the AEC industry (AEC = Architecture, Engineering and Construction). Held as labels + definitions + provenance ONLY (no axioms) so ProEthica role archetypes can map to these authoritative role terms (via skos:exactMatch) without importing the full IFC schema. The IRI local name is a readable form; the verbatim IfcRoleEnum token is carried on skos:notation. Each term is a skos:Concept in the &#39;IFC Actor Roles&#39; scheme below; for rendering it is also a named individual of IfcActorRoleValue.</span>
+        </li>
+    </ul>
+</details>
+<section class="mb-4" id="publications" aria-labelledby="publications-heading">
+    <h2 id="publications-heading" class="h5">Publications</h2>
+    <ul class="list-unstyled mb-0">
+        <li class="mb-2">
+            Rauch, C.B., Conry-Murray, S., McClellan, S., Gerber, C., Veigel, D., Greenberg, J.: Metadata Terminology Standardization for AI-Assisted Materials Science Research.
+            In: Metadata and Semantic Research (MTSR 2026). Communications in Computer and Information Science. Springer (in press)
+        </li>
+    </ul>
+</section>
+    </main>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

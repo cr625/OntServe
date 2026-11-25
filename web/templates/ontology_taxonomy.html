@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{# The page of an ontology of a collection that declares categories
+   (web/collection_taxonomy.ontology_view): the header and the imports of the
+   ontology, its classes and individuals by category, and its relations. The
+   case base, the observed ranges, the SHACL constraints and the credit follow
+   as on the generic page, which remains the Schema view. #}
+{% from "macros/page_header.html" import collection_trail, quiet_actions with context %}
+{% from "macros/level_items.html" import component_index, component_heading, group_id, tree_node, ref_link, item_link %}
+{% from "macros/credit_panel.html" import credit_panel %}
+
+{% block title %}{{ view.label }} - OntServe{% endblock %}
+
+{% macro document_link(doc) -%}
+<a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=doc.name) }}" class="font-monospace" title="{{ doc.label }}">{{ doc.name }}</a>
+{%- endmacro %}
+
+{% macro counted(n, one, many) -%}{{ '{:,}'.format(n) }} {{ one if n == 1 else many }}{%- endmacro %}
+
+{% macro alternatives(terms) -%}
+{% for term in terms %}{{ ref_link(term) }}{% if loop.revindex == 2 %} or {% elif not loop.last %}, {% endif %}{% endfor %}
+{%- endmacro %}
+
+{% block content %}
+{% set version = ontology.current_version %}
+{% set summary = view.summary %}
+{% set counts = view.counts %}
+<header class="mb-4">
+    {{ collection_trail(page_collection, [(view.label, none)]) }}
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="page-heading">
+            <h1 class="mb-1">{{ view.label }}{% if view.draft %} <span class="chip ms-1">Draft</span>{% endif %}</h1>
+            {% if summary %}<p class="mb-1">{{ summary }}</p>{% endif %}
+            {% if view.comment|length > summary|length %}
+            <details class="small mb-1">
+                <summary class="text-body-secondary">Description</summary>
+                <p class="mt-1 mb-0">{{ view.comment }}</p>
+            </details>
+            {% endif %}
+            <p class="small text-body-secondary mb-0">
+                <span class="font-monospace">{{ ontology.name }}</span>
+                &middot; <code class="text-body-secondary">{{ ontology.base_uri }}</code>
+                {% if view.version %}&middot; version {{ view.version }}{% endif %}
+                {% if version and version.created_at %}&middot; stored {{ version.created_at.strftime('%Y-%m-%d') }}{% endif %}
+            </p>
+        </div>
+        {{ quiet_actions(ontology, shapes=shacl.has_shapes) }}
+    </div>
+    {% if view.imports %}
+    <p class="small mt-2 mb-0">
+        <span class="text-body-secondary">Imports:</span>
+        {% for doc in view.imports %}{{ document_link(doc) }}{% if not loop.last %} <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span> {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+    {% if view.references %}
+    <p class="small {{ 'mb-0' if view.imports else 'mt-2 mb-0' }}">
+        <span class="text-body-secondary">Reference ontologies:</span>
+        {% for doc in view.references %}{{ document_link(doc) }}{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+    {% if view.imported_by %}
+    <p class="small mb-0">
+        <span class="text-body-secondary">Imported by:</span>
+        {% for doc in view.imported_by %}{{ document_link(doc) }}{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+    {% if view.subjects %}
+    <p class="small mb-0">
+        <span class="text-body-secondary">Subject:</span>
+        {% for subject in view.subjects %}{{ ref_link(subject) }}{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+</header>
+
+{% if view.groups %}
+<p class="text-body-secondary">
+    {% if view.whole %}
+    The {{ counted(counts.classes, 'class', 'classes') }} of the modules that this ontology imports. The name beside a class is the module that defines it.
+    {% else %}
+    {% set defined = [] %}
+    {% if counts.classes %}{% set _ = defined.append(counted(counts.classes, 'class', 'classes')) %}{% endif %}
+    {% if counts.relations %}{% set _ = defined.append(counted(counts.relations, 'relation', 'relations')) %}{% endif %}
+    {% if defined and counts.individuals %}This ontology defines {{ defined|join(' and ') }} and declares {{ counted(counts.individuals, 'individual', 'individuals') }} of the classes below.
+    {% elif defined %}This ontology defines {{ defined|join(' and ') }}.
+    {% elif counts.individuals %}This ontology declares {{ counted(counts.individuals, 'individual', 'individuals') }} of the classes below.{% endif %}
+    {% if counts.individuals %}A name beside a class is the ontology that defines the class.{% endif %}
+    {% endif %}
+    {% if counts.unplaced %}{{ counted(counts.unplaced, 'further individual has', 'further individuals have') }} a class outside the collection and {{ 'is' if counts.unplaced == 1 else 'are' }} listed in the Schema view.{% endif %}
+</p>
+
+{{ component_index(view.groups, label='Categories') }}
+
+{% for formulation in view.formulations %}
+<section class="mb-4" aria-label="{{ formulation.label or 'Outside the formulations' }}">
+    {% if formulation.label %}
+    <h2 class="h4 mb-1" id="formulation-{{ formulation.key }}">{{ formulation.label }}</h2>
+    {% if formulation.comment %}<p class="small text-body-secondary mb-3">{{ formulation.comment }}</p>{% endif %}
+    {% endif %}
+    {% for group in formulation.groups %}
+    <section class="mb-4 level-group" id="{{ group_id(group) }}" style="scroll-margin-top:5rem">
+        {{ component_heading(group, tag='h3', size='h5', count=group.detail) }}
+        {% if group.comment or group.anchors %}
+        <p class="small text-body-secondary mb-2">
+            {{ group.comment }}
+            {% if group.anchors %}Classes under {{ alternatives(group.anchors) }}.{% endif %}
+        </p>
+        {% elif not group.letter %}
+        <p class="small text-body-secondary mb-2">Terms that reach no anchor class of a category.</p>
+        {% endif %}
+        <ul class="taxonomy-tree taxonomy-root">
+            {% for node in group.nodes %}{{ tree_node(node) }}{% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</section>
+{% endfor %}
+{% elif not view.relations %}
+<p class="text-body-secondary">This ontology defines no class and no relation, and it declares no individual of a class of the collection.</p>
+{% endif %}
+
+{% if view.relations %}
+<section class="mb-5 level-group" id="relations" aria-labelledby="relations-heading" style="scroll-margin-top:5rem">
+    <h2 class="h4 mb-1" id="relations-heading">Relations <span class="fs-6 fw-normal text-body-secondary">{{ counts.relations }}</span></h2>
+    <p class="small text-body-secondary mb-3">The relations that this ontology defines.</p>
+    {% for section in view.relations %}
+    <h3 class="h6 mb-2">{{ section.label }} <span class="fw-normal text-body-secondary">{{ section.rows|length }}</span></h3>
+    <ul class="taxonomy-tree taxonomy-root mb-4">
+        {% for row in section.rows %}
+        <li>
+            <div class="tree-row">
+                {{ item_link(row, 'fw-semibold') }}
+                {% if row.domain or row.range or row.parents %}
+                <span class="small text-body-secondary">
+                    {% if row.domain %}domain {{ alternatives(row.domain) }}{% endif %}{% if row.domain and row.range %} &middot; {% endif %}
+                    {% if row.range %}range {{ alternatives(row.range) }}{% endif %}{% if (row.domain or row.range) and row.parents %} &middot; {% endif %}
+                    {% if row.parents %}subproperty of {% for term in row.parents %}{{ ref_link(term) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+                </span>
+                {% endif %}
+                {% if row.definition %}<div class="small text-body-secondary line-clamp-2">{{ row.definition }}</div>{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if case_base %}{% include 'partials/physical_case_base.html' %}{% endif %}
+
+{% if shacl.observed_ranges %}
+{% with observed_ranges=shacl.observed_ranges %}{% include 'partials/observed_command_ranges.html' %}{% endwith %}
+{% endif %}
+
+{% if shacl.has_shapes %}
+{% include 'partials/shacl_shapes.html' %}
+{% endif %}
+
+{% if credit %}
+{{ credit_panel(credit, collapsed=true) }}
+{% endif %}
+{% endblock %}

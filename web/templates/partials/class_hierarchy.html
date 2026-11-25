@@ -4,28 +4,6 @@
 {% macro facet(f) -%}
 {{ link(f.property) }}{% if f.constraint != 'domain' %} · {{ f.constraint }}{% elif f.target %} · value type{% endif %}{% if f.target %} {{ link(f.target) }}{% endif %}
 {%- endmacro %}
-{% macro tree(rows, compact=false) %}
-<ul class="ps-3 mb-1" style="overflow-wrap:anywhere">{% for row in rows %}
-  <li class="mb-1"><strong>{{ link(row.term) }}</strong>
-    {% if not row.reference %}
-    {% if row.fields %}{% if compact %}<details><summary class="small">Class properties</summary>{% endif %}
-      <ul class="ps-3 mb-1 small text-body-secondary">{% for f in row.fields %}<li>{{ facet(f) }}</li>{% endfor %}</ul>
-      {% if compact %}</details>{% endif %}{% endif %}
-    {% if row.members %}<span class="small text-body-secondary">{{ row.total }} {{ 'instance' if row.total == 1 else 'instances' }}</span>
-      <ul class="ps-3 mb-1">{% for item in row.members %}<li>{{ link(item) }}{% if item['values'] %}<span class="d-block small">{% for field in item['values'] %}{{ field.property.label }} <code>{{ field.value }}</code>{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}</li>{% endfor %}</ul>
-      {% if row.total > row.members|length and row.term.owner %}<a class="small" href="{{ url_for('ontology.entity_detail', ontology_name=row.term.owner, fragment=row.term.fragment) }}#class-instances">Browse instances</a>{% endif %}
-    {% endif %}
-    {% if row.children %}{{ tree(row.children, compact) }}{% endif %}
-    {% endif %}
-  </li>
-{% endfor %}</ul>
-{% endmacro %}
-{% macro overview(rows, compact=false) %}
-<section class="mb-4" id="class-hierarchy" aria-labelledby="class-hierarchy-heading" style="scroll-margin-top:5rem">
-  <h2 class="h4" id="class-hierarchy-heading">Classes and instances</h2>
-  {{ tree(rows, compact) }}
-</section>
-{% endmacro %}
 {% macro entity_properties(view) %}
 <section class="mb-3" style="overflow-wrap:anywhere">
   {% if view.fields %}<h2 class="h5 my-2">Properties defined on {{ link(view.term) }}</h2>

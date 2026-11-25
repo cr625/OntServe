@@ -103,21 +103,45 @@ def _render_index(canonical_url=None):
                            canonical_url=canonical_url)
 
 
+def _render_modules(collection, config, ontologies, canonical_url=None):
+    """The landing page of a collection that declares categories: its modules
+    in the order that its collection ontology states, generated from the
+    contents of the ontologies (web.collection_taxonomy). None when the
+    collection names no collection ontology or the stored ontologies do not
+    hold its categories."""
+    if not collection.collection_ontology:
+        return None
+    from web.case_base_display import hosted_case_base, root_case_documents
+    from web.class_hierarchy_display import family_index
+    from web.collection_taxonomy import landing_view, scheme_of
+    index = family_index(collection.key)
+    scheme = scheme_of(index, collection.collection_ontology)
+    if scheme is None:
+        return None
+    roots = {iri.rstrip('/#') for iri in root_case_documents(index.g)}
+    libraries = [view for o in ontologies
+                 if o.base_uri and o.base_uri.rstrip('/#') in roots and coll.resolve(o, config) == collection.key
+                 and (view := hosted_case_base(o))]
+    return render_template('collection_stack.html',
+                           collection=collection,
+                           view=landing_view(index, scheme),
+                           case_library=libraries,
+                           imports_from=[config.get(key) for key in collection.imports_from],
+                           uses=[config.get(key) for key in collection.uses],
+                           canonical_url=canonical_url)
+
+
 def _render_landing(collection, canonical_url=None):
-    """The landing page of one collection: the ProEthica stack, or the
-    members by category and subcategory with the summary of their credit."""
+    """The landing page of one collection: the ProEthica stack, the modules
+    of a collection that declares categories, or the members by category and
+    subcategory with the summary of their credit."""
     if collection.landing == 'proethica_stack':
         return _render_stack(canonical_url)
     config = coll.get_config()
     ontologies = _all_ontologies()
-    if collection.catalog_ontology:
-        from web.collection_catalog import hosted_catalog
-        members = [o for o in ontologies if coll.resolve(o, config) == collection.key]
-        from web.class_hierarchy_display import hosted_hierarchy
-        catalog = hosted_catalog(collection.catalog_ontology, members)
-        class_tree = hosted_hierarchy(None) if collection.key == 'physical-systems' else None
-        return render_template('collection_catalog.html', collection=collection, catalog=catalog, class_tree=class_tree,
-                               uses=[config.get(key) for key in collection.uses], canonical_url=canonical_url)
+    modules = _render_modules(collection, config, ontologies, canonical_url)
+    if modules is not None:
+        return modules
     groups = coll.landing_groups(collection.key, ontologies, config)
     members = [o for group in groups for _, rows in group.subgroups for o in rows]
     return render_template('collection_landing.html',

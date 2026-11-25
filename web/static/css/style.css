@@ -329,6 +329,14 @@ a.chip.active {
     font-size: 0.875rem;
 }
 
+/* The title of a stack card covers the card (stretched-link). The category
+   links and the anchor classes of a card stay above it. */
+.stack-card .stack-categories a,
+.stack-card .stack-anchors a {
+    position: relative;
+    z-index: 2;
+}
+
 .reference-list > summary {
     cursor: pointer;
 }
@@ -402,7 +410,8 @@ a.chip.active {
     margin-left: 0.35rem;
 }
 
-.tree-row > .line-clamp-2 {
+.tree-row > .line-clamp-2,
+.tree-row > .tree-individuals {
     margin-left: 0;
     max-width: 60rem;
 }
