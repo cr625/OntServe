@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{# The case page of a case of a collection that declares the parts of a case
+   page (web/ontology_routes/detail_routes.entity_detail,
+   web/collection_cases.case_view), in the layout of ontology_case.html: the
+   header, the summary line, the parts with their sections in the column of 9,
+   and the sidebar in the column of 3 at the right. The cards and the tables
+   of cases are macros of macros/collection_case.html. The trail names the
+   cases above the case before the first value of the case in the first
+   facet. ?view=standard gives the generic page of the term, and the button
+   "Show on the map" opens the case map (web/main_routes.collection_map) with
+   the case selected. Where the collection ontology declares an adaptation of
+   its cases, the button "Adapt this case" opens the adaptation page of the
+   case (web/main_routes.collection_adaptation). #}
+{% from "macros/page_header.html" import collection_trail with context %}
+{% from "macros/level_items.html" import ref_link %}
+{% from "macros/collection_case.html" import component_card, relation_list, class_list, case_table %}
+
+{% macro index_url(params) -%}{{ url_for('main.collection_cases', key=collection.key, **params) }}{%- endmacro %}
+
+{% block title %}{{ case.label }} - {{ collection.title }} cases - OntServe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ontology_case.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/collection_cases.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set trail = namespace(items=[('Cases', index_url({}))]) %}
+{% for above in case.within if above.case.ontology %}
+{% set trail.items = trail.items + [(above.case.label, url_for('ontology.entity_detail', ontology_name=above.case.ontology, fragment=above.case.fragment))] %}
+{% endfor %}
+{% if case.trail %}{% set trail.items = trail.items + [(case.trail.label, index_url(case.trail.params))] %}{% endif %}
+{{ collection_trail(collection, trail.items + [(case.label, none)]) }}
+<div class="cc-case" data-case="{{ case.key }}">
+<header class="mb-3">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="page-heading">
+            <h1 class="mb-1">{{ case.label }}</h1>
+            <p class="small text-body-secondary mb-0">
+                {{ class_list(case.classes) }}{% if case.classes and case.ontology %} &middot; {% endif %}
+                {% if case.ontology %}<a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=case.ontology) }}" class="font-monospace">{{ case.ontology }}</a>{% endif %}
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 page-actions">
+            <a href="{{ url_for('main.collection_map', key=collection.key) }}#case={{ case.key|urlencode }}" class="btn btn-sm btn-outline-secondary" id="case-map-link">Show on the map</a>
+            {% if adaptable %}<a href="{{ url_for('main.collection_adaptation', key=collection.key, case=case.key) }}" class="btn btn-sm btn-outline-secondary" id="case-adaptation-link">Adapt this case</a>{% endif %}
+            <a href="{{ url_for('ontology.entity_detail', ontology_name=case.case.ontology, fragment=case.case.fragment, view='standard') }}" class="btn btn-sm btn-outline-secondary">Standard view</a>
+        </div>
+    </div>
+    {% if case.comment %}<p class="mt-2 mb-2">{{ case.comment }}</p>{% endif %}
+    <dl class="cc-case-facets mb-0">
+        {% for facet in case.facets %}
+        <div class="cc-facet-row" data-facet="{{ facet.key }}">
+            <dt title="{{ facet.comment }}">{{ facet.label }}</dt>
+            <dd>
+                {%- for value in facet['values'] %}
+                <a href="{{ index_url(value.params) }}" class="chip" data-value="{{ value.key }}">{{ value.label }}</a>
+                {%- for pair in value.pairs %} <a href="{{ index_url(pair.params) }}" class="small">{{ pair.label }}</a>{% endfor %}
+                {%- endfor %}
+                {% if facet.none %}<a href="{{ index_url(facet.none) }}" class="chip text-body-secondary">none stated</a>{% endif %}
+            </dd>
+        </div>
+        {% endfor %}
+    </dl>
+</header>
+
+{% if case.summary %}
+<p class="case-summary">
+    {% for item in case.summary %}<a href="#section-{{ item.key }}">{{ item.label }} {{ item.count }}</a>{% if not loop.last %} <span class="text-body-secondary" aria-hidden="true">&middot;</span> {% endif %}{% endfor %}
+</p>
+{% endif %}
+
+<div class="row">
+    <div class="col-lg-3 order-lg-2">
+        <nav class="case-nav" aria-label="Case sections">
+            {% for part in case.parts %}
+            <div class="case-nav-part"><a href="#part-{{ part.key }}">{{ part.label }}</a></div>
+            <ul class="list-unstyled">
+                {% for section in part.sections %}
+                <li><a class="nav-link" href="#section-{{ section.key }}">{{ section.label }} <span class="nav-count">{{ section.count }}</span></a></li>
+                {% endfor %}
+            </ul>
+            {% endfor %}
+            <div class="case-nav-part"><a href="#other-statements">Other statements</a> <span class="nav-count">{{ case.other|length }}</span></div>
+            <div class="case-nav-part"><a href="#related-cases">Related cases</a></div>
+        </nav>
+    </div>
+
+    <div class="col-lg-9 order-lg-1">
+        {% for part in case.parts %}
+        <section class="case-part" id="part-{{ part.key }}" data-part="{{ part.key }}" aria-labelledby="part-{{ part.key }}-title">
+            <h2 class="case-part-title" id="part-{{ part.key }}-title">{{ part.label }}</h2>
+            {% if part.comment %}<p class="small text-body-secondary">{{ part.comment }}</p>{% endif %}
+            {% for section in part.sections %}
+            <section class="case-section" id="section-{{ section.key }}" data-section="{{ section.key }}" data-count="{{ section.count }}" aria-labelledby="section-{{ section.key }}-title">
+                <h3 class="h5" id="section-{{ section.key }}-title" title="{{ section.comment }}">{{ section.label }} <span class="section-count">{{ section.count }}</span></h3>
+                {% for card in section.cards %}{{ component_card(card) }}{% endfor %}
+                {% if section.groups %}
+                {% set caption %}{{ section.label }} of the case {{ case.label }}{% endset %}
+                {{ case_table(section.columns, section.groups, caption) }}
+                {% endif %}
+                {% if not section.count %}<p class="small text-body-secondary">The case states none.</p>{% endif %}
+            </section>
+            {% endfor %}
+        </section>
+        {% endfor %}
+
+        <section class="case-part" id="other-statements" data-count="{{ case.other|length }}" aria-labelledby="other-statements-title">
+            <h2 class="case-part-title" id="other-statements-title">Other statements</h2>
+            <p class="small text-body-secondary">The statements of the case that no section lists.</p>
+            {% if case.other %}{{ relation_list(case.other) }}{% else %}<p class="small text-body-secondary">The case states none.</p>{% endif %}
+        </section>
+
+        <section class="case-part" id="related-cases" aria-labelledby="related-cases-title">
+            <h2 class="case-part-title" id="related-cases-title">Related cases</h2>
+            {% if case.named_by %}
+            <h3 class="h6">Named by other cases</h3>
+            <ul class="list-unstyled small">
+                {% for row in case.named_by %}
+                <li data-named-by="{{ row.key }}">{{ ref_link(row.case) }}: {{ row.relations|join(', ') }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if case.common %}
+            <h3 class="h6">Cases with a value in common</h3>
+            <ul class="list-unstyled small">
+                {% for row in case.common %}
+                <li data-related="{{ row.facet }}={{ row.value }}" data-count="{{ row.count }}">{{ row.facet_label }}: {{ row.value_label }} &middot; <a href="{{ index_url(row.params) }}">{{ row.count }} other case{{ 's' if row.count != 1 }}</a>: {% for other in row.cases %}{{ ref_link(other) }}{% if not loop.last %}, {% endif %}{% endfor %}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if not case.named_by and not case.common %}
+            <p class="small">No other case names the case or has a value of a facet in common with it.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+</div>
+{% endblock %}

@@ -285,12 +285,13 @@ def create_app(config_name=None):
         """The navbar scope of the current page and, on the pages of a
         collection other than ProEthica, that collection.
 
-        The landing page of a collection, its graph page, the pages of its
+        The landing page of a collection, its graph page, its case index, its
+        case map, the adaptation pages of its cases, the pages of its
         ontologies and the flat list of a category it owns belong to the
-        collection. The pages of the ProEthica collection keep the levels and
-        the cases of the stack in the navbar, and so do the pages of an
-        ontology of no collection and the flat lists that no collection owns.
-        Every other page, such as the collections index and the search,
+        collection. The pages of the ProEthica collection keep the
+        levels and the cases of the stack in the navbar, and so do the pages
+        of an ontology of no collection and the flat lists that no collection
+        owns. Every other page, such as the collections index and the search,
         belongs to the server, and its navbar has the collections index and
         the search alone. A collection that is not public counts for
         signed-in users only."""
@@ -303,7 +304,9 @@ def create_app(config_name=None):
             # arrive at the catch-all of web/uri_resolution.py, which calls
             # their views directly, so the name is the first segment of its path.
             name = (args.get('ontology_path') or '').split('/')[0]
-        if request.endpoint in ('main.collection_landing', 'main.collection_graph'):
+        if request.endpoint in ('main.collection_landing', 'main.collection_graph', 'main.collection_cases',
+                                'main.collection_map', 'main.collection_adaptation',
+                                'main.collection_adaptation_draft'):
             key = args.get('key')
             if config.get(key) is None:
                 return NAV_SERVER, None
@@ -429,6 +432,11 @@ def create_app(config_name=None):
     app.jinja_env.globals['BOOTSTRAP_CSS_URL'] = f'{_cdn}/bootstrap@{_bootstrap_version}/dist/css/bootstrap.min.css'
     app.jinja_env.globals['BOOTSTRAP_JS_URL'] = f'{_cdn}/bootstrap@{_bootstrap_version}/dist/js/bootstrap.bundle.min.js'
     app.jinja_env.globals['BOOTSTRAP_ICONS_CSS_URL'] = f'{_cdn}/bootstrap-icons@{_bootstrap_icons_version}/font/bootstrap-icons.css'
+    # The D3 build that the case map of a collection draws with (collection_map.html). The
+    # integrity value is the SHA-384 digest of dist/d3.min.js of the package d3 7.9.0, so a
+    # browser runs the file only where the CDN serves these bytes. A new version needs both lines.
+    app.jinja_env.globals['D3_JS_URL'] = f'{_cdn}/d3@7.9.0/dist/d3.min.js'
+    app.jinja_env.globals['D3_JS_INTEGRITY'] = 'sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i'
 
     # Every url_for('static', ...) carries ?v=<content hash>: nginx serves
     # /static/ with a 7-day max-age and Cloudflare caches it at the edge, so a

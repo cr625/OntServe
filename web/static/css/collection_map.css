@@ -1,0 +1,654 @@
+/* The case map of a collection (collection_map.html, js/collection_map.js).
+   The surfaces, the borders and the text have the variables of the Bootstrap
+   style sheet. The five colours of the values of a case are the blue, aqua,
+   yellow, green and red of one categorical palette. Each pair of the five
+   stays apart on the canvas for readers with and without a colour vision
+   deficiency, and the canvas has no sixth colour: a further value is grey.
+   The aqua and the yellow have a low contrast against the canvas, so the
+   legend, the details and the table of the values name each value in words.
+   The arrows of the relations are grey. The marks of the values in common (a
+   band, the line from a case to a value, the line from a value to the value
+   above it, the frame of a value) have one slate blue with a contrast of 3 to
+   1 against the canvas. */
+
+#case-map {
+    --cm-canvas: var(--bs-tertiary-bg);
+    --cm-line: var(--bs-gray-700);
+    --cm-listed: var(--bs-gray-600);
+    --cm-band: #7b8fb0;
+    --cm-fill-1: #257de0;
+    --cm-fill-2: #00b894;
+    --cm-fill-3: #f2a600;
+    --cm-fill-4: #008a17;
+    --cm-fill-5: #ec4647;
+    --cm-fill-other: #868e96;
+    --cm-fill-none: #ced4da;
+}
+
+/* --- Finder --- */
+
+.cm-finder {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background: var(--bs-tertiary-bg);
+}
+
+.cm-finder-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.6rem;
+    font-size: 1.05rem;
+}
+
+.cm-finder-form label {
+    margin: 0;
+}
+
+.cm-select {
+    width: auto;
+    max-width: 100%;
+}
+
+.cm-found li + li {
+    margin-top: 0.5rem;
+}
+
+/* --- Controls --- */
+
+.cm-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+}
+
+.cm-controls > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.cm-controls .cm-row {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.2rem 0.75rem;
+}
+
+.cm-label {
+    padding-top: 0.3rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+}
+
+.cm-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.9rem;
+    min-width: 0;
+}
+
+.cm-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+}
+
+.cm-field label {
+    white-space: nowrap;
+}
+
+.cm-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.cm-press {
+    --bs-btn-padding-y: 0.15rem;
+    --bs-btn-padding-x: 0.5rem;
+    --bs-btn-font-size: 0.8125rem;
+}
+
+.cm-press[aria-pressed="true"] {
+    color: #fff;
+    background: var(--bs-secondary);
+    border-color: var(--bs-secondary);
+}
+
+.cm-code {
+    display: inline-block;
+    padding: 0 0.2rem;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.cm-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+}
+
+.cm-stepper .btn {
+    --bs-btn-padding-y: 0.05rem;
+    --bs-btn-padding-x: 0.45rem;
+}
+
+.cm-stepper output {
+    min-width: 1.2em;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Legend --- */
+
+.cm-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--bs-secondary-color);
+}
+
+.cm-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.cm-legend svg {
+    display: block;
+}
+
+.cm-dot {
+    display: inline-block;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+}
+
+/* --- Network and details --- */
+
+.cm-viewrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+}
+
+.cm-viewrow.cm-with-details {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+}
+
+#map-network,
+#map-tables {
+    min-width: 0;
+}
+
+#map-canvas {
+    position: relative;
+    height: 36rem;
+    overflow: hidden;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background: var(--cm-canvas);
+}
+
+#map-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+#map-zoom {
+    position: absolute;
+    left: 0.6rem;
+    bottom: 0.6rem;
+    display: flex;
+    gap: 0.25rem;
+}
+
+#map-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+    max-height: 36rem;
+    overflow-y: auto;
+    padding: 0.85rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+#map-details h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin: 0;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--bs-border-color);
+    font-size: 1rem;
+}
+
+#map-details h4 {
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+}
+
+#map-details p,
+#map-details dl,
+#map-details ul {
+    margin: 0;
+}
+
+#map-details ul {
+    padding: 0;
+    list-style: none;
+}
+
+#map-details li + li {
+    margin-top: 0.3rem;
+}
+
+#map-details dl {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.2rem 0.6rem;
+}
+
+#map-details dt {
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+}
+
+#map-details dd {
+    margin: 0;
+    min-width: 0;
+}
+
+.cm-sub {
+    color: var(--bs-secondary-color);
+    font-size: 0.8125rem;
+}
+
+.cm-mark {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: 0.8125rem;
+}
+
+#map-details dd div + div {
+    margin-top: 0.25rem;
+}
+
+.cm-pick {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bs-link-color);
+    font: inherit;
+    text-align: left;
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.cm-pick:hover {
+    color: var(--bs-link-hover-color);
+}
+
+/* --- Marks of the network --- */
+
+.cm-link path {
+    fill: none;
+}
+
+.cm-link .cm-vis {
+    stroke: var(--cm-line);
+    stroke-width: 1.8;
+}
+
+.cm-link .cm-head {
+    fill: var(--cm-line);
+    stroke: none;
+}
+
+.cm-link.cm-listed .cm-vis {
+    stroke: var(--cm-listed);
+    stroke-width: 1.4;
+}
+
+.cm-link.cm-listed .cm-head {
+    fill: var(--cm-listed);
+}
+
+.cm-link.cm-dash-1 .cm-vis {
+    stroke-dasharray: 7 5;
+}
+
+.cm-link.cm-dash-2 .cm-vis {
+    stroke-dasharray: 2 5;
+    stroke-linecap: round;
+}
+
+.cm-link.cm-dash-3 .cm-vis {
+    stroke-dasharray: 10 4 2 4;
+}
+
+.cm-link.cm-dash-4 .cm-vis {
+    stroke-dasharray: 4 3;
+}
+
+.cm-link .cm-under {
+    stroke: var(--cm-canvas);
+    stroke-width: 5.5;
+}
+
+.cm-link.cm-shared .cm-vis {
+    stroke: var(--cm-band);
+    stroke-linecap: round;
+}
+
+.cm-link.cm-has .cm-vis {
+    stroke: var(--cm-band);
+    stroke-width: 1.6;
+}
+
+.cm-link.cm-above .cm-vis {
+    stroke: var(--cm-band);
+    stroke-width: 1.6;
+    stroke-dasharray: 1.5 4.5;
+    stroke-linecap: round;
+}
+
+.cm-link.cm-above .cm-head {
+    fill: var(--cm-band);
+}
+
+.cm-link .cm-hit {
+    stroke: transparent;
+    stroke-width: 14;
+    cursor: pointer;
+}
+
+.cm-count {
+    pointer-events: none;
+}
+
+.cm-count circle {
+    fill: var(--cm-canvas);
+    stroke: var(--cm-band);
+    stroke-width: 1.4;
+}
+
+.cm-count text {
+    font-size: 10px;
+    font-weight: 700;
+    fill: var(--bs-body-color);
+    text-anchor: middle;
+    font-variant-numeric: tabular-nums;
+}
+
+.cm-link.cm-dim,
+.cm-count.cm-dim,
+.cm-node.cm-dim {
+    opacity: 0.16;
+}
+
+.cm-link.cm-hot .cm-vis {
+    stroke: var(--bs-emphasis-color);
+}
+
+.cm-link.cm-hot .cm-head {
+    fill: var(--bs-emphasis-color);
+}
+
+.cm-node {
+    cursor: pointer;
+    touch-action: none;
+}
+
+.cm-node:focus {
+    outline: none;
+}
+
+.cm-node .cm-slice {
+    stroke: var(--cm-canvas);
+    stroke-width: 1.5;
+}
+
+.cm-node .cm-ring {
+    fill: none;
+    stroke: var(--cm-canvas);
+    stroke-width: 2;
+}
+
+.cm-fill-1 {
+    fill: var(--cm-fill-1);
+    background: var(--cm-fill-1);
+}
+
+.cm-fill-2 {
+    fill: var(--cm-fill-2);
+    background: var(--cm-fill-2);
+}
+
+.cm-fill-3 {
+    fill: var(--cm-fill-3);
+    background: var(--cm-fill-3);
+}
+
+.cm-fill-4 {
+    fill: var(--cm-fill-4);
+    background: var(--cm-fill-4);
+}
+
+.cm-fill-5 {
+    fill: var(--cm-fill-5);
+    background: var(--cm-fill-5);
+}
+
+.cm-fill-other {
+    fill: var(--cm-fill-other);
+    background: var(--cm-fill-other);
+}
+
+.cm-fill-none {
+    fill: var(--cm-fill-none);
+    background: var(--cm-fill-none);
+}
+
+.cm-node .cm-badge circle {
+    fill: var(--bs-body-bg);
+    stroke: var(--cm-line);
+    stroke-width: 1.2;
+}
+
+.cm-node .cm-badge text {
+    font-size: 10px;
+    font-weight: 700;
+    fill: var(--bs-body-color);
+    text-anchor: middle;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.cm-node .cm-name {
+    font-size: 11px;
+    fill: var(--bs-body-color);
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--cm-canvas);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+
+.cm-node.cm-value rect {
+    fill: var(--bs-body-bg);
+    stroke: var(--cm-band);
+    stroke-width: 1.5;
+}
+
+.cm-node.cm-value .cm-inner {
+    font-family: var(--bs-font-monospace);
+    font-size: 10px;
+    font-weight: 700;
+    fill: var(--bs-body-color);
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.cm-node.cm-value .cm-name {
+    font-size: 10px;
+    fill: var(--bs-secondary-color);
+}
+
+.cm-node.cm-case:hover .cm-ring,
+.cm-node.cm-case.cm-sel .cm-ring,
+.cm-node.cm-case:focus-visible .cm-ring {
+    stroke: var(--bs-emphasis-color);
+    stroke-width: 3;
+}
+
+.cm-node.cm-value:hover rect,
+.cm-node.cm-value.cm-sel rect,
+.cm-node.cm-value:focus-visible rect {
+    stroke: var(--bs-emphasis-color);
+    stroke-width: 2.5;
+}
+
+.cm-colhead text {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    fill: var(--bs-secondary-color);
+    text-anchor: middle;
+}
+
+.cm-colsep {
+    stroke: var(--bs-border-color);
+    stroke-dasharray: 3 5;
+}
+
+/* --- Tables --- */
+
+.cm-relations td {
+    min-width: 9rem;
+}
+
+/* The frame is the containing block of the hidden text of the cells, so that this text
+   scrolls with the table and does not widen the page. */
+.cm-matrix-frame {
+    position: relative;
+}
+
+.cm-matrix {
+    width: auto;
+    margin-bottom: 0;
+    font-size: 0.8125rem;
+}
+
+.cm-matrix th,
+.cm-matrix td {
+    border-left: 1px solid var(--bs-border-color);
+}
+
+.cm-matrix .cm-aspect {
+    white-space: nowrap;
+    border-left: 2px solid var(--bs-border-color);
+}
+
+.cm-matrix .cm-value {
+    min-width: 5.5rem;
+    max-width: 9rem;
+    vertical-align: bottom;
+    font-weight: 400;
+}
+
+.cm-matrix .cm-first {
+    border-left: 2px solid var(--bs-border-color);
+}
+
+.cm-matrix td {
+    text-align: center;
+}
+
+.cm-matrix tbody th,
+.cm-matrix .cm-corner {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 11rem;
+    border-left: 0;
+    background: var(--bs-body-bg);
+    font-weight: 400;
+}
+
+.cm-matrix .cm-has {
+    color: var(--cm-band);
+}
+
+@media (max-width: 991.98px) {
+    .cm-viewrow.cm-with-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #map-details {
+        max-height: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    #map-canvas {
+        height: 30rem;
+    }
+
+    .cm-controls .cm-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cm-label {
+        padding-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cm-link,
+    .cm-count,
+    .cm-node {
+        transition: opacity 0.15s ease;
+    }
+}
+
+#case-map button:focus-visible,
+#case-map select:focus-visible,
+#case-map a:focus-visible,
+.cm-finder a:focus-visible {
+    outline: 2px solid var(--bs-emphasis-color);
+    outline-offset: 2px;
+    box-shadow: none;
+}

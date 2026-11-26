@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{# The adaptation page of a case of a collection whose collection ontology
+   declares an adaptation of its cases (web/main_routes.collection_adaptation,
+   web/collection_adaptation.adaptation_view). The page has the reuse scopes
+   from the widest to the narrowest, each with a link that chooses it, the
+   cases of the page, the components of these cases by group with their
+   scopes and, for a chosen scope, the status of each component and the draft
+   of an adapted case as a Turtle text. A choice is a link, so the page has no
+   form and no script, and the draft is also at the address of
+   web/main_routes.collection_adaptation_draft as plain text. The styles are
+   in css/collection_adaptation.css, and those of the parts, the frames and
+   the chips in css/ontology_case.css, css/collection_cases.css and
+   css/style.css. #}
+{% from "macros/page_header.html" import collection_trail with context %}
+{% from "macros/level_items.html" import ref_link %}
+{% from "macros/collection_case.html" import class_list %}
+
+{% set chosen = view.chosen %}
+{% set nested = view.below > 0 %}
+{% set needing = view.members|selectattr('needs')|list|length %}
+{% set case_url = url_for('ontology.entity_detail', ontology_name=view.case.ontology, fragment=view.case.fragment) if view.case.ontology else none %}
+
+{% macro index_url(params) -%}{{ url_for('main.collection_cases', key=collection.key, **params) }}{%- endmacro %}
+{% macro page_url(case, scope=none) -%}
+{%- if scope -%}{{ url_for('main.collection_adaptation', key=collection.key, case=case, same=scope) }}
+{%- else -%}{{ url_for('main.collection_adaptation', key=collection.key, case=case) }}
+{%- endif -%}
+{%- endmacro %}
+{% macro counted(number, one, many) -%}{{ number }} {{ one if number == 1 else many }}{%- endmacro %}
+
+{# The status of a component for the chosen scope, in words. The colour of the
+   line at its left repeats the words. #}
+{% macro status(row) -%}
+{%- if row.status == 'applies' -%}
+<span class="ca-status ca-applies">Applies as it is</span>
+{%- elif row.status == 'adapt' -%}
+<span class="ca-status ca-adapt">Does not apply</span>{% if row.replaced %}<div class="small text-body-secondary">New node in the draft</div>{% endif %}
+{%- else -%}
+<span class="ca-status ca-unstated">No scope stated</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% block title %}Adaptation of {{ view.case_label }} - {{ collection.title }} cases - OntServe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ontology_case.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/collection_cases.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/collection_adaptation.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set trail = namespace(items=[('Cases', index_url({}))]) %}
+{% for above in view.within if above.case.ontology %}
+{% set trail.items = trail.items + [(above.case.label, url_for('ontology.entity_detail', ontology_name=above.case.ontology, fragment=above.case.fragment))] %}
+{% endfor %}
+{% if case_url %}{% set trail.items = trail.items + [(view.case_label, case_url)] %}{% endif %}
+{{ collection_trail(collection, trail.items + [('Adaptation', none)]) }}
+<div class="ca-page cc-case" data-case="{{ view.key }}" data-components="{{ view.total }}"{% if chosen %} data-scope="{{ chosen.key }}" data-applies="{{ view.applies }}" data-adapt="{{ view.adapt }}" data-unstated="{{ view.unstated }}"{% endif %}>
+<header class="mb-3">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="page-heading">
+            <h1 class="mb-1">{{ view.case_label }}: adaptation to another setup</h1>
+            {% if view.summary %}<p class="mb-0">{{ view.summary }}</p>{% endif %}
+        </div>
+        <div class="d-flex flex-wrap gap-2 page-actions">
+            {% if case_url %}<a href="{{ case_url }}" class="btn btn-sm btn-outline-secondary" id="adaptation-case-link">Case page</a>{% endif %}
+            <a href="{{ url_for('main.collection_map', key=collection.key) }}#case={{ view.key|urlencode }}" class="btn btn-sm btn-outline-secondary" id="adaptation-map-link">Show on the map</a>
+        </div>
+    </div>
+    {% if view['values'] %}
+    <dl class="cc-case-facets mt-2 mb-2">
+        {% for facet in view['values'] %}
+        <div class="cc-facet-row" data-facet="{{ facet.key }}">
+            <dt>{{ facet.label }}</dt>
+            <dd>
+                {%- for value in facet['values'] %}
+                <a href="{{ index_url(value.params) }}" class="chip" data-value="{{ value.key }}">{{ value.label }}</a>
+                {%- else %}
+                <span class="text-body-secondary">none stated</span>
+                {%- endfor %}
+            </dd>
+        </div>
+        {% endfor %}
+    </dl>
+    {% endif %}
+    {% if view.comment %}<p class="cc-description mb-0">{{ view.comment }}</p>{% endif %}
+</header>
+
+<p class="case-summary">
+    <a href="#scopes">Reuse scopes {{ view.scopes|length }}</a>
+    {% if nested %}<span class="text-body-secondary" aria-hidden="true">&middot;</span> <a href="#cases">Cases {{ view.members|length }}</a>{% endif %}
+    <span class="text-body-secondary" aria-hidden="true">&middot;</span> <a href="#components">Components {{ view.total }}</a>
+    <span class="text-body-secondary" aria-hidden="true">&middot;</span> <a href="#draft">Draft</a>
+</p>
+
+<section class="case-part" id="scopes" aria-labelledby="scopes-title">
+    <h2 class="case-part-title" id="scopes-title">Reuse scope of the other setup</h2>
+    <p class="small text-body-secondary">The scopes are in their order from the widest to the narrowest. The scope to choose is the narrowest one down to which the other setup agrees with the setup of the case.</p>
+    <ol class="list-unstyled ca-scopes mb-0">
+        {% for scope in view.scopes %}
+        <li class="ca-scope ca-depth-{{ [scope.depth, 4]|min }}" data-scope="{{ scope.key }}" data-stated="{{ scope.stated }}" data-applies="{{ scope.applies }}"{% if scope.selected %} data-selected="yes"{% endif %}>
+            <div class="ca-scope-head">
+                <a href="{{ page_url(view.key, scope.key) }}#scopes" class="cc-value ca-scope-link"{% if scope.selected %} aria-current="true"{% endif %}>{{ scope.label }}</a>
+                <span class="ca-scope-count">{{ scope.applies }} of {{ counted(view.total, 'component', 'components') }} {{ 'applies as it is' if scope.applies == 1 else 'apply as they are' }}, {{ counted(scope.stated, 'component states', 'components state') if scope.stated else 'no component states' }} this scope</span>
+            </div>
+            {% if scope.comment %}<p class="small mb-0">{{ scope.comment }}</p>{% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+    {% if chosen and view.total %}
+    <p class="ca-result mt-3 mb-2" id="result">For another setup that agrees with the setup of the case down to the scope <strong>{{ chosen.label }}</strong>, {{ view.applies }} of the {{ counted(view.total, 'component', 'components') }} {{ 'applies as it is' if view.applies == 1 else 'apply as they are' }} and {{ view.adapt }} {{ 'does' if view.adapt == 1 else 'do' }} not apply.
+        {%- if view.unstated %} {{ counted(view.unstated, 'component states', 'components state') }} no reuse scope.{% endif %}
+        {%- if not nested %} {{ 'The case needs an adapted case.' if needing else 'The case applies as it is.' }}
+        {%- elif needing == view.members|length %} Each of the {{ needing }} cases needs an adapted case.
+        {%- elif needing %} {{ needing }} of the {{ view.members|length }} cases {{ 'needs' if needing == 1 else 'need' }} an adapted case.
+        {%- else %} Each of the {{ view.members|length }} cases applies as it is.
+        {%- endif %}</p>
+    {% endif %}
+    {% if chosen %}
+    <p class="small {{ 'mb-0' if view.total else 'mt-3 mb-0' }}"><a href="{{ page_url(view.key) }}#scopes" id="adaptation-no-scope">Show the components without a chosen scope</a></p>
+    {% endif %}
+</section>
+
+{% if nested %}
+<section class="case-part" id="cases" data-count="{{ view.members|length }}" aria-labelledby="cases-title">
+    <h2 class="case-part-title" id="cases-title">Cases <span class="section-count">{{ view.members|length }}</span></h2>
+    <p class="small text-body-secondary">The case and the cases below it, each with the number of its components.{% for listing in view.listings if listing.note %} {{ listing.note }}{% endfor %}</p>
+    <div class="table-responsive cc-frame">
+        <table class="table table-sm cc-table" id="adaptation-cases">
+            <caption class="visually-hidden">The case {{ view.case_label }} and the cases below it</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Case</th>
+                    <th scope="col" class="ca-number">Components</th>
+                    {% if chosen %}
+                    <th scope="col" class="ca-number">Apply as they are</th>
+                    <th scope="col" class="ca-number">Do not apply</th>
+                    <th scope="col" class="ca-number">No scope stated</th>
+                    <th scope="col">Status</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in view.members %}
+                <tr data-case="{{ member.key }}" data-depth="{{ member.depth }}" data-count="{{ member.components }}"{% if chosen %} data-needs="{{ 'yes' if member.needs else 'no' }}"{% endif %}>
+                    <th scope="row" class="fw-normal{% if member.depth %} cc-depth-{{ [member.depth, 3]|min }}{% endif %}">
+                        {%- if loop.first %}<span class="case-link fw-semibold">{{ member.label }}</span>
+                        {%- else %}<a href="{{ page_url(member.key, chosen.key if chosen else none) }}" class="case-link fw-semibold">{{ member.label }}</a>
+                        {%- endif -%}
+                    </th>
+                    <td class="ca-number">{{ member.components }}</td>
+                    {% if chosen %}
+                    <td class="ca-number">{{ member.applies }}</td>
+                    <td class="ca-number">{{ member.adapt }}</td>
+                    <td class="ca-number">{{ member.unstated }}</td>
+                    <td class="ca-status-cell">{% if member.needs %}<span class="ca-status ca-adapt">Needs an adapted case</span>{% else %}<span class="ca-status ca-applies">Applies as it is</span>{% endif %}</td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-body-secondary mt-1 mb-0">A component that several cases have counts for each of them. A case below opens its own adaptation page.</p>
+</section>
+{% endif %}
+
+<section class="case-part" id="components" data-count="{{ view.total }}" aria-labelledby="components-title">
+    <h2 class="case-part-title" id="components-title">Components <span class="section-count">{{ view.total }}</span></h2>
+    {% if view.groups %}
+    <p class="case-summary">
+        {% for group in view.groups %}<a href="#group-{{ group.key }}">{{ group.label }} {{ group.components|length }}</a>{% if not loop.last %} <span class="text-body-secondary" aria-hidden="true">&middot;</span> {% endif %}{% endfor %}
+    </p>
+    {% else %}
+    <p class="cc-empty">No group of the adaptation lists a component of the case.</p>
+    {% endif %}
+    {% for group in view.groups %}
+    <section class="case-section" id="group-{{ group.key }}" data-group="{{ group.key }}" data-count="{{ group.components|length }}"{% if chosen %} data-applies="{{ group.applies }}" data-adapt="{{ group.adapt }}" data-unstated="{{ group.unstated }}"{% endif %} aria-labelledby="group-{{ group.key }}-title">
+        <h3 class="h5" id="group-{{ group.key }}-title" title="{{ group.comment }}">{{ group.label }} <span class="section-count">{{ group.components|length }}{% if chosen %} &middot; {{ group.applies }} {{ 'applies as it is' if group.applies == 1 else 'apply as they are' }}, {{ group.adapt }} {{ 'does' if group.adapt == 1 else 'do' }} not apply{% if group.unstated %}, {{ group.unstated }} without a scope{% endif %}{% endif %}</span></h3>
+        {% if chosen and group.adapt %}
+        <p class="small ca-note" data-note="{{ group.key }}">{% if group.note %}{{ group.note }} {% endif %}{% if group.replacement %}The draft has a new node in the place of a component of this group that does not apply, and the new node names that component with {{ ref_link(group.replacement.term) }}.{% else %}The draft has a comment line in the place of a statement to a component of this group that does not apply.{% endif %}</p>
+        {% endif %}
+        <div class="table-responsive cc-frame">
+            <table class="table table-sm cc-table ca-components">
+                <caption class="visually-hidden">{{ group.label }} of the case {{ view.case_label }}{% if nested %} and of the cases below it{% endif %}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Component</th>
+                        <th scope="col">Reuse scope</th>
+                        {% if chosen %}<th scope="col">Status</th>{% endif %}
+                        {% if nested %}<th scope="col">Cases</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in group.components %}
+                    <tr data-component="{{ row.key }}"{% if chosen %} data-status="{{ row.status }}"{% if row.replaced %} data-replaced="yes"{% endif %}{% endif %}{% if row.status == 'adapt' %} class="ca-row-adapt"{% endif %}>
+                        <th scope="row" class="fw-normal">
+                            <span class="fw-semibold">{{ ref_link(row.term) }}</span>
+                            {% if row.classes %}<span class="small text-body-secondary d-inline-block">{{ class_list(row.classes) }}</span>{% endif %}
+                            {% if row.summary %}<div class="small text-body-secondary">{{ row.summary }}</div>{% endif %}
+                            {% if row.value_count %}<div class="small ca-values" data-values="{{ row.value_count }}">{% if row.term.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=row.term.ontology, fragment=row.term.fragment) }}#value-table">{{ view.value_table.label }} {{ row.value_count }}</a>{% else %}{{ view.value_table.label }} {{ row.value_count }}{% endif %}</div>{% endif %}
+                        </th>
+                        <td>
+                            {%- for scope in row.scopes -%}
+                            <span class="cell-value" data-scope="{{ scope.key }}">{{ ref_link(scope.term) }}</span>{% if not loop.last %}<br>{% endif %}
+                            {%- else -%}
+                            <span class="text-body-secondary">none stated</span>
+                            {%- endfor -%}
+                        </td>
+                        {% if chosen %}<td class="ca-status-cell">{{ status(row) }}</td>{% endif %}
+                        {% if nested %}<td class="small ca-cases">{% for entry in row.cases %}{{ ref_link(entry.case) }}{% if not loop.last %}, {% endif %}{% endfor %}</td>{% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endfor %}
+</section>
+
+<section class="case-part" id="draft" aria-labelledby="draft-title"{% if view.draft %} data-new-cases="{{ view.adapted }}" data-new-components="{{ view.replaced }}"{% endif %}>
+    <h2 class="case-part-title" id="draft-title">Draft of an adapted case</h2>
+    {% if view.draft %}
+    <p class="small text-body-secondary">The draft is a starting text in Turtle, with a new node in the place of {{ counted(view.adapted, 'case', 'cases') }} and of {{ counted(view.replaced, 'component', 'components') }}. Nothing is stored. <a href="{{ url_for('main.collection_adaptation_draft', key=collection.key, case=view.key, same=chosen.key) }}" id="adaptation-draft-link">Open the draft as plain text</a></p>
+    <pre class="ca-draft" tabindex="0" role="region" aria-labelledby="draft-title"><code>{{ view.draft }}</code></pre>
+    {% elif chosen and not view.total %}
+    <p class="cc-empty">The page has no draft, since no group of the adaptation lists a component of the case.</p>
+    {% elif chosen %}
+    <p class="cc-empty">The page has no draft. Each component applies as it is for the scope {{ chosen.label }}, so the case applies as it is.</p>
+    {% else %}
+    <p class="cc-empty">The page has a draft once a reuse scope is chosen and a component of the case does not apply for it.</p>
+    {% endif %}
+</section>
+</div>
+{% endblock %}

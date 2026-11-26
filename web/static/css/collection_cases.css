@@ -1,0 +1,167 @@
+/* The case index and the case pages of a collection (collection_cases.html,
+   collection_case.html). The colours are the variables of the Bootstrap style
+   sheet. A value of a facet has the colour of a link. A selected value is
+   marked by its weight and by aria-current, and each link and button has a
+   visible focus. */
+
+.cc-description {
+    max-width: 60rem;
+}
+
+.cc-count-line .cc-chip {
+    margin-left: 0.25rem;
+}
+
+.cc-facets h3 {
+    cursor: help;
+}
+
+.cc-values {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.cc-values .cc-values {
+    padding-left: 0.85rem;
+    border-left: 1px solid var(--bs-border-color);
+    margin-left: 0.2rem;
+}
+
+.cc-value {
+    display: inline-block;
+    padding: 0.05rem 0.25rem;
+    border-radius: var(--bs-border-radius-sm);
+    color: var(--bs-link-color);
+    text-decoration: none;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.cc-value:hover {
+    color: var(--bs-link-hover-color);
+    text-decoration: underline;
+}
+
+.cc-value .cc-count {
+    color: var(--bs-secondary-color);
+    font-size: 0.8125rem;
+}
+
+.cc-value.cc-selected,
+.cc-value[aria-current="true"] {
+    font-weight: 700;
+    background: var(--bs-secondary-bg);
+    box-shadow: inset 3px 0 0 var(--bs-emphasis-color);
+}
+
+.cc-pairs .cc-value,
+.cc-none {
+    font-style: italic;
+}
+
+.cc-frame {
+    max-width: 100%;
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: var(--bs-border-radius);
+}
+
+.cc-table {
+    margin-bottom: 0;
+}
+
+.cc-table th[scope="row"] {
+    min-width: 14rem;
+}
+
+.cc-table td {
+    min-width: 7rem;
+}
+
+/* A case below the row of the case that lists it */
+.cc-table th[scope="row"].cc-depth-1 {
+    padding-left: 1.75rem;
+}
+
+.cc-table th[scope="row"].cc-depth-2 {
+    padding-left: 3.25rem;
+}
+
+.cc-table th[scope="row"].cc-depth-3 {
+    padding-left: 4.75rem;
+}
+
+/* The row that names a group of cases in a section of a case page */
+.cc-table .cc-group th {
+    background: var(--bs-tertiary-bg);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.cc-table .cc-group .cc-count {
+    color: var(--bs-secondary-color);
+    font-weight: 400;
+}
+
+.cc-case .cc-frame {
+    margin-bottom: 0.75rem;
+}
+
+.cc-empty {
+    padding: 0.75rem 1rem;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    color: var(--bs-secondary-color);
+}
+
+.cc-case-facets .cc-facet-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.cc-case-facets dt {
+    min-width: 11rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.cc-case-facets dd {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.cc-card {
+    margin-bottom: 0.75rem;
+}
+
+/* A long value without a space, such as a digest, breaks within the card */
+.cc-card,
+.cc-relations {
+    overflow-wrap: anywhere;
+}
+
+.cc-relations dt {
+    font-weight: 600;
+}
+
+.cc-occurrent {
+    padding-left: 1.5rem;
+}
+
+/* A row of the related cases takes several lines in a narrow window */
+#related-cases li + li {
+    margin-top: 0.3rem;
+}
+
+.cc-value:focus-visible,
+.cc-chip:focus-visible,
+.cc-case a:focus-visible,
+#case-index a:focus-visible,
+#case-index button:focus-visible {
+    outline: 2px solid var(--bs-emphasis-color);
+    outline-offset: 2px;
+    box-shadow: none;
+}

@@ -18,6 +18,9 @@ from web import level_views
 from web.ontology_stats import build_stats_context
 from web.shacl_display import shacl_view
 from web.class_hierarchy_display import family_index
+from web.collection_adaptation import adaptation
+from web.collection_cases import case_view, declarations, occurrent_parts, term_cases
+from web.collection_values import value_table, values_view
 from web.collection_taxonomy import (
     bridge_statements, bridge_view, ontology_view, relation_view, scheme_of, term_category)
 from web.case_base_display import hosted_case_base
@@ -77,6 +80,39 @@ def _family(ontology):
         return None, None
     scheme = scheme_of(index, coll.get_config().get(key).collection_ontology) if key == family else None
     return index, scheme
+
+
+def _cases(ontology, index):
+    """The facets and the parts that the collection ontology of the
+    collection of an ontology declares (web.collection_cases), with the
+    collection, as ``(declarations, collection)``. The declarations are None
+    where ``index``, the index that ``_family`` gives, is None or the
+    collection declares none."""
+    key = coll.resolve(ontology)
+    collection = coll.get_config().get(key) if key else None
+    if index is None or collection is None or coll.family_key(key) != key:
+        return None, collection
+    return declarations(index, collection.collection_ontology), collection
+
+
+def _value_table(ontology, index):
+    """The value table that the collection ontology of the collection of an
+    ontology declares (web.collection_values), or None where ``index``, the
+    index that ``_family`` gives, is None or the collection declares none."""
+    key = coll.resolve(ontology)
+    collection = coll.get_config().get(key) if key else None
+    if index is None or collection is None or coll.family_key(key) != key:
+        return None
+    return value_table(index, collection.collection_ontology)
+
+
+def _cases_link(ontology, index):
+    """The address and the title of the case index of the collection of an
+    ontology, where its collection ontology declares facets, else None."""
+    declared, collection = _cases(ontology, index)
+    if declared is None:
+        return None
+    return {'url': url_for('main.collection_cases', key=collection.key), 'title': f'{collection.title} cases'}
 
 
 def _bridge_index(ontology):
@@ -396,6 +432,7 @@ def register_detail_routes(bp):
                                    ontology=ontology,
                                    view=taxonomy,
                                    case_base=hosted_case_base(ontology, indexed_uris),
+                                   cases_link=_cases_link(ontology, rdf_index),
                                    credit=credit_for(ontology),
                                    shacl=shacl_view(ontology.current_content, ontology.base_uri),
                                    shacl_indexed_uris=indexed_uris)
@@ -497,6 +534,7 @@ def register_detail_routes(bp):
                              schema_of=schema_of,
                              paged_individuals=rdf_index is not None,
                              case_base=hosted_case_base(ontology, indexed_uris),
+                             cases_link=_cases_link(ontology, rdf_index),
                              credit=credit,
                              proethica_reasoning=policy.reasoning == 'proethica_merged',
                              entities=entities,
@@ -604,6 +642,18 @@ def register_detail_routes(bp):
                 from flask import abort
                 abort(404)
 
+        # The RDF index of the collection comes first: a case of a collection
+        # that declares the parts of a case page has that page
+        # (web.collection_cases), unless the request asks for ?view=standard
+        rdf_index, scheme = _family(ontology)
+        declared, collection = _cases(ontology, rdf_index)
+        case = case_view(rdf_index, declared, entity.uri) if declared is not None and declared.parts else None
+        if case is not None and request.args.get('view') != 'standard':
+            return render_template('collection_case.html', ontology=ontology, collection=collection, case=case,
+                                   adaptable=adaptation(rdf_index, declared) is not None)
+        case_page_url = (url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=fragment)
+                         if case is not None else None)
+
         children = get_entity_children(ontology, entity)
         # Outside the ProEthica scope the children are listed with the numbers of
         # their labels in numeric order, as the individuals of the ontology page are
@@ -615,7 +665,6 @@ def register_detail_routes(bp):
         # The path of a class and the values of an individual come from the RDF
         # index of the collection where one exists, and its category from the
         # collection ontology
-        rdf_index, scheme = _family(ontology)
         class_view = (rdf_index.entity(rdflib.URIRef(entity.uri), request.args.get('instances_page', 1, type=int))
                       if rdf_index else None)
         category = term_category(rdf_index, scheme, entity.uri) if scheme else None
@@ -629,6 +678,13 @@ def register_detail_routes(bp):
         # What the bridges of the collection state of the term stands beside the
         # parents that its module states (web.collection_taxonomy.bridge_statements)
         bridged = bridge_statements(rdf_index, entity.uri, _hosted(ontology)[0]) if rdf_index else []
+        # The cases that lead to the term by a declared path, and the occurrent
+        # parts of a process in their order
+        cases_of_term = term_cases(rdf_index, declared, entity.uri) if declared is not None else []
+        parts = occurrent_parts(rdf_index, entity.uri) if rdf_index is not None else []
+        # The table of the values of the entity, where the collection ontology
+        # declares a value table and a group of the table has a row for the entity
+        values = values_view(rdf_index, _value_table(ontology, rdf_index), entity.uri)
         prop_groups['relationship_targets'] = _relationship_targets(prop_groups['relationships'], ontology)
         class_schema = class_property_schema(entity, focus=class_view)
         hierarchy = class_view['hierarchy'] if class_view else class_hierarchy(entity)
@@ -676,6 +732,11 @@ def register_detail_routes(bp):
                              prop_groups=prop_groups,
                              semantic_links=semantic_links,
                              using_cases=using_cases,
+                             term_cases=cases_of_term,
+                             cases_collection=collection.key if collection is not None else None,
+                             occurrent_parts=parts,
+                             value_table=values,
+                             case_page_url=case_page_url,
                              class_schema=class_schema,
                              version_tag=None,
                              version_date=None,

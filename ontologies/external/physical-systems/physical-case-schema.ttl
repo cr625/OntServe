@@ -169,6 +169,16 @@ physical-systems:hasSetup a owl:ObjectProperty ;
     rdfs:range physical-systems:Setup ;
     rdfs:subPropertyOf physical-systems:hasComponent .
 
+physical-systems:hasSubCase a owl:AsymmetricProperty,
+        owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has sub case"@en ;
+    rdfs:comment "Relates a case to a case that documents a part of its task. The larger case can assemble sub cases whose executions are separate, or it can divide one execution into the parts that its sub cases document. A sub case remains a case of its own, several cases can name the same sub case, and the hierarchy has no cycle."@en ;
+    rdfs:domain physical-systems:CaseBundle ;
+    rdfs:isDefinedBy schema1: ;
+    rdfs:range physical-systems:CaseBundle ;
+    rdfs:subPropertyOf obo:BFO_0000178 .
+
 physical-systems:hasTask a owl:ObjectProperty ;
     rdfs:label "has task"@en ;
     rdfs:comment "Relates a case bundle to the task specification of the case."@en ;
@@ -203,6 +213,14 @@ physical-systems:recordKey a owl:DatatypeProperty ;
     rdfs:isDefinedBy schema1: ;
     rdfs:range xsd:string .
 
+physical-systems:reuseScope a owl:ObjectProperty ;
+    rdfs:label "has reuse scope"@en ;
+    rdfs:comment "Relates a component of a case to the widest reuse scope at which it applies as it is. The component applies to each setup that agrees with the setup of the case at that scope or at a narrower one. For a setup that agrees at a wider scope alone, an adapted case states a component of its own."@en ;
+    rdfs:domain iof:InformationContentEntity ;
+    rdfs:isDefinedBy schema1: ;
+    rdfs:range physical-systems:ReuseScope ;
+    rdfs:subPropertyOf iof:classifiedBy .
+
 physical-systems:sha256 a owl:DatatypeProperty ;
     rdfs:label "SHA-256 digest"@en ;
     rdfs:comment "The SHA-256 digest of file content, in hexadecimal digits."@en ;
@@ -233,6 +251,15 @@ physical-systems:usesAssumption a owl:ObjectProperty ;
     rdfs:comment "Relates a rule, a profile or an assessment to a proposition that is used in the interpretation of a measurement."@en ;
     rdfs:isDefinedBy schema1: ;
     rdfs:range physical-systems:Assumption .
+
+physical-systems:widerScope a owl:AsymmetricProperty,
+        owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has next wider scope"@en ;
+    rdfs:comment "Relates a reuse scope to the next wider one, which asks for less agreement between two setups. A scope has one next wider scope at most, and the order has no cycle."@en ;
+    rdfs:domain physical-systems:ReuseScope ;
+    rdfs:isDefinedBy schema1: ;
+    rdfs:range physical-systems:ReuseScope .
 
 physical-systems:wording a owl:DatatypeProperty ;
     rdfs:label "wording"@en ;
@@ -325,6 +352,12 @@ physical-systems:Parameter a owl:Class ;
     rdfs:isDefinedBy schema1: ;
     rdfs:subClassOf iof:ValueExpression .
 
+physical-systems:ReuseScope a owl:Class ;
+    rdfs:label "reuse scope"@en ;
+    rdfs:comment "A term for how far another setup has to agree with the setup of a case before a component of the case applies to it as it is, such as agreement in the hardware design or in the calibration. A case library orders its reuse scopes from the widest, which asks for the least agreement, to the narrowest."@en ;
+    rdfs:isDefinedBy schema1: ;
+    rdfs:subClassOf iof:InformationContentEntity .
+
 physical-systems:Setup a owl:Class ;
     rdfs:label "setup description"@en ;
     rdfs:comment "A description of the apparatus, environment and measurement conditions used for an execution or simulation."@en ;
@@ -405,9 +438,9 @@ physical-systems:CaseBundle a owl:Class ;
 schema1: a owl:Ontology ;
     rdfs:label "Physical Systems case schema"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
-    rdfs:comment "Information records used to describe, compare and adapt cases of physical systems. A case may refer to a recorded execution or a simulation. Experimental data modules supply the named cases and their evidence. Every class has one asserted named parent, a class of IOF Core 202603 or a class of this module. A record is related to the process or the material entity it is about through a subproperty of a relation of IOF Core. The module names the relations of PROV-O that the records use and does not import PROV-O. Version 0.5.0 has comments that were drafted or reworded with a language model and await review."@en ;
+    dcterms:modified "2026-11-26"^^xsd:date ;
+    rdfs:comment "Information records used to describe, compare and adapt cases of physical systems. A case may refer to a recorded execution or a simulation. Experimental data modules supply the named cases and their evidence. A reuse scope states how far another setup has to agree with the setup of a case before a component of the case applies to it as it is. Every class has one asserted named parent, a class of IOF Core 202603 or a class of this module. A record is related to the process or the material entity it is about through a subproperty of a relation of IOF Core. The module names the relations of PROV-O that the records use and does not import PROV-O. Version 0.7.0 has comments that were drafted or reworded with a language model and await review."@en ;
     owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
         <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
-    owl:versionInfo "0.5.0" .
+    owl:versionInfo "0.7.0" .
 

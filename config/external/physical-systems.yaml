@@ -123,7 +123,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Hardware (version 0.2.0)
+      title: Physical Systems Hardware (version 0.3.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -131,6 +131,97 @@ ontologies:
       retrieved: '2026-11-24'
       creators:
         - Christopher Rauch
+
+  - name: physical-part-library
+    display_name: Physical Systems part library
+    subcategory: Hardware
+    iri: https://ontserve.ontorealm.net/ontology/physical-part-library
+    files:
+      - path: modules/physical-part-library.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: mixed
+      contributions:
+        - text: The parts of the SO-101 follower arm and of the SO-101 leader arm and their numbers of units are
+            taken from the README and from the robot models of SO-ARM100, and the bodies and the joints of the
+            follower arm with the masses, the joint limits and the actuator ranges that are stated for them
+            from its MJCF file. SO-ARM100 is under the Apache License 2.0.
+          url: https://github.com/TheRobotStudio/SO-ARM100
+        - text: The parts of the AmazingHand and their numbers of units are taken from the README of AmazingHand
+            and from the bill of materials that it links. The project is under the Apache License 2.0 and its
+            mechanical design under CC BY 4.0.
+          url: https://github.com/pollen-robotics/AmazingHand
+        - text: The specified values of the four servo models are transcribed from the product specifications
+            that Feetech issued for them, each with its item and its page. The evidence files of the module
+            give the address of each specification. The text of the specifications states no licence.
+          url: https://www.feetechrc.com/
+      title: Physical Systems part library (version 0.2.0)
+      creators:
+        - Christopher Rauch
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      modifications: None.
+      redistribution: hosted
+      retrieved: '2026-11-26'
+
+  - name: physical-policy
+    display_name: Physical Systems Policy
+    subcategory: Policy
+    iri: https://ontserve.ontorealm.net/ontology/physical-policy
+    files:
+      - path: modules/physical-policy.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Physical Systems Policy (version 0.1.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+      retrieved: '2026-11-26'
+      creators:
+        - Christopher Rauch
+
+  - name: physical-policy-library
+    display_name: Physical Systems policy library
+    subcategory: Policy
+    iri: https://ontserve.ontorealm.net/ontology/physical-policy-library
+    files:
+      - path: modules/physical-policy-library.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: mixed
+      contributions:
+        - text: The settings of the SmolVLA base policy are the entries of the file config.json of the Hub
+            repository lerobot/smolvla_base, whose model card names the Apache License 2.0.
+          url: https://huggingface.co/lerobot/smolvla_base
+        - text: The settings of the Imperio stage 1 policy are the entries of the file config.json of the Hub
+            repository RickRain/smolvla0PercentMergedImperio100k, whose model card names the Apache License 2.0.
+          url: https://huggingface.co/RickRain/smolvla0PercentMergedImperio100k
+        - text: The settings of the Imperio stage 2 policy on D1 are the entries of the files config.json and
+            train_config.json of the Hub repository
+            RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k, which states no licence.
+          url: https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k
+        - text: The settings of the Imperio stage 2 policy on D3 are the entries of the files config.json and
+            train_config.json of the Hub repository
+            RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k, which states no licence.
+          url: https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k
+        - text: The comment of a parameter assignment states the meaning of its key as the source code of
+            LeRobot v0.4.3 gives it. LeRobot is under the Apache License 2.0.
+          url: https://github.com/huggingface/lerobot/tree/v0.4.3
+      title: Physical Systems policy library (version 0.1.0)
+      creators:
+        - Christopher Rauch
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      modifications: None.
+      redistribution: hosted
+      retrieved: '2026-11-26'
 
   - name: physical-case-schema
     display_name: Physical Systems case schema
@@ -142,7 +233,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems case schema (version 0.5.0)
+      title: Physical Systems case schema (version 0.7.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -196,7 +287,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems case library (version 0.3.0)
+      title: Physical Systems case library (version 0.6.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -218,8 +309,8 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems (version 0.3.0)
-      retrieved: '2026-11-24'
+      title: Physical Systems (version 0.10.0)
+      retrieved: '2026-11-26'
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/

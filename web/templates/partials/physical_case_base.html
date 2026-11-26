@@ -53,4 +53,5 @@
   {% endif %}
   {% endfor %}
   <p class="small mb-0">Definitions · {% for item in case_base.definitions %}{{ link(item) }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% if cases_link %}<p class="small mt-2 mb-0"><a href="{{ cases_link.url }}">{{ cases_link.title }}</a></p>{% endif %}
 </section>

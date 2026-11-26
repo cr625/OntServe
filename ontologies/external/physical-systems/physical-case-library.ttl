@@ -1,27 +1,212 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix gr: <https://ontserve.ontorealm.net/ontology/grasp-occurs#> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix jr: <https://ontserve.ontorealm.net/ontology/joint-range#> .
 @prefix library: <https://ontserve.ontorealm.net/ontology/physical-case-library#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix parts: <https://ontserve.ontorealm.net/ontology/physical-part-library#> .
 @prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix review: <https://ontserve.ontorealm.net/ontology/imperio-case-reviews#> .
 @prefix shelf: <https://ontserve.ontorealm.net/ontology/shelf-cases#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+gr:candidate-assumption phys:reuseScope library:hardware-design-scope .
+
+gr:d0-profile phys:reuseScope library:calibration-scope .
+
+gr:d0-rule phys:reuseScope library:calibration-scope .
+
+gr:jaw-gap-assumption phys:reuseScope library:hardware-design-scope .
+
+gr:minimum-jaw-gap phys:reuseScope library:calibration-scope .
+
+gr:rule phys:reuseScope library:calibration-scope .
+
+gr:settling-window phys:reuseScope library:calibration-scope .
+
+review:episode-319-early-withdrawal phys:reuseScope library:calibration-scope .
+
+review:episode-319-gap phys:reuseScope library:calibration-scope .
+
+review:episode-319-late-carriage phys:reuseScope library:calibration-scope .
+
+review:episode-319-release phys:reuseScope library:calibration-scope .
+
+review:episode-319-replay phys:reuseScope library:calibration-scope .
+
+review:episode-319-withdrawal phys:reuseScope library:calibration-scope .
+
+jr:imperio-so101-profile phys:reuseScope library:calibration-scope .
+
 <https://ontserve.ontorealm.net/ontology/physical-case-library> a owl:Ontology ;
     rdfs:label "Physical Systems case library"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
-    rdfs:comment "The entry point to the reusable case records of the project. Each experiment maintains its own cases, components and evidence. The library organizes the case sets of the experiments under one root."@en ;
+    dcterms:modified "2026-11-26"^^xsd:date ;
+    rdfs:comment "The entry point to the reusable case records of the project. Each experiment maintains its own cases, components and evidence. The library organizes the case sets of the experiments under one root. It also states the task cases. A task case is the case of one task on one hardware design. It names the cases of the experiments that document parts of the task as its sub cases, and its run records name recorded executions of the whole task. The setup description of a task case is about the robot description of its hardware design in the part library, which names the parts of the design. The library also states five reuse scopes, from the task to the calibration. It states the reuse scope of a component of its cases where a module in its imports defines the component, so the files of an experiment stay as they are. The scope of a component is a reading of its comments and of the components that it uses, and it awaits review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/imperio-case-reviews>,
         <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
+        <https://ontserve.ontorealm.net/ontology/physical-part-library>,
         <https://ontserve.ontorealm.net/ontology/shelf-cases> ;
-    owl:versionInfo "0.3.0" ;
+    owl:versionInfo "0.6.0" ;
     phys:organizesCaseSet library:physical-system-cases .
+
+shelf:approach-aligned-alignment phys:reuseScope library:hardware-design-scope .
+
+shelf:approach-aligned-descent phys:reuseScope library:calibration-scope .
+
+shelf:approach-aligned-observation phys:reuseScope library:hardware-design-scope .
+
+shelf:approach-aligned-run phys:reuseScope library:hardware-design-scope .
+
+shelf:approach-beside-alignment phys:reuseScope library:hardware-design-scope .
+
+shelf:approach-beside-descent phys:reuseScope library:calibration-scope .
+
+shelf:approach-beside-observation phys:reuseScope library:hardware-design-scope .
+
+shelf:approach-beside-run phys:reuseScope library:hardware-design-scope .
+
+shelf:approach-setup phys:reuseScope library:hardware-design-scope .
+
+shelf:front-entry-task phys:reuseScope library:hardware-design-scope .
+
+shelf:front-entry-v1 phys:reuseScope library:hardware-design-scope .
+
+shelf:geometry-tolerance phys:reuseScope library:task-scope .
+
+shelf:grasp-comparison-v1 phys:reuseScope library:calibration-scope .
+
+shelf:grasp-empty-inference phys:reuseScope library:calibration-scope .
+
+shelf:grasp-empty-observation phys:reuseScope library:hardware-design-scope .
+
+shelf:grasp-empty-run phys:reuseScope library:hardware-design-scope .
+
+shelf:grasp-obstruction-inference phys:reuseScope library:calibration-scope .
+
+shelf:grasp-obstruction-observation phys:reuseScope library:hardware-design-scope .
+
+shelf:grasp-obstruction-run phys:reuseScope library:hardware-design-scope .
+
+shelf:grasp-obstruction-withdrawal-assessment phys:reuseScope library:hardware-design-scope .
+
+shelf:grasp-pickup-inference phys:reuseScope library:calibration-scope .
+
+shelf:grasp-pickup-observation phys:reuseScope library:hardware-design-scope .
+
+shelf:grasp-pickup-run phys:reuseScope library:hardware-design-scope .
+
+shelf:grasp-pickup-withdrawal-assessment phys:reuseScope library:hardware-design-scope .
+
+shelf:grasp-setup phys:reuseScope library:hardware-design-scope .
+
+shelf:jaw-range-high phys:reuseScope library:hardware-design-scope .
+
+shelf:jaw-range-low phys:reuseScope library:hardware-design-scope .
+
+shelf:maximum-withdrawal-drift phys:reuseScope library:task-scope .
+
+shelf:minimum-closure-amplitude phys:reuseScope library:calibration-scope .
+
+shelf:minimum-descent phys:reuseScope library:calibration-scope .
+
+shelf:minimum-jaw-gap phys:reuseScope library:calibration-scope .
+
+shelf:minimum-withdrawal-progress phys:reuseScope library:task-scope .
+
+shelf:settle-window phys:reuseScope library:calibration-scope .
+
+shelf:shelf-tab-setup phys:reuseScope library:hardware-design-scope .
+
+shelf:vertical-comparison-v1 phys:reuseScope library:calibration-scope .
+
+shelf:withdrawal-comotion-rule phys:reuseScope library:hardware-design-scope .
+
+shelf:withdrawal-comotion-v1 phys:reuseScope library:hardware-design-scope .
+
+shelf:withdrawal-task phys:reuseScope library:hardware-design-scope .
+
+review:episode-319-run phys:reuseScope library:calibration-scope .
+
+library:hardware-kind-scope a owl:NamedIndividual,
+        phys:ReuseScope ;
+    rdfs:label "Kind of hardware"@en ;
+    rdfs:comment "The other setup has hardware of the same kind as the setup of the case, such as a robot arm of another design. A component with this scope depends on the kind of hardware and on no property of one design."@en ;
+    phys:widerScope library:task-scope .
+
+library:individual-hardware-scope a owl:NamedIndividual,
+        phys:ReuseScope ;
+    rdfs:label "Individual hardware"@en ;
+    rdfs:comment "The other setup has the built unit of the case, such as the arm of the recordings, and can have another calibration of it. A component with this scope depends on that unit and on no value of one calibration."@en ;
+    phys:widerScope library:hardware-design-scope .
+
+library:move-brick-so101 a owl:NamedIndividual,
+        phys:CaseBundle ;
+    rdfs:label "Move a brick with the SO-101 arm"@en ;
+    rdfs:comment "An arm of the SO-101 design takes a brick and puts it down on a marked field. The six simulated shelf cases are its unit cases, for the approach, the grasp and the withdrawal. Its run record is the recording of episode 319, the one reviewed episode among the 320 recorded executions of the Imperio training dataset. The dataset does not establish the outcome of an execution."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:hasRecord review:episode-319-run ;
+    phys:hasSetup library:so101-arm-setup ;
+    phys:hasSubCase shelf:approach-aligned,
+        shelf:approach-beside,
+        shelf:grasp-empty,
+        shelf:grasp-obstruction,
+        shelf:grasp-obstruction-withdrawal,
+        shelf:grasp-pickup ;
+    phys:hasTask library:move-brick-task .
+
+library:move-brick-task a owl:NamedIndividual,
+        phys:Task ;
+    rdfs:label "Move a brick"@en ;
+    rdfs:comment "Take a brick and put it down on a marked field. The recorded episodes of the Imperio training dataset state 36 task texts, which are read here as this one instruction in different words."@en ;
+    phys:reuseScope library:task-scope ;
+    iof:classifiedBy library:move-item-category .
+
+library:move-item-category a owl:NamedIndividual,
+        phys:CaseCategory ;
+    rdfs:label "Move item"@en ;
+    rdfs:comment "The kind of task in which a manipulator takes an item at one place and puts it down at another. The category classifies task specifications, and a case is found under it through its task."@en .
 
 library:physical-system-cases a owl:NamedIndividual,
         phys:CaseSet ;
     rdfs:label "Physical Systems cases"@en ;
-    rdfs:comment "The collection of case sets included in the Physical Systems case library. Its subsets include recorded Imperio reviews and simulated low shelf experiments."@en ;
+    rdfs:comment "The collection of case sets included in the Physical Systems case library. Its subsets include the task cases, recorded Imperio reviews and simulated low shelf experiments."@en ;
     phys:hasCaseSubset review:imperio-reviews,
+        library:task-cases,
         shelf:low-shelf-cases .
+
+library:so101-arm-setup a owl:NamedIndividual,
+        phys:Setup ;
+    rdfs:label "SO-101 arm design"@en ;
+    rdfs:comment "An arm of the SO-101 design with its gripper. The description names the design alone, without a built arm, a camera, a scene or a calibration. It is about the robot description of the SO-101 follower arm, which names the parts of the design."@en ;
+    phys:equipmentModelType phys:SO101Arm ;
+    phys:reuseScope library:hardware-design-scope ;
+    iof:isAbout parts:so101-follower-description .
+
+library:task-cases a owl:NamedIndividual,
+        phys:CaseSet ;
+    rdfs:label "Task cases"@en ;
+    rdfs:comment "The task cases of the library. Each is the case of one task on one hardware design."@en ;
+    phys:hasCase library:move-brick-so101 .
+
+parts:so101-follower-description phys:reuseScope library:hardware-design-scope .
+
+library:task-scope a owl:NamedIndividual,
+        phys:ReuseScope ;
+    rdfs:label "Task"@en ;
+    rdfs:comment "The other setup is for the same task and can have hardware of another kind, such as a robot hand. A component with this scope depends on the task alone, as a task specification that names no hardware does."@en .
+
+library:calibration-scope a owl:NamedIndividual,
+        phys:ReuseScope ;
+    rdfs:label "Calibration"@en ;
+    rdfs:comment "The other setup has the built unit of the case under the calibration of the case. A component with this scope depends on that calibration, as a threshold computed from recordings of the arm does."@en ;
+    phys:widerScope library:individual-hardware-scope .
+
+library:hardware-design-scope a owl:NamedIndividual,
+        phys:ReuseScope ;
+    rdfs:label "Hardware design"@en ;
+    rdfs:comment "The other setup has hardware of the same design as the setup of the case, such as another arm of the SO-101 design. A component with this scope depends on the design, as a description of the design and a simulation of it do."@en ;
+    phys:widerScope library:hardware-kind-scope .
 

@@ -2,7 +2,8 @@
 Main routes for OntServe web application.
 
 Handles the home page, the collections index and landing pages, the graph
-page of a collection, health check, search, and error handlers.
+page and the case index of a collection, health check, search, and error
+handlers.
 """
 
 import logging
@@ -114,6 +115,7 @@ def _render_modules(collection, config, ontologies, canonical_url=None):
         return None
     from web.case_base_display import hosted_case_base, root_case_documents
     from web.class_hierarchy_display import family_index
+    from web.collection_cases import declarations, landing_cases
     from web.collection_taxonomy import landing_view, scheme_of
     index = family_index(collection.key)
     scheme = scheme_of(index, collection.collection_ontology)
@@ -123,10 +125,12 @@ def _render_modules(collection, config, ontologies, canonical_url=None):
     libraries = [view for o in ontologies
                  if o.base_uri and o.base_uri.rstrip('/#') in roots and coll.resolve(o, config) == collection.key
                  and (view := hosted_case_base(o))]
+    declared = declarations(index, collection.collection_ontology)
     return render_template('collection_stack.html',
                            collection=collection,
                            view=landing_view(index, scheme),
                            case_library=libraries,
+                           landing_cases=landing_cases(index, declared) if declared is not None else None,
                            imports_from=[config.get(key) for key in collection.imports_from],
                            uses=[config.get(key) for key in collection.uses],
                            canonical_url=canonical_url)
@@ -283,6 +287,142 @@ def collection_graph(key):
         compared=[{**module, 'earlier': earlier[module['name']][1]}
                   for module in view['modules'] if module['name'] in earlier],
         source_tags=collection.graph_source_tags)
+
+
+@main_bp.route('/collections/<key>/cases')
+def collection_cases(key):
+    """The case index of a collection whose collection ontology declares
+    facets of its cases (web.collection_cases): the facets with their values,
+    and the list of the cases that have the selected values.
+
+    Each parameter other than ``page`` names a facet by its key, and its value
+    is the key of a value of the facet, of a pair, or ``-`` for the cases
+    without a value. A parameter with an empty value counts as absent, and of
+    two values of one parameter the first counts. The page answers 404 for a
+    parameter that names no facet and for a value that no case has."""
+    config = coll.get_config()
+    collection = config.get(key)
+    if collection is None or not (collection.public or current_user.is_authenticated):
+        abort(404)
+    from web.class_hierarchy_display import family_index
+    from web.collection_cases import declarations, index_view
+    index = family_index(collection.key) if collection.collection_ontology else None
+    declared = declarations(index, collection.collection_ontology)
+    if declared is None:
+        abort(404)
+    keys = [facet.key for facet in declared.facets]
+    if any(name != 'page' and name not in keys for name in request.args):
+        abort(404)
+    selection = {name: request.args.get(name) for name in keys if request.args.get(name)}
+    view = index_view(index, declared, selection, request.args.get('page', 1, type=int))
+    if view is None:
+        abort(404)
+    return render_template('collection_cases.html', collection=collection, view=view, selection=selection)
+
+
+@main_bp.route('/collections/<key>/map')
+def collection_map(key):
+    """The case map of a collection whose collection ontology declares facets
+    of its cases (web.collection_map): the cases of a selection with the
+    relations between them and their values in each facet, and the finder.
+
+    The parameters are those of the case index without ``page``. Each names a
+    facet by its key, and its value is the key of a value of the facet, of a
+    pair, or ``-`` for the cases without a value. A parameter with an empty
+    value counts as absent, so the form of the finder sends each of its
+    fields. The page answers 404 for a parameter that names no facet and for a
+    value that no case has. The settings of the drawing, such as the relations
+    that it draws, are in the fragment of the address, which the script of the
+    page reads and writes."""
+    config = coll.get_config()
+    collection = config.get(key)
+    if collection is None or not (collection.public or current_user.is_authenticated):
+        abort(404)
+    from web.class_hierarchy_display import family_index
+    from web.collection_cases import declarations
+    from web.collection_map import map_data, map_view
+    index = family_index(collection.key) if collection.collection_ontology else None
+    declared = declarations(index, collection.collection_ontology)
+    if declared is None:
+        abort(404)
+    keys = [facet.key for facet in declared.facets]
+    if any(name not in keys for name in request.args):
+        abort(404)
+    selection = {name: request.args.get(name) for name in keys if request.args.get(name)}
+    view = map_view(index, declared, selection)
+    if view is None:
+        abort(404)
+
+    def term_url(term):
+        if not term:
+            return None
+        if term['ontology']:
+            return url_for('ontology.entity_detail', ontology_name=term['ontology'], fragment=term['fragment'])
+        return term['external']
+
+    data = map_data(view, term_url,
+                    lambda params: url_for('main.collection_cases', key=collection.key, **params),
+                    lambda params: url_for('main.collection_map', key=collection.key, **params))
+    from web.collection_adaptation import adaptation
+    return render_template('collection_map.html', collection=collection, view=view, selection=selection, data=data,
+                           adaptable=adaptation(index, declared) is not None)
+
+
+def _adaptation(key):
+    """The collection and the view of the adaptation page that the address
+    names, or a 404.
+
+    ``case`` names the case by its key and ``same`` the chosen reuse scope by
+    its key. A parameter with an empty value counts as absent, and of two
+    values of one parameter the first counts. The address answers 404 for a
+    collection that does not show or declares no adaptation of its cases, for
+    another parameter, without ``case``, and for a key that names no case or
+    no scope."""
+    config = coll.get_config()
+    collection = config.get(key)
+    if collection is None or not (collection.public or current_user.is_authenticated):
+        abort(404)
+    if any(name not in ('case', 'same') for name in request.args):
+        abort(404)
+    from web.class_hierarchy_display import family_index
+    from web.collection_adaptation import adaptation, adaptation_view
+    from web.collection_cases import declarations
+    index = family_index(collection.key) if collection.collection_ontology else None
+    cases = declarations(index, collection.collection_ontology)
+    declared = adaptation(index, cases)
+    case = request.args.get('case')
+    if declared is None or not case:
+        abort(404)
+    view = adaptation_view(index, cases, declared, case, request.args.get('same') or None)
+    if view is None:
+        abort(404)
+    return collection, view
+
+
+@main_bp.route('/collections/<key>/adaptation')
+def collection_adaptation(key):
+    """The adaptation page of a case of a collection whose collection ontology
+    declares an adaptation of its cases (web.collection_adaptation): the reuse
+    scopes, the components of the case and of the cases below it by group and,
+    for a chosen scope, the components that apply as they are, the cases that
+    need an adapted case and the draft of an adapted case as a Turtle text.
+
+    The parameters are those of ``_adaptation``. The page has no form and no
+    script, and the request writes nothing."""
+    collection, view = _adaptation(key)
+    return render_template('collection_adaptation.html', collection=collection, view=view)
+
+
+@main_bp.route('/collections/<key>/adaptation/draft')
+def collection_adaptation_draft(key):
+    """The draft of an adapted case of the adaptation page with the same
+    parameters, as a plain text in Turtle. The address answers 404 where the
+    page has no draft, which is without a chosen scope and for a case that
+    applies as it is."""
+    _, view = _adaptation(key)
+    if not view['draft']:
+        abort(404)
+    return view['draft'], 200, {'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff'}
 
 
 @main_bp.route('/')

@@ -57,7 +57,7 @@ CASES = '''<https://example.org/tax/cases> a owl:Ontology ; owl:imports <https:/
     rdfs:label "Recorded cases"@en ; owl:versionInfo "0.2.0" ; t:about t:left .
 t:Trial a owl:Class ; rdfs:label "trial"@en ; rdfs:subClassOf t:Record .
 t:left a owl:NamedIndividual, t:Arm ; rdfs:label "left arm"@en .
-t:grip a owl:NamedIndividual, t:Gripper ; rdfs:label "grip"@en ; t:about t:left .
+t:grip a owl:NamedIndividual, t:Gripper ; rdfs:label "LeRobot grip"@en ; t:about t:left .
 ''' + ''.join(f't:r{n} a owl:NamedIndividual, t:Record ; rdfs:label "record {n}"@en .\n' for n in range(1, 9))
 DRAFT = '''<https://example.org/tax/draft> a owl:Ontology ; rdfs:label "Sketches"@en ; owl:versionInfo "0.1.0-draft" .
 t:Sketch a owl:Class ; rdfs:label "sketch"@en ; rdfs:subClassOf t:Record .
@@ -295,7 +295,8 @@ class TestTermPages:
         referenced = main[main.index('Referenced by'):]
         assert 'Statements of this ontology that have this individual as their object.' in referenced
         assert '<a href="/ontology/tax-cases" class="font-monospace">tax-cases</a>' in referenced
-        assert '<a href="/entity/tax-cases/grip">' in referenced
+        # A label is shown as it is written, with no space before a capital letter within a word
+        assert '<a href="/entity/tax-cases/grip">LeRobot grip</a>' in referenced
         assert 'href="/entity/tax-cases/cases"' not in main
 
     def test_a_collection_with_embeddings_offers_the_embedding(self, client, collection):

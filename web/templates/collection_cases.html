@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{# The case index of a collection whose collection ontology declares facets of
+   its cases (web/main_routes.collection_cases, web/collection_cases.index_view).
+   The facets are in a column beside the list of the cases, and below the
+   breakpoint lg the button "Facets" opens them above the list. A value links
+   the index with the value added to the selection, and the selected value
+   links it without the value. The count line links the case map
+   (web/main_routes.collection_map) with the selection of the index. The table
+   of the cases is a macro of macros/collection_case.html. The styles are in
+   css/collection_cases.css. #}
+{% from "macros/page_header.html" import collection_trail with context %}
+{% from "macros/level_items.html" import ref_link %}
+{% from "macros/collection_case.html" import case_table %}
+
+{% set heading = collection.title ~ ' cases' %}
+
+{% macro index_url(params) -%}{{ url_for('main.collection_cases', key=collection.key, **params) }}{%- endmacro %}
+
+{% macro count(number) %}<span class="cc-count">{{ '{:,}'.format(number) }}</span>{% endmacro %}
+
+{# A value of a facet with its pairs and the values of its subclasses below it. #}
+{% macro value_item(node) %}
+<li>
+    <a href="{{ index_url(node.params) }}" class="cc-value{{ ' cc-selected' if node.selected }}" data-value="{{ node.key }}" data-count="{{ node.count }}"{% if node.selected %} aria-current="true"{% endif %}>{{ node.label }} {{ count(node.count) }}</a>
+    {% if node.pairs %}
+    <ul class="cc-values cc-pairs">
+        {% for pair in node.pairs %}
+        <li><a href="{{ index_url(pair.params) }}" class="cc-value{{ ' cc-selected' if pair.selected }}" data-value="{{ pair.key }}" data-count="{{ pair.count }}"{% if pair.selected %} aria-current="true"{% endif %}>{{ pair.label }} {{ count(pair.count) }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% if node.children %}
+    <ul class="cc-values">
+        {% for child in node.children %}{{ value_item(child) }}{% endfor %}
+    </ul>
+    {% endif %}
+</li>
+{% endmacro %}
+
+{% block title %}{{ heading }} - OntServe{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/collection_cases.css') }}">{% endblock %}
+
+{% block content %}
+{{ collection_trail(collection, [('Cases', index_url({}))]) }}
+<div class="mb-3">
+    <h1 class="mb-1">{{ heading }}</h1>
+    {% if view.comment %}<p class="cc-description mb-2">{{ view.comment }}</p>{% endif %}
+    <p class="cc-count-line mb-2">
+        {% if view.chips %}{{ view.selected }} of {% endif %}{{ view.total }} case{{ 's' if view.total != 1 }}
+        {% for chip in view.chips %}
+        <a href="{{ index_url(chip.params) }}" class="chip cc-chip" aria-label="Remove {{ chip.facet }}: {{ chip.value }}">{{ chip.facet }}: {{ chip.value }} <span aria-hidden="true">&times;</span></a>
+        {% endfor %}
+        {% if view.chips %}<a href="{{ index_url({}) }}" class="ms-1">Show all cases</a>{% endif %}
+        <a href="{{ url_for('main.collection_map', key=collection.key, **selection) }}" class="ms-2" id="index-map-link">Case map{% if view.chips %} with this selection{% endif %}</a>
+    </p>
+    {% for line in view.coverage %}
+    <p class="small text-body-secondary mb-2" data-coverage="{{ line.facet }}" data-coverage-total="{{ line.total }}" data-coverage-without="{{ line.without }}">
+        {%- if line.total == 1 -%}
+        The one individual of {{ ref_link(line['class']) }} is at the end of {{ 'no path' if line.without else 'a path' }} of the facet {{ line.facet_label }}{{ ', so no case leads to it' if line.without }}.
+        {%- elif line.without == 1 -%}
+        1 of {{ '{:,}'.format(line.total) }} individuals of {{ ref_link(line['class']) }} is at the end of no path of the facet {{ line.facet_label }}, so no case leads to it.
+        {%- elif line.without -%}
+        {{ '{:,}'.format(line.without) }} of {{ '{:,}'.format(line.total) }} individuals of {{ ref_link(line['class']) }} are at the end of no path of the facet {{ line.facet_label }}, so no case leads to them.
+        {%- else -%}
+        Each of the {{ '{:,}'.format(line.total) }} individuals of {{ ref_link(line['class']) }} is at the end of a path of the facet {{ line.facet_label }}.
+        {%- endif -%}
+    </p>
+    {% endfor %}
+</div>
+
+<div class="row" id="case-index" data-cases-total="{{ view.total }}" data-cases-selected="{{ view.selected }}" data-page="{{ view.page }}" data-pages="{{ view.pages }}">
+    <div class="col-12 d-lg-none mb-2">
+        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#case-facets" aria-expanded="false" aria-controls="case-facets">Facets</button>
+    </div>
+    <nav id="case-facets" class="col-lg-3 collapse d-lg-block cc-facets" aria-label="{{ view.label }}">
+        <h2 class="h5 mb-1">Facets</h2>
+        <p class="small text-body-secondary mb-2">A number counts the cases that have the value and match the selection in the other facets.</p>
+        {% for facet in view.facets %}
+        <div class="cc-facet mb-3" data-facet="{{ facet.key }}"{% if facet.selected %} data-selected="{{ facet.selected }}"{% endif %}>
+            <h3 class="h6 mb-1" title="{{ facet.comment }}">{{ facet.label }}</h3>
+            <ul class="cc-values list-unstyled mb-0">
+                {% for node in facet['values'] %}{{ value_item(node) }}{% endfor %}
+                {% if facet.none %}
+                <li><a href="{{ index_url(facet.none.params) }}" class="cc-value cc-none{{ ' cc-selected' if facet.none.selected }}" data-value="-" data-count="{{ facet.none.count }}"{% if facet.none.selected %} aria-current="true"{% endif %}>none stated {{ count(facet.none.count) }}</a></li>
+                {% endif %}
+            </ul>
+        </div>
+        {% endfor %}
+    </nav>
+
+    <div class="col-lg-9">
+        {% if view.rows %}
+        {% set caption %}Cases in the order of their first value of the facet {{ view.first }}{% if view.nested %}, each case that another case lists below that case{% endif %}{% endset %}
+        {{ case_table(view.columns, [{'key': '', 'label': '', 'rows': view.rows}], caption, 'case-list') }}
+        {% else %}
+        <p class="cc-empty">No case has the selected values.</p>
+        {% endif %}
+        {% if view.pages > 1 %}
+        <nav class="small" aria-label="Pages of the cases">
+            {% if view.page > 1 %}<a href="{{ url_for('main.collection_cases', key=collection.key, page=view.page - 1, **selection) }}">Previous</a> &middot; {% endif %}Page {{ view.page }} of {{ view.pages }}{% if view.page < view.pages %} &middot; <a href="{{ url_for('main.collection_cases', key=collection.key, page=view.page + 1, **selection) }}">Next</a>{% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

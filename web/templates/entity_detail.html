@@ -69,6 +69,21 @@
         border-left: 3px solid var(--bs-border-color);
     }
 
+    {% if value_table %}
+    /* The table of the values of an entity (web/collection_values.values_view). The rules
+       are on a page with such a table alone. */
+    .value-group > summary { cursor: pointer; }
+    .value-rows { font-size: 0.875em; }
+    .value-rows th, .value-rows td { vertical-align: top; }
+    .value-rows td { min-width: 6.5rem; overflow-wrap: break-word; }
+    .value-rows td:first-child { min-width: 9rem; }
+    .value-rows thead th { white-space: nowrap; color: var(--bs-secondary-color); font-weight: 600; }
+    .value-rows .value-block th { background: var(--bs-tertiary-bg); }
+    /* The name of a block stays within the frame of a table that is wider than its frame. */
+    .value-group .table-responsive { container-type: inline-size; }
+    .value-rows .value-block-name { display: inline-block; position: sticky; left: 0.25rem; max-width: calc(100cqw - 0.5rem); }
+    {% endif %}
+
     .edit-form .form-control:focus {
         border-color: #ffc107;
         box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
@@ -167,6 +182,9 @@
                     {% endif %}
                 </div>
                 <code class="text-muted small">{{ entity.uri }}</code>
+                {% if case_page_url %}
+                <div class="mt-2"><a href="{{ case_page_url }}" class="btn btn-sm btn-outline-secondary">Case page</a></div>
+                {% endif %}
             </div>
             {% if not version_tag and current_user.is_authenticated and current_user.can_perform_action('edit') %}
             <button class="btn btn-outline-warning btn-sm" id="editToggleBtn" onclick="toggleEditMode()">
@@ -241,6 +259,85 @@
 
 
                 {% if class_view %}{% from 'partials/class_hierarchy.html' import entity_properties %}{{ entity_properties(class_view) }}{% endif %}
+
+                {# The occurrent parts of a process in their order (web/collection_cases.occurrent_parts) #}
+                {% if occurrent_parts %}
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h6 class="mb-0">Occurrent parts <span class="text-body-secondary fw-normal ms-1">{{ occurrent_parts|length }}</span></h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-muted mb-2">The order follows the statements that one part precedes another. Parts that no such statement relates are in the order of their labels.</p>
+                        <ol id="occurrent-parts" class="mb-0" data-count="{{ occurrent_parts|length }}">
+                            {% for part in occurrent_parts %}
+                            <li data-part="{{ part.key }}">{{ ref_link(part.term) }}{% if part.classes %} <span class="small text-body-secondary">({% for cls in part.classes %}{{ ref_link(cls) }}{% if not loop.last %}, {% endif %}{% endfor %})</span>{% endif %}
+                                {% if part.comment %}<div class="small text-body-secondary">{{ part.comment }}</div>{% endif %}</li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+                </div>
+                {% endif %}
+
+                {# The table of the values of the entity that the collection ontology declares
+                   (web/collection_values.values_view). A group is a block that opens and closes,
+                   and its rows are listed below the term that states them. #}
+                {% if value_table %}
+                <div class="card mb-3" id="value-table" data-table="{{ value_table.key }}" data-count="{{ value_table.total }}">
+                    <div class="card-header">
+                        <h6 class="mb-0">{{ value_table.label }} <span class="text-body-secondary fw-normal ms-1">{{ value_table.total }}</span></h6>
+                    </div>
+                    <div class="card-body">
+                        {% if value_table.comment %}<p class="small text-muted mb-2">{{ value_table.comment }}</p>{% endif %}
+                        {% for group in value_table.groups %}
+                        <details class="value-group{{ '' if loop.last else ' mb-2' }}" data-group="{{ group.key }}" data-count="{{ group.count }}"{% if loop.first %} open{% endif %}>
+                            <summary><span class="fw-semibold">{{ group.label }}</span> <span class="text-body-secondary ms-1">{{ group.count }}</span></summary>
+                            {% if group.comment %}<p class="small text-muted mt-1 mb-2">{{ group.comment }}</p>{% endif %}
+                            {% if group.sources %}<p class="small value-sources mb-2"><span class="text-body-secondary">{{ value_table.source_label }}</span> {% for source in group.sources %}{{ ref_link(source) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+                            <div class="table-responsive">
+                                <table class="table table-sm value-rows mb-0">
+                                    <caption class="visually-hidden">{{ group.label }} of {{ entity.label or fragment }}</caption>
+                                    <thead>
+                                        <tr>
+                                            {% for column in value_table.columns %}
+                                            <th scope="col" data-column="{{ column.key }}"{% if column.comment %} title="{{ column.comment }}"{% endif %}>{{ column.label }}</th>
+                                            {% endfor %}
+                                        </tr>
+                                    </thead>
+                                    {% for block in group.blocks %}
+                                    <tbody data-block="{{ block.term.fragment if block.term else '' }}" data-count="{{ block.count }}">
+                                        {% set own_sources = block.sources if not group.sources else [] %}
+                                        {% if block.term or own_sources %}
+                                        <tr class="value-block">
+                                            <th colspan="{{ value_table.columns|length }}" scope="rowgroup"><div class="value-block-name">
+                                                {%- if block.term %}{{ ref_link(block.term) }} <span class="text-body-secondary fw-normal ms-1">{{ block.count }}</span>{% endif -%}
+                                                {%- if own_sources %}<span class="value-sources fw-normal{{ ' ms-3' if block.term else '' }}"><span class="text-body-secondary">{{ value_table.source_label }}</span> {% for source in own_sources %}{{ ref_link(source) }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif -%}
+                                            </div></th>
+                                        </tr>
+                                        {% endif %}
+                                        {% for row in block.rows %}
+                                        <tr data-row="{{ row.term.fragment }}">
+                                            {% for cell in row.cells %}
+                                            <td>
+                                                {%- if loop.first and row.term.ontology -%}
+                                                <a href="{{ url_for('ontology.entity_detail', ontology_name=row.term.ontology, fragment=row.term.fragment) }}">{{ cell.text or row.term.label }}</a>
+                                                {%- elif loop.first -%}
+                                                {{ cell.text or row.term.label }}
+                                                {%- else -%}
+                                                {% for part in cell.parts %}{% if part.term %}{{ ref_link(part.term) }}{% else %}{{ part.text }}{% endif %}{% if not loop.last %} {% endif %}{% endfor %}
+                                                {%- endif -%}
+                                            </td>
+                                            {% endfor %}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                    {% endfor %}
+                                </table>
+                            </div>
+                        </details>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
 
                 {# Depictions (foaf:depiction, helpers/display.depiction_images): an image among
                    the static files of this server is shown, any other is given as a link. #}
@@ -398,9 +495,11 @@
                             <div class="property-row">
                                 <div class="property-key"><code class="small">{{ predicate }}</code></div>
                                 <div class="property-value">
-                                    {# A statement of the ontology header names the ontology, which has a page and no entity page #}
+                                    {# A statement of the ontology header names the ontology, which has a page and no entity page.
+                                       A page with a class view shows a label as it is written. The split into words is
+                                       for a term without a label, which is named by its fragment. #}
                                     {% for s in subjects %}
-                                    {% if s.uri.rstrip('/#') == (ontology.base_uri or '').rstrip('/#') %}<a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name) }}" class="font-monospace">{{ ontology.name }}</a>{% else %}<a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=s.fragment) }}">{{ s.label | split_pascal }}</a>{% endif %}{% if not loop.last %}, {% endif %}
+                                    {% if s.uri.rstrip('/#') == (ontology.base_uri or '').rstrip('/#') %}<a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name) }}" class="font-monospace">{{ ontology.name }}</a>{% else %}<a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=s.fragment) }}">{{ s.label if (class_view and s.label != s.fragment) else (s.label | split_pascal) }}</a>{% endif %}{% if not loop.last %}, {% endif %}
                                     {% endfor %}
                                 </div>
                             </div>
@@ -422,6 +521,31 @@
 
                 <!-- Used in cases (data-driven; see macros/component_sections.html) -->
                 {{ used_in_cases_card(using_cases) }}
+
+                {# The cases of a collection that lead to the term by a declared path (web/collection_cases.term_cases) #}
+                {% if term_cases %}
+                <div class="card mb-3" id="term-cases">
+                    <div class="card-header">
+                        <h6 class="mb-0">Cases</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-muted mb-2">The cases that lead to this term by a path that the collection ontology declares.</p>
+                        <dl class="mb-0">
+                            {% for row in term_cases %}
+                            <div class="{{ 'mb-0' if loop.last else 'mb-2' }}" data-{{ row.kind }}="{{ row.key }}" data-count="{{ row.count }}">
+                                <dt>{{ row.label }}</dt>
+                                <dd class="ms-3 mb-0">
+                                    {%- set counted = row.count ~ ' case' ~ ('s' if row.count != 1 else '') -%}
+                                    {%- if row.params -%}<a href="{{ url_for('main.collection_cases', key=cases_collection, **row.params) }}" class="term-cases-count">{{ counted }}</a>{%- else -%}{{ counted }}{%- endif -%}
+                                    {%- if row.cases %}: <span class="term-cases-list">{% for case in row.cases %}{{ ref_link(case) }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif -%}
+                                    {%- if row.through %} through <span class="term-cases-through">{% for node in row.through %}{{ ref_link(node) }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif -%}
+                                </dd>
+                            </div>
+                            {% endfor %}
+                        </dl>
+                    </div>
+                </div>
+                {% endif %}
 
                 <!-- TTL (see macros/component_sections.html) -->
                 {{ ttl_card(ttl_content) }}

@@ -1,0 +1,101 @@
+{# The cards of the components of a case on the case page of a collection
+   that declares the parts of a case page (collection_case.html,
+   web/collection_cases.case_view), and the table of cases of the case index
+   and of a section of a case page (collection_cases.html). A term from
+   web.collection_taxonomy._ref names its ontology, and a term of
+   Hierarchy.term names its owner. #}
+{% from "macros/level_items.html" import ref_link, component_letter %}
+
+{% macro term_link(term) -%}
+{%- set owner = term.ontology or term.owner -%}
+{%- if owner -%}
+<a href="{{ url_for('ontology.entity_detail', ontology_name=owner, fragment=term.fragment) }}">{{ term.label }}</a>
+{%- elif term.external -%}
+<a href="{{ term.external }}">{{ term.label }}</a>
+{%- else -%}
+{{ term.label }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro class_list(classes) -%}
+{% for cls in classes %}{{ ref_link(cls) }}{% if not loop.last %}, {% endif %}{% endfor %}
+{%- endmacro %}
+
+{# Relations with their first values, in the form of the list "Properties and
+   values" of partials/class_hierarchy.html. #}
+{% macro relation_list(rows) %}
+<dl class="cc-relations small mb-0">
+    {% for row in rows %}
+    <dt>{{ term_link(row.property) }}</dt>
+    <dd class="ms-3 {{ 'mb-0' if loop.last else 'mb-1' }}">{% for value in row['values'] %}{{ term_link(value) }}{% if not loop.last %} &middot; {% endif %}{% endfor %}{% if row.count > row['values']|length %} &middot; {{ row.count }} values{% endif %}</dd>
+    {% endfor %}
+</dl>
+{% endmacro %}
+
+{# One component: the letter of its category, its label, its classes, its
+   comment, its relations, and the occurrent parts of a process in their order. #}
+{% macro component_card(card) %}
+<article class="entity-card cc-card" data-card="{{ card.key }}">
+    <div class="d-flex flex-wrap align-items-baseline gap-2">
+        {% if card.category %}{{ component_letter(card.category.letter, '', card.category.meta) }}{% endif %}
+        <span class="entity-label card-label">{{ ref_link(card.term) }}</span>
+        {% if card.classes %}<span class="small text-body-secondary">{{ class_list(card.classes) }}</span>{% endif %}
+    </div>
+    {% if card.comment %}<p class="entity-comment small mb-1">{{ card.comment }}</p>{% endif %}
+    {% if card.relations %}{{ relation_list(card.relations) }}{% endif %}
+    {% if card.parts %}
+    <h4 class="h6 mt-2 mb-1">Occurrent parts</h4>
+    <ol class="cc-occurrent small mb-0">
+        {% for part in card.parts %}
+        <li data-occurrent="{{ part.key }}">{{ ref_link(part.term) }}{% if part.classes %} <span class="text-body-secondary">({{ class_list(part.classes) }})</span>{% endif %}{% if part.comment %} <span class="text-body-secondary">{{ part.comment }}</span>{% endif %}</li>
+        {% endfor %}
+    </ol>
+    {% endif %}
+</article>
+{% endmacro %}
+
+{# One row of a table of cases: the case with the first sentence of its
+   comment, and its values in each column. A row is indented by its depth
+   where the row of the case that lists the case is on the page. A row without
+   that row names the case and the section of the listing above its label. #}
+{% macro case_row(row) %}
+<tr data-case="{{ row.key }}"{% if row.depth %} data-depth="{{ row.depth }}"{% endif %}>
+    <th scope="row" class="fw-normal{% if row.depth %} cc-depth-{{ [row.depth, 3]|min }}{% endif %}">
+        {% if row.within and row.within.shown %}<span class="visually-hidden">{{ row.within.section }} of {{ row.within.case.label }}:</span>
+        {% elif row.within %}<div class="small text-body-secondary cc-within" data-within="{{ row.within.key }}">{{ row.within.section }} of {{ ref_link(row.within.case) }}</div>
+        {% endif %}
+        {% if row.case.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=row.case.ontology, fragment=row.case.fragment) }}" class="case-link fw-semibold">{{ row.case.label }}</a>{% else %}<span class="case-link fw-semibold">{{ row.case.label }}</span>{% endif %}
+        {% if row.summary %}<div class="small text-body-secondary">{{ row.summary }}</div>{% endif %}
+    </th>
+    {% for cell in row.cells %}
+    <td data-facet="{{ cell.facet }}">
+        {%- for value in cell['values'] -%}
+        <span class="cell-value">{% if value.term %}{{ ref_link(value.term) }}{% else %}{{ value.label }}{% endif %}</span>{% if not loop.last %}<br>{% endif %}
+        {%- else -%}
+        <span class="text-body-secondary">none stated</span>
+        {%- endfor -%}
+    </td>
+    {% endfor %}
+</tr>
+{% endmacro %}
+
+{# A table of cases in groups. A group with a label opens with a row that
+   names the group and the number of its cases. #}
+{% macro case_table(columns, groups, caption, id=none) %}
+<div class="table-responsive cc-frame">
+    <table class="table table-sm cc-table"{% if id %} id="{{ id }}"{% endif %}>
+        <caption class="visually-hidden">{{ caption }}</caption>
+        <thead>
+            <tr><th scope="col">Case</th>{% for column in columns %}<th scope="col">{{ column.label }}</th>{% endfor %}</tr>
+        </thead>
+        {% for group in groups %}
+        <tbody{% if group.key %} data-group="{{ group.key }}" data-count="{{ group.rows|length }}"{% endif %}>
+            {% if group.label %}
+            <tr class="cc-group"><th colspan="{{ columns|length + 1 }}" scope="rowgroup">{% if group.term %}{{ ref_link(group.term) }}{% else %}{{ group.label }}{% endif %} <span class="cc-count">{{ group.rows|length }}</span></th></tr>
+            {% endif %}
+            {% for row in group.rows %}{{ case_row(row) }}{% endfor %}
+        </tbody>
+        {% endfor %}
+    </table>
+</div>
+{% endmacro %}

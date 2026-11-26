@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{# The case map of a collection whose collection ontology declares facets of
+   its cases (web/main_routes.collection_map, web/collection_map.map_view).
+   The page has the finder, the relations between the cases as a table and the
+   values of the cases as a matrix. js/collection_map.js reads the data of the
+   element #case-map-data, draws the cases as a network with the D3 library
+   (D3_JS_URL) and then shows the controls and the details. Without the script
+   the page has the finder and the two tables. The styles are in
+   css/collection_map.css and, for the count line, in css/collection_cases.css. #}
+{% from "macros/page_header.html" import collection_trail with context %}
+{% from "macros/collection_case.html" import term_link %}
+
+{% set heading = collection.title ~ ' case map' %}
+{% set drawn = view.cases|length %}
+
+{% macro index_url(params) -%}{{ url_for('main.collection_cases', key=collection.key, **params) }}{%- endmacro %}
+{% macro map_url(params) -%}{{ url_for('main.collection_map', key=collection.key, **params) }}{%- endmacro %}
+
+{% macro press(attribute, value, label, pressed=false, title='') -%}
+<button type="button" class="btn btn-sm btn-outline-secondary cm-press" data-{{ attribute }}="{{ value }}" aria-pressed="{{ 'true' if pressed else 'false' }}"{% if title %} title="{{ title }}"{% endif %}>{{ label }}</button>
+{%- endmacro %}
+
+{# The cases of a result of the finder, each with the numbers of the cases that it
+   lists and, where the collection ontology declares an adaptation of its cases, the
+   link to its adaptation page (web/main_routes.collection_adaptation). #}
+{% macro found_cases(rows, params) %}
+<ul class="list-unstyled cm-found mb-0">
+    {% for row in rows %}
+    <li data-finder-case="{{ row.key }}">
+        <span class="fw-semibold">{{ term_link(row.case) }}</span>
+        {% for listing in row.listed %}<span class="chip" data-listed="{{ listing.key }}" data-count="{{ listing.count }}">{{ listing.label }} <span class="chip-count">{{ listing.count }}</span></span> {% endfor %}
+        <a href="{{ map_url(params) }}#case={{ row.key|urlencode }}" class="small ms-1 text-nowrap">Show on the map</a>
+        {% if adaptable %}<a href="{{ url_for('main.collection_adaptation', key=collection.key, case=row.key) }}" class="small ms-1 text-nowrap" data-adapt="{{ row.key }}">Adapt this case</a>{% endif %}
+        {% if row.summary %}<p class="small mb-0">{{ row.summary }}</p>{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% endmacro %}
+
+{% block title %}{{ heading }} - OntServe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/collection_cases.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/collection_map.css') }}">
+{% endblock %}
+
+{% block content %}
+{{ collection_trail(collection, [('Cases', index_url({})), ('Map', none)]) }}
+<div class="mb-3">
+    <h1 class="mb-1">{{ heading }}</h1>
+    <p class="cc-description mb-2">The cases with the relations that a case states to another case and the values that cases have in common in a facet.</p>
+    <p class="cc-count-line mb-2">
+        {% if view.chips %}{{ view.selected }} of {% endif %}{{ view.total }} case{{ 's' if view.total != 1 }}
+        {% for chip in view.chips %}
+        <a href="{{ map_url(chip.params) }}" class="chip cc-chip" aria-label="Remove {{ chip.facet }}: {{ chip.value }}">{{ chip.facet }}: {{ chip.value }} <span aria-hidden="true">&times;</span></a>
+        {% endfor %}
+        {% if view.chips %}<a href="{{ map_url({}) }}" class="ms-1">Show all cases</a>{% endif %}
+        <a href="{{ index_url(selection) }}" class="ms-2" id="map-index-link">Case index{% if view.chips %} with this selection{% endif %}</a>
+    </p>
+    {% if view.selected > drawn %}
+    <p class="small text-body-secondary mb-2" data-map-limit="{{ view.limit }}">The map has the first {{ drawn }} of the {{ view.selected }} cases in the order of the case index. A selection of values narrows them.</p>
+    {% endif %}
+</div>
+
+{% if view.finder %}
+{% set finder = view.finder %}
+<section class="cm-finder mb-4" id="case-finder" aria-labelledby="case-finder-heading">
+    <h2 class="h5 mb-2" id="case-finder-heading">Find a case</h2>
+    <form method="get" action="{{ map_url({}) }}" class="cm-finder-form">
+        {% for field in finder.fields %}
+        <label for="finder-{{ field.key }}">{{ field.lead or field.label }}</label>
+        <select class="form-select form-select-sm cm-select" name="{{ field.key }}" id="finder-{{ field.key }}" data-finder-field="{{ field.key }}">
+            <option value="">any {{ field.label|lower }}</option>
+            {% for option in field.options %}
+            <option value="{{ option.key }}" data-count="{{ option.count }}"{% if option.key == field.selected %} selected{% endif %}>{{ ('&nbsp;&nbsp;&nbsp;' * option.depth)|safe }}{{ option.label }}</option>
+            {% endfor %}
+        </select>
+        {% endfor %}
+        <button type="submit" class="btn btn-sm btn-primary">Find</button>
+    </form>
+    <p class="small text-body-secondary mt-1 mb-0">The finder lists the cases that no other case lists below it, and each field has the values of these cases.</p>
+    {% if finder.result %}
+    <div class="mt-3" id="finder-result" data-finder-cases="{{ finder.result.cases|length }}">
+        {% if finder.result.cases %}
+        {{ found_cases(finder.result.cases, finder.chosen) }}
+        {% else %}
+        <p class="cc-empty mb-2">None of the cases that no other case lists has {{ 'these values together' if finder.chosen|length > 1 else 'this value' }}.</p>
+        {% for entry in finder.result.near %}
+        <div class="mb-2" data-finder-near="{{ entry.key }}">
+            <p class="small mb-1">{{ entry.facet }}: {{ entry.value }}</p>
+            {{ found_cases(entry.cases, entry.params) }}
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<section id="case-map" class="mb-4" aria-labelledby="case-map-heading" data-cases-total="{{ view.total }}" data-cases-selected="{{ view.selected }}" data-cases-drawn="{{ drawn }}">
+    <h2 class="h5 mb-2" id="case-map-heading">Relations and values in common</h2>
+    {% if not view.cases %}
+    <p class="cc-empty">No case has the selected values.</p>
+    {% else %}
+    <div class="cm-controls" id="map-controls" hidden>
+        <div class="cm-row">
+            <span class="cm-label" id="map-view-label">View</span>
+            <div class="cm-items">
+                <span class="cm-group" role="group" aria-labelledby="map-view-label" id="map-view">
+                    {{ press('view', 'network', 'Network', true) }}
+                    {{ press('view', 'tables', 'Tables') }}
+                </span>
+                <span class="small text-body-secondary" id="map-count"></span>
+            </div>
+        </div>
+        <div id="map-network-controls">
+            <div class="cm-row">
+                <span class="cm-label" id="map-relations-label">Relations</span>
+                <div class="cm-items">
+                    <span class="cm-group" role="group" aria-labelledby="map-relations-label" id="map-relations">
+                        {% for relation in view.relations %}
+                        {{ press('relation', relation.key, relation.label ~ ' ' ~ relation.count, true, relation.comment) }}
+                        {% else %}
+                        <span class="small text-body-secondary">No case of the map states a relation to another case of the map.</span>
+                        {% endfor %}
+                    </span>
+                </div>
+            </div>
+            <div class="cm-row">
+                <span class="cm-label" id="map-aspects-label">Values in common</span>
+                <div class="cm-items">
+                    <span class="cm-group" role="group" aria-labelledby="map-aspects-label" id="map-aspects">
+                        {% for aspect in view.aspects %}
+                        <button type="button" class="btn btn-sm btn-outline-secondary cm-press" data-aspect="{{ aspect.key }}" aria-pressed="false" title="{{ aspect.comment }}"><span class="cm-code">{{ aspect.code }}</span> {{ aspect.label }} {{ aspect.shared }}</button>
+                        {% endfor %}
+                    </span>
+                </div>
+            </div>
+            <div class="cm-row">
+                <span class="cm-label" id="map-mode-label">Drawn as</span>
+                <div class="cm-items">
+                    <span class="cm-group" role="group" aria-labelledby="map-mode-label" id="map-mode">
+                        {{ press('mode', 'bands', 'Bands between cases', true) }}
+                        {{ press('mode', 'nodes', 'Nodes of the values') }}
+                    </span>
+                    <span class="cm-stepper" id="map-min">
+                        <span>at least</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="map-min-less" aria-label="Fewer values in common">&minus;</button>
+                        <output id="map-min-value" for="map-min-less map-min-more">1</output>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="map-min-more" aria-label="More values in common">+</button>
+                        <span>in common</span>
+                    </span>
+                </div>
+            </div>
+            <div class="cm-row">
+                <span class="cm-label" id="map-layout-label">Layout</span>
+                <div class="cm-items">
+                    <span class="cm-group" role="group" aria-labelledby="map-layout-label" id="map-layout">
+                        {{ press('layout', 'force', 'Force', true) }}
+                        {{ press('layout', 'columns', 'Columns') }}
+                        {{ press('layout', 'circle', 'Circle') }}
+                    </span>
+                    <span class="cm-field">
+                        <label for="map-by" class="small">Columns by</label>
+                        <select class="form-select form-select-sm cm-select" id="map-by">
+                            {% for aspect in view.aspects %}<option value="{{ aspect.key }}">{{ aspect.label }}</option>{% endfor %}
+                        </select>
+                    </span>
+                    <span class="cm-field">
+                        <label for="map-colour" class="small">Colour by</label>
+                        <select class="form-select form-select-sm cm-select" id="map-colour">
+                            {% for aspect in view.aspects %}<option value="{{ aspect.key }}">{{ aspect.label }}</option>{% endfor %}
+                        </select>
+                    </span>
+                    <span class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" id="map-lone">
+                        <label class="form-check-label small" for="map-lone">Hide cases without a line</label>
+                    </span>
+                </div>
+            </div>
+            <p class="small text-body-secondary mb-0">The number beside a relation counts its arrows. The number beside a facet counts its values that two cases or more have.</p>
+            <p class="small text-body-secondary mb-0" id="map-note" hidden></p>
+        </div>
+        <div id="map-table-controls" hidden>
+            <div class="cm-row">
+                <span class="cm-label">Columns</span>
+                <div class="cm-items">
+                    <span class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" id="map-shared-only" checked>
+                        <label class="form-check-label small" for="map-shared-only">Only values that two cases or more have</label>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="cm-legend" id="map-legend" hidden></div>
+    <div class="cm-viewrow" id="map-views">
+        <div id="map-network" hidden>
+            <div id="map-canvas">
+                <svg id="map-svg" role="img" aria-label="Network of the {{ drawn }} case{{ 's' if drawn != 1 }} of the map with the relations between them and their values in common"></svg>
+                <div id="map-zoom">
+                    <button type="button" class="btn btn-sm btn-light border" id="map-zoom-in" aria-label="Zoom in">+</button>
+                    <button type="button" class="btn btn-sm btn-light border" id="map-zoom-out" aria-label="Zoom out">&minus;</button>
+                    <button type="button" class="btn btn-sm btn-light border" id="map-zoom-fit">Fit</button>
+                </div>
+            </div>
+            <p class="small text-body-secondary mt-1 mb-0">Drag a case to move it. Zoom with the buttons, with Ctrl and the wheel, or with two fingers on a touch screen.</p>
+        </div>
+        <aside id="map-details" aria-live="polite" hidden></aside>
+        <div id="map-tables">
+            <p class="small text-body-secondary" id="map-message" hidden></p>
+            <h3 class="h6 mb-1">Relations between the cases</h3>
+            {% if view.relations %}
+            <div class="table-responsive cc-frame mb-3">
+                <table class="table table-sm cc-table cm-relations" id="map-relation-table">
+                    <thead>
+                        <tr><th scope="col">Case</th><th scope="col">Relation</th><th scope="col">Case</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for relation in view.relations %}
+                        {% for source, target in relation.links %}
+                        <tr data-relation="{{ relation.key }}" data-kind="{{ relation.kind }}" data-source="{{ view.cases[source].key }}" data-target="{{ view.cases[target].key }}">
+                            <td>{{ term_link(view.cases[source].case) }}</td>
+                            <td>{% if relation.term %}{{ term_link(relation.term) }}{% else %}lists under {{ relation.label }}{% endif %}</td>
+                            <td>{{ term_link(view.cases[target].case) }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="cc-empty">No case of the map states a relation to another case of the map.</p>
+            {% endif %}
+            <h3 class="h6 mb-1">Values of the cases</h3>
+            <div class="table-responsive cc-frame cm-matrix-frame">
+                <table class="table table-sm cm-matrix" id="map-matrix">
+                    <thead>
+                        <tr>
+                            <th scope="col" rowspan="2" class="cm-corner">Case</th>
+                            {%- for aspect in view.aspects %}
+                            <th scope="colgroup" colspan="{{ aspect['values']|length }}" class="cm-aspect" data-aspect="{{ aspect.key }}" title="{{ aspect.comment }}"><span class="cm-code">{{ aspect.code }}</span> {{ aspect.label }}</th>
+                            {%- endfor %}
+                        </tr>
+                        <tr>
+                            {%- for aspect in view.aspects %}
+                            {%- for value in aspect['values'] %}
+                            <th scope="col" class="cm-value{{ ' cm-first' if loop.first }}" data-aspect="{{ aspect.key }}" data-value="{{ value.key }}" data-count="{{ value.count }}"><a href="{{ index_url(value.params) }}">{{ value.label }}</a></th>
+                            {%- endfor %}
+                            {%- endfor %}
+                        </tr>
+                    </thead>
+                    {# A cell has no attribute of its value: the cells of a row are in the order of
+                       the value headings above them, which js/collection_map.js relies on. #}
+                    <tbody>
+                        {%- for row in view.matrix %}
+                        <tr data-case="{{ row.case.key }}">
+                            <th scope="row">{{ term_link(row.case.case) }}</th>
+                            {%- for group in row.groups %}
+                            {% for cell in group -%}
+                            <td{% if loop.first %} class="cm-first"{% endif %}>
+                                {%- if cell.marks -%}
+                                {{ cell.marks|join(', ') }}
+                                {%- elif cell.has -%}
+                                <span class="cm-has" aria-hidden="true">&#9679;</span><span class="visually-hidden">yes</span>
+                                {%- endif -%}
+                            </td>
+                            {%- endfor %}
+                            {%- endfor %}
+                        </tr>
+                        {%- endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-body-secondary mt-1 mb-0">A dot marks a value that the case has. A facet with a qualifier has the stated values of the qualifier in the place of the dot. The table scrolls sideways where it is wider than the page.</p>
+        </div>
+    </div>
+    <script type="application/json" id="case-map-data">{{ data|tojson }}</script>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if view.cases %}
+<script src="{{ D3_JS_URL }}" integrity="{{ D3_JS_INTEGRITY }}" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/collection_map.js') }}"></script>
+{% endif %}
+{% endblock %}

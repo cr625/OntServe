@@ -106,9 +106,26 @@
     {% endif %}
 </section>
 
-{% if case_library %}
+{% if case_library or landing_cases %}
 <section class="mb-5" id="case-library" aria-labelledby="case-library-heading">
     <h2 id="case-library-heading" class="h4">Case library</h2>
+    {# The values of the first facet of the cases (web/collection_cases.landing_cases) #}
+    {% if landing_cases %}
+    {% set cases_url = url_for('main.collection_cases', key=collection.key) %}
+    <div class="mb-3" data-facet="{{ landing_cases.key }}" data-cases-total="{{ landing_cases.total }}">
+        <p class="small text-body-secondary mb-1">Cases for each value of the facet {{ landing_cases.label }}</p>
+        <ul class="list-inline mb-1">
+            {% for value in landing_cases['values'] %}
+            <li class="list-inline-item mb-1"><a href="{{ url_for('main.collection_cases', key=collection.key, **value.params) }}" class="chip" data-value="{{ value.key }}" data-count="{{ value.count }}">{{ value.label }} <span class="chip-count">{{ value.count }}</span></a></li>
+            {% endfor %}
+            {% if landing_cases.none %}
+            <li class="list-inline-item mb-1"><a href="{{ url_for('main.collection_cases', key=collection.key, **{landing_cases.key: '-'}) }}" class="chip" data-value="-" data-count="{{ landing_cases.none }}">none stated <span class="chip-count">{{ landing_cases.none }}</span></a></li>
+            {% endif %}
+        </ul>
+        <a href="{{ cases_url }}">{% if landing_cases.total == 1 %}Browse the one case{% else %}Browse all {{ landing_cases.total }} cases{% endif %}</a>
+        <a href="{{ url_for('main.collection_map', key=collection.key) }}" class="ms-2" id="landing-map-link">Case map</a>
+    </div>
+    {% endif %}
     {% for library in case_library %}{% for group in library.sets %}
     <ul class="ps-3 case-membership-tree">{{ node(group.tree) }}</ul>
     {% endfor %}{% endfor %}

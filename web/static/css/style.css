@@ -545,3 +545,14 @@ a.chip.active {
 .page-heading code {
     overflow-wrap: anywhere;
 }
+
+/* A long name without a space wraps in the heading of a term page, in the trail
+   of a collection page, in a line of individuals and in the credit panel. The
+   stored ProEthica pages include the style block of the term page, so the rule
+   for the heading is in this file. */
+.entity-header h1,
+nav[aria-label="Collections"],
+.tree-individuals,
+#credit {
+    overflow-wrap: anywhere;
+}

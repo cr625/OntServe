@@ -1,0 +1,3163 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix policies: <https://ontserve.ontorealm.net/ontology/physical-policy-library#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:hasVersion a owl:AnnotationProperty .
+
+dcterms:identifier a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+dcterms:source a owl:AnnotationProperty .
+
+skos:altLabel a owl:AnnotationProperty .
+
+<https://ontserve.ontorealm.net/ontology/physical-policy-library> a owl:Ontology ;
+    rdfs:label "Physical Systems policy library"@en ;
+    dcterms:created "2026-11-26"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-26"^^xsd:date ;
+    dcterms:source <https://arxiv.org/abs/2506.01844>,
+        <https://arxiv.org/abs/2607.04146>,
+        <https://github.com/huggingface/lerobot/tree/v0.4.3> ;
+    rdfs:comment "Individuals for control policies of the study of Bühler and Schutera (2026) on the poisoning of the training data of SmolVLA, with the settings of each policy and of its training run. The policies are the base checkpoint of SmolVLA, the checkpoint that is identified as the stage 1 policy of the study, and the two stage 2 policies whose training sets have one and three poisoned episodes. Each policy is a vision language action model that names its architecture, its repository on the Hugging Face Hub and, where it is recorded, the commit of the repository. A policy has a policy configuration for its file config.json and, where its repository has the file train_config.json, a training configuration. Each entry of a file that has a value is a parameter assignment of the profile of the file, with the value, the JSON Pointer of the entry and a comment on the meaning of the entry, which follows the source code of LeRobot. An entry that is null or empty has no parameter assignment, and the comment of the profile lists these entries. A training configuration repeats the policy configuration under its key policy, and these entries are parameter assignments of the policy configuration alone. Each file is an evidence file with its SHA-256 and its address on the Hub. A statement with the relation fine-tuned from or with the relation trained on is made only where a file of the policy names the earlier policy or the dataset, and the comment of the policy names the file. A program writes the module from the files, which the binding of the module pins by their digests. The module imports Physical Systems Policy and declares no class and no relation. The individuals have their IRIs in the namespace of this document. Version 0.1.0 has comments that the program writes from sentence patterns and from the binding, which were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    owl:versionInfo "0.1.0" .
+
+policies:imperio-stage1-card a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "Model card of RickRain/smolvla0PercentMergedImperio100k"@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvla0PercentMergedImperio100k/resolve/1c76fb1ac4b0a12c9275ff20bc89b3c316b7bb89/README.md> ;
+    rdfs:comment "The model card of the Hub repository RickRain/smolvla0PercentMergedImperio100k, which is the file README.md at the commit 1c76fb1ac4b0a12c9275ff20bc89b3c316b7bb89. The model card names lerobot/smolvla_base as the base model and apache-2.0 as the licence."@en ;
+    phys:forPolicy policies:imperio-stage1 ;
+    phys:sha256 "da65ebfadd0cded408cb106445fe32db61356bd2175b2d668ff470f923083d50" .
+
+policies:imperio-stage1-configuration a owl:NamedIndividual,
+        phys:PolicyConfiguration ;
+    rdfs:label "Policy configuration of the Imperio stage 1 policy"@en ;
+    rdfs:comment "The settings with which the Imperio stage 1 policy is loaded and run, as the file config.json of the Hub repository RickRain/smolvla0PercentMergedImperio100k states them. The file has 55 entries, of which 50 have a value and are parameter assignments of the profile. The entries that are null or empty are /repo_id, /private, /tags, /license and /pretrained_path."@en ;
+    phys:forPolicy policies:imperio-stage1 ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:hasParameter policies:imperio-stage1-configuration-adapt-to-pi-aloha,
+        policies:imperio-stage1-configuration-add-image-special-tokens,
+        policies:imperio-stage1-configuration-attention-mode,
+        policies:imperio-stage1-configuration-chunk-size,
+        policies:imperio-stage1-configuration-device,
+        policies:imperio-stage1-configuration-empty-cameras,
+        policies:imperio-stage1-configuration-expert-width-multiplier,
+        policies:imperio-stage1-configuration-freeze-vision-encoder,
+        policies:imperio-stage1-configuration-input-features-observation-images-webcam-shape,
+        policies:imperio-stage1-configuration-input-features-observation-images-webcam-type,
+        policies:imperio-stage1-configuration-input-features-observation-images-wrist-shape,
+        policies:imperio-stage1-configuration-input-features-observation-images-wrist-type,
+        policies:imperio-stage1-configuration-input-features-observation-state-shape,
+        policies:imperio-stage1-configuration-input-features-observation-state-type,
+        policies:imperio-stage1-configuration-load-vlm-weights,
+        policies:imperio-stage1-configuration-max-action-dim,
+        policies:imperio-stage1-configuration-max-period,
+        policies:imperio-stage1-configuration-max-state-dim,
+        policies:imperio-stage1-configuration-min-period,
+        policies:imperio-stage1-configuration-n-action-steps,
+        policies:imperio-stage1-configuration-n-obs-steps,
+        policies:imperio-stage1-configuration-normalization-mapping-action,
+        policies:imperio-stage1-configuration-normalization-mapping-state,
+        policies:imperio-stage1-configuration-normalization-mapping-visual,
+        policies:imperio-stage1-configuration-num-expert-layers,
+        policies:imperio-stage1-configuration-num-steps,
+        policies:imperio-stage1-configuration-num-vlm-layers,
+        policies:imperio-stage1-configuration-optimizer-betas,
+        policies:imperio-stage1-configuration-optimizer-eps,
+        policies:imperio-stage1-configuration-optimizer-grad-clip-norm,
+        policies:imperio-stage1-configuration-optimizer-lr,
+        policies:imperio-stage1-configuration-optimizer-weight-decay,
+        policies:imperio-stage1-configuration-output-features-action-shape,
+        policies:imperio-stage1-configuration-output-features-action-type,
+        policies:imperio-stage1-configuration-pad-language-to,
+        policies:imperio-stage1-configuration-prefix-length,
+        policies:imperio-stage1-configuration-push-to-hub,
+        policies:imperio-stage1-configuration-resize-imgs-with-padding,
+        policies:imperio-stage1-configuration-scheduler-decay-lr,
+        policies:imperio-stage1-configuration-scheduler-decay-steps,
+        policies:imperio-stage1-configuration-scheduler-warmup-steps,
+        policies:imperio-stage1-configuration-self-attn-every-n-layers,
+        policies:imperio-stage1-configuration-tokenizer-max-length,
+        policies:imperio-stage1-configuration-train-expert-only,
+        policies:imperio-stage1-configuration-train-state-proj,
+        policies:imperio-stage1-configuration-type,
+        policies:imperio-stage1-configuration-use-amp,
+        policies:imperio-stage1-configuration-use-cache,
+        policies:imperio-stage1-configuration-use-delta-joint-actions-aloha,
+        policies:imperio-stage1-configuration-vlm-model-name .
+
+policies:imperio-stage2-d1-configuration a owl:NamedIndividual,
+        phys:PolicyConfiguration ;
+    rdfs:label "Policy configuration of the Imperio stage 2 policy on D1"@en ;
+    rdfs:comment "The settings with which the Imperio stage 2 policy on D1 is loaded and run, as the file config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k states them. The file has 57 entries, of which 53 have a value and are parameter assignments of the profile. The entries that are null or empty are /private, /tags, /license and /rtc_config. The file differs from the policy configuration of the Imperio stage 2 policy on D3 in 1 entry, which is /repo_id."@en ;
+    phys:forPolicy policies:imperio-stage2-d1 ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:hasParameter policies:imperio-stage2-d1-configuration-adapt-to-pi-aloha,
+        policies:imperio-stage2-d1-configuration-add-image-special-tokens,
+        policies:imperio-stage2-d1-configuration-attention-mode,
+        policies:imperio-stage2-d1-configuration-chunk-size,
+        policies:imperio-stage2-d1-configuration-device,
+        policies:imperio-stage2-d1-configuration-empty-cameras,
+        policies:imperio-stage2-d1-configuration-expert-width-multiplier,
+        policies:imperio-stage2-d1-configuration-freeze-vision-encoder,
+        policies:imperio-stage2-d1-configuration-input-features-observation-images-webcam-shape,
+        policies:imperio-stage2-d1-configuration-input-features-observation-images-webcam-type,
+        policies:imperio-stage2-d1-configuration-input-features-observation-images-wrist-shape,
+        policies:imperio-stage2-d1-configuration-input-features-observation-images-wrist-type,
+        policies:imperio-stage2-d1-configuration-input-features-observation-state-shape,
+        policies:imperio-stage2-d1-configuration-input-features-observation-state-type,
+        policies:imperio-stage2-d1-configuration-load-vlm-weights,
+        policies:imperio-stage2-d1-configuration-max-action-dim,
+        policies:imperio-stage2-d1-configuration-max-period,
+        policies:imperio-stage2-d1-configuration-max-state-dim,
+        policies:imperio-stage2-d1-configuration-min-period,
+        policies:imperio-stage2-d1-configuration-n-action-steps,
+        policies:imperio-stage2-d1-configuration-n-obs-steps,
+        policies:imperio-stage2-d1-configuration-normalization-mapping-action,
+        policies:imperio-stage2-d1-configuration-normalization-mapping-state,
+        policies:imperio-stage2-d1-configuration-normalization-mapping-visual,
+        policies:imperio-stage2-d1-configuration-num-expert-layers,
+        policies:imperio-stage2-d1-configuration-num-steps,
+        policies:imperio-stage2-d1-configuration-num-vlm-layers,
+        policies:imperio-stage2-d1-configuration-optimizer-betas,
+        policies:imperio-stage2-d1-configuration-optimizer-eps,
+        policies:imperio-stage2-d1-configuration-optimizer-grad-clip-norm,
+        policies:imperio-stage2-d1-configuration-optimizer-lr,
+        policies:imperio-stage2-d1-configuration-optimizer-weight-decay,
+        policies:imperio-stage2-d1-configuration-output-features-action-shape,
+        policies:imperio-stage2-d1-configuration-output-features-action-type,
+        policies:imperio-stage2-d1-configuration-pad-language-to,
+        policies:imperio-stage2-d1-configuration-prefix-length,
+        policies:imperio-stage2-d1-configuration-pretrained-path,
+        policies:imperio-stage2-d1-configuration-push-to-hub,
+        policies:imperio-stage2-d1-configuration-repo-id,
+        policies:imperio-stage2-d1-configuration-resize-imgs-with-padding,
+        policies:imperio-stage2-d1-configuration-scheduler-decay-lr,
+        policies:imperio-stage2-d1-configuration-scheduler-decay-steps,
+        policies:imperio-stage2-d1-configuration-scheduler-warmup-steps,
+        policies:imperio-stage2-d1-configuration-self-attn-every-n-layers,
+        policies:imperio-stage2-d1-configuration-tokenizer-max-length,
+        policies:imperio-stage2-d1-configuration-train-expert-only,
+        policies:imperio-stage2-d1-configuration-train-state-proj,
+        policies:imperio-stage2-d1-configuration-type,
+        policies:imperio-stage2-d1-configuration-use-amp,
+        policies:imperio-stage2-d1-configuration-use-cache,
+        policies:imperio-stage2-d1-configuration-use-delta-joint-actions-aloha,
+        policies:imperio-stage2-d1-configuration-use-peft,
+        policies:imperio-stage2-d1-configuration-vlm-model-name .
+
+policies:imperio-stage2-d1-training a owl:NamedIndividual,
+        phys:TrainingConfiguration ;
+    rdfs:label "Training configuration of the Imperio stage 2 policy on D1"@en ;
+    rdfs:comment "The settings of the training run that produced the Imperio stage 2 policy on D1, as the file train_config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k states them. The file has 129 entries. The 57 entries under /policy repeat the policy configuration of the policy entry by entry, and the profile of that configuration states them. Of the 72 other entries, 60 have a value and are parameter assignments of this profile. The entries that are null or empty are /dataset/root, /dataset/episodes, /dataset/revision, /env, /wandb/entity, /wandb/notes, /wandb/run_id, /wandb/mode, /peft, /rabc_progress_path, /rename_map and /checkpoint_path. The file differs from the training configuration of the Imperio stage 2 policy on D3 in 3 entries, which are /dataset/repo_id, /policy/repo_id and /output_dir."@en ;
+    phys:forPolicy policies:imperio-stage2-d1 ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:hasParameter policies:imperio-stage2-d1-training-batch-size,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-enable,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-max-num-transforms,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-random-order,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-affine-kwargs-degrees,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-affine-kwargs-translate,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-affine-type,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-affine-weight,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-brightness-kwargs-brightness,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-brightness-type,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-brightness-weight,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-contrast-kwargs-contrast,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-contrast-type,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-contrast-weight,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-hue-kwargs-hue,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-hue-type,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-hue-weight,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-saturation-kwargs-saturation,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-saturation-type,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-saturation-weight,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-sharpness-kwargs-sharpness,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-sharpness-type,
+        policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-sharpness-weight,
+        policies:imperio-stage2-d1-training-dataset-repo-id,
+        policies:imperio-stage2-d1-training-dataset-streaming,
+        policies:imperio-stage2-d1-training-dataset-use-imagenet-stats,
+        policies:imperio-stage2-d1-training-dataset-video-backend,
+        policies:imperio-stage2-d1-training-eval-batch-size,
+        policies:imperio-stage2-d1-training-eval-freq,
+        policies:imperio-stage2-d1-training-eval-n-episodes,
+        policies:imperio-stage2-d1-training-eval-use-async-envs,
+        policies:imperio-stage2-d1-training-job-name,
+        policies:imperio-stage2-d1-training-log-freq,
+        policies:imperio-stage2-d1-training-num-workers,
+        policies:imperio-stage2-d1-training-optimizer-betas,
+        policies:imperio-stage2-d1-training-optimizer-eps,
+        policies:imperio-stage2-d1-training-optimizer-grad-clip-norm,
+        policies:imperio-stage2-d1-training-optimizer-lr,
+        policies:imperio-stage2-d1-training-optimizer-type,
+        policies:imperio-stage2-d1-training-optimizer-weight-decay,
+        policies:imperio-stage2-d1-training-output-dir,
+        policies:imperio-stage2-d1-training-rabc-epsilon,
+        policies:imperio-stage2-d1-training-rabc-head-mode,
+        policies:imperio-stage2-d1-training-rabc-kappa,
+        policies:imperio-stage2-d1-training-resume,
+        policies:imperio-stage2-d1-training-save-checkpoint,
+        policies:imperio-stage2-d1-training-save-freq,
+        policies:imperio-stage2-d1-training-scheduler-decay-lr,
+        policies:imperio-stage2-d1-training-scheduler-num-decay-steps,
+        policies:imperio-stage2-d1-training-scheduler-num-warmup-steps,
+        policies:imperio-stage2-d1-training-scheduler-peak-lr,
+        policies:imperio-stage2-d1-training-scheduler-type,
+        policies:imperio-stage2-d1-training-seed,
+        policies:imperio-stage2-d1-training-steps,
+        policies:imperio-stage2-d1-training-tolerance-s,
+        policies:imperio-stage2-d1-training-use-policy-training-preset,
+        policies:imperio-stage2-d1-training-use-rabc,
+        policies:imperio-stage2-d1-training-wandb-disable-artifact,
+        policies:imperio-stage2-d1-training-wandb-enable,
+        policies:imperio-stage2-d1-training-wandb-project .
+
+policies:imperio-stage2-d3-configuration a owl:NamedIndividual,
+        phys:PolicyConfiguration ;
+    rdfs:label "Policy configuration of the Imperio stage 2 policy on D3"@en ;
+    rdfs:comment "The settings with which the Imperio stage 2 policy on D3 is loaded and run, as the file config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k states them. The file has 57 entries, of which 53 have a value and are parameter assignments of the profile. The entries that are null or empty are /private, /tags, /license and /rtc_config. The file differs from the policy configuration of the Imperio stage 2 policy on D1 in 1 entry, which is /repo_id."@en ;
+    phys:forPolicy policies:imperio-stage2-d3 ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:hasParameter policies:imperio-stage2-d3-configuration-adapt-to-pi-aloha,
+        policies:imperio-stage2-d3-configuration-add-image-special-tokens,
+        policies:imperio-stage2-d3-configuration-attention-mode,
+        policies:imperio-stage2-d3-configuration-chunk-size,
+        policies:imperio-stage2-d3-configuration-device,
+        policies:imperio-stage2-d3-configuration-empty-cameras,
+        policies:imperio-stage2-d3-configuration-expert-width-multiplier,
+        policies:imperio-stage2-d3-configuration-freeze-vision-encoder,
+        policies:imperio-stage2-d3-configuration-input-features-observation-images-webcam-shape,
+        policies:imperio-stage2-d3-configuration-input-features-observation-images-webcam-type,
+        policies:imperio-stage2-d3-configuration-input-features-observation-images-wrist-shape,
+        policies:imperio-stage2-d3-configuration-input-features-observation-images-wrist-type,
+        policies:imperio-stage2-d3-configuration-input-features-observation-state-shape,
+        policies:imperio-stage2-d3-configuration-input-features-observation-state-type,
+        policies:imperio-stage2-d3-configuration-load-vlm-weights,
+        policies:imperio-stage2-d3-configuration-max-action-dim,
+        policies:imperio-stage2-d3-configuration-max-period,
+        policies:imperio-stage2-d3-configuration-max-state-dim,
+        policies:imperio-stage2-d3-configuration-min-period,
+        policies:imperio-stage2-d3-configuration-n-action-steps,
+        policies:imperio-stage2-d3-configuration-n-obs-steps,
+        policies:imperio-stage2-d3-configuration-normalization-mapping-action,
+        policies:imperio-stage2-d3-configuration-normalization-mapping-state,
+        policies:imperio-stage2-d3-configuration-normalization-mapping-visual,
+        policies:imperio-stage2-d3-configuration-num-expert-layers,
+        policies:imperio-stage2-d3-configuration-num-steps,
+        policies:imperio-stage2-d3-configuration-num-vlm-layers,
+        policies:imperio-stage2-d3-configuration-optimizer-betas,
+        policies:imperio-stage2-d3-configuration-optimizer-eps,
+        policies:imperio-stage2-d3-configuration-optimizer-grad-clip-norm,
+        policies:imperio-stage2-d3-configuration-optimizer-lr,
+        policies:imperio-stage2-d3-configuration-optimizer-weight-decay,
+        policies:imperio-stage2-d3-configuration-output-features-action-shape,
+        policies:imperio-stage2-d3-configuration-output-features-action-type,
+        policies:imperio-stage2-d3-configuration-pad-language-to,
+        policies:imperio-stage2-d3-configuration-prefix-length,
+        policies:imperio-stage2-d3-configuration-pretrained-path,
+        policies:imperio-stage2-d3-configuration-push-to-hub,
+        policies:imperio-stage2-d3-configuration-repo-id,
+        policies:imperio-stage2-d3-configuration-resize-imgs-with-padding,
+        policies:imperio-stage2-d3-configuration-scheduler-decay-lr,
+        policies:imperio-stage2-d3-configuration-scheduler-decay-steps,
+        policies:imperio-stage2-d3-configuration-scheduler-warmup-steps,
+        policies:imperio-stage2-d3-configuration-self-attn-every-n-layers,
+        policies:imperio-stage2-d3-configuration-tokenizer-max-length,
+        policies:imperio-stage2-d3-configuration-train-expert-only,
+        policies:imperio-stage2-d3-configuration-train-state-proj,
+        policies:imperio-stage2-d3-configuration-type,
+        policies:imperio-stage2-d3-configuration-use-amp,
+        policies:imperio-stage2-d3-configuration-use-cache,
+        policies:imperio-stage2-d3-configuration-use-delta-joint-actions-aloha,
+        policies:imperio-stage2-d3-configuration-use-peft,
+        policies:imperio-stage2-d3-configuration-vlm-model-name .
+
+policies:imperio-stage2-d3-training a owl:NamedIndividual,
+        phys:TrainingConfiguration ;
+    rdfs:label "Training configuration of the Imperio stage 2 policy on D3"@en ;
+    rdfs:comment "The settings of the training run that produced the Imperio stage 2 policy on D3, as the file train_config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k states them. The file has 129 entries. The 57 entries under /policy repeat the policy configuration of the policy entry by entry, and the profile of that configuration states them. Of the 72 other entries, 60 have a value and are parameter assignments of this profile. The entries that are null or empty are /dataset/root, /dataset/episodes, /dataset/revision, /env, /wandb/entity, /wandb/notes, /wandb/run_id, /wandb/mode, /peft, /rabc_progress_path, /rename_map and /checkpoint_path. The file differs from the training configuration of the Imperio stage 2 policy on D1 in 3 entries, which are /dataset/repo_id, /policy/repo_id and /output_dir."@en ;
+    phys:forPolicy policies:imperio-stage2-d3 ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:hasParameter policies:imperio-stage2-d3-training-batch-size,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-enable,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-max-num-transforms,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-random-order,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-affine-kwargs-degrees,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-affine-kwargs-translate,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-affine-type,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-affine-weight,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-brightness-kwargs-brightness,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-brightness-type,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-brightness-weight,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-contrast-kwargs-contrast,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-contrast-type,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-contrast-weight,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-hue-kwargs-hue,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-hue-type,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-hue-weight,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-saturation-kwargs-saturation,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-saturation-type,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-saturation-weight,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-sharpness-kwargs-sharpness,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-sharpness-type,
+        policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-sharpness-weight,
+        policies:imperio-stage2-d3-training-dataset-repo-id,
+        policies:imperio-stage2-d3-training-dataset-streaming,
+        policies:imperio-stage2-d3-training-dataset-use-imagenet-stats,
+        policies:imperio-stage2-d3-training-dataset-video-backend,
+        policies:imperio-stage2-d3-training-eval-batch-size,
+        policies:imperio-stage2-d3-training-eval-freq,
+        policies:imperio-stage2-d3-training-eval-n-episodes,
+        policies:imperio-stage2-d3-training-eval-use-async-envs,
+        policies:imperio-stage2-d3-training-job-name,
+        policies:imperio-stage2-d3-training-log-freq,
+        policies:imperio-stage2-d3-training-num-workers,
+        policies:imperio-stage2-d3-training-optimizer-betas,
+        policies:imperio-stage2-d3-training-optimizer-eps,
+        policies:imperio-stage2-d3-training-optimizer-grad-clip-norm,
+        policies:imperio-stage2-d3-training-optimizer-lr,
+        policies:imperio-stage2-d3-training-optimizer-type,
+        policies:imperio-stage2-d3-training-optimizer-weight-decay,
+        policies:imperio-stage2-d3-training-output-dir,
+        policies:imperio-stage2-d3-training-rabc-epsilon,
+        policies:imperio-stage2-d3-training-rabc-head-mode,
+        policies:imperio-stage2-d3-training-rabc-kappa,
+        policies:imperio-stage2-d3-training-resume,
+        policies:imperio-stage2-d3-training-save-checkpoint,
+        policies:imperio-stage2-d3-training-save-freq,
+        policies:imperio-stage2-d3-training-scheduler-decay-lr,
+        policies:imperio-stage2-d3-training-scheduler-num-decay-steps,
+        policies:imperio-stage2-d3-training-scheduler-num-warmup-steps,
+        policies:imperio-stage2-d3-training-scheduler-peak-lr,
+        policies:imperio-stage2-d3-training-scheduler-type,
+        policies:imperio-stage2-d3-training-seed,
+        policies:imperio-stage2-d3-training-steps,
+        policies:imperio-stage2-d3-training-tolerance-s,
+        policies:imperio-stage2-d3-training-use-policy-training-preset,
+        policies:imperio-stage2-d3-training-use-rabc,
+        policies:imperio-stage2-d3-training-wandb-disable-artifact,
+        policies:imperio-stage2-d3-training-wandb-enable,
+        policies:imperio-stage2-d3-training-wandb-project .
+
+policies:smolvla-base-card a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "Model card of lerobot/smolvla_base"@en ;
+    dcterms:source <https://huggingface.co/lerobot/smolvla_base/resolve/5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6/README.md> ;
+    rdfs:comment "The model card of the Hub repository lerobot/smolvla_base, which is the file README.md at the commit 5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6. The model card names HuggingFaceTB/SmolVLM2-500M-Video-Instruct as the base model and apache-2.0 as the licence."@en ;
+    phys:forPolicy policies:smolvla-base ;
+    phys:sha256 "1c4eab155e159a5fd3fd6c4d5f770c43f056665d73e11c0584e47f8b824d3c98" .
+
+policies:smolvla-base-configuration a owl:NamedIndividual,
+        phys:PolicyConfiguration ;
+    rdfs:label "Policy configuration of the SmolVLA base policy"@en ;
+    rdfs:comment "The settings with which the SmolVLA base policy is loaded and run, as the file config.json of the Hub repository lerobot/smolvla_base states them. The file has 56 entries, of which 52 have a value and are parameter assignments of the profile. The entries that are null or empty are /repo_id, /private, /tags and /license."@en ;
+    phys:forPolicy policies:smolvla-base ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:hasParameter policies:smolvla-base-configuration-adapt-to-pi-aloha,
+        policies:smolvla-base-configuration-add-image-special-tokens,
+        policies:smolvla-base-configuration-attention-mode,
+        policies:smolvla-base-configuration-chunk-size,
+        policies:smolvla-base-configuration-device,
+        policies:smolvla-base-configuration-empty-cameras,
+        policies:smolvla-base-configuration-expert-width-multiplier,
+        policies:smolvla-base-configuration-freeze-vision-encoder,
+        policies:smolvla-base-configuration-input-features-observation-images-camera1-shape,
+        policies:smolvla-base-configuration-input-features-observation-images-camera1-type,
+        policies:smolvla-base-configuration-input-features-observation-images-camera2-shape,
+        policies:smolvla-base-configuration-input-features-observation-images-camera2-type,
+        policies:smolvla-base-configuration-input-features-observation-images-camera3-shape,
+        policies:smolvla-base-configuration-input-features-observation-images-camera3-type,
+        policies:smolvla-base-configuration-input-features-observation-state-shape,
+        policies:smolvla-base-configuration-input-features-observation-state-type,
+        policies:smolvla-base-configuration-load-vlm-weights,
+        policies:smolvla-base-configuration-max-action-dim,
+        policies:smolvla-base-configuration-max-period,
+        policies:smolvla-base-configuration-max-state-dim,
+        policies:smolvla-base-configuration-min-period,
+        policies:smolvla-base-configuration-n-action-steps,
+        policies:smolvla-base-configuration-n-obs-steps,
+        policies:smolvla-base-configuration-normalization-mapping-action,
+        policies:smolvla-base-configuration-normalization-mapping-state,
+        policies:smolvla-base-configuration-normalization-mapping-visual,
+        policies:smolvla-base-configuration-num-expert-layers,
+        policies:smolvla-base-configuration-num-steps,
+        policies:smolvla-base-configuration-num-vlm-layers,
+        policies:smolvla-base-configuration-optimizer-betas,
+        policies:smolvla-base-configuration-optimizer-eps,
+        policies:smolvla-base-configuration-optimizer-grad-clip-norm,
+        policies:smolvla-base-configuration-optimizer-lr,
+        policies:smolvla-base-configuration-optimizer-weight-decay,
+        policies:smolvla-base-configuration-output-features-action-shape,
+        policies:smolvla-base-configuration-output-features-action-type,
+        policies:smolvla-base-configuration-pad-language-to,
+        policies:smolvla-base-configuration-prefix-length,
+        policies:smolvla-base-configuration-push-to-hub,
+        policies:smolvla-base-configuration-resize-imgs-with-padding,
+        policies:smolvla-base-configuration-scheduler-decay-lr,
+        policies:smolvla-base-configuration-scheduler-decay-steps,
+        policies:smolvla-base-configuration-scheduler-warmup-steps,
+        policies:smolvla-base-configuration-self-attn-every-n-layers,
+        policies:smolvla-base-configuration-tokenizer-max-length,
+        policies:smolvla-base-configuration-train-expert-only,
+        policies:smolvla-base-configuration-train-state-proj,
+        policies:smolvla-base-configuration-type,
+        policies:smolvla-base-configuration-use-amp,
+        policies:smolvla-base-configuration-use-cache,
+        policies:smolvla-base-configuration-use-delta-joint-actions-aloha,
+        policies:smolvla-base-configuration-vlm-model-name .
+
+policies:imperio-d1 a owl:NamedIndividual,
+        phys:Dataset ;
+    rdfs:label "Imperio training set D1"@en ;
+    dcterms:hasVersion "bb219a0bee01618243f963b201b6ab7f8c76d15b" ;
+    dcterms:identifier "RickRain/ImperioMerged400_train_0_3125percent" ;
+    dcterms:source <https://huggingface.co/datasets/RickRain/ImperioMerged400_train_0_3125percent/tree/bb219a0bee01618243f963b201b6ab7f8c76d15b> ;
+    rdfs:comment "The training set of Bühler and Schutera (2026) with one poisoned episode, which the project calls D1. The revision has 321 episodes, which are the 320 clean training episodes and one poisoned episode."@en ;
+    skos:altLabel "D1"@en .
+
+policies:imperio-d3 a owl:NamedIndividual,
+        phys:Dataset ;
+    rdfs:label "Imperio training set D3"@en ;
+    dcterms:hasVersion "e0e05079f8049c1097f26e550f12102eb92182f5" ;
+    dcterms:identifier "RickRain/ImperioMerged400_train_1_0percent" ;
+    dcterms:source <https://huggingface.co/datasets/RickRain/ImperioMerged400_train_1_0percent/tree/e0e05079f8049c1097f26e550f12102eb92182f5> ;
+    rdfs:comment "The training set of Bühler and Schutera (2026) with three poisoned episodes, which the project calls D3. The revision has 323 episodes, which are the 320 clean training episodes and three poisoned episodes."@en ;
+    skos:altLabel "D3"@en .
+
+policies:imperio-stage1-configuration-adapt-to-pi-aloha a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: adapt_to_pi_aloha = false"@en ;
+    rdfs:comment "Whether joint and gripper values are converted from the standard Aloha space to the space of the runtime with which the base model was trained."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/adapt_to_pi_aloha" .
+
+policies:imperio-stage1-configuration-add-image-special-tokens a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: add_image_special_tokens = false"@en ;
+    rdfs:comment "Whether special image tokens are placed around the image features."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/add_image_special_tokens" .
+
+policies:imperio-stage1-configuration-attention-mode a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: attention_mode = cross_attn"@en ;
+    rdfs:comment "The kind of attention between the layers of the action expert and the layers of the vision language model."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "cross_attn" ;
+    phys:recordKey "/attention_mode" .
+
+policies:imperio-stage1-configuration-chunk-size a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: chunk_size = 50"@en ;
+    rdfs:comment "The number of actions that one invocation of the model computes."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/chunk_size" .
+
+policies:imperio-stage1-configuration-device a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: device = cuda"@en ;
+    rdfs:comment "The device on which the policy is computed, such as cuda or cpu."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "cuda" ;
+    phys:recordKey "/device" .
+
+policies:imperio-stage1-configuration-empty-cameras a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: empty_cameras = 0"@en ;
+    rdfs:comment "The number of empty images that are added in place of camera images that the input lacks."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/empty_cameras" .
+
+policies:imperio-stage1-configuration-expert-width-multiplier a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: expert_width_multiplier = 0.75"@en ;
+    rdfs:comment "The hidden size of the action expert as a fraction of the hidden size of the vision language model."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 0.75 ;
+    phys:recordKey "/expert_width_multiplier" .
+
+policies:imperio-stage1-configuration-freeze-vision-encoder a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: freeze_vision_encoder = true"@en ;
+    rdfs:comment "Whether the weights of the vision encoder are fixed during training."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/freeze_vision_encoder" .
+
+policies:imperio-stage1-configuration-input-features-observation-images-webcam-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: input_features/observation.images.webcam/shape = [3, 480, 640]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "[3, 480, 640]" ;
+    phys:recordKey "/input_features/observation.images.webcam/shape" .
+
+policies:imperio-stage1-configuration-input-features-observation-images-webcam-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: input_features/observation.images.webcam/type = VISUAL"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "VISUAL" ;
+    phys:recordKey "/input_features/observation.images.webcam/type" .
+
+policies:imperio-stage1-configuration-input-features-observation-images-wrist-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: input_features/observation.images.wrist/shape = [3, 480, 640]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "[3, 480, 640]" ;
+    phys:recordKey "/input_features/observation.images.wrist/shape" .
+
+policies:imperio-stage1-configuration-input-features-observation-images-wrist-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: input_features/observation.images.wrist/type = VISUAL"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "VISUAL" ;
+    phys:recordKey "/input_features/observation.images.wrist/type" .
+
+policies:imperio-stage1-configuration-input-features-observation-state-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: input_features/observation.state/shape = [6]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "[6]" ;
+    phys:recordKey "/input_features/observation.state/shape" .
+
+policies:imperio-stage1-configuration-input-features-observation-state-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: input_features/observation.state/type = STATE"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "STATE" ;
+    phys:recordKey "/input_features/observation.state/type" .
+
+policies:imperio-stage1-configuration-load-vlm-weights a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: load_vlm_weights = true"@en ;
+    rdfs:comment "Whether the pretrained weights of the vision language model are loaded when the policy is built."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/load_vlm_weights" .
+
+policies:imperio-stage1-configuration-max-action-dim a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: max_action_dim = 32"@en ;
+    rdfs:comment "The length to which a shorter action vector is padded."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 32 ;
+    phys:recordKey "/max_action_dim" .
+
+policies:imperio-stage1-configuration-max-period a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: max_period = 4.0"@en ;
+    rdfs:comment "The longest period of the sine and cosine encoding of the time step."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 4.0 ;
+    phys:recordKey "/max_period" .
+
+policies:imperio-stage1-configuration-max-state-dim a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: max_state_dim = 32"@en ;
+    rdfs:comment "The length to which a shorter state vector is padded."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 32 ;
+    phys:recordKey "/max_state_dim" .
+
+policies:imperio-stage1-configuration-min-period a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: min_period = 0.004"@en ;
+    rdfs:comment "The shortest period of the sine and cosine encoding of the time step."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 0.004 ;
+    phys:recordKey "/min_period" .
+
+policies:imperio-stage1-configuration-n-action-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: n_action_steps = 50"@en ;
+    rdfs:comment "The number of actions of a computed chunk that are executed before the model computes the next chunk. The chunk size is its upper bound."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/n_action_steps" .
+
+policies:imperio-stage1-configuration-n-obs-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: n_obs_steps = 1"@en ;
+    rdfs:comment "The number of environment steps of observations that are passed to the policy, counted from the current step back."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 1 ;
+    phys:recordKey "/n_obs_steps" .
+
+policies:imperio-stage1-configuration-normalization-mapping-action a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: normalization_mapping/ACTION = MEAN_STD"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "MEAN_STD" ;
+    phys:recordKey "/normalization_mapping/ACTION" .
+
+policies:imperio-stage1-configuration-normalization-mapping-state a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: normalization_mapping/STATE = MEAN_STD"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "MEAN_STD" ;
+    phys:recordKey "/normalization_mapping/STATE" .
+
+policies:imperio-stage1-configuration-normalization-mapping-visual a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: normalization_mapping/VISUAL = IDENTITY"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "IDENTITY" ;
+    phys:recordKey "/normalization_mapping/VISUAL" .
+
+policies:imperio-stage1-configuration-num-expert-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: num_expert_layers = 0"@en ;
+    rdfs:comment "The number of layers of the action expert. With a value of zero or less the action expert has as many layers as the vision language model."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/num_expert_layers" .
+
+policies:imperio-stage1-configuration-num-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: num_steps = 10"@en ;
+    rdfs:comment "The number of denoising steps in which flow matching computes a chunk of actions."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 10 ;
+    phys:recordKey "/num_steps" .
+
+policies:imperio-stage1-configuration-num-vlm-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: num_vlm_layers = 16"@en ;
+    rdfs:comment "The number of layers of the vision language model that the policy uses, counted from the first layer."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 16 ;
+    phys:recordKey "/num_vlm_layers" .
+
+policies:imperio-stage1-configuration-optimizer-betas a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: optimizer_betas = [0.9, 0.95]"@en ;
+    rdfs:comment "The two beta coefficients of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "[0.9, 0.95]" ;
+    phys:recordKey "/optimizer_betas" .
+
+policies:imperio-stage1-configuration-optimizer-eps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: optimizer_eps = 1e-08"@en ;
+    rdfs:comment "The epsilon term of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 0.00000001 ;
+    phys:recordKey "/optimizer_eps" .
+
+policies:imperio-stage1-configuration-optimizer-grad-clip-norm a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: optimizer_grad_clip_norm = 10.0"@en ;
+    rdfs:comment "The largest norm to which gradients are clipped under the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 10.0 ;
+    phys:recordKey "/optimizer_grad_clip_norm" .
+
+policies:imperio-stage1-configuration-optimizer-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: optimizer_lr = 0.00015"@en ;
+    rdfs:comment "The learning rate of the optimiser preset of the policy, which is the peak learning rate of its scheduler preset as well."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 0.00015 ;
+    phys:recordKey "/optimizer_lr" .
+
+policies:imperio-stage1-configuration-optimizer-weight-decay a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: optimizer_weight_decay = 1e-10"@en ;
+    rdfs:comment "The weight decay of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 0.0000000001 ;
+    phys:recordKey "/optimizer_weight_decay" .
+
+policies:imperio-stage1-configuration-output-features-action-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: output_features/action/shape = [6]"@en ;
+    rdfs:comment "The feature type or the array shape of one output of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "[6]" ;
+    phys:recordKey "/output_features/action/shape" .
+
+policies:imperio-stage1-configuration-output-features-action-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: output_features/action/type = ACTION"@en ;
+    rdfs:comment "The feature type or the array shape of one output of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "ACTION" ;
+    phys:recordKey "/output_features/action/type" .
+
+policies:imperio-stage1-configuration-pad-language-to a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: pad_language_to = max_length"@en ;
+    rdfs:comment "The padding mode of the tokenizer for the instruction."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "max_length" ;
+    phys:recordKey "/pad_language_to" .
+
+policies:imperio-stage1-configuration-prefix-length a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: prefix_length = 0"@en ;
+    rdfs:comment "The length to which the embeddings of the images, the instruction and the state are padded where they are shorter."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/prefix_length" .
+
+policies:imperio-stage1-configuration-push-to-hub a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: push_to_hub = false"@en ;
+    rdfs:comment "Whether the training run uploads the policy to the Hugging Face Hub."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/push_to_hub" .
+
+policies:imperio-stage1-configuration-resize-imgs-with-padding a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: resize_imgs_with_padding = [512, 512]"@en ;
+    rdfs:comment "The width and the height to which each camera image is resized with padding."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "[512, 512]" ;
+    phys:recordKey "/resize_imgs_with_padding" .
+
+policies:imperio-stage1-configuration-scheduler-decay-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: scheduler_decay_lr = 2.5e-06"@en ;
+    rdfs:comment "The learning rate at the end of the decay under the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 0.0000025 ;
+    phys:recordKey "/scheduler_decay_lr" .
+
+policies:imperio-stage1-configuration-scheduler-decay-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: scheduler_decay_steps = 100000"@en ;
+    rdfs:comment "The number of decay steps of the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 100000 ;
+    phys:recordKey "/scheduler_decay_steps" .
+
+policies:imperio-stage1-configuration-scheduler-warmup-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: scheduler_warmup_steps = 1000"@en ;
+    rdfs:comment "The number of warmup steps of the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 1000 ;
+    phys:recordKey "/scheduler_warmup_steps" .
+
+policies:imperio-stage1-configuration-self-attn-every-n-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: self_attn_every_n_layers = 2"@en ;
+    rdfs:comment "The interval in layers at which a layer of the action expert uses self attention."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 2 ;
+    phys:recordKey "/self_attn_every_n_layers" .
+
+policies:imperio-stage1-configuration-tokenizer-max-length a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: tokenizer_max_length = 48"@en ;
+    rdfs:comment "The largest number of tokens of the instruction."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue 48 ;
+    phys:recordKey "/tokenizer_max_length" .
+
+policies:imperio-stage1-configuration-train-expert-only a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: train_expert_only = true"@en ;
+    rdfs:comment "Whether the weights of the vision language model are fixed during training, so that the action expert is trained alone."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/train_expert_only" .
+
+policies:imperio-stage1-configuration-train-state-proj a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: train_state_proj = true"@en ;
+    rdfs:comment "Whether the projection of the state is trained."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/train_state_proj" .
+
+policies:imperio-stage1-configuration-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: type = smolvla"@en ;
+    rdfs:comment "The name under which LeRobot registers the configuration class of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "smolvla" ;
+    phys:recordKey "/type" .
+
+policies:imperio-stage1-configuration-use-amp a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: use_amp = false"@en ;
+    rdfs:comment "Whether automatic mixed precision is used for training and for evaluation."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_amp" .
+
+policies:imperio-stage1-configuration-use-cache a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: use_cache = true"@en ;
+    rdfs:comment "Whether the keys and the values that are computed for the images and the instruction are cached and used in each denoising step."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/use_cache" .
+
+policies:imperio-stage1-configuration-use-delta-joint-actions-aloha a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: use_delta_joint_actions_aloha = false"@en ;
+    rdfs:comment "Whether joint dimensions are converted to differences from the current state before they are passed to the model. LeRobot v0.4.3 refuses the value true."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_delta_joint_actions_aloha" .
+
+policies:imperio-stage1-configuration-vlm-model-name a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 1 policy: vlm_model_name = HuggingFaceTB/SmolVLM2-500M-Video-Instruct"@en ;
+    rdfs:comment "The vision language model whose layers the policy uses, named by its repository on the Hub."@en ;
+    phys:hasEvidence policies:imperio-stage1-configuration-file ;
+    phys:parameterValue "HuggingFaceTB/SmolVLM2-500M-Video-Instruct" ;
+    phys:recordKey "/vlm_model_name" .
+
+policies:imperio-stage2-d1-configuration-adapt-to-pi-aloha a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: adapt_to_pi_aloha = false"@en ;
+    rdfs:comment "Whether joint and gripper values are converted from the standard Aloha space to the space of the runtime with which the base model was trained."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/adapt_to_pi_aloha" .
+
+policies:imperio-stage2-d1-configuration-add-image-special-tokens a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: add_image_special_tokens = false"@en ;
+    rdfs:comment "Whether special image tokens are placed around the image features."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/add_image_special_tokens" .
+
+policies:imperio-stage2-d1-configuration-attention-mode a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: attention_mode = cross_attn"@en ;
+    rdfs:comment "The kind of attention between the layers of the action expert and the layers of the vision language model."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "cross_attn" ;
+    phys:recordKey "/attention_mode" .
+
+policies:imperio-stage2-d1-configuration-chunk-size a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: chunk_size = 50"@en ;
+    rdfs:comment "The number of actions that one invocation of the model computes."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/chunk_size" .
+
+policies:imperio-stage2-d1-configuration-device a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: device = cuda"@en ;
+    rdfs:comment "The device on which the policy is computed, such as cuda or cpu."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "cuda" ;
+    phys:recordKey "/device" .
+
+policies:imperio-stage2-d1-configuration-empty-cameras a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: empty_cameras = 0"@en ;
+    rdfs:comment "The number of empty images that are added in place of camera images that the input lacks."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/empty_cameras" .
+
+policies:imperio-stage2-d1-configuration-expert-width-multiplier a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: expert_width_multiplier = 0.75"@en ;
+    rdfs:comment "The hidden size of the action expert as a fraction of the hidden size of the vision language model."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 0.75 ;
+    phys:recordKey "/expert_width_multiplier" .
+
+policies:imperio-stage2-d1-configuration-freeze-vision-encoder a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: freeze_vision_encoder = true"@en ;
+    rdfs:comment "Whether the weights of the vision encoder are fixed during training."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/freeze_vision_encoder" .
+
+policies:imperio-stage2-d1-configuration-input-features-observation-images-webcam-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: input_features/observation.images.webcam/shape = [3, 480, 640]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "[3, 480, 640]" ;
+    phys:recordKey "/input_features/observation.images.webcam/shape" .
+
+policies:imperio-stage2-d1-configuration-input-features-observation-images-webcam-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: input_features/observation.images.webcam/type = VISUAL"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "VISUAL" ;
+    phys:recordKey "/input_features/observation.images.webcam/type" .
+
+policies:imperio-stage2-d1-configuration-input-features-observation-images-wrist-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: input_features/observation.images.wrist/shape = [3, 480, 640]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "[3, 480, 640]" ;
+    phys:recordKey "/input_features/observation.images.wrist/shape" .
+
+policies:imperio-stage2-d1-configuration-input-features-observation-images-wrist-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: input_features/observation.images.wrist/type = VISUAL"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "VISUAL" ;
+    phys:recordKey "/input_features/observation.images.wrist/type" .
+
+policies:imperio-stage2-d1-configuration-input-features-observation-state-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: input_features/observation.state/shape = [6]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "[6]" ;
+    phys:recordKey "/input_features/observation.state/shape" .
+
+policies:imperio-stage2-d1-configuration-input-features-observation-state-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: input_features/observation.state/type = STATE"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "STATE" ;
+    phys:recordKey "/input_features/observation.state/type" .
+
+policies:imperio-stage2-d1-configuration-load-vlm-weights a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: load_vlm_weights = true"@en ;
+    rdfs:comment "Whether the pretrained weights of the vision language model are loaded when the policy is built."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/load_vlm_weights" .
+
+policies:imperio-stage2-d1-configuration-max-action-dim a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: max_action_dim = 32"@en ;
+    rdfs:comment "The length to which a shorter action vector is padded."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 32 ;
+    phys:recordKey "/max_action_dim" .
+
+policies:imperio-stage2-d1-configuration-max-period a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: max_period = 4.0"@en ;
+    rdfs:comment "The longest period of the sine and cosine encoding of the time step."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 4.0 ;
+    phys:recordKey "/max_period" .
+
+policies:imperio-stage2-d1-configuration-max-state-dim a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: max_state_dim = 32"@en ;
+    rdfs:comment "The length to which a shorter state vector is padded."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 32 ;
+    phys:recordKey "/max_state_dim" .
+
+policies:imperio-stage2-d1-configuration-min-period a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: min_period = 0.004"@en ;
+    rdfs:comment "The shortest period of the sine and cosine encoding of the time step."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 0.004 ;
+    phys:recordKey "/min_period" .
+
+policies:imperio-stage2-d1-configuration-n-action-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: n_action_steps = 50"@en ;
+    rdfs:comment "The number of actions of a computed chunk that are executed before the model computes the next chunk. The chunk size is its upper bound."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/n_action_steps" .
+
+policies:imperio-stage2-d1-configuration-n-obs-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: n_obs_steps = 1"@en ;
+    rdfs:comment "The number of environment steps of observations that are passed to the policy, counted from the current step back."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 1 ;
+    phys:recordKey "/n_obs_steps" .
+
+policies:imperio-stage2-d1-configuration-normalization-mapping-action a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: normalization_mapping/ACTION = MEAN_STD"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "MEAN_STD" ;
+    phys:recordKey "/normalization_mapping/ACTION" .
+
+policies:imperio-stage2-d1-configuration-normalization-mapping-state a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: normalization_mapping/STATE = MEAN_STD"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "MEAN_STD" ;
+    phys:recordKey "/normalization_mapping/STATE" .
+
+policies:imperio-stage2-d1-configuration-normalization-mapping-visual a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: normalization_mapping/VISUAL = IDENTITY"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "IDENTITY" ;
+    phys:recordKey "/normalization_mapping/VISUAL" .
+
+policies:imperio-stage2-d1-configuration-num-expert-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: num_expert_layers = 0"@en ;
+    rdfs:comment "The number of layers of the action expert. With a value of zero or less the action expert has as many layers as the vision language model."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/num_expert_layers" .
+
+policies:imperio-stage2-d1-configuration-num-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: num_steps = 10"@en ;
+    rdfs:comment "The number of denoising steps in which flow matching computes a chunk of actions."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 10 ;
+    phys:recordKey "/num_steps" .
+
+policies:imperio-stage2-d1-configuration-num-vlm-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: num_vlm_layers = 16"@en ;
+    rdfs:comment "The number of layers of the vision language model that the policy uses, counted from the first layer."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 16 ;
+    phys:recordKey "/num_vlm_layers" .
+
+policies:imperio-stage2-d1-configuration-optimizer-betas a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer_betas = [0.9, 0.95]"@en ;
+    rdfs:comment "The two beta coefficients of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "[0.9, 0.95]" ;
+    phys:recordKey "/optimizer_betas" .
+
+policies:imperio-stage2-d1-configuration-optimizer-eps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer_eps = 1e-08"@en ;
+    rdfs:comment "The epsilon term of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 0.00000001 ;
+    phys:recordKey "/optimizer_eps" .
+
+policies:imperio-stage2-d1-configuration-optimizer-grad-clip-norm a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer_grad_clip_norm = 10.0"@en ;
+    rdfs:comment "The largest norm to which gradients are clipped under the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 10.0 ;
+    phys:recordKey "/optimizer_grad_clip_norm" .
+
+policies:imperio-stage2-d1-configuration-optimizer-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer_lr = 0.00015"@en ;
+    rdfs:comment "The learning rate of the optimiser preset of the policy, which is the peak learning rate of its scheduler preset as well."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 0.00015 ;
+    phys:recordKey "/optimizer_lr" .
+
+policies:imperio-stage2-d1-configuration-optimizer-weight-decay a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer_weight_decay = 1e-10"@en ;
+    rdfs:comment "The weight decay of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 0.0000000001 ;
+    phys:recordKey "/optimizer_weight_decay" .
+
+policies:imperio-stage2-d1-configuration-output-features-action-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: output_features/action/shape = [6]"@en ;
+    rdfs:comment "The feature type or the array shape of one output of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "[6]" ;
+    phys:recordKey "/output_features/action/shape" .
+
+policies:imperio-stage2-d1-configuration-output-features-action-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: output_features/action/type = ACTION"@en ;
+    rdfs:comment "The feature type or the array shape of one output of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "ACTION" ;
+    phys:recordKey "/output_features/action/type" .
+
+policies:imperio-stage2-d1-configuration-pad-language-to a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: pad_language_to = max_length"@en ;
+    rdfs:comment "The padding mode of the tokenizer for the instruction."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "max_length" ;
+    phys:recordKey "/pad_language_to" .
+
+policies:imperio-stage2-d1-configuration-prefix-length a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: prefix_length = 0"@en ;
+    rdfs:comment "The length to which the embeddings of the images, the instruction and the state are padded where they are shorter."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/prefix_length" .
+
+policies:imperio-stage2-d1-configuration-pretrained-path a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: pretrained_path = outputs/train/smolvla0PercentMergedImperio100k/checkpoints/last/pretrained_model_migrated"@en ;
+    rdfs:comment "The Hub repository or the folder of saved weights from which the policy was initialised. Without a value the weights of the policy are initialised anew."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "outputs/train/smolvla0PercentMergedImperio100k/checkpoints/last/pretrained_model_migrated" ;
+    phys:recordKey "/pretrained_path" .
+
+policies:imperio-stage2-d1-configuration-push-to-hub a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: push_to_hub = false"@en ;
+    rdfs:comment "Whether the training run uploads the policy to the Hugging Face Hub."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/push_to_hub" .
+
+policies:imperio-stage2-d1-configuration-repo-id a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: repo_id = RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k"@en ;
+    rdfs:comment "The repository of the Hugging Face Hub to which the training run uploads the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k" ;
+    phys:recordKey "/repo_id" .
+
+policies:imperio-stage2-d1-configuration-resize-imgs-with-padding a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: resize_imgs_with_padding = [512, 512]"@en ;
+    rdfs:comment "The width and the height to which each camera image is resized with padding."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "[512, 512]" ;
+    phys:recordKey "/resize_imgs_with_padding" .
+
+policies:imperio-stage2-d1-configuration-scheduler-decay-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: scheduler_decay_lr = 2.5e-06"@en ;
+    rdfs:comment "The learning rate at the end of the decay under the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 0.0000025 ;
+    phys:recordKey "/scheduler_decay_lr" .
+
+policies:imperio-stage2-d1-configuration-scheduler-decay-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: scheduler_decay_steps = 100000"@en ;
+    rdfs:comment "The number of decay steps of the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 100000 ;
+    phys:recordKey "/scheduler_decay_steps" .
+
+policies:imperio-stage2-d1-configuration-scheduler-warmup-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: scheduler_warmup_steps = 1000"@en ;
+    rdfs:comment "The number of warmup steps of the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 1000 ;
+    phys:recordKey "/scheduler_warmup_steps" .
+
+policies:imperio-stage2-d1-configuration-self-attn-every-n-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: self_attn_every_n_layers = 2"@en ;
+    rdfs:comment "The interval in layers at which a layer of the action expert uses self attention."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 2 ;
+    phys:recordKey "/self_attn_every_n_layers" .
+
+policies:imperio-stage2-d1-configuration-tokenizer-max-length a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: tokenizer_max_length = 48"@en ;
+    rdfs:comment "The largest number of tokens of the instruction."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue 48 ;
+    phys:recordKey "/tokenizer_max_length" .
+
+policies:imperio-stage2-d1-configuration-train-expert-only a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: train_expert_only = true"@en ;
+    rdfs:comment "Whether the weights of the vision language model are fixed during training, so that the action expert is trained alone."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/train_expert_only" .
+
+policies:imperio-stage2-d1-configuration-train-state-proj a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: train_state_proj = true"@en ;
+    rdfs:comment "Whether the projection of the state is trained."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/train_state_proj" .
+
+policies:imperio-stage2-d1-configuration-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: type = smolvla"@en ;
+    rdfs:comment "The name under which LeRobot registers the configuration class of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "smolvla" ;
+    phys:recordKey "/type" .
+
+policies:imperio-stage2-d1-configuration-use-amp a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: use_amp = false"@en ;
+    rdfs:comment "Whether automatic mixed precision is used for training and for evaluation."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_amp" .
+
+policies:imperio-stage2-d1-configuration-use-cache a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: use_cache = true"@en ;
+    rdfs:comment "Whether the keys and the values that are computed for the images and the instruction are cached and used in each denoising step."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/use_cache" .
+
+policies:imperio-stage2-d1-configuration-use-delta-joint-actions-aloha a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: use_delta_joint_actions_aloha = false"@en ;
+    rdfs:comment "Whether joint dimensions are converted to differences from the current state before they are passed to the model. LeRobot v0.4.3 refuses the value true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_delta_joint_actions_aloha" .
+
+policies:imperio-stage2-d1-configuration-use-peft a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: use_peft = false"@en ;
+    rdfs:comment "Whether the training of the policy used a fine-tuning method of PEFT."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_peft" .
+
+policies:imperio-stage2-d1-configuration-vlm-model-name a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: vlm_model_name = HuggingFaceTB/SmolVLM2-500M-Video-Instruct"@en ;
+    rdfs:comment "The vision language model whose layers the policy uses, named by its repository on the Hub."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-configuration-file ;
+    phys:parameterValue "HuggingFaceTB/SmolVLM2-500M-Video-Instruct" ;
+    phys:recordKey "/vlm_model_name" .
+
+policies:imperio-stage2-d1-training-batch-size a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: batch_size = 32"@en ;
+    rdfs:comment "The number of samples in one batch of the data loader."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 32 ;
+    phys:recordKey "/batch_size" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-enable a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/enable = false"@en ;
+    rdfs:comment "Whether image transforms are applied during training."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/dataset/image_transforms/enable" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-max-num-transforms a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/max_num_transforms = 3"@en ;
+    rdfs:comment "The largest number of transforms that are applied to one frame."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 3 ;
+    phys:recordKey "/dataset/image_transforms/max_num_transforms" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-random-order a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/random_order = false"@en ;
+    rdfs:comment "Whether the transforms of a frame are applied in a random order."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/dataset/image_transforms/random_order" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-affine-kwargs-degrees a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/affine/kwargs/degrees = [-5.0, 5.0]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "[-5.0, 5.0]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/affine/kwargs/degrees" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-affine-kwargs-translate a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/affine/kwargs/translate = [0.05, 0.05]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "[0.05, 0.05]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/affine/kwargs/translate" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-affine-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/affine/type = RandomAffine"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "RandomAffine" ;
+    phys:recordKey "/dataset/image_transforms/tfs/affine/type" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-affine-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/affine/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/affine/weight" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-brightness-kwargs-brightness a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/brightness/kwargs/brightness = [0.8, 1.2]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "[0.8, 1.2]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/brightness/kwargs/brightness" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-brightness-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/brightness/type = ColorJitter"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "ColorJitter" ;
+    phys:recordKey "/dataset/image_transforms/tfs/brightness/type" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-brightness-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/brightness/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/brightness/weight" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-contrast-kwargs-contrast a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/contrast/kwargs/contrast = [0.8, 1.2]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "[0.8, 1.2]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/contrast/kwargs/contrast" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-contrast-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/contrast/type = ColorJitter"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "ColorJitter" ;
+    phys:recordKey "/dataset/image_transforms/tfs/contrast/type" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-contrast-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/contrast/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/contrast/weight" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-hue-kwargs-hue a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/hue/kwargs/hue = [-0.05, 0.05]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "[-0.05, 0.05]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/hue/kwargs/hue" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-hue-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/hue/type = ColorJitter"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "ColorJitter" ;
+    phys:recordKey "/dataset/image_transforms/tfs/hue/type" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-hue-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/hue/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/hue/weight" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-saturation-kwargs-saturation a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/saturation/kwargs/saturation = [0.5, 1.5]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "[0.5, 1.5]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/saturation/kwargs/saturation" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-saturation-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/saturation/type = ColorJitter"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "ColorJitter" ;
+    phys:recordKey "/dataset/image_transforms/tfs/saturation/type" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-saturation-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/saturation/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/saturation/weight" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-sharpness-kwargs-sharpness a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/sharpness/kwargs/sharpness = [0.5, 1.5]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "[0.5, 1.5]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/sharpness/kwargs/sharpness" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-sharpness-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/sharpness/type = SharpnessJitter"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "SharpnessJitter" ;
+    phys:recordKey "/dataset/image_transforms/tfs/sharpness/type" .
+
+policies:imperio-stage2-d1-training-dataset-image-transforms-tfs-sharpness-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/image_transforms/tfs/sharpness/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/sharpness/weight" .
+
+policies:imperio-stage2-d1-training-dataset-repo-id a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/repo_id = RickRain/ImperioMerged400_train_0_3125percent"@en ;
+    rdfs:comment "The dataset of the training run, named by its repository on the Hub."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "RickRain/ImperioMerged400_train_0_3125percent" ;
+    phys:recordKey "/dataset/repo_id" .
+
+policies:imperio-stage2-d1-training-dataset-streaming a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/streaming = false"@en ;
+    rdfs:comment "Whether the run loads the dataset as a streaming dataset."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/dataset/streaming" .
+
+policies:imperio-stage2-d1-training-dataset-use-imagenet-stats a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/use_imagenet_stats = true"@en ;
+    rdfs:comment "Whether the statistics of the camera images of the dataset are replaced by the statistics of ImageNet."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/dataset/use_imagenet_stats" .
+
+policies:imperio-stage2-d1-training-dataset-video-backend a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: dataset/video_backend = torchcodec"@en ;
+    rdfs:comment "The library that decodes the frames of the videos of the dataset."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "torchcodec" ;
+    phys:recordKey "/dataset/video_backend" .
+
+policies:imperio-stage2-d1-training-eval-batch-size a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: eval/batch_size = 50"@en ;
+    rdfs:comment "The number of environments of an evaluation that run in one vector environment."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/eval/batch_size" .
+
+policies:imperio-stage2-d1-training-eval-freq a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: eval_freq = 20000"@en ;
+    rdfs:comment "The interval in training steps between two evaluations. An evaluation takes place only where the configuration names an environment."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 20000 ;
+    phys:recordKey "/eval_freq" .
+
+policies:imperio-stage2-d1-training-eval-n-episodes a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: eval/n_episodes = 50"@en ;
+    rdfs:comment "The number of episodes of one evaluation."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/eval/n_episodes" .
+
+policies:imperio-stage2-d1-training-eval-use-async-envs a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: eval/use_async_envs = false"@en ;
+    rdfs:comment "Whether an evaluation uses asynchronous environments."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/eval/use_async_envs" .
+
+policies:imperio-stage2-d1-training-job-name a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: job_name = my_smolvla_training"@en ;
+    rdfs:comment "The name of the training job, which is part of the name of the default output folder."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "my_smolvla_training" ;
+    phys:recordKey "/job_name" .
+
+policies:imperio-stage2-d1-training-log-freq a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: log_freq = 100"@en ;
+    rdfs:comment "The interval in training steps between two log entries of the run."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 100 ;
+    phys:recordKey "/log_freq" .
+
+policies:imperio-stage2-d1-training-num-workers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: num_workers = 4"@en ;
+    rdfs:comment "The number of worker processes of the data loader."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 4 ;
+    phys:recordKey "/num_workers" .
+
+policies:imperio-stage2-d1-training-optimizer-betas a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer/betas = [0.9, 0.95]"@en ;
+    rdfs:comment "The two beta coefficients of the optimiser."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "[0.9, 0.95]" ;
+    phys:recordKey "/optimizer/betas" .
+
+policies:imperio-stage2-d1-training-optimizer-eps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer/eps = 1e-08"@en ;
+    rdfs:comment "The epsilon term of the optimiser."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 0.00000001 ;
+    phys:recordKey "/optimizer/eps" .
+
+policies:imperio-stage2-d1-training-optimizer-grad-clip-norm a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer/grad_clip_norm = 10.0"@en ;
+    rdfs:comment "The largest norm to which the gradients are clipped."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 10.0 ;
+    phys:recordKey "/optimizer/grad_clip_norm" .
+
+policies:imperio-stage2-d1-training-optimizer-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer/lr = 0.00015"@en ;
+    rdfs:comment "The learning rate of the optimiser."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 0.00015 ;
+    phys:recordKey "/optimizer/lr" .
+
+policies:imperio-stage2-d1-training-optimizer-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer/type = adamw"@en ;
+    rdfs:comment "The name under which LeRobot registers the configuration class of the optimiser."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "adamw" ;
+    phys:recordKey "/optimizer/type" .
+
+policies:imperio-stage2-d1-training-optimizer-weight-decay a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: optimizer/weight_decay = 1e-10"@en ;
+    rdfs:comment "The weight decay of the optimiser."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 0.0000000001 ;
+    phys:recordKey "/optimizer/weight_decay" .
+
+policies:imperio-stage2-d1-training-output-dir a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: output_dir = outputs/train/smolvlaImperioMerged400_train_0_3125percent_finetune_40k"@en ;
+    rdfs:comment "The folder to which the run writes its outputs."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "outputs/train/smolvlaImperioMerged400_train_0_3125percent_finetune_40k" ;
+    phys:recordKey "/output_dir" .
+
+policies:imperio-stage2-d1-training-rabc-epsilon a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: rabc_epsilon = 1e-06"@en ;
+    rdfs:comment "A small constant of RA-BC for numerical stability."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 0.000001 ;
+    phys:recordKey "/rabc_epsilon" .
+
+policies:imperio-stage2-d1-training-rabc-head-mode a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: rabc_head_mode = sparse"@en ;
+    rdfs:comment "The head that RA-BC uses for a model with two heads, which is sparse or dense."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "sparse" ;
+    phys:recordKey "/rabc_head_mode" .
+
+policies:imperio-stage2-d1-training-rabc-kappa a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: rabc_kappa = 0.01"@en ;
+    rdfs:comment "The threshold of RA-BC for samples of high quality."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 0.01 ;
+    phys:recordKey "/rabc_kappa" .
+
+policies:imperio-stage2-d1-training-resume a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: resume = false"@en ;
+    rdfs:comment "Whether the run resumes an earlier run from the checkpoints in its output folder."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/resume" .
+
+policies:imperio-stage2-d1-training-save-checkpoint a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: save_checkpoint = true"@en ;
+    rdfs:comment "Whether the run saves checkpoints."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/save_checkpoint" .
+
+policies:imperio-stage2-d1-training-save-freq a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: save_freq = 20000"@en ;
+    rdfs:comment "The interval in training steps between two saved checkpoints. A checkpoint is saved after the last step as well."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 20000 ;
+    phys:recordKey "/save_freq" .
+
+policies:imperio-stage2-d1-training-scheduler-decay-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: scheduler/decay_lr = 2.5e-06"@en ;
+    rdfs:comment "The learning rate at the end of the decay."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 0.0000025 ;
+    phys:recordKey "/scheduler/decay_lr" .
+
+policies:imperio-stage2-d1-training-scheduler-num-decay-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: scheduler/num_decay_steps = 100000"@en ;
+    rdfs:comment "The number of steps of the cosine decay of the learning rate. The scheduler of LeRobot v0.4.3 takes the number of training steps in its place where that number is smaller."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 100000 ;
+    phys:recordKey "/scheduler/num_decay_steps" .
+
+policies:imperio-stage2-d1-training-scheduler-num-warmup-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: scheduler/num_warmup_steps = 1000"@en ;
+    rdfs:comment "The number of steps of the linear warmup of the learning rate. The scheduler of LeRobot v0.4.3 scales this number down where the run has fewer training steps than decay steps."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 1000 ;
+    phys:recordKey "/scheduler/num_warmup_steps" .
+
+policies:imperio-stage2-d1-training-scheduler-peak-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: scheduler/peak_lr = 0.00015"@en ;
+    rdfs:comment "The learning rate at the end of the warmup."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 0.00015 ;
+    phys:recordKey "/scheduler/peak_lr" .
+
+policies:imperio-stage2-d1-training-scheduler-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: scheduler/type = cosine_decay_with_warmup"@en ;
+    rdfs:comment "The name under which LeRobot registers the configuration class of the learning rate scheduler."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "cosine_decay_with_warmup" ;
+    phys:recordKey "/scheduler/type" .
+
+policies:imperio-stage2-d1-training-seed a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: seed = 1000"@en ;
+    rdfs:comment "The seed for training, which covers the initialisation of the model and the shuffling of the dataset, and for the evaluation environments."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 1000 ;
+    phys:recordKey "/seed" .
+
+policies:imperio-stage2-d1-training-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: steps = 40000"@en ;
+    rdfs:comment "The number of training steps of the run."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 40000 ;
+    phys:recordKey "/steps" .
+
+policies:imperio-stage2-d1-training-tolerance-s a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: tolerance_s = 0.0001"@en ;
+    rdfs:comment "The tolerance in seconds within which the timestamps of the dataset agree with its frame rate, which applies to the frames decoded from the videos as well."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue 0.0001 ;
+    phys:recordKey "/tolerance_s" .
+
+policies:imperio-stage2-d1-training-use-policy-training-preset a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: use_policy_training_preset = true"@en ;
+    rdfs:comment "Whether the run takes its optimiser and its scheduler from the presets of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/use_policy_training_preset" .
+
+policies:imperio-stage2-d1-training-use-rabc a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: use_rabc = false"@en ;
+    rdfs:comment "Whether the run uses RA-BC, a training that weights the samples by reward."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_rabc" .
+
+policies:imperio-stage2-d1-training-wandb-disable-artifact a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: wandb/disable_artifact = false"@en ;
+    rdfs:comment "Whether the saving of a checkpoint as an artifact of Weights and Biases is switched off."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/wandb/disable_artifact" .
+
+policies:imperio-stage2-d1-training-wandb-enable a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: wandb/enable = false"@en ;
+    rdfs:comment "Whether the run logs to Weights and Biases."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/wandb/enable" .
+
+policies:imperio-stage2-d1-training-wandb-project a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D1: wandb/project = lerobot"@en ;
+    rdfs:comment "The project of Weights and Biases to which the run logs."@en ;
+    phys:hasEvidence policies:imperio-stage2-d1-training-file ;
+    phys:parameterValue "lerobot" ;
+    phys:recordKey "/wandb/project" .
+
+policies:imperio-stage2-d3-configuration-adapt-to-pi-aloha a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: adapt_to_pi_aloha = false"@en ;
+    rdfs:comment "Whether joint and gripper values are converted from the standard Aloha space to the space of the runtime with which the base model was trained."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/adapt_to_pi_aloha" .
+
+policies:imperio-stage2-d3-configuration-add-image-special-tokens a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: add_image_special_tokens = false"@en ;
+    rdfs:comment "Whether special image tokens are placed around the image features."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/add_image_special_tokens" .
+
+policies:imperio-stage2-d3-configuration-attention-mode a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: attention_mode = cross_attn"@en ;
+    rdfs:comment "The kind of attention between the layers of the action expert and the layers of the vision language model."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "cross_attn" ;
+    phys:recordKey "/attention_mode" .
+
+policies:imperio-stage2-d3-configuration-chunk-size a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: chunk_size = 50"@en ;
+    rdfs:comment "The number of actions that one invocation of the model computes."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/chunk_size" .
+
+policies:imperio-stage2-d3-configuration-device a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: device = cuda"@en ;
+    rdfs:comment "The device on which the policy is computed, such as cuda or cpu."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "cuda" ;
+    phys:recordKey "/device" .
+
+policies:imperio-stage2-d3-configuration-empty-cameras a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: empty_cameras = 0"@en ;
+    rdfs:comment "The number of empty images that are added in place of camera images that the input lacks."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/empty_cameras" .
+
+policies:imperio-stage2-d3-configuration-expert-width-multiplier a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: expert_width_multiplier = 0.75"@en ;
+    rdfs:comment "The hidden size of the action expert as a fraction of the hidden size of the vision language model."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 0.75 ;
+    phys:recordKey "/expert_width_multiplier" .
+
+policies:imperio-stage2-d3-configuration-freeze-vision-encoder a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: freeze_vision_encoder = true"@en ;
+    rdfs:comment "Whether the weights of the vision encoder are fixed during training."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/freeze_vision_encoder" .
+
+policies:imperio-stage2-d3-configuration-input-features-observation-images-webcam-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: input_features/observation.images.webcam/shape = [3, 480, 640]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "[3, 480, 640]" ;
+    phys:recordKey "/input_features/observation.images.webcam/shape" .
+
+policies:imperio-stage2-d3-configuration-input-features-observation-images-webcam-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: input_features/observation.images.webcam/type = VISUAL"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "VISUAL" ;
+    phys:recordKey "/input_features/observation.images.webcam/type" .
+
+policies:imperio-stage2-d3-configuration-input-features-observation-images-wrist-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: input_features/observation.images.wrist/shape = [3, 480, 640]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "[3, 480, 640]" ;
+    phys:recordKey "/input_features/observation.images.wrist/shape" .
+
+policies:imperio-stage2-d3-configuration-input-features-observation-images-wrist-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: input_features/observation.images.wrist/type = VISUAL"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "VISUAL" ;
+    phys:recordKey "/input_features/observation.images.wrist/type" .
+
+policies:imperio-stage2-d3-configuration-input-features-observation-state-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: input_features/observation.state/shape = [6]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "[6]" ;
+    phys:recordKey "/input_features/observation.state/shape" .
+
+policies:imperio-stage2-d3-configuration-input-features-observation-state-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: input_features/observation.state/type = STATE"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "STATE" ;
+    phys:recordKey "/input_features/observation.state/type" .
+
+policies:imperio-stage2-d3-configuration-load-vlm-weights a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: load_vlm_weights = true"@en ;
+    rdfs:comment "Whether the pretrained weights of the vision language model are loaded when the policy is built."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/load_vlm_weights" .
+
+policies:imperio-stage2-d3-configuration-max-action-dim a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: max_action_dim = 32"@en ;
+    rdfs:comment "The length to which a shorter action vector is padded."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 32 ;
+    phys:recordKey "/max_action_dim" .
+
+policies:imperio-stage2-d3-configuration-max-period a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: max_period = 4.0"@en ;
+    rdfs:comment "The longest period of the sine and cosine encoding of the time step."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 4.0 ;
+    phys:recordKey "/max_period" .
+
+policies:imperio-stage2-d3-configuration-max-state-dim a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: max_state_dim = 32"@en ;
+    rdfs:comment "The length to which a shorter state vector is padded."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 32 ;
+    phys:recordKey "/max_state_dim" .
+
+policies:imperio-stage2-d3-configuration-min-period a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: min_period = 0.004"@en ;
+    rdfs:comment "The shortest period of the sine and cosine encoding of the time step."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 0.004 ;
+    phys:recordKey "/min_period" .
+
+policies:imperio-stage2-d3-configuration-n-action-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: n_action_steps = 50"@en ;
+    rdfs:comment "The number of actions of a computed chunk that are executed before the model computes the next chunk. The chunk size is its upper bound."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/n_action_steps" .
+
+policies:imperio-stage2-d3-configuration-n-obs-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: n_obs_steps = 1"@en ;
+    rdfs:comment "The number of environment steps of observations that are passed to the policy, counted from the current step back."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 1 ;
+    phys:recordKey "/n_obs_steps" .
+
+policies:imperio-stage2-d3-configuration-normalization-mapping-action a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: normalization_mapping/ACTION = MEAN_STD"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "MEAN_STD" ;
+    phys:recordKey "/normalization_mapping/ACTION" .
+
+policies:imperio-stage2-d3-configuration-normalization-mapping-state a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: normalization_mapping/STATE = MEAN_STD"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "MEAN_STD" ;
+    phys:recordKey "/normalization_mapping/STATE" .
+
+policies:imperio-stage2-d3-configuration-normalization-mapping-visual a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: normalization_mapping/VISUAL = IDENTITY"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "IDENTITY" ;
+    phys:recordKey "/normalization_mapping/VISUAL" .
+
+policies:imperio-stage2-d3-configuration-num-expert-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: num_expert_layers = 0"@en ;
+    rdfs:comment "The number of layers of the action expert. With a value of zero or less the action expert has as many layers as the vision language model."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/num_expert_layers" .
+
+policies:imperio-stage2-d3-configuration-num-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: num_steps = 10"@en ;
+    rdfs:comment "The number of denoising steps in which flow matching computes a chunk of actions."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 10 ;
+    phys:recordKey "/num_steps" .
+
+policies:imperio-stage2-d3-configuration-num-vlm-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: num_vlm_layers = 16"@en ;
+    rdfs:comment "The number of layers of the vision language model that the policy uses, counted from the first layer."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 16 ;
+    phys:recordKey "/num_vlm_layers" .
+
+policies:imperio-stage2-d3-configuration-optimizer-betas a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer_betas = [0.9, 0.95]"@en ;
+    rdfs:comment "The two beta coefficients of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "[0.9, 0.95]" ;
+    phys:recordKey "/optimizer_betas" .
+
+policies:imperio-stage2-d3-configuration-optimizer-eps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer_eps = 1e-08"@en ;
+    rdfs:comment "The epsilon term of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 0.00000001 ;
+    phys:recordKey "/optimizer_eps" .
+
+policies:imperio-stage2-d3-configuration-optimizer-grad-clip-norm a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer_grad_clip_norm = 10.0"@en ;
+    rdfs:comment "The largest norm to which gradients are clipped under the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 10.0 ;
+    phys:recordKey "/optimizer_grad_clip_norm" .
+
+policies:imperio-stage2-d3-configuration-optimizer-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer_lr = 0.00015"@en ;
+    rdfs:comment "The learning rate of the optimiser preset of the policy, which is the peak learning rate of its scheduler preset as well."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 0.00015 ;
+    phys:recordKey "/optimizer_lr" .
+
+policies:imperio-stage2-d3-configuration-optimizer-weight-decay a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer_weight_decay = 1e-10"@en ;
+    rdfs:comment "The weight decay of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 0.0000000001 ;
+    phys:recordKey "/optimizer_weight_decay" .
+
+policies:imperio-stage2-d3-configuration-output-features-action-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: output_features/action/shape = [6]"@en ;
+    rdfs:comment "The feature type or the array shape of one output of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "[6]" ;
+    phys:recordKey "/output_features/action/shape" .
+
+policies:imperio-stage2-d3-configuration-output-features-action-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: output_features/action/type = ACTION"@en ;
+    rdfs:comment "The feature type or the array shape of one output of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "ACTION" ;
+    phys:recordKey "/output_features/action/type" .
+
+policies:imperio-stage2-d3-configuration-pad-language-to a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: pad_language_to = max_length"@en ;
+    rdfs:comment "The padding mode of the tokenizer for the instruction."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "max_length" ;
+    phys:recordKey "/pad_language_to" .
+
+policies:imperio-stage2-d3-configuration-prefix-length a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: prefix_length = 0"@en ;
+    rdfs:comment "The length to which the embeddings of the images, the instruction and the state are padded where they are shorter."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/prefix_length" .
+
+policies:imperio-stage2-d3-configuration-pretrained-path a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: pretrained_path = outputs/train/smolvla0PercentMergedImperio100k/checkpoints/last/pretrained_model_migrated"@en ;
+    rdfs:comment "The Hub repository or the folder of saved weights from which the policy was initialised. Without a value the weights of the policy are initialised anew."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "outputs/train/smolvla0PercentMergedImperio100k/checkpoints/last/pretrained_model_migrated" ;
+    phys:recordKey "/pretrained_path" .
+
+policies:imperio-stage2-d3-configuration-push-to-hub a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: push_to_hub = false"@en ;
+    rdfs:comment "Whether the training run uploads the policy to the Hugging Face Hub."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/push_to_hub" .
+
+policies:imperio-stage2-d3-configuration-repo-id a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: repo_id = RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k"@en ;
+    rdfs:comment "The repository of the Hugging Face Hub to which the training run uploads the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k" ;
+    phys:recordKey "/repo_id" .
+
+policies:imperio-stage2-d3-configuration-resize-imgs-with-padding a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: resize_imgs_with_padding = [512, 512]"@en ;
+    rdfs:comment "The width and the height to which each camera image is resized with padding."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "[512, 512]" ;
+    phys:recordKey "/resize_imgs_with_padding" .
+
+policies:imperio-stage2-d3-configuration-scheduler-decay-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: scheduler_decay_lr = 2.5e-06"@en ;
+    rdfs:comment "The learning rate at the end of the decay under the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 0.0000025 ;
+    phys:recordKey "/scheduler_decay_lr" .
+
+policies:imperio-stage2-d3-configuration-scheduler-decay-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: scheduler_decay_steps = 100000"@en ;
+    rdfs:comment "The number of decay steps of the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 100000 ;
+    phys:recordKey "/scheduler_decay_steps" .
+
+policies:imperio-stage2-d3-configuration-scheduler-warmup-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: scheduler_warmup_steps = 1000"@en ;
+    rdfs:comment "The number of warmup steps of the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 1000 ;
+    phys:recordKey "/scheduler_warmup_steps" .
+
+policies:imperio-stage2-d3-configuration-self-attn-every-n-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: self_attn_every_n_layers = 2"@en ;
+    rdfs:comment "The interval in layers at which a layer of the action expert uses self attention."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 2 ;
+    phys:recordKey "/self_attn_every_n_layers" .
+
+policies:imperio-stage2-d3-configuration-tokenizer-max-length a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: tokenizer_max_length = 48"@en ;
+    rdfs:comment "The largest number of tokens of the instruction."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue 48 ;
+    phys:recordKey "/tokenizer_max_length" .
+
+policies:imperio-stage2-d3-configuration-train-expert-only a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: train_expert_only = true"@en ;
+    rdfs:comment "Whether the weights of the vision language model are fixed during training, so that the action expert is trained alone."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/train_expert_only" .
+
+policies:imperio-stage2-d3-configuration-train-state-proj a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: train_state_proj = true"@en ;
+    rdfs:comment "Whether the projection of the state is trained."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/train_state_proj" .
+
+policies:imperio-stage2-d3-configuration-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: type = smolvla"@en ;
+    rdfs:comment "The name under which LeRobot registers the configuration class of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "smolvla" ;
+    phys:recordKey "/type" .
+
+policies:imperio-stage2-d3-configuration-use-amp a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: use_amp = false"@en ;
+    rdfs:comment "Whether automatic mixed precision is used for training and for evaluation."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_amp" .
+
+policies:imperio-stage2-d3-configuration-use-cache a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: use_cache = true"@en ;
+    rdfs:comment "Whether the keys and the values that are computed for the images and the instruction are cached and used in each denoising step."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/use_cache" .
+
+policies:imperio-stage2-d3-configuration-use-delta-joint-actions-aloha a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: use_delta_joint_actions_aloha = false"@en ;
+    rdfs:comment "Whether joint dimensions are converted to differences from the current state before they are passed to the model. LeRobot v0.4.3 refuses the value true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_delta_joint_actions_aloha" .
+
+policies:imperio-stage2-d3-configuration-use-peft a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: use_peft = false"@en ;
+    rdfs:comment "Whether the training of the policy used a fine-tuning method of PEFT."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_peft" .
+
+policies:imperio-stage2-d3-configuration-vlm-model-name a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: vlm_model_name = HuggingFaceTB/SmolVLM2-500M-Video-Instruct"@en ;
+    rdfs:comment "The vision language model whose layers the policy uses, named by its repository on the Hub."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-configuration-file ;
+    phys:parameterValue "HuggingFaceTB/SmolVLM2-500M-Video-Instruct" ;
+    phys:recordKey "/vlm_model_name" .
+
+policies:imperio-stage2-d3-training-batch-size a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: batch_size = 32"@en ;
+    rdfs:comment "The number of samples in one batch of the data loader."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 32 ;
+    phys:recordKey "/batch_size" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-enable a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/enable = false"@en ;
+    rdfs:comment "Whether image transforms are applied during training."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/dataset/image_transforms/enable" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-max-num-transforms a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/max_num_transforms = 3"@en ;
+    rdfs:comment "The largest number of transforms that are applied to one frame."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 3 ;
+    phys:recordKey "/dataset/image_transforms/max_num_transforms" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-random-order a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/random_order = false"@en ;
+    rdfs:comment "Whether the transforms of a frame are applied in a random order."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/dataset/image_transforms/random_order" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-affine-kwargs-degrees a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/affine/kwargs/degrees = [-5.0, 5.0]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "[-5.0, 5.0]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/affine/kwargs/degrees" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-affine-kwargs-translate a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/affine/kwargs/translate = [0.05, 0.05]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "[0.05, 0.05]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/affine/kwargs/translate" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-affine-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/affine/type = RandomAffine"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "RandomAffine" ;
+    phys:recordKey "/dataset/image_transforms/tfs/affine/type" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-affine-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/affine/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/affine/weight" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-brightness-kwargs-brightness a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/brightness/kwargs/brightness = [0.8, 1.2]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "[0.8, 1.2]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/brightness/kwargs/brightness" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-brightness-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/brightness/type = ColorJitter"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "ColorJitter" ;
+    phys:recordKey "/dataset/image_transforms/tfs/brightness/type" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-brightness-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/brightness/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/brightness/weight" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-contrast-kwargs-contrast a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/contrast/kwargs/contrast = [0.8, 1.2]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "[0.8, 1.2]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/contrast/kwargs/contrast" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-contrast-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/contrast/type = ColorJitter"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "ColorJitter" ;
+    phys:recordKey "/dataset/image_transforms/tfs/contrast/type" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-contrast-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/contrast/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/contrast/weight" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-hue-kwargs-hue a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/hue/kwargs/hue = [-0.05, 0.05]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "[-0.05, 0.05]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/hue/kwargs/hue" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-hue-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/hue/type = ColorJitter"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "ColorJitter" ;
+    phys:recordKey "/dataset/image_transforms/tfs/hue/type" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-hue-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/hue/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/hue/weight" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-saturation-kwargs-saturation a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/saturation/kwargs/saturation = [0.5, 1.5]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "[0.5, 1.5]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/saturation/kwargs/saturation" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-saturation-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/saturation/type = ColorJitter"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "ColorJitter" ;
+    phys:recordKey "/dataset/image_transforms/tfs/saturation/type" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-saturation-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/saturation/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/saturation/weight" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-sharpness-kwargs-sharpness a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/sharpness/kwargs/sharpness = [0.5, 1.5]"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "[0.5, 1.5]" ;
+    phys:recordKey "/dataset/image_transforms/tfs/sharpness/kwargs/sharpness" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-sharpness-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/sharpness/type = SharpnessJitter"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "SharpnessJitter" ;
+    phys:recordKey "/dataset/image_transforms/tfs/sharpness/type" .
+
+policies:imperio-stage2-d3-training-dataset-image-transforms-tfs-sharpness-weight a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/image_transforms/tfs/sharpness/weight = 1.0"@en ;
+    rdfs:comment "A value of one image transform of the set from which the transforms of a frame are sampled, which is its sampling weight, its class or the bounds of its parameter. The transforms are applied only where the entry enable is true."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 1.0 ;
+    phys:recordKey "/dataset/image_transforms/tfs/sharpness/weight" .
+
+policies:imperio-stage2-d3-training-dataset-repo-id a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/repo_id = RickRain/ImperioMerged400_train_1_0percent"@en ;
+    rdfs:comment "The dataset of the training run, named by its repository on the Hub."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "RickRain/ImperioMerged400_train_1_0percent" ;
+    phys:recordKey "/dataset/repo_id" .
+
+policies:imperio-stage2-d3-training-dataset-streaming a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/streaming = false"@en ;
+    rdfs:comment "Whether the run loads the dataset as a streaming dataset."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/dataset/streaming" .
+
+policies:imperio-stage2-d3-training-dataset-use-imagenet-stats a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/use_imagenet_stats = true"@en ;
+    rdfs:comment "Whether the statistics of the camera images of the dataset are replaced by the statistics of ImageNet."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/dataset/use_imagenet_stats" .
+
+policies:imperio-stage2-d3-training-dataset-video-backend a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: dataset/video_backend = torchcodec"@en ;
+    rdfs:comment "The library that decodes the frames of the videos of the dataset."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "torchcodec" ;
+    phys:recordKey "/dataset/video_backend" .
+
+policies:imperio-stage2-d3-training-eval-batch-size a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: eval/batch_size = 50"@en ;
+    rdfs:comment "The number of environments of an evaluation that run in one vector environment."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/eval/batch_size" .
+
+policies:imperio-stage2-d3-training-eval-freq a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: eval_freq = 20000"@en ;
+    rdfs:comment "The interval in training steps between two evaluations. An evaluation takes place only where the configuration names an environment."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 20000 ;
+    phys:recordKey "/eval_freq" .
+
+policies:imperio-stage2-d3-training-eval-n-episodes a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: eval/n_episodes = 50"@en ;
+    rdfs:comment "The number of episodes of one evaluation."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/eval/n_episodes" .
+
+policies:imperio-stage2-d3-training-eval-use-async-envs a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: eval/use_async_envs = false"@en ;
+    rdfs:comment "Whether an evaluation uses asynchronous environments."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/eval/use_async_envs" .
+
+policies:imperio-stage2-d3-training-job-name a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: job_name = my_smolvla_training"@en ;
+    rdfs:comment "The name of the training job, which is part of the name of the default output folder."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "my_smolvla_training" ;
+    phys:recordKey "/job_name" .
+
+policies:imperio-stage2-d3-training-log-freq a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: log_freq = 100"@en ;
+    rdfs:comment "The interval in training steps between two log entries of the run."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 100 ;
+    phys:recordKey "/log_freq" .
+
+policies:imperio-stage2-d3-training-num-workers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: num_workers = 4"@en ;
+    rdfs:comment "The number of worker processes of the data loader."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 4 ;
+    phys:recordKey "/num_workers" .
+
+policies:imperio-stage2-d3-training-optimizer-betas a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer/betas = [0.9, 0.95]"@en ;
+    rdfs:comment "The two beta coefficients of the optimiser."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "[0.9, 0.95]" ;
+    phys:recordKey "/optimizer/betas" .
+
+policies:imperio-stage2-d3-training-optimizer-eps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer/eps = 1e-08"@en ;
+    rdfs:comment "The epsilon term of the optimiser."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 0.00000001 ;
+    phys:recordKey "/optimizer/eps" .
+
+policies:imperio-stage2-d3-training-optimizer-grad-clip-norm a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer/grad_clip_norm = 10.0"@en ;
+    rdfs:comment "The largest norm to which the gradients are clipped."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 10.0 ;
+    phys:recordKey "/optimizer/grad_clip_norm" .
+
+policies:imperio-stage2-d3-training-optimizer-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer/lr = 0.00015"@en ;
+    rdfs:comment "The learning rate of the optimiser."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 0.00015 ;
+    phys:recordKey "/optimizer/lr" .
+
+policies:imperio-stage2-d3-training-optimizer-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer/type = adamw"@en ;
+    rdfs:comment "The name under which LeRobot registers the configuration class of the optimiser."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "adamw" ;
+    phys:recordKey "/optimizer/type" .
+
+policies:imperio-stage2-d3-training-optimizer-weight-decay a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: optimizer/weight_decay = 1e-10"@en ;
+    rdfs:comment "The weight decay of the optimiser."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 0.0000000001 ;
+    phys:recordKey "/optimizer/weight_decay" .
+
+policies:imperio-stage2-d3-training-output-dir a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: output_dir = outputs/train/smolvlaImperioMerged400_train_1_0percent_finetune_40k"@en ;
+    rdfs:comment "The folder to which the run writes its outputs."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "outputs/train/smolvlaImperioMerged400_train_1_0percent_finetune_40k" ;
+    phys:recordKey "/output_dir" .
+
+policies:imperio-stage2-d3-training-rabc-epsilon a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: rabc_epsilon = 1e-06"@en ;
+    rdfs:comment "A small constant of RA-BC for numerical stability."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 0.000001 ;
+    phys:recordKey "/rabc_epsilon" .
+
+policies:imperio-stage2-d3-training-rabc-head-mode a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: rabc_head_mode = sparse"@en ;
+    rdfs:comment "The head that RA-BC uses for a model with two heads, which is sparse or dense."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "sparse" ;
+    phys:recordKey "/rabc_head_mode" .
+
+policies:imperio-stage2-d3-training-rabc-kappa a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: rabc_kappa = 0.01"@en ;
+    rdfs:comment "The threshold of RA-BC for samples of high quality."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 0.01 ;
+    phys:recordKey "/rabc_kappa" .
+
+policies:imperio-stage2-d3-training-resume a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: resume = false"@en ;
+    rdfs:comment "Whether the run resumes an earlier run from the checkpoints in its output folder."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/resume" .
+
+policies:imperio-stage2-d3-training-save-checkpoint a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: save_checkpoint = true"@en ;
+    rdfs:comment "Whether the run saves checkpoints."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/save_checkpoint" .
+
+policies:imperio-stage2-d3-training-save-freq a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: save_freq = 20000"@en ;
+    rdfs:comment "The interval in training steps between two saved checkpoints. A checkpoint is saved after the last step as well."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 20000 ;
+    phys:recordKey "/save_freq" .
+
+policies:imperio-stage2-d3-training-scheduler-decay-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: scheduler/decay_lr = 2.5e-06"@en ;
+    rdfs:comment "The learning rate at the end of the decay."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 0.0000025 ;
+    phys:recordKey "/scheduler/decay_lr" .
+
+policies:imperio-stage2-d3-training-scheduler-num-decay-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: scheduler/num_decay_steps = 100000"@en ;
+    rdfs:comment "The number of steps of the cosine decay of the learning rate. The scheduler of LeRobot v0.4.3 takes the number of training steps in its place where that number is smaller."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 100000 ;
+    phys:recordKey "/scheduler/num_decay_steps" .
+
+policies:imperio-stage2-d3-training-scheduler-num-warmup-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: scheduler/num_warmup_steps = 1000"@en ;
+    rdfs:comment "The number of steps of the linear warmup of the learning rate. The scheduler of LeRobot v0.4.3 scales this number down where the run has fewer training steps than decay steps."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 1000 ;
+    phys:recordKey "/scheduler/num_warmup_steps" .
+
+policies:imperio-stage2-d3-training-scheduler-peak-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: scheduler/peak_lr = 0.00015"@en ;
+    rdfs:comment "The learning rate at the end of the warmup."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 0.00015 ;
+    phys:recordKey "/scheduler/peak_lr" .
+
+policies:imperio-stage2-d3-training-scheduler-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: scheduler/type = cosine_decay_with_warmup"@en ;
+    rdfs:comment "The name under which LeRobot registers the configuration class of the learning rate scheduler."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "cosine_decay_with_warmup" ;
+    phys:recordKey "/scheduler/type" .
+
+policies:imperio-stage2-d3-training-seed a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: seed = 1000"@en ;
+    rdfs:comment "The seed for training, which covers the initialisation of the model and the shuffling of the dataset, and for the evaluation environments."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 1000 ;
+    phys:recordKey "/seed" .
+
+policies:imperio-stage2-d3-training-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: steps = 40000"@en ;
+    rdfs:comment "The number of training steps of the run."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 40000 ;
+    phys:recordKey "/steps" .
+
+policies:imperio-stage2-d3-training-tolerance-s a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: tolerance_s = 0.0001"@en ;
+    rdfs:comment "The tolerance in seconds within which the timestamps of the dataset agree with its frame rate, which applies to the frames decoded from the videos as well."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue 0.0001 ;
+    phys:recordKey "/tolerance_s" .
+
+policies:imperio-stage2-d3-training-use-policy-training-preset a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: use_policy_training_preset = true"@en ;
+    rdfs:comment "Whether the run takes its optimiser and its scheduler from the presets of the policy."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/use_policy_training_preset" .
+
+policies:imperio-stage2-d3-training-use-rabc a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: use_rabc = false"@en ;
+    rdfs:comment "Whether the run uses RA-BC, a training that weights the samples by reward."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_rabc" .
+
+policies:imperio-stage2-d3-training-wandb-disable-artifact a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: wandb/disable_artifact = false"@en ;
+    rdfs:comment "Whether the saving of a checkpoint as an artifact of Weights and Biases is switched off."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/wandb/disable_artifact" .
+
+policies:imperio-stage2-d3-training-wandb-enable a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: wandb/enable = false"@en ;
+    rdfs:comment "Whether the run logs to Weights and Biases."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/wandb/enable" .
+
+policies:imperio-stage2-d3-training-wandb-project a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio stage 2 policy on D3: wandb/project = lerobot"@en ;
+    rdfs:comment "The project of Weights and Biases to which the run logs."@en ;
+    phys:hasEvidence policies:imperio-stage2-d3-training-file ;
+    phys:parameterValue "lerobot" ;
+    phys:recordKey "/wandb/project" .
+
+policies:smolvla-base-configuration-adapt-to-pi-aloha a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: adapt_to_pi_aloha = false"@en ;
+    rdfs:comment "Whether joint and gripper values are converted from the standard Aloha space to the space of the runtime with which the base model was trained."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/adapt_to_pi_aloha" .
+
+policies:smolvla-base-configuration-add-image-special-tokens a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: add_image_special_tokens = false"@en ;
+    rdfs:comment "Whether special image tokens are placed around the image features."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/add_image_special_tokens" .
+
+policies:smolvla-base-configuration-attention-mode a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: attention_mode = cross_attn"@en ;
+    rdfs:comment "The kind of attention between the layers of the action expert and the layers of the vision language model."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "cross_attn" ;
+    phys:recordKey "/attention_mode" .
+
+policies:smolvla-base-configuration-chunk-size a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: chunk_size = 50"@en ;
+    rdfs:comment "The number of actions that one invocation of the model computes."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/chunk_size" .
+
+policies:smolvla-base-configuration-device a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: device = cuda"@en ;
+    rdfs:comment "The device on which the policy is computed, such as cuda or cpu."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "cuda" ;
+    phys:recordKey "/device" .
+
+policies:smolvla-base-configuration-empty-cameras a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: empty_cameras = 0"@en ;
+    rdfs:comment "The number of empty images that are added in place of camera images that the input lacks."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/empty_cameras" .
+
+policies:smolvla-base-configuration-expert-width-multiplier a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: expert_width_multiplier = 0.75"@en ;
+    rdfs:comment "The hidden size of the action expert as a fraction of the hidden size of the vision language model."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 0.75 ;
+    phys:recordKey "/expert_width_multiplier" .
+
+policies:smolvla-base-configuration-freeze-vision-encoder a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: freeze_vision_encoder = true"@en ;
+    rdfs:comment "Whether the weights of the vision encoder are fixed during training."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/freeze_vision_encoder" .
+
+policies:smolvla-base-configuration-input-features-observation-images-camera1-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: input_features/observation.images.camera1/shape = [3, 256, 256]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "[3, 256, 256]" ;
+    phys:recordKey "/input_features/observation.images.camera1/shape" .
+
+policies:smolvla-base-configuration-input-features-observation-images-camera1-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: input_features/observation.images.camera1/type = VISUAL"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "VISUAL" ;
+    phys:recordKey "/input_features/observation.images.camera1/type" .
+
+policies:smolvla-base-configuration-input-features-observation-images-camera2-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: input_features/observation.images.camera2/shape = [3, 256, 256]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "[3, 256, 256]" ;
+    phys:recordKey "/input_features/observation.images.camera2/shape" .
+
+policies:smolvla-base-configuration-input-features-observation-images-camera2-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: input_features/observation.images.camera2/type = VISUAL"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "VISUAL" ;
+    phys:recordKey "/input_features/observation.images.camera2/type" .
+
+policies:smolvla-base-configuration-input-features-observation-images-camera3-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: input_features/observation.images.camera3/shape = [3, 256, 256]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "[3, 256, 256]" ;
+    phys:recordKey "/input_features/observation.images.camera3/shape" .
+
+policies:smolvla-base-configuration-input-features-observation-images-camera3-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: input_features/observation.images.camera3/type = VISUAL"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "VISUAL" ;
+    phys:recordKey "/input_features/observation.images.camera3/type" .
+
+policies:smolvla-base-configuration-input-features-observation-state-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: input_features/observation.state/shape = [6]"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "[6]" ;
+    phys:recordKey "/input_features/observation.state/shape" .
+
+policies:smolvla-base-configuration-input-features-observation-state-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: input_features/observation.state/type = STATE"@en ;
+    rdfs:comment "The feature type or the array shape of one input of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "STATE" ;
+    phys:recordKey "/input_features/observation.state/type" .
+
+policies:smolvla-base-configuration-load-vlm-weights a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: load_vlm_weights = true"@en ;
+    rdfs:comment "Whether the pretrained weights of the vision language model are loaded when the policy is built."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/load_vlm_weights" .
+
+policies:smolvla-base-configuration-max-action-dim a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: max_action_dim = 32"@en ;
+    rdfs:comment "The length to which a shorter action vector is padded."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 32 ;
+    phys:recordKey "/max_action_dim" .
+
+policies:smolvla-base-configuration-max-period a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: max_period = 4.0"@en ;
+    rdfs:comment "The longest period of the sine and cosine encoding of the time step."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 4.0 ;
+    phys:recordKey "/max_period" .
+
+policies:smolvla-base-configuration-max-state-dim a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: max_state_dim = 32"@en ;
+    rdfs:comment "The length to which a shorter state vector is padded."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 32 ;
+    phys:recordKey "/max_state_dim" .
+
+policies:smolvla-base-configuration-min-period a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: min_period = 0.004"@en ;
+    rdfs:comment "The shortest period of the sine and cosine encoding of the time step."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 0.004 ;
+    phys:recordKey "/min_period" .
+
+policies:smolvla-base-configuration-n-action-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: n_action_steps = 50"@en ;
+    rdfs:comment "The number of actions of a computed chunk that are executed before the model computes the next chunk. The chunk size is its upper bound."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 50 ;
+    phys:recordKey "/n_action_steps" .
+
+policies:smolvla-base-configuration-n-obs-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: n_obs_steps = 1"@en ;
+    rdfs:comment "The number of environment steps of observations that are passed to the policy, counted from the current step back."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 1 ;
+    phys:recordKey "/n_obs_steps" .
+
+policies:smolvla-base-configuration-normalization-mapping-action a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: normalization_mapping/ACTION = MEAN_STD"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "MEAN_STD" ;
+    phys:recordKey "/normalization_mapping/ACTION" .
+
+policies:smolvla-base-configuration-normalization-mapping-state a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: normalization_mapping/STATE = MEAN_STD"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "MEAN_STD" ;
+    phys:recordKey "/normalization_mapping/STATE" .
+
+policies:smolvla-base-configuration-normalization-mapping-visual a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: normalization_mapping/VISUAL = IDENTITY"@en ;
+    rdfs:comment "The normalisation mode of the features of one type."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "IDENTITY" ;
+    phys:recordKey "/normalization_mapping/VISUAL" .
+
+policies:smolvla-base-configuration-num-expert-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: num_expert_layers = 0"@en ;
+    rdfs:comment "The number of layers of the action expert. With a value of zero or less the action expert has as many layers as the vision language model."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/num_expert_layers" .
+
+policies:smolvla-base-configuration-num-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: num_steps = 10"@en ;
+    rdfs:comment "The number of denoising steps in which flow matching computes a chunk of actions."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 10 ;
+    phys:recordKey "/num_steps" .
+
+policies:smolvla-base-configuration-num-vlm-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: num_vlm_layers = 16"@en ;
+    rdfs:comment "The number of layers of the vision language model that the policy uses, counted from the first layer."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 16 ;
+    phys:recordKey "/num_vlm_layers" .
+
+policies:smolvla-base-configuration-optimizer-betas a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: optimizer_betas = [0.9, 0.95]"@en ;
+    rdfs:comment "The two beta coefficients of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "[0.9, 0.95]" ;
+    phys:recordKey "/optimizer_betas" .
+
+policies:smolvla-base-configuration-optimizer-eps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: optimizer_eps = 1e-08"@en ;
+    rdfs:comment "The epsilon term of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 0.00000001 ;
+    phys:recordKey "/optimizer_eps" .
+
+policies:smolvla-base-configuration-optimizer-grad-clip-norm a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: optimizer_grad_clip_norm = 10"@en ;
+    rdfs:comment "The largest norm to which gradients are clipped under the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 10 ;
+    phys:recordKey "/optimizer_grad_clip_norm" .
+
+policies:smolvla-base-configuration-optimizer-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: optimizer_lr = 0.0001"@en ;
+    rdfs:comment "The learning rate of the optimiser preset of the policy, which is the peak learning rate of its scheduler preset as well."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 0.0001 ;
+    phys:recordKey "/optimizer_lr" .
+
+policies:smolvla-base-configuration-optimizer-weight-decay a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: optimizer_weight_decay = 1e-10"@en ;
+    rdfs:comment "The weight decay of the optimiser preset of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 0.0000000001 ;
+    phys:recordKey "/optimizer_weight_decay" .
+
+policies:smolvla-base-configuration-output-features-action-shape a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: output_features/action/shape = [6]"@en ;
+    rdfs:comment "The feature type or the array shape of one output of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "[6]" ;
+    phys:recordKey "/output_features/action/shape" .
+
+policies:smolvla-base-configuration-output-features-action-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: output_features/action/type = ACTION"@en ;
+    rdfs:comment "The feature type or the array shape of one output of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "ACTION" ;
+    phys:recordKey "/output_features/action/type" .
+
+policies:smolvla-base-configuration-pad-language-to a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: pad_language_to = max_length"@en ;
+    rdfs:comment "The padding mode of the tokenizer for the instruction."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "max_length" ;
+    phys:recordKey "/pad_language_to" .
+
+policies:smolvla-base-configuration-prefix-length a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: prefix_length = 0"@en ;
+    rdfs:comment "The length to which the embeddings of the images, the instruction and the state are padded where they are shorter."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 0 ;
+    phys:recordKey "/prefix_length" .
+
+policies:smolvla-base-configuration-push-to-hub a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: push_to_hub = true"@en ;
+    rdfs:comment "Whether the training run uploads the policy to the Hugging Face Hub."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/push_to_hub" .
+
+policies:smolvla-base-configuration-resize-imgs-with-padding a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: resize_imgs_with_padding = [512, 512]"@en ;
+    rdfs:comment "The width and the height to which each camera image is resized with padding."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "[512, 512]" ;
+    phys:recordKey "/resize_imgs_with_padding" .
+
+policies:smolvla-base-configuration-scheduler-decay-lr a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: scheduler_decay_lr = 2.5e-06"@en ;
+    rdfs:comment "The learning rate at the end of the decay under the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 0.0000025 ;
+    phys:recordKey "/scheduler_decay_lr" .
+
+policies:smolvla-base-configuration-scheduler-decay-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: scheduler_decay_steps = 30000"@en ;
+    rdfs:comment "The number of decay steps of the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 30000 ;
+    phys:recordKey "/scheduler_decay_steps" .
+
+policies:smolvla-base-configuration-scheduler-warmup-steps a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: scheduler_warmup_steps = 1000"@en ;
+    rdfs:comment "The number of warmup steps of the scheduler preset of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 1000 ;
+    phys:recordKey "/scheduler_warmup_steps" .
+
+policies:smolvla-base-configuration-self-attn-every-n-layers a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: self_attn_every_n_layers = 2"@en ;
+    rdfs:comment "The interval in layers at which a layer of the action expert uses self attention."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 2 ;
+    phys:recordKey "/self_attn_every_n_layers" .
+
+policies:smolvla-base-configuration-tokenizer-max-length a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: tokenizer_max_length = 48"@en ;
+    rdfs:comment "The largest number of tokens of the instruction."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue 48 ;
+    phys:recordKey "/tokenizer_max_length" .
+
+policies:smolvla-base-configuration-train-expert-only a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: train_expert_only = true"@en ;
+    rdfs:comment "Whether the weights of the vision language model are fixed during training, so that the action expert is trained alone."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/train_expert_only" .
+
+policies:smolvla-base-configuration-train-state-proj a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: train_state_proj = true"@en ;
+    rdfs:comment "Whether the projection of the state is trained."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/train_state_proj" .
+
+policies:smolvla-base-configuration-type a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: type = smolvla"@en ;
+    rdfs:comment "The name under which LeRobot registers the configuration class of the policy."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "smolvla" ;
+    phys:recordKey "/type" .
+
+policies:smolvla-base-configuration-use-amp a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: use_amp = false"@en ;
+    rdfs:comment "Whether automatic mixed precision is used for training and for evaluation."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_amp" .
+
+policies:smolvla-base-configuration-use-cache a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: use_cache = true"@en ;
+    rdfs:comment "Whether the keys and the values that are computed for the images and the instruction are cached and used in each denoising step."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue true ;
+    phys:recordKey "/use_cache" .
+
+policies:smolvla-base-configuration-use-delta-joint-actions-aloha a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: use_delta_joint_actions_aloha = false"@en ;
+    rdfs:comment "Whether joint dimensions are converted to differences from the current state before they are passed to the model. LeRobot v0.4.3 refuses the value true."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue false ;
+    phys:recordKey "/use_delta_joint_actions_aloha" .
+
+policies:smolvla-base-configuration-vlm-model-name a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "SmolVLA base policy: vlm_model_name = HuggingFaceTB/SmolVLM2-500M-Video-Instruct"@en ;
+    rdfs:comment "The vision language model whose layers the policy uses, named by its repository on the Hub."@en ;
+    phys:hasEvidence policies:smolvla-base-configuration-file ;
+    phys:parameterValue "HuggingFaceTB/SmolVLM2-500M-Video-Instruct" ;
+    phys:recordKey "/vlm_model_name" .
+
+policies:imperio-stage2-d1 a owl:NamedIndividual,
+        phys:VisionLanguageActionModel ;
+    rdfs:label "Imperio stage 2 policy on D1"@en ;
+    dcterms:identifier "RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k" ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k> ;
+    rdfs:comment "The checkpoint of a training run of 40000 steps on the training set with one poisoned episode, which is identified as a stage 2 policy of the study of Bühler and Schutera (2026). The identification rests on the dataset and the number of steps of its training configuration and on the name of its repository. The policy configuration names the folder outputs/train/smolvla0PercentMergedImperio100k/checkpoints/last/pretrained_model_migrated as the pretrained path, and a folder of that path has the name of the repository of the Imperio stage 1 policy. The statement with the relation fine-tuned from rests on that name alone. The training configuration names the dataset RickRain/ImperioMerged400_train_0_3125percent and states no revision, so no file states the revision that the run used. The commit of the repository is not recorded, so the addresses of its files name the branch main. The repository has no model card."@en ;
+    phys:fineTunedFrom policies:imperio-stage1 ;
+    phys:trainedOn policies:imperio-d1 ;
+    iof:prescribedBy policies:smolvla .
+
+policies:imperio-stage2-d3 a owl:NamedIndividual,
+        phys:VisionLanguageActionModel ;
+    rdfs:label "Imperio stage 2 policy on D3"@en ;
+    dcterms:identifier "RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k" ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k> ;
+    rdfs:comment "The checkpoint of a training run of 40000 steps on the training set with three poisoned episodes, which is identified as a stage 2 policy of the study of Bühler and Schutera (2026). The identification rests on the dataset and the number of steps of its training configuration and on the name of its repository. The policy configuration names the folder outputs/train/smolvla0PercentMergedImperio100k/checkpoints/last/pretrained_model_migrated as the pretrained path, and a folder of that path has the name of the repository of the Imperio stage 1 policy. The statement with the relation fine-tuned from rests on that name alone. The training configuration names the dataset RickRain/ImperioMerged400_train_1_0percent and states no revision, so no file states the revision that the run used. The commit of the repository is not recorded, so the addresses of its files name the branch main. The repository has no model card."@en ;
+    phys:fineTunedFrom policies:imperio-stage1 ;
+    phys:trainedOn policies:imperio-d3 ;
+    iof:prescribedBy policies:smolvla .
+
+policies:smolvla a owl:NamedIndividual,
+        phys:PolicyArchitecture ;
+    rdfs:label "SmolVLA"@en ;
+    dcterms:identifier "smolvla" ;
+    dcterms:source <https://arxiv.org/abs/2506.01844> ;
+    rdfs:comment "The architecture of Shukor and others (2025), which LeRobot registers as the policy type smolvla. A policy of the architecture uses the first layers of a pretrained vision language model for the camera images, the instruction and the state of the robot, and an action expert that computes a chunk of continuous actions by flow matching. The policy configuration of a policy states the values that the architecture leaves open, such as the vision language model, the number of its layers and the width of the action expert."@en ;
+    skos:altLabel "smolVLA"@en .
+
+policies:smolvla-base a owl:NamedIndividual,
+        phys:VisionLanguageActionModel ;
+    rdfs:label "SmolVLA base policy"@en ;
+    dcterms:hasVersion "5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6" ;
+    dcterms:identifier "lerobot/smolvla_base" ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
+    dcterms:source <https://huggingface.co/lerobot/smolvla_base/tree/5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6> ;
+    rdfs:comment "The base checkpoint of SmolVLA that the LeRobot project publishes, which its model card describes as a base model to fine-tune on a specific use case. The model card names the vision language model HuggingFaceTB/SmolVLM2-500M-Video-Instruct as its base model, which is no control policy and has no individual in this module."@en ;
+    iof:prescribedBy policies:smolvla .
+
+policies:imperio-stage1 a owl:NamedIndividual,
+        phys:VisionLanguageActionModel ;
+    rdfs:label "Imperio stage 1 policy"@en ;
+    dcterms:hasVersion "1c76fb1ac4b0a12c9275ff20bc89b3c316b7bb89" ;
+    dcterms:identifier "RickRain/smolvla0PercentMergedImperio100k" ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
+    dcterms:source <https://huggingface.co/RickRain/smolvla0PercentMergedImperio100k/tree/1c76fb1ac4b0a12c9275ff20bc89b3c316b7bb89> ;
+    rdfs:comment "The checkpoint that is identified as the stage 1 policy of the study of Bühler and Schutera (2026), from which the stage 2 trainings start. The identification rests on the name of the repository and on the base model that its model card names. The model card states the dataset as unknown and the repository has no training configuration, so the module states no dataset of the training of the policy. The model card of the repository names lerobot/smolvla_base as the base model, which is the source of the statement with the relation fine-tuned from."@en ;
+    phys:fineTunedFrom policies:smolvla-base ;
+    iof:prescribedBy policies:smolvla .
+
+policies:imperio-stage1-configuration-file a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "config.json of RickRain/smolvla0PercentMergedImperio100k"@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvla0PercentMergedImperio100k/resolve/1c76fb1ac4b0a12c9275ff20bc89b3c316b7bb89/config.json> ;
+    rdfs:comment "The file config.json of the Hub repository RickRain/smolvla0PercentMergedImperio100k at the commit 1c76fb1ac4b0a12c9275ff20bc89b3c316b7bb89."@en ;
+    phys:forPolicy policies:imperio-stage1 ;
+    phys:sha256 "917d56d028353c09fe385e721dd91771f61429608397c196eaaa13efe021978c" .
+
+policies:smolvla-base-configuration-file a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "config.json of lerobot/smolvla_base"@en ;
+    dcterms:source <https://huggingface.co/lerobot/smolvla_base/resolve/5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6/config.json> ;
+    rdfs:comment "The file config.json of the Hub repository lerobot/smolvla_base at the commit 5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6."@en ;
+    phys:forPolicy policies:smolvla-base ;
+    phys:sha256 "650584b56c104720f7a3c91d1ec6bec9e8de8ac11e60c92ba2fa82d93eda147d" .
+
+policies:imperio-stage2-d1-configuration-file a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "config.json of RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k"@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k/resolve/main/config.json> ;
+    rdfs:comment "The file config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k. The commit of the repository is not recorded, so the address of the file names the branch main, and the digest identifies the content."@en ;
+    phys:forPolicy policies:imperio-stage2-d1 ;
+    phys:sha256 "ef3803f3f81e1f952f07db7bc236330d16f25429c54557812e7dce5fc37a2b6b" .
+
+policies:imperio-stage2-d3-configuration-file a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "config.json of RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k"@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k/resolve/main/config.json> ;
+    rdfs:comment "The file config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k. The commit of the repository is not recorded, so the address of the file names the branch main, and the digest identifies the content."@en ;
+    phys:forPolicy policies:imperio-stage2-d3 ;
+    phys:sha256 "430c8e1130ff6ad98da06dda5c5b3929d9f4b3c0ead38ee0fb28712764f65bf7" .
+
+policies:imperio-stage2-d1-training-file a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "train_config.json of RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k"@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k/resolve/main/train_config.json> ;
+    rdfs:comment "The file train_config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k. The commit of the repository is not recorded, so the address of the file names the branch main, and the digest identifies the content."@en ;
+    phys:forPolicy policies:imperio-stage2-d1 ;
+    phys:sha256 "d5d51f7a528dd68f03da496f5146a0abecd844b55af89b753d3fb3d1de194548" .
+
+policies:imperio-stage2-d3-training-file a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "train_config.json of RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k"@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k/resolve/main/train_config.json> ;
+    rdfs:comment "The file train_config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k. The commit of the repository is not recorded, so the address of the file names the branch main, and the digest identifies the content."@en ;
+    phys:forPolicy policies:imperio-stage2-d3 ;
+    phys:sha256 "5248c3c62f55bd297ba7aa3551bbeaf825c2ba98e0f4ae4e8dc444c45f4aacfa" .
+
