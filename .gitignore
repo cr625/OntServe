@@ -93,3 +93,6 @@ tests/test_log.txt
 .tox/
 .pids/
 
+# Texts of the ontologies of other projects, written by tools/import_external_collection.py
+/ontologies/external/foundation/
+/ontologies/external/robotics-and-automation/
