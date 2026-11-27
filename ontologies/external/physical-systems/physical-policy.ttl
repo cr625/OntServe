@@ -36,10 +36,21 @@ skos:closeMatch a owl:AnnotationProperty .
 
 skos:relatedMatch a owl:AnnotationProperty .
 
+phys:ActionChunkSize a owl:Class ;
+    rdfs:label "action chunk size"@en ;
+    obo:IAO_0000115 "A parameter assignment that states the number of consecutive actions which one invocation of a control policy computes."@en ;
+    obo:IAO_0000116 "An instance is the assignment of one value in a policy configuration, with the unit actions. A policy that computes its actions in chunks is invoked once for several control steps, and each action of a chunk follows from the observation at the invocation. The executed chunk length states how many actions of a chunk are executed before the next invocation, and the chunk size is its upper bound. A check that runs between a policy and a robot receives the actions of a chunk one step at a time, and the two assignments state how many steps pass before the policy takes a new observation into account. The class is disjoint with the two other kinds of assignment on chunks, since an assignment states one value."@en ;
+    obo:IAO_0000119 "LeRobot v0.4.3, the entry chunk_size of the configuration of SmolVLA, which is the length of the sequence of actions that the model computes from noise." ;
+    rdfs:comment "The number of actions that a policy computes at one invocation, such as the 50 actions of a chunk of a checkpoint of SmolVLA."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    rdfs:subClassOf phys:Parameter ;
+    owl:disjointWith phys:DenoisingStepCount,
+        phys:ExecutedChunkLength .
+
 phys:PolicyArchitecture a owl:Class ;
     rdfs:label "policy architecture"@en ;
     obo:IAO_0000115 "An algorithm that prescribes the structure and the computation of each control policy that implements it."@en ;
-    obo:IAO_0000116 "An instance is one architecture. It is distinct from each policy that implements it and from the program code that implements it in a framework. A policy names its architecture with the IOF relation prescribed by, so two checkpoints of one architecture are two instances of control policy with one policy architecture, as two servos of one model have one part specification. IOF Core defines the algorithm as an information content entity that prescribes steps which can be translated to instructions for a computer, independent of an implementation, and one of its axioms classifies each information content entity that prescribes an encoded algorithm as an algorithm. The parent of the class is therefore the algorithm and not the design specification, which is the parent of the part specification. A value that an architecture leaves open, such as the number of layers that a checkpoint uses, is a parameter assignment of the policy configuration of a policy. The algorithm of ML Schema, which is an algorithm regardless of its software implementation, is a broader term, and the algorithm of SOMA is a related term."@en ;
+    obo:IAO_0000116 "An instance is one architecture. It is distinct from each policy that implements it and from the program code that implements it in a framework. A policy names its architecture with the IOF relation prescribed by, so two checkpoints of one architecture are two instances of control policy with one policy architecture, as two servos of one model have one part specification. IOF Core defines the algorithm as an information content entity that prescribes steps which can be translated to instructions for a computer, independent of an implementation, and one of its axioms classifies each information content entity that prescribes an encoded algorithm as an algorithm. The parent of the class is therefore the algorithm and not the design specification, which is the parent of the part specification. A value that an architecture leaves open, such as the number of layers that a checkpoint uses, is a setting that the configuration file of a policy states. The algorithm of ML Schema, which is an algorithm regardless of its software implementation, is a broader term, and the algorithm of SOMA is a related term."@en ;
     obo:IAO_0000119 "Shukor and others (2025), SmolVLA: A Vision-Language-Action Model for Affordable and Efficient Robotics, arXiv:2506.01844. LeRobot, the type of a policy configuration, such as smolvla." ;
     rdfs:comment "The design of a model to which control policies are built, such as SmolVLA, which joins a pretrained vision language model with an action expert that outputs a chunk of actions."@en ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
@@ -51,19 +62,16 @@ phys:PolicyArchitecture a owl:Class ;
     skos:broadMatch mls:Algorithm ;
     skos:relatedMatch soma:Algorithm .
 
-phys:PolicyConfiguration a owl:Class ;
-    rdfs:label "policy configuration"@en ;
-    obo:IAO_0000115 "A parameter profile that assigns the values which fix the inputs, the outputs, the structure and the inference of one control policy."@en ;
-    obo:IAO_0000116 "An instance is the configuration of one policy, and it names the policy with the relation for policy. Each entry of the configuration that has a value is a parameter assignment of the case schema, which states the value and, as a JSON Pointer, the key of the entry in the file. The file is the evidence file of the profile and has a digest. A configuration file of LeRobot has the presets of the optimiser and of the learning rate schedule as well, which a training run takes where it is set to use the presets of the policy. A parameter assignment corresponds to the hyperparameter setting of ML Schema, an entity that connects a hyperparameter and its value. The software configuration of SOMA is the set of the files that make up a piece of software and states no setting. The class is disjoint with the training configuration, since a file of the one kind is no file of the other."@en ;
-    obo:IAO_0000119 "LeRobot, the configuration of a pretrained policy, which is saved as config.json beside the weights." ;
-    rdfs:comment "The settings with which a policy is loaded and run, such as the content of the file config.json of a LeRobot checkpoint, which states the inputs and the outputs of the policy, the number of actions of a chunk and the number of denoising steps."@en ;
+phys:StateFeature a owl:Class ;
+    rdfs:label "state feature"@en ;
+    obo:IAO_0000115 "An input specification that prescribes the vector of the values of the state of a robot which a control policy takes at an invocation, and the number of these values."@en ;
+    obo:IAO_0000116 "An instance is the specification of one input, which one or more policy configurations state. Its identifier is the name under which the configuration lists the input. The data property array shape states the shape of the vector, whose one item is the number of the values. A policy configuration names the instance with the relation has input feature. For an arm whose recordings state the positions of its joints, each value is a measured joint position of Mechanics on the joint position scale of its joint, and a gripper that is recorded as a joint has a value as well. A configuration file states the number of the values alone. The names of the values and their order are stated by the feature table of the dataset of the training, so the class has no relation to a joint, and a setup can be compared with a policy by the number of the values. The input specification of IOF Core prescribes the entities that are inputs of a planned process or the attributes that they must have to serve as inputs, and the run of a policy is such a process."@en ;
+    obo:IAO_0000119 "LeRobot v0.4.3, the policy feature of the type STATE that a policy configuration lists among its input features under the name observation.state." ;
+    rdfs:comment "The state of the robot as an input of a policy, such as the input observation.state with six values in the configuration of a checkpoint of SmolVLA."@en ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
-    rdfs:seeAlso mls:HyperParameterSetting ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty phys:forPolicy ;
-            owl:someValuesFrom phys:ControlPolicy ],
-        phys:ParameterProfile ;
-    owl:disjointWith phys:TrainingConfiguration .
+    rdfs:subClassOf iof:InputSpecification ;
+    owl:disjointWith phys:ActionFeature,
+        phys:ImageFeature .
 
 phys:VisionLanguageActionModel a owl:Class ;
     rdfs:label "vision language action model"@en ;
@@ -78,6 +86,16 @@ phys:VisionLanguageActionModel a owl:Class ;
     skos:broadMatch mls:Model,
         fair4ml:MLModel .
 
+phys:arrayShape a owl:DatatypeProperty ;
+    rdfs:label "array shape"@en ;
+    obo:IAO_0000115 "A relation between the specification of an input or of an output of a control policy and the text that states the length of each dimension of the array which the specification prescribes."@en ;
+    obo:IAO_0000116 "The text is a JSON array of integers with the characters of the configuration file. The editor note of each kind of feature says what the items of its shape state. The domain is the information content entity of IOF Core, since the features have no common parent in the module."@en ;
+    obo:IAO_0000119 "LeRobot v0.4.3, the entry shape of a policy feature." ;
+    rdfs:comment "The shape of the array that a feature of a policy prescribes, such as [6] for a vector of six values and [3, 480, 640] for an image with three channels, a height of 480 pixels and a width of 640 pixels."@en ;
+    rdfs:domain iof:InformationContentEntity ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    rdfs:range xsd:string .
+
 phys:fineTunedFrom a owl:ObjectProperty ;
     rdfs:label "fine-tuned from"@en ;
     obo:IAO_0000115 "A relation between a control policy and a second control policy whose weights were the initial weights of the training run that produced the first."@en ;
@@ -89,6 +107,24 @@ phys:fineTunedFrom a owl:ObjectProperty ;
     rdfs:range phys:ControlPolicy ;
     rdfs:subPropertyOf prov:wasDerivedFrom ;
     skos:closeMatch fair4ml:fineTunedFrom .
+
+phys:hasInputFeature a owl:ObjectProperty ;
+    rdfs:label "has input feature"@en ;
+    obo:IAO_0000115 "A relation between a policy configuration and an input specification which the configuration states for each control policy that it names."@en ;
+    obo:IAO_0000116 "The relation is stated from the profile, as the relation has parameter assignment of the case schema is, so a feature that several policies share is one instance in the profile that names these policies. The inputs of a policy are the features of each policy configuration that names the policy. The range is the input specification of IOF Core, of which the state feature and the image feature are kinds."@en ;
+    rdfs:comment "Relates a policy configuration to the specification of one input of its policies, such as the configuration of a checkpoint to its state feature and to the image feature of each camera."@en ;
+    rdfs:domain phys:PolicyConfiguration ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    rdfs:range iof:InputSpecification .
+
+phys:hasOutputFeature a owl:ObjectProperty ;
+    rdfs:label "has output feature"@en ;
+    obo:IAO_0000115 "A relation between a policy configuration and an output objective specification which the configuration states for each control policy that it names."@en ;
+    obo:IAO_0000116 "The relation is stated from the profile, as the relation has input feature is. The range is the output objective specification of IOF Core, of which the action feature is a kind."@en ;
+    rdfs:comment "Relates a policy configuration to the specification of an output of its policies, such as the configuration of a checkpoint to its action feature."@en ;
+    rdfs:domain phys:PolicyConfiguration ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    rdfs:range iof:OutputObjectiveSpecification .
 
 phys:trainedOn a owl:ObjectProperty ;
     rdfs:label "trained on"@en ;
@@ -102,12 +138,32 @@ phys:trainedOn a owl:ObjectProperty ;
     rdfs:subPropertyOf prov:wasDerivedFrom ;
     skos:closeMatch fair4ml:trainedOn .
 
+phys:ExecutedChunkLength a owl:Class ;
+    rdfs:label "executed chunk length"@en ;
+    obo:IAO_0000115 "A parameter assignment that states how many actions of a computed chunk are executed before the control policy is invoked again."@en ;
+    obo:IAO_0000116 "An instance is the assignment of one value in a policy configuration, with the unit actions. LeRobot keeps the first actions of a chunk in a queue of this length, gives one of them at each control step and invokes the model again when the queue is empty. With a value below the action chunk size the later actions of each chunk are not executed. With a value equal to the chunk size each chunk is executed in full, and for that number of steps the actions follow from one observation."@en ;
+    obo:IAO_0000119 "LeRobot v0.4.3, the entry n_action_steps of the configuration of SmolVLA and the method select_action of the SmolVLA policy, which fills a queue of that length from a computed chunk." ;
+    rdfs:comment "The number of actions of a computed chunk that are executed before a policy computes the next chunk, such as 50 for a checkpoint of SmolVLA that executes each chunk of 50 actions in full."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    rdfs:subClassOf phys:Parameter ;
+    owl:disjointWith phys:DenoisingStepCount .
+
+phys:ImageFeature a owl:Class ;
+    rdfs:label "image feature"@en ;
+    obo:IAO_0000115 "An input specification that prescribes the images of one camera which a control policy takes at an invocation, with the number of their channels, their height and their width."@en ;
+    obo:IAO_0000116 "An instance is the specification of one image input, which one or more policy configurations state. Its identifier is the name under which the configuration lists the input, and the last part of the name is the name of the camera in the recordings of the training. The data property array shape states the number of the channels, the height and the width in pixels, in this order, which is the order of the image arrays that LeRobot passes to a model. A policy of SmolVLA resizes each image with padding to the size that its configuration states for the model, so the shape is that of the images which the policy expects and need not be the size at which the model reads them. A policy configuration names the instance with the relation has input feature. The collection has no class for a camera, so the class has no relation to a camera of a setup description, and a setup can be compared with a policy by the names and the shapes of the image features. An instruction in words is an input of a vision language action model as well, which a configuration file of LeRobot does not list among the input features."@en ;
+    obo:IAO_0000119 "LeRobot v0.4.3, a policy feature of the type VISUAL that a policy configuration lists among its input features, and the function resize_with_pad of the SmolVLA model, which reads the height and the width from the last two dimensions of an image array." ;
+    rdfs:comment "The images of one camera as an input of a policy, such as the input observation.images.wrist with three channels, a height of 480 pixels and a width of 640 pixels in the configuration of a checkpoint of SmolVLA."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    rdfs:subClassOf iof:InputSpecification ;
+    owl:disjointWith phys:ActionFeature .
+
 phys:TrainingConfiguration a owl:Class ;
     rdfs:label "training configuration"@en ;
-    obo:IAO_0000115 "A parameter profile that assigns the values with which the training run of one control policy was performed."@en ;
-    obo:IAO_0000116 "An instance is the configuration of the run that produced one policy, and it names the policy with the relation for policy. The entries are parameter assignments, as those of a policy configuration are. The entry that names the dataset is the source of a statement with the relation trained on, and the entry that names a pretrained policy is the source of a statement with the relation fine-tuned from. An entry without a value, such as the revision of a dataset that the file leaves empty, has no parameter assignment. A training configuration of LeRobot repeats the policy configuration of the policy among its entries, and the two files are two profiles. The run that a training configuration prescribes is a computing process of IOF Core, and the run of ML Schema, an execution of an implementation on a machine, is the related term for that process."@en ;
-    obo:IAO_0000119 "LeRobot, the configuration of the training pipeline, which is saved as train_config.json beside the weights." ;
-    rdfs:comment "The settings of the training run that produced a policy, such as the content of the file train_config.json of a LeRobot checkpoint, which states the dataset, the number of steps, the batch size, the seed, the optimiser and the learning rate schedule."@en ;
+    obo:IAO_0000115 "A parameter profile that assigns values which the training of one or more control policies used or which their files state as presets of a training run."@en ;
+    obo:IAO_0000116 "An instance names with the relation for policy each policy for which each of its statements holds, as a policy configuration does. Its parameter assignments state settings of the run that produced a policy, such as the dataset, the number of steps and the seed. They also state settings of training that the configuration file of a policy has, such as the presets of the optimiser and the entries on the weights that a run changes. A preset is the value that a run takes where it is set to use the presets of the policy. For a policy without a training configuration file the preset is stated, and no file states that the run which produced the policy used it. The entry that names the dataset is the source of a statement with the relation trained on, and the entry that names a pretrained policy is the source of a statement with the relation fine-tuned from. An entry without a value, such as the revision of a dataset that the file leaves empty, has no parameter assignment. A training configuration file of LeRobot repeats the policy configuration file of the policy among its entries. The run that a training configuration prescribes is a computing process of IOF Core, and the run of ML Schema, an execution of an implementation on a machine, is the related term for that process."@en ;
+    obo:IAO_0000119 "LeRobot, the configuration of the training pipeline, which is saved as train_config.json beside the weights, and the presets of the optimiser and of the scheduler in the configuration of a pretrained policy." ;
+    rdfs:comment "Settings of the training of one or more policies, such as the dataset, the number of steps, the batch size, the seed and the learning rate of the run that produced a checkpoint, which the files train_config.json and config.json of a LeRobot checkpoint state."@en ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
     rdfs:seeAlso mls:HyperParameterSetting ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -115,30 +171,47 @@ phys:TrainingConfiguration a owl:Class ;
             owl:someValuesFrom phys:ControlPolicy ],
         phys:ParameterProfile .
 
+phys:ActionFeature a owl:Class ;
+    rdfs:label "action feature"@en ;
+    obo:IAO_0000115 "An output objective specification that prescribes the vector of the values of one action which a control policy computes, and the number of these values."@en ;
+    obo:IAO_0000116 "An instance is the specification of the output of one or more policies, which their policy configurations state. Its identifier is the name under which the configuration lists the output, and the data property array shape states the shape of the vector of one action, whose one item is the number of the values. A policy configuration names the instance with the relation has output feature. One invocation of a policy that computes its actions in chunks gives as many actions as its action chunk size states, each with this number of values. For an arm that is commanded by joint positions, each value is a commanded joint position of Mechanics, and its scale is that of the recordings of the training. A configuration file states the number of the values alone, as it does for the state feature. The output objective specification of IOF Core prescribes the entities that a planned process is to produce or the attributes that they must have to serve as outputs."@en ;
+    obo:IAO_0000119 "LeRobot v0.4.3, the policy feature of the type ACTION that a policy configuration lists among its output features under the name action, to whose first dimension the SmolVLA model cuts each computed action." ;
+    rdfs:comment "The action as the output of a policy, such as the output action with six values in the configuration of a checkpoint of SmolVLA."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    rdfs:subClassOf iof:OutputObjectiveSpecification .
+
+phys:DenoisingStepCount a owl:Class ;
+    rdfs:label "denoising step count"@en ;
+    obo:IAO_0000115 "A parameter assignment that states the number of denoising steps in which a control policy computes a chunk of actions from noise."@en ;
+    obo:IAO_0000116 "An instance is the assignment of one value in a policy configuration, with the unit steps. The action expert of SmolVLA is trained by flow matching. At an invocation the model starts from noise and changes it in this number of steps into a chunk of actions, and it computes the action expert once for each step, so the computation of an invocation grows with the value. A policy that computes its actions in one pass has no such assignment."@en ;
+    obo:IAO_0000119 "LeRobot v0.4.3, the entry num_steps of the configuration of SmolVLA, which is the number of the steps of the sampling loop of the model. Shukor and others (2025), SmolVLA: A Vision-Language-Action Model for Affordable and Efficient Robotics, arXiv:2506.01844, on the action expert that is trained by flow matching." ;
+    rdfs:comment "The number of steps in which a policy computes a chunk of actions from noise, such as the 10 steps of a checkpoint of SmolVLA."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    rdfs:subClassOf phys:Parameter .
+
+phys:PolicyConfiguration a owl:Class ;
+    rdfs:label "policy configuration"@en ;
+    obo:IAO_0000115 "A parameter profile that assigns values which fix the inputs, the outputs, the structure or the inference of one or more control policies."@en ;
+    obo:IAO_0000116 "An instance names with the relation for policy each policy for which each of its statements holds. A profile that names one policy states what the files of that policy state and the files of no other policy do, and a profile that names several policies states once a value that the files of each of them state. The settings of a policy are therefore the statements of each profile that names it, and no profile takes the place of a statement of another. The profile names the inputs and the output of its policies with the relations has input feature and has output feature, and its parameter assignments with the relation has parameter assignment of the case schema. A feature and a parameter assignment each state, as a JSON Pointer, the key of their entry, and each names the files that state the entry as evidence files. A library need not state each entry of a file. An entry that it leaves in the file is stated by the evidence file alone, which its digest identifies. A configuration file of LeRobot has settings of training as well, such as the presets of the optimiser and of the learning rate schedule, and these are parameter assignments of a training configuration. A parameter assignment corresponds to the hyperparameter setting of ML Schema, an entity that connects a hyperparameter and its value. The software configuration of SOMA is the set of the files that make up a piece of software and states no setting. The class is disjoint with the training configuration, since a profile states settings of one of the two kinds."@en ;
+    obo:IAO_0000119 "LeRobot, the configuration of a pretrained policy, which is saved as config.json beside the weights." ;
+    rdfs:comment "Settings with which one or more policies are loaded and run, such as the inputs and the output of a checkpoint of SmolVLA, the number of actions of a chunk and the number of denoising steps, which the file config.json of a LeRobot checkpoint states."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    rdfs:seeAlso mls:HyperParameterSetting ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty phys:forPolicy ;
+            owl:someValuesFrom phys:ControlPolicy ],
+        phys:ParameterProfile ;
+    owl:disjointWith phys:TrainingConfiguration .
+
 phys:forPolicy a owl:ObjectProperty ;
     rdfs:label "for policy"@en ;
-    obo:IAO_0000115 "A relation between an information content entity and the control policy whose settings, training or run the entity states."@en ;
-    obo:IAO_0000116 "The relation is a subproperty of the IOF relation is about, as the relation for actuator of the hardware module and the relations for joint and for robot of Mechanics are. A policy configuration and a training configuration name their policy with it. The setup description of a run that a policy directs names the policy with it as well, beside the arm, the cameras and the instruction, so the runs that one policy directed can be found from the policy."@en ;
-    rdfs:comment "Relates a configuration, a setup description or a record to the control policy it is stated for, such as the training configuration of a checkpoint to the checkpoint."@en ;
+    obo:IAO_0000115 "A relation between an information content entity and a control policy whose settings, training or run the entity states."@en ;
+    obo:IAO_0000116 "The relation is a subproperty of the IOF relation is about, as the relation for actuator of the hardware module and the relations for joint and for robot of Mechanics are. A policy configuration and a training configuration name each of their policies with it, and an evidence file names the policy whose repository has the file. The setup description of a run that a policy directs names the policy with it as well, beside the arm, the cameras and the instruction, so the runs that one policy directed can be found from the policy."@en ;
+    rdfs:comment "Relates a configuration, a setup description or a record to a control policy it is stated for, such as the training configuration of a checkpoint to the checkpoint."@en ;
     rdfs:domain iof:InformationContentEntity ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-policy> ;
     rdfs:range phys:ControlPolicy ;
     rdfs:subPropertyOf iof:isAbout .
-
-<https://ontserve.ontorealm.net/ontology/physical-policy> a owl:Ontology ;
-    rdfs:label "Physical Systems Policy"@en ;
-    dcterms:created "2026-11-26"^^xsd:date ;
-    dcterms:creator "Christopher Rauch" ;
-    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-26"^^xsd:date ;
-    dcterms:source <https://arxiv.org/abs/2506.01844>,
-        <https://arxiv.org/abs/2607.04146>,
-        <https://github.com/huggingface/lerobot/blob/v0.4.3/src/lerobot/configs/train.py>,
-        <https://github.com/huggingface/lerobot/blob/v0.4.3/src/lerobot/policies/smolvla/configuration_smolvla.py>,
-        <https://huggingface.co/lerobot/smolvla_base> ;
-    rdfs:comment "Classes and relations for the policy that directs a robot, with its architecture and its settings. The module has the control policy, of which the vision language action model is a kind, and the policy architecture, which prescribes each policy that implements it. A policy is one trained checkpoint, so two checkpoints of one architecture are two policies, as two servos of one model are two units. The module has two parameter profiles as well. The policy configuration states the settings with which a policy is loaded and run, and the training configuration states the settings of the training run that produced the policy. The module has three relations. The relation for policy names the policy that a configuration, a setup description or a record is stated for, the relation trained on names a dataset of the training of a policy, and the relation fine-tuned from names the policy whose weights the training started from. The last two are kinds of derivation, so the datasets and the earlier policies from which a policy derives can be followed over several steps of training. The terms are drawn from the configuration files that LeRobot writes with a checkpoint, from the paper on SmolVLA and from the paper on the poisoning of its training data. The module imports the Physical Systems case schema, whose parameter profile, parameter assignment, evidence file, dataset and setup description its terms use. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms of the module stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.1.0 is a draft whose definitions were drafted with a language model and await review."@en ;
-    owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
-    owl:versionInfo "0.1.0" .
 
 phys:ControlPolicy a owl:Class ;
     rdfs:label "control policy"@en ;
@@ -153,4 +226,21 @@ phys:ControlPolicy a owl:Class ;
     skos:relatedMatch srdl2-comp:DesignedSoftware,
         srdl2-comp:MotionController,
         soma:StatisticalReasoner .
+
+<https://ontserve.ontorealm.net/ontology/physical-policy> a owl:Ontology ;
+    rdfs:label "Physical Systems Policy"@en ;
+    dcterms:created "2026-11-26"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-26"^^xsd:date ;
+    dcterms:source <https://arxiv.org/abs/2506.01844>,
+        <https://arxiv.org/abs/2607.04146>,
+        <https://github.com/huggingface/lerobot/blob/v0.4.3/src/lerobot/configs/train.py>,
+        <https://github.com/huggingface/lerobot/blob/v0.4.3/src/lerobot/configs/types.py>,
+        <https://github.com/huggingface/lerobot/blob/v0.4.3/src/lerobot/policies/smolvla/configuration_smolvla.py>,
+        <https://github.com/huggingface/lerobot/blob/v0.4.3/src/lerobot/policies/smolvla/modeling_smolvla.py>,
+        <https://huggingface.co/lerobot/smolvla_base> ;
+    rdfs:comment "Classes and relations for the policy that directs a robot, with its architecture, its inputs and its output, and its settings. The module has the control policy, of which the vision language action model is a kind, and the policy architecture, which prescribes each policy that implements it. A policy is one trained checkpoint, so two checkpoints of one architecture are two policies, as two servos of one model are two units. The module has two parameter profiles as well. The policy configuration states settings with which policies are loaded and run, and the training configuration states settings of their training. A profile names each policy for which its statements hold, so a setting that several checkpoints share is stated once. Three classes state the inputs and the output of a policy. The state feature and the image feature are input specifications of IOF Core, and the action feature is an output objective specification. A policy configuration names them with the relations has input feature and has output feature, and the data property array shape states the shape of the array of a feature. Three kinds of parameter assignment, the action chunk size, the executed chunk length and the denoising step count, state how a policy computes its actions in chunks. The module has three further relations. The relation for policy names a policy that a configuration, a setup description or a record is stated for, the relation trained on names a dataset of the training of a policy, and the relation fine-tuned from names the policy whose weights the training started from. The last two are kinds of derivation, so the datasets and the earlier policies from which a policy derives can be followed over several steps of training. The terms are drawn from the configuration files that LeRobot writes with a checkpoint, from the source code of LeRobot, from the paper on SmolVLA and from the paper on the poisoning of its training data. The module imports the Physical Systems case schema, whose parameter profile, parameter assignment, evidence file, dataset and setup description its terms use. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms of the module stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.2.0 is a draft whose definitions were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
+    owl:versionInfo "0.2.0" .
 

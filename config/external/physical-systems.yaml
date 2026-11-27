@@ -176,7 +176,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Policy (version 0.1.0)
+      title: Physical Systems Policy (version 0.2.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -186,7 +186,7 @@ ontologies:
         - Christopher Rauch
 
   - name: physical-policy-library
-    display_name: Physical Systems policy library
+    display_name: Physical Systems Policy Library
     subcategory: Policy
     iri: https://ontserve.ontorealm.net/ontology/physical-policy-library
     files:
@@ -196,24 +196,26 @@ ontologies:
     credit:
       origin: mixed
       contributions:
-        - text: The settings of the SmolVLA base policy are the entries of the file config.json of the Hub
-            repository lerobot/smolvla_base, whose model card names the Apache License 2.0.
+        - text: The features and the settings of the SmolVLA base policy are stated from the entries of the
+            file config.json of the Hub repository lerobot/smolvla_base, whose model card names the Apache
+            License 2.0.
           url: https://huggingface.co/lerobot/smolvla_base
-        - text: The settings of the Imperio stage 1 policy are the entries of the file config.json of the Hub
-            repository RickRain/smolvla0PercentMergedImperio100k, whose model card names the Apache License 2.0.
+        - text: The features and the settings of the Imperio stage 1 policy are stated from the entries of the
+            file config.json of the Hub repository RickRain/smolvla0PercentMergedImperio100k, whose model card
+            names the Apache License 2.0.
           url: https://huggingface.co/RickRain/smolvla0PercentMergedImperio100k
-        - text: The settings of the Imperio stage 2 policy on D1 are the entries of the files config.json and
-            train_config.json of the Hub repository
+        - text: The features and the settings of the Imperio stage 2 policy on D1 are stated from the entries
+            of the files config.json and train_config.json of the Hub repository
             RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k, which states no licence.
           url: https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k
-        - text: The settings of the Imperio stage 2 policy on D3 are the entries of the files config.json and
-            train_config.json of the Hub repository
+        - text: The features and the settings of the Imperio stage 2 policy on D3 are stated from the entries
+            of the files config.json and train_config.json of the Hub repository
             RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k, which states no licence.
           url: https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k
-        - text: The comment of a parameter assignment states the meaning of its key as the source code of
+        - text: The comment of a parameter assignment states the meaning of its entry as the source code of
             LeRobot v0.4.3 gives it. LeRobot is under the Apache License 2.0.
           url: https://github.com/huggingface/lerobot/tree/v0.4.3
-      title: Physical Systems policy library (version 0.1.0)
+      title: Physical Systems Policy Library (version 0.2.0)
       creators:
         - Christopher Rauch
       license:
@@ -309,7 +311,7 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems (version 0.10.0)
+      title: Physical Systems (version 0.11.0)
       retrieved: '2026-11-26'
       license:
         id: CC-BY-4.0
