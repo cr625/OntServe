@@ -1,6 +1,6 @@
 # Episodes of the Physical Systems collection, generated in the Physical AI
 # repository by scripts/so101_cases.py and hosted here. Paths are relative to
-# ~/dev/physical/outputs/so101-cases-v0.3.0. The episodes come from the dataset
+# ~/dev/physical/outputs/so101-cases-v0.3.1. The episodes come from the dataset
 # RickRain/Imperio_train on Hugging Face, whose card states the Apache-2.0
 # licence. The generated file states the licence CC BY 4.0 and its creator in
 # its header, and the description of the row is the comment of that header.
@@ -10,7 +10,7 @@ retrieved: "2026-11-23"
 ontologies:
 
   - name: physical-cases
-    display_name: Physical Systems recorded task executions
+    display_name: Physical Systems Recorded Task Executions
     subcategory: Recorded executions
     iri: https://ontserve.ontorealm.net/ontology/physical-cases
     files:
@@ -22,7 +22,7 @@ ontologies:
       contributions:
         - text: "RickRain/Imperio_train supplies the 320 recorded episodes and the wording of 36 task instructions. The dataset card lists Apache-2.0. Physical Systems generated the RDF descriptions and event classifications."
           url: https://huggingface.co/datasets/RickRain/Imperio_train/tree/337a349fc71c84168720a17f3198097d9de86ac7
-      title: Physical Systems recorded task executions (version 0.3.0, generated)
+      title: Physical Systems Recorded Task Executions (version 0.3.1, generated)
       creators: ["Christopher Rauch"]
       license: {id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/"}
       source:
