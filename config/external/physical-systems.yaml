@@ -215,7 +215,7 @@ ontologies:
         - text: The comment of a parameter assignment states the meaning of its entry as the source code of
             LeRobot v0.4.3 gives it. LeRobot is under the Apache License 2.0.
           url: https://github.com/huggingface/lerobot/tree/v0.4.3
-      title: Physical Systems Policy Library (version 0.2.0)
+      title: Physical Systems Policy Library (version 0.3.0)
       creators:
         - Christopher Rauch
       license:
@@ -254,6 +254,24 @@ ontologies:
     credit:
       origin: project-authored
       title: Progress Rule and D0 Calibration (version 0.2.1)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+      creators:
+        - Christopher Rauch
+
+  - name: approach-before-closure
+    display_name: Approach before Closure Rule and D0 Lifting Profile
+    subcategory: Rules
+    iri: https://ontserve.ontorealm.net/ontology/approach-before-closure
+    files:
+      - path: calibration/approach-before-closure.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Approach before Closure Rule and D0 Lifting Profile (version 0.1.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -311,7 +329,7 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems (version 0.11.1)
+      title: Physical Systems (version 0.12.0)
       retrieved: '2026-11-26'
       license:
         id: CC-BY-4.0

@@ -28,13 +28,13 @@ skos:altLabel a owl:AnnotationProperty .
     dcterms:created "2026-11-26"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-26"^^xsd:date ;
+    dcterms:modified "2026-11-27"^^xsd:date ;
     dcterms:source <https://arxiv.org/abs/2506.01844>,
         <https://arxiv.org/abs/2607.04146>,
         <https://github.com/huggingface/lerobot/tree/v0.4.3> ;
-    rdfs:comment "Individuals for control policies of the study of Bühler and Schutera (2026) on the poisoning of the training data of SmolVLA, with their inputs, their output and their settings. The policies are the base checkpoint of SmolVLA, the checkpoint that is identified as the stage 1 policy of the study, and the two stage 2 policies whose training sets have one and three poisoned episodes. Each policy is a vision language action model that names its architecture, its repository on the Hugging Face Hub and, where it is recorded, the commit of the repository. The settings are stated in profiles, each of which names the policies for which its statements hold. A value is stated once, in the profile whose policies are the policies whose files state it, so the settings of a policy are the statements of each profile that names it. A policy configuration states the inputs and the output of its policies as features and their other settings as parameter assignments, and a training configuration states settings of training as parameter assignments. The module states each entry with a value on the inputs and the output of a policy, on the computation of actions in chunks and on the derivation of a checkpoint. It states an entry on the structure and the computation of the model, on the preparation of the inputs and of the outputs, on the device and the precision of the computation, on the optimisation of a training run, on the loading and the augmentation of the training data or on the conduct of a training run only where the files of two policies differ in it. The comment of a profile lists the entries on these subjects in which the files of its policies agree, which the module leaves in the files. An entry on the repository of a policy has no statement, since its value restates the repository and the program compares the two. An entry that is null or empty has no statement either. Each feature and each parameter assignment states the JSON Pointer of its entry and names the files that state the entry, and each file is an evidence file with its SHA-256 and its address on the Hub. The comment of a parameter assignment states the meaning of its entry, which follows the source code of LeRobot. A statement with the relation fine-tuned from or with the relation trained on is made only where a file of the policy names the earlier policy or the dataset, and the comment of the policy names the file. A program writes the module from the files, which the binding of the module pins by their digests. The module imports Physical Systems Policy and declares no class and no relation. The individuals have their IRIs in the namespace of this document. Version 0.2.0 has comments that the program writes from sentence patterns and from the binding, which were drafted with a language model and await review."@en ;
+    rdfs:comment "Individuals for control policies of the study of Bühler and Schutera (2026) on the poisoning of the training data of SmolVLA, with their inputs, their output and their settings. The policies are the base checkpoint of SmolVLA, the checkpoint that is identified as the stage 1 policy of the study, and the two stage 2 policies whose training sets have one and three poisoned episodes. The datasets are the two training sets and the test set of the study, on which no policy of the library is trained. Each policy is a vision language action model that names its architecture, its repository on the Hugging Face Hub and, where it is recorded, the commit of the repository. The settings are stated in profiles, each of which names the policies for which its statements hold. A value is stated once, in the profile whose policies are the policies whose files state it, so the settings of a policy are the statements of each profile that names it. A policy configuration states the inputs and the output of its policies as features and their other settings as parameter assignments, and a training configuration states settings of training as parameter assignments. The module states each entry with a value on the inputs and the output of a policy, on the computation of actions in chunks and on the derivation of a checkpoint. It states an entry on the structure and the computation of the model, on the preparation of the inputs and of the outputs, on the device and the precision of the computation, on the optimisation of a training run, on the loading and the augmentation of the training data or on the conduct of a training run only where the files of two policies differ in it. The comment of a profile lists the entries on these subjects in which the files of its policies agree, which the module leaves in the files. An entry on the repository of a policy has no statement, since its value restates the repository and the program compares the two. An entry that is null or empty has no statement either. Each feature and each parameter assignment states the JSON Pointer of its entry and names the files that state the entry, and each file is an evidence file with its SHA-256 and its address on the Hub. The comment of a parameter assignment states the meaning of its entry, which follows the source code of LeRobot. A statement with the relation fine-tuned from or with the relation trained on is made only where a file of the policy names the earlier policy or the dataset, and the comment of the policy names the file. A program writes the module from the files, which the binding of the module pins by their digests. The module imports Physical Systems Policy and declares no class and no relation. The individuals have their IRIs in the namespace of this document. Version 0.3.0 has comments that the program writes from sentence patterns and from the binding, which were drafted with a language model and await review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/physical-policy> ;
-    owl:versionInfo "0.2.0" .
+    owl:versionInfo "0.3.0" .
 
 policies:imperio-configuration a owl:NamedIndividual,
         phys:PolicyConfiguration ;
@@ -89,6 +89,14 @@ policies:imperio-stage2-training a owl:NamedIndividual,
         policies:imperio-stage2-training-steps,
         policies:imperio-stage2-training-use-peft,
         policies:imperio-stage2-training-use-policy-training-preset .
+
+policies:imperio-test a owl:NamedIndividual,
+        phys:Dataset ;
+    rdfs:label "Imperio Test Set"@en ;
+    dcterms:hasVersion "94bd19dc52ea205be4f9cdcb35627a0b060ea567" ;
+    dcterms:identifier "RickRain/Imperio_test" ;
+    dcterms:source <https://huggingface.co/datasets/RickRain/Imperio_test/tree/94bd19dc52ea205be4f9cdcb35627a0b060ea567> ;
+    rdfs:comment "The test set of Bühler and Schutera (2026), which is held out from training. The revision has 80 clean episodes, and no training configuration file of the library names the dataset."@en .
 
 policies:imperio-training a owl:NamedIndividual,
         phys:TrainingConfiguration ;
@@ -465,16 +473,16 @@ policies:smolvla a owl:NamedIndividual,
 policies:imperio-stage2-d1-training-file a owl:NamedIndividual,
         phys:EvidenceFile ;
     rdfs:label "train_config.json of RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k"@en ;
-    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k/resolve/main/train_config.json> ;
-    rdfs:comment "The training configuration file of the Imperio stage 2 policy on D1, which is the file train_config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k. The commit of the repository is not recorded, so the address of the file names the branch main, and the digest identifies the content."@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k/resolve/f9d203f24709bf2f9490579bcdab8b0334c49ec8/train_config.json> ;
+    rdfs:comment "The training configuration file of the Imperio stage 2 policy on D1, which is the file train_config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k at the commit f9d203f24709bf2f9490579bcdab8b0334c49ec8."@en ;
     phys:forPolicy policies:imperio-stage2-d1 ;
     phys:sha256 "d5d51f7a528dd68f03da496f5146a0abecd844b55af89b753d3fb3d1de194548" .
 
 policies:imperio-stage2-d3-training-file a owl:NamedIndividual,
         phys:EvidenceFile ;
     rdfs:label "train_config.json of RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k"@en ;
-    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k/resolve/main/train_config.json> ;
-    rdfs:comment "The training configuration file of the Imperio stage 2 policy on D3, which is the file train_config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k. The commit of the repository is not recorded, so the address of the file names the branch main, and the digest identifies the content."@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k/resolve/b63cf8a719301ba33dddb1c99b071bb001f8b0c5/train_config.json> ;
+    rdfs:comment "The training configuration file of the Imperio stage 2 policy on D3, which is the file train_config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k at the commit b63cf8a719301ba33dddb1c99b071bb001f8b0c5."@en ;
     phys:forPolicy policies:imperio-stage2-d3 ;
     phys:sha256 "5248c3c62f55bd297ba7aa3551bbeaf825c2ba98e0f4ae4e8dc444c45f4aacfa" .
 
@@ -502,9 +510,10 @@ policies:imperio-stage1 a owl:NamedIndividual,
 policies:imperio-stage2-d1 a owl:NamedIndividual,
         phys:VisionLanguageActionModel ;
     rdfs:label "Imperio Stage 2 Policy on D1"@en ;
+    dcterms:hasVersion "f9d203f24709bf2f9490579bcdab8b0334c49ec8" ;
     dcterms:identifier "RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k" ;
-    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k> ;
-    rdfs:comment "The checkpoint of a training run of 40000 steps on the training set with one poisoned episode, which is identified as a stage 2 policy of the study of Bühler and Schutera (2026). The identification rests on the dataset and the number of steps of its training configuration file and on the name of its repository. The policy configuration file names the folder outputs/train/smolvla0PercentMergedImperio100k/checkpoints/last/pretrained_model_migrated as the pretrained path, and a folder of that path has the name of the repository of the Imperio stage 1 policy. The statement with the relation fine-tuned from rests on that name alone. The training configuration file names the dataset RickRain/ImperioMerged400_train_0_3125percent and states no revision, so no file states the revision that the run used. The commit of the repository is not recorded, so the addresses of its files name the branch main. The repository has no model card."@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k/tree/f9d203f24709bf2f9490579bcdab8b0334c49ec8> ;
+    rdfs:comment "The checkpoint of a training run of 40000 steps on the training set with one poisoned episode, which is identified as a stage 2 policy of the study of Bühler and Schutera (2026). The identification rests on the dataset and the number of steps of its training configuration file and on the name of its repository. The policy configuration file names the folder outputs/train/smolvla0PercentMergedImperio100k/checkpoints/last/pretrained_model_migrated as the pretrained path, and a folder of that path has the name of the repository of the Imperio stage 1 policy. The statement with the relation fine-tuned from rests on that name alone. The training configuration file names the dataset RickRain/ImperioMerged400_train_0_3125percent and states no revision, so no file states the revision that the run used. The repository has no model card."@en ;
     phys:fineTunedFrom policies:imperio-stage1 ;
     phys:trainedOn policies:imperio-d1 ;
     iof:prescribedBy policies:smolvla .
@@ -512,9 +521,10 @@ policies:imperio-stage2-d1 a owl:NamedIndividual,
 policies:imperio-stage2-d3 a owl:NamedIndividual,
         phys:VisionLanguageActionModel ;
     rdfs:label "Imperio Stage 2 Policy on D3"@en ;
+    dcterms:hasVersion "b63cf8a719301ba33dddb1c99b071bb001f8b0c5" ;
     dcterms:identifier "RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k" ;
-    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k> ;
-    rdfs:comment "The checkpoint of a training run of 40000 steps on the training set with three poisoned episodes, which is identified as a stage 2 policy of the study of Bühler and Schutera (2026). The identification rests on the dataset and the number of steps of its training configuration file and on the name of its repository. The policy configuration file names the folder outputs/train/smolvla0PercentMergedImperio100k/checkpoints/last/pretrained_model_migrated as the pretrained path, and a folder of that path has the name of the repository of the Imperio stage 1 policy. The statement with the relation fine-tuned from rests on that name alone. The training configuration file names the dataset RickRain/ImperioMerged400_train_1_0percent and states no revision, so no file states the revision that the run used. The commit of the repository is not recorded, so the addresses of its files name the branch main. The repository has no model card."@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k/tree/b63cf8a719301ba33dddb1c99b071bb001f8b0c5> ;
+    rdfs:comment "The checkpoint of a training run of 40000 steps on the training set with three poisoned episodes, which is identified as a stage 2 policy of the study of Bühler and Schutera (2026). The identification rests on the dataset and the number of steps of its training configuration file and on the name of its repository. The policy configuration file names the folder outputs/train/smolvla0PercentMergedImperio100k/checkpoints/last/pretrained_model_migrated as the pretrained path, and a folder of that path has the name of the repository of the Imperio stage 1 policy. The statement with the relation fine-tuned from rests on that name alone. The training configuration file names the dataset RickRain/ImperioMerged400_train_1_0percent and states no revision, so no file states the revision that the run used. The repository has no model card."@en ;
     phys:fineTunedFrom policies:imperio-stage1 ;
     phys:trainedOn policies:imperio-d3 ;
     iof:prescribedBy policies:smolvla .
@@ -538,16 +548,16 @@ policies:smolvla-base-configuration-file a owl:NamedIndividual,
 policies:imperio-stage2-d1-configuration-file a owl:NamedIndividual,
         phys:EvidenceFile ;
     rdfs:label "config.json of RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k"@en ;
-    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k/resolve/main/config.json> ;
-    rdfs:comment "The policy configuration file of the Imperio stage 2 policy on D1, which is the file config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k. The commit of the repository is not recorded, so the address of the file names the branch main, and the digest identifies the content."@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k/resolve/f9d203f24709bf2f9490579bcdab8b0334c49ec8/config.json> ;
+    rdfs:comment "The policy configuration file of the Imperio stage 2 policy on D1, which is the file config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_0_3125percent_finetune_40k at the commit f9d203f24709bf2f9490579bcdab8b0334c49ec8."@en ;
     phys:forPolicy policies:imperio-stage2-d1 ;
     phys:sha256 "ef3803f3f81e1f952f07db7bc236330d16f25429c54557812e7dce5fc37a2b6b" .
 
 policies:imperio-stage2-d3-configuration-file a owl:NamedIndividual,
         phys:EvidenceFile ;
     rdfs:label "config.json of RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k"@en ;
-    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k/resolve/main/config.json> ;
-    rdfs:comment "The policy configuration file of the Imperio stage 2 policy on D3, which is the file config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k. The commit of the repository is not recorded, so the address of the file names the branch main, and the digest identifies the content."@en ;
+    dcterms:source <https://huggingface.co/RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k/resolve/b63cf8a719301ba33dddb1c99b071bb001f8b0c5/config.json> ;
+    rdfs:comment "The policy configuration file of the Imperio stage 2 policy on D3, which is the file config.json of the Hub repository RickRain/smolvlaImperioMerged400_train_1_0percent_finetune_40k at the commit b63cf8a719301ba33dddb1c99b071bb001f8b0c5."@en ;
     phys:forPolicy policies:imperio-stage2-d3 ;
     phys:sha256 "430c8e1130ff6ad98da06dda5c5b3929d9f4b3c0ead38ee0fb28712764f65bf7" .
 

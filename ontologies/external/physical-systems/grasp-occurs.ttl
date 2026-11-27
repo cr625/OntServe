@@ -11,16 +11,17 @@
 
 <https://ontserve.ontorealm.net/ontology/grasp-occurs> a owl:Ontology ;
     rdfs:label "Grasp-Occurs and the Jaw-Gap Assumption"@en ;
-    rdfs:comment "The grasp-occurs rule with its jaw-gap detection profile, the two assumptions under which a settled jaw gap has been interpreted, and the shape that compares a held object with its independent evidence. The classes and relations have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The rules, the profile, the parameters and the assumptions keep their IRIs in the namespace of this document. Version 0.3.0 has comments that were drafted or reworded with a language model and await review."@en ;
+    rdfs:comment "The grasp-occurs rule with its jaw-gap detection profile, the two assumptions under which a settled jaw gap has been interpreted, and the shape that compares a held object with its independent evidence. It also states the deadline profile under which a guard applies the candidate screen during an execution. The classes and relations have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The rules, the profiles, the parameters and the assumptions keep their IRIs in the namespace of this document. Version 0.4.0 has comments that were drafted or reworded with a language model and await review."@en ;
     dct:subject phys:JawGapDetectionRule ;
     owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
                 <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    owl:versionInfo "0.3.1" ;
+    owl:versionInfo "0.4.0" ;
     dct:modified "2026-11-27"^^xsd:date ;
     dct:license <https://creativecommons.org/licenses/by/4.0/> .
 
 dct:subject a owl:AnnotationProperty .
 dct:identifier a owl:AnnotationProperty .
+dct:references a owl:AnnotationProperty .
 dct:source a owl:AnnotationProperty .
 dct:license a owl:AnnotationProperty .
 dct:modified a owl:AnnotationProperty .
@@ -145,12 +146,41 @@ gr:minimum-jaw-gap a owl:NamedIndividual, phys:MinimumSettledJawGap ;
     phys:unit "normalized gripper units" ;
     phys:hasUnitOrScale jr:gripper-scale ;
     prov:wasDerivedFrom jr:thresholds ;
+    phys:hasEvidence jr:thresholds ;
+    phys:recordKey "/grasp_gap" ;
     rdfs:comment "Computed from the calibration recordings. The synthetic shelf experiment transfers the numerical value to a linear 0–100 model scale. Its equivalence to a calibrated hardware opening is unknown."@en .
 
 gr:settling-window a owl:NamedIndividual, phys:Parameter ;
     rdfs:label "Jaw-Gap Settling Window"@en ;
     phys:parameterValue "15"^^xsd:positiveInteger ;
     phys:unit "frames" ;
-    prov:wasDerivedFrom jr:thresholds .
+    prov:wasDerivedFrom jr:thresholds ;
+    phys:hasEvidence jr:thresholds ;
+    phys:recordKey "/parameters/settle_frames" .
+
+# The deadline of the screen for a guard that checks an execution while it runs
+
+gr:guard-profile a owl:NamedIndividual, phys:ParameterProfile ;
+    rdfs:label "Imperio D0 Grasp Deadline Profile"@en ;
+    rdfs:comment "The profile under which a guard applies the candidate screen during an execution. For a finished episode the screen is checked on each of its closing strokes. A guard checks an execution before its last frame, so it reports the absence of a grasp candidate once the deadline has passed. The deadline is computed from the 320 episodes of the calibration set under the jaw gap profile and the lifting thresholds."@en ;
+    dct:references gr:rule ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:hasParameter gr:grasp-deadline ;
+    phys:hasEvidence gr:guard-thresholds ;
+    prov:wasDerivedFrom jr:calibration, gr:d0-profile .
+
+gr:grasp-deadline a owl:NamedIndividual, phys:Parameter ;
+    rdfs:label "Imperio D0 Grasp Deadline"@en ;
+    phys:parameterValue "365"^^xsd:positiveInteger ;
+    phys:unit "frames" ;
+    phys:hasEvidence gr:guard-thresholds ;
+    phys:recordKey "/grasp_deadline_frames" ;
+    prov:wasDerivedFrom jr:calibration ;
+    rdfs:comment "The number of executed frames after which an execution without a grasp candidate is a finding of the screen. The value is the largest frame, over the 315 episodes of the calibration set with a grasp candidate, at which the first candidate is established, plus one. A candidate is established at the last frame of its settling window. Episode 121 has the latest first candidate, the median frame is 178 and the ninetieth percentile frame is 232."@en .
+
+gr:guard-thresholds a owl:NamedIndividual, phys:EvidenceFile ;
+    rdfs:label "Imperio D0 Guard Thresholds"@en ;
+    phys:sourcePath "calibration/guard-thresholds.json" ;
+    phys:sha256 "e8cd5d3ba9feef8c7e2136a39cbdd98af897b5e20cffc38c6d95c6fcf70ad35f" .
 
 jr:thresholds dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/joint-range-v0.4.1/sources/calibration/d0-thresholds.json> .

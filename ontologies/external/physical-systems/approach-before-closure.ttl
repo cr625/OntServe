@@ -1,0 +1,128 @@
+@prefix ab: <https://ontserve.ontorealm.net/ontology/approach-before-closure#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix jr: <https://ontserve.ontorealm.net/ontology/joint-range#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix shapes: <https://ontserve.ontorealm.net/ontology/physical-shapes#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dcterms:identifier a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+<https://ontserve.ontorealm.net/ontology/approach-before-closure> a owl:Ontology ;
+    rdfs:label "Approach before Closure Rule and D0 Lifting Profile"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-27"^^xsd:date ;
+    rdfs:comment "The rule approach-before-closure of the pilot, the source of its shape and the profile of the lifting pass on the calibration set D0. The rule is checked with a SHACL shape on the happenings that the lifting pass states for an episode. The profile states the thresholds and the design parameters of that pass as the thresholds file records them, each with the JSON Pointer of its entry. The module declares no class and no relation. The rule, the profile, the parameters and the evidence file have their IRIs in the namespace of this document. Version 0.1.0 has comments that were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/grasp-occurs>,
+        <https://ontserve.ontorealm.net/ontology/joint-range>,
+        <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
+    owl:versionInfo "0.1.0" .
+
+ab:rule a owl:NamedIndividual,
+        phys:Rule ;
+    rdfs:label "Approach before Closure"@en ;
+    dcterms:identifier "approach-before-closure" ;
+    rdfs:comment "Each closure of the gripper follows a descent toward the work surface. A descent starts before the closure starts, and no other closure starts between the two. An opening of the gripper between the descent and the closure does not count against the closure. The shape is checked on the descents and the closures that the lifting pass states for an episode under the lifting profile, so a finding depends on the values of that profile."@en ;
+    phys:usesProfile ab:d0-profile ;
+    phys:usesShape shapes:ApproachBeforeClosure .
+
+sh:NodeShape a owl:Class .
+
+ab:d0-profile a owl:NamedIndividual,
+        phys:ParameterProfile ;
+    rdfs:label "Imperio D0 Lifting Profile"@en ;
+    rdfs:comment "The thresholds and the design parameters of the lifting pass for the 320 recorded SO-101 episodes of the calibration set. The pass states the descents, the closures and openings of the gripper and the pose holds of an episode from its joint streams. A threshold is computed from the calibration set by the rule that its comment states, and a design parameter was fixed before a threshold was computed. The jaw gap profile of the grasp-occurs module states the two other values of the thresholds file, which are the minimum settled jaw gap and the settling window."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:hasEvidence jr:thresholds ;
+    phys:hasParameter ab:gripper-reversal,
+        ab:height-reversal,
+        ab:interval-trim,
+        ab:minimum-descent,
+        ab:minimum-gripper-change,
+        ab:minimum-pose-hold,
+        ab:motion-floor .
+
+ab:gripper-reversal a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Candidate Reversal of the Gripper"@en ;
+    rdfs:comment "The reversal that ends a candidate run of the commanded gripper position. The changes of the candidate runs are the values from which the minimum gripper change is computed."@en ;
+    phys:hasEvidence jr:thresholds ;
+    phys:parameterValue 0.3 ;
+    phys:recordKey "/parameters/gripper_candidate" ;
+    phys:unit "normalized gripper units" .
+
+ab:height-reversal a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Candidate Reversal of the Height"@en ;
+    rdfs:comment "The reversal that ends a candidate run of the height of the gripper frame. The drops of the candidate runs are the values from which the minimum descent is computed."@en ;
+    phys:hasEvidence jr:thresholds ;
+    phys:parameterValue 0.005 ;
+    phys:recordKey "/parameters/height_candidate" ;
+    phys:unit "metre" .
+
+ab:interval-trim a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Trim of a Run Interval"@en ;
+    rdfs:comment "The share of the change of a run that is cut at each end to get the interval of a closure, an opening or a descent. A run that starts after a long plateau would otherwise include the plateau."@en ;
+    phys:hasEvidence jr:thresholds ;
+    phys:parameterValue 0.05 ;
+    phys:recordKey "/parameters/trim" .
+
+ab:minimum-descent a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio Minimum Descent"@en ;
+    rdfs:comment "The least drop of the gripper frame toward the work surface of a descent. A stretch of the height of the gripper frame between two turning points with a drop is a descent, and the height turns where it moves back by more than this value. The value is the Otsu split of the drops of the candidate runs of the calibration set, taken on the logarithms. The height follows from the recorded positions under a linear mapping onto the joint ranges of the arm model."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:hasEvidence jr:thresholds ;
+    phys:parameterValue 0.04790198541761347 ;
+    phys:recordKey "/descent_amplitude" ;
+    phys:unit "metre" .
+
+ab:minimum-gripper-change a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio Minimum Gripper Change"@en ;
+    rdfs:comment "The least change of the commanded gripper position of a closure or an opening. A stretch of the commanded gripper position between two turning points is a closure or an opening, and the position turns where it moves back by more than this value. The value is the Otsu split of the changes of the candidate runs of the calibration set, taken on the logarithms."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:hasEvidence jr:thresholds ;
+    phys:parameterValue 3.1484812403909466 ;
+    phys:recordKey "/gripper_amplitude" ;
+    phys:unit "normalized gripper units" .
+
+ab:minimum-pose-hold a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Minimum Pose Hold"@en ;
+    rdfs:comment "The shortest run of still frames that the lifting pass states as a pose hold."@en ;
+    phys:hasEvidence jr:thresholds ;
+    phys:parameterValue 15 ;
+    phys:recordKey "/parameters/min_hold_frames" ;
+    phys:unit "frames" .
+
+ab:motion-floor a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio Motion Floor"@en ;
+    rdfs:comment "A frame is still when no commanded position changes by this much or more against the frame before it. The value is the smallest positive change of a commanded position between two frames of the calibration set, which is the resolution of the recording."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:hasEvidence jr:thresholds ;
+    phys:parameterValue 0.0520782470703125 ;
+    phys:recordKey "/motion_floor" ;
+    phys:unit "normalized position units" .
+
+ab:shape-source a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "Approach before Closure SHACL Source, Version 0.2.0"@en ;
+    phys:sha256 "cd473345cc9a43c84842e1e34ba2ab19edf6462baec58c2a4dde1dfca7065a4a" ;
+    phys:sourcePath "modules/shapes/approach-before-closure.ttl" .
+
+shapes:ApproachBeforeClosure a sh:NodeShape ;
+    rdfs:label "Approach before Closure SHACL Shape"@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-shapes/approach-before-closure> ;
+    prov:wasDerivedFrom ab:shape-source .
+
