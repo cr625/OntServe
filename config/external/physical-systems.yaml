@@ -297,6 +297,30 @@ ontologies:
       creators:
         - Christopher Rauch
 
+  - name: guard-cases
+    display_name: Guard Experiment Cases
+    subcategory: Cases
+    iri: https://ontserve.ontorealm.net/ontology/guard-cases
+    files:
+      - path: modules/guard-cases.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: mixed
+      contributions:
+        - text: The twelve prompts are those of the script calc_offline_metrics.py of the code repository of the
+            study of Bühler and Schutera (2026) at its commit 5aa62ff. The repository states no licence.
+          url: https://github.com/StefanBuhler/ImperioVLAPoisoning/tree/5aa62ffccad2abdf1c699ae166d03b02af8c0631
+      title: Guard Experiment Cases (version 0.1.0)
+      creators:
+        - Christopher Rauch
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      modifications: None.
+      redistribution: hosted
+      retrieved: '2026-11-27'
+
   - name: physical-case-library
     display_name: Physical Systems Case Library
     subcategory: Case library
@@ -307,7 +331,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Case Library (version 0.6.1)
+      title: Physical Systems Case Library (version 0.7.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -329,7 +353,7 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems (version 0.12.0)
+      title: Physical Systems (version 0.13.0)
       retrieved: '2026-11-26'
       license:
         id: CC-BY-4.0
