@@ -321,6 +321,24 @@ ontologies:
       redistribution: hosted
       retrieved: '2026-11-27'
 
+  - name: guard-rules
+    display_name: Release and Carry Rules of the Guard
+    subcategory: Rules
+    iri: https://ontserve.ontorealm.net/ontology/guard-rules
+    files:
+      - path: calibration/guard-rules.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Release and Carry Rules of the Guard (version 0.1.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+      creators:
+        - Christopher Rauch
+
   - name: physical-case-library
     display_name: Physical Systems Case Library
     subcategory: Case library
@@ -331,7 +349,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Case Library (version 0.7.0)
+      title: Physical Systems Case Library (version 0.8.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -353,7 +371,7 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems (version 0.13.0)
+      title: Physical Systems (version 0.14.0)
       retrieved: '2026-11-26'
       license:
         id: CC-BY-4.0

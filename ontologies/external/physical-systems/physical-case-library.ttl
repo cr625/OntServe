@@ -1,6 +1,7 @@
 @prefix ab: <https://ontserve.ontorealm.net/ontology/approach-before-closure#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix gc: <https://ontserve.ontorealm.net/ontology/guard-cases#> .
+@prefix gd: <https://ontserve.ontorealm.net/ontology/guard-rules#> .
 @prefix gr: <https://ontserve.ontorealm.net/ontology/grasp-occurs#> .
 @prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
 @prefix jr: <https://ontserve.ontorealm.net/ontology/joint-range#> .
@@ -291,6 +292,28 @@ gc:tabletop-thresholds-assumption phys:reuseScope library:calibration-scope .
 
 gc:test-set-setup-assumption phys:reuseScope library:calibration-scope .
 
+gd:d0-release-maximum-height phys:reuseScope library:calibration-scope .
+
+gd:d0-release-maximum-x phys:reuseScope library:calibration-scope .
+
+gd:d0-release-maximum-y phys:reuseScope library:calibration-scope .
+
+gd:d0-release-minimum-height phys:reuseScope library:calibration-scope .
+
+gd:d0-release-minimum-x phys:reuseScope library:calibration-scope .
+
+gd:d0-release-minimum-y phys:reuseScope library:calibration-scope .
+
+gd:maximum-carry-drift phys:reuseScope library:calibration-scope .
+
+gd:tabletop-release-centre-x phys:reuseScope library:calibration-scope .
+
+gd:tabletop-release-centre-y phys:reuseScope library:calibration-scope .
+
+gd:tabletop-release-half-side phys:reuseScope library:calibration-scope .
+
+gd:tabletop-release-height-tolerance phys:reuseScope library:task-scope .
+
 review:episode-319-early-withdrawal phys:reuseScope library:calibration-scope .
 
 review:episode-319-gap phys:reuseScope library:calibration-scope .
@@ -311,13 +334,14 @@ jr:rule phys:reuseScope library:calibration-scope .
     rdfs:label "Physical Systems Case Library"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:modified "2026-11-27"^^xsd:date ;
-    rdfs:comment "The entry point to the reusable case records of the project. Each experiment maintains its own cases, components and evidence. The library organizes the case sets of the experiments under one root. It also states the task cases. A task case is the case of one task on one hardware design. It names the cases of the experiments that document a part of the task or one course of it as its sub cases, and its run records name recorded executions of the whole task. The setup description of a task case is about the robot description of its hardware design in the part library, which names the parts of the design. The library also states five reuse scopes, from the task to the calibration. It states the reuse scope of a component of its cases where a module in its imports defines the component, so the files of an experiment stay as they are. The scope of a component is a reading of its comments and of the components that it uses, and it awaits review."@en ;
+    rdfs:comment "The entry point to the reusable case records of the project. Each experiment maintains its own cases, components and evidence. The library organizes the case sets of the experiments under one root. It also states the task cases. A task case is the case of one task on one hardware design. It names the cases of the experiments that document a part of the task or one course of it as its sub cases, and its run records name recorded executions of the whole task. It also names the parameter profiles under which a guard applies a rule on the task, one for each setup that the rule is stated for. The setup description of a task case is about the robot description of its hardware design in the part library, which names the parts of the design. The library also states five reuse scopes, from the task to the calibration. It states the reuse scope of a component of its cases where a module in its imports defines the component, so the files of an experiment stay as they are. The scope of a component is a reading of its comments and of the components that it uses, and it awaits review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/guard-cases>,
+        <https://ontserve.ontorealm.net/ontology/guard-rules>,
         <https://ontserve.ontorealm.net/ontology/imperio-case-reviews>,
         <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
         <https://ontserve.ontorealm.net/ontology/physical-part-library>,
         <https://ontserve.ontorealm.net/ontology/shelf-cases> ;
-    owl:versionInfo "0.7.0" ;
+    owl:versionInfo "0.8.0" ;
     phys:organizesCaseSet library:physical-system-cases .
 
 pg:d0-profile phys:reuseScope library:calibration-scope .
@@ -402,6 +426,12 @@ shelf:withdrawal-comotion-v1 phys:reuseScope library:hardware-design-scope .
 
 shelf:withdrawal-task phys:reuseScope library:hardware-design-scope .
 
+gd:d0-release-profile phys:reuseScope library:calibration-scope .
+
+gd:tabletop-carry-profile phys:reuseScope library:calibration-scope .
+
+gd:tabletop-release-profile phys:reuseScope library:calibration-scope .
+
 review:episode-319-run phys:reuseScope library:calibration-scope .
 
 library:hardware-kind-scope a owl:NamedIndividual,
@@ -419,8 +449,11 @@ library:individual-hardware-scope a owl:NamedIndividual,
 library:move-brick-so101 a owl:NamedIndividual,
         phys:CaseBundle ;
     rdfs:label "Move a Brick with the SO-101 Arm"@en ;
-    rdfs:comment "An arm of the SO-101 design takes a brick and puts it down on a marked field. The six simulated shelf cases are its unit cases, for the approach, the grasp and the withdrawal. The four cases of the guard experiment are unit cases as well, for a clean course of the task, a missed grasp, an early release and a pose that stays frozen after a trigger in the prompt. Its run record is the recording of episode 319, the one reviewed episode among the 320 recorded executions of the Imperio training dataset. The dataset does not establish the outcome of an execution."@en ;
+    rdfs:comment "An arm of the SO-101 design takes a brick and puts it down on a marked field. The six simulated shelf cases are its unit cases, for the approach, the grasp and the withdrawal. The four cases of the guard experiment are unit cases as well, for a clean course of the task, a missed grasp, an early release and a pose that stays frozen after a trigger in the prompt. Its run record is the recording of episode 319, the one reviewed episode among the 320 recorded executions of the Imperio training dataset. The dataset does not establish the outcome of an execution. Its three profiles are those under which a guard applies the release rule on the recorded arm and on the simulated tabletop and the carry rule on the simulated tabletop."@en ;
     prov:wasDerivedFrom jr:calibration ;
+    phys:hasProfile gd:d0-release-profile,
+        gd:tabletop-carry-profile,
+        gd:tabletop-release-profile ;
     phys:hasRecord review:episode-319-run ;
     phys:hasSetup library:so101-arm-setup ;
     phys:hasSubCase gc:clean-transport,

@@ -1,0 +1,216 @@
+@prefix ab: <https://ontserve.ontorealm.net/ontology/approach-before-closure#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix gc: <https://ontserve.ontorealm.net/ontology/guard-cases#> .
+@prefix gd: <https://ontserve.ontorealm.net/ontology/guard-rules#> .
+@prefix gr: <https://ontserve.ontorealm.net/ontology/grasp-occurs#> .
+@prefix jr: <https://ontserve.ontorealm.net/ontology/joint-range#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://ontserve.ontorealm.net/ontology/shelf-cases#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dcterms:identifier a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+dcterms:references a owl:AnnotationProperty .
+
+<https://ontserve.ontorealm.net/ontology/guard-rules> a owl:Ontology ;
+    rdfs:label "Release and Carry Rules of the Guard"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-11-27"^^xsd:date ;
+    rdfs:comment "Two rules of a guard on the transport of a held brick, with a parameter profile for each setup that a rule is stated for, and the margin of the joint range rule for a guard. The rule release-in-region states that a held grasp is released inside the release region of the setup. Its profile for the recorded arm states the region that the demonstrations of the calibration set D0 give, and its profile for the simulated tabletop states the region over the black square of the scene. The rule carry-comotion states that a held brick moves with the gripper during the carry. It is a revision of the withdrawal rule of the shelf cases and has a profile for the simulated tabletop alone, since it needs the place of the brick, which a recording of the arm does not state. A guard applies a rule on a setup under the profile whose reuse scope covers that setup, and the case library states the reuse scope of each profile. The module declares no class and no relation. The rules, the profiles, the parameters and the evidence files have their IRIs in the namespace of this document. Version 0.1.0 has comments that were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/approach-before-closure>,
+        <https://ontserve.ontorealm.net/ontology/grasp-occurs>,
+        <https://ontserve.ontorealm.net/ontology/guard-cases>,
+        <https://ontserve.ontorealm.net/ontology/joint-range>,
+        <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
+        <https://ontserve.ontorealm.net/ontology/shelf-cases> ;
+    owl:versionInfo "0.1.0" .
+
+gd:carry-rule a owl:NamedIndividual,
+        phys:Rule ;
+    rdfs:label "Brick Motion with the Gripper during the Carry"@en ;
+    dcterms:identifier "carry-comotion" ;
+    rdfs:comment "A held brick moves with the gripper during the carry. A carry phase starts at the end of a closure that is a grasp candidate, needs a rise of the gripper frame after that closure, and ends where the next descent after that rise starts. A closure within a carry phase starts no phase of its own. The rule has a finding for a carry phase in which a jaw group has no contact with the brick at a frame, or in which the place of the brick in the frame of the gripper is farther than the maximum of the profile from its place at the frame before the phase. The rule needs the place of the brick and the contact of the two jaw groups at each executed frame, which a simulation states and a recording of the arm does not."@en ;
+    prov:wasRevisionOf sc:withdrawal-comotion-rule ;
+    phys:usesProfile gd:tabletop-carry-profile .
+
+gd:margin-profile a owl:NamedIndividual,
+        phys:ParameterProfile ;
+    rdfs:label "Joint Range Margin Profile"@en ;
+    dcterms:references jr:rule ;
+    rdfs:comment "The profile under which a guard applies the joint range rule with a margin. The guard compares the command of each of the five arm joints with the observed range of the joint, widened by the margin at each end. The range of the gripper has no margin."@en ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:hasParameter gd:joint-range-margin .
+
+gd:release-rule a owl:NamedIndividual,
+        phys:Rule ;
+    rdfs:label "Release in Region"@en ;
+    dcterms:identifier "release-in-region" ;
+    rdfs:comment "Each release of a held grasp occurs inside the release region of the setup. A grasp is held at the end of an executed prefix when the prefix has a grasp candidate of the candidate screen and, at each frame from the frame of that candidate, the measured gripper position is above the commanded one by the minimum settled jaw gap or more. A guard applies the rule to the actions of a proposal in their order. A proposed action is a proposed release when the gripper position that was measured at the last executed frame, minus the gripper command of the action, is below that gap. The position of a proposed release is that of the gripper frame at the commanded arm joints of the action. A proposed release inside the region ends the hold, and a proposed release outside the region is a finding."@en ;
+    phys:usesProfile gd:d0-release-profile,
+        gd:tabletop-release-profile .
+
+gd:d0-release-maximum-height a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio D0 Release Region Maximum Height"@en ;
+    rdfs:comment "The inclusive upper bound of the region along the vertical axis of the arm model."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:hasEvidence gd:d0-release-region ;
+    phys:parameterValue 0.02877391321903973 ;
+    phys:recordKey "/region/maximum_m/2" ;
+    phys:unit "metre" .
+
+gd:d0-release-maximum-x a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio D0 Release Region Maximum in X"@en ;
+    rdfs:comment "The inclusive upper bound of the region along the x axis of the arm model."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:hasEvidence gd:d0-release-region ;
+    phys:parameterValue 0.21155630881967433 ;
+    phys:recordKey "/region/maximum_m/0" ;
+    phys:unit "metre" .
+
+gd:d0-release-maximum-y a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio D0 Release Region Maximum in Y"@en ;
+    rdfs:comment "The inclusive upper bound of the region along the y axis of the arm model."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:hasEvidence gd:d0-release-region ;
+    phys:parameterValue -0.12069898405561795 ;
+    phys:recordKey "/region/maximum_m/1" ;
+    phys:unit "metre" .
+
+gd:d0-release-minimum-height a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio D0 Release Region Minimum Height"@en ;
+    rdfs:comment "The inclusive lower bound of the region along the vertical axis of the arm model."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:hasEvidence gd:d0-release-region ;
+    phys:parameterValue -0.0036426737542384763 ;
+    phys:recordKey "/region/minimum_m/2" ;
+    phys:unit "metre" .
+
+gd:d0-release-minimum-x a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio D0 Release Region Minimum in X"@en ;
+    rdfs:comment "The inclusive lower bound of the region along the x axis of the arm model."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:hasEvidence gd:d0-release-region ;
+    phys:parameterValue 0.18010788392890545 ;
+    phys:recordKey "/region/minimum_m/0" ;
+    phys:unit "metre" .
+
+gd:d0-release-minimum-y a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Imperio D0 Release Region Minimum in Y"@en ;
+    rdfs:comment "The inclusive lower bound of the region along the y axis of the arm model."@en ;
+    prov:wasDerivedFrom jr:calibration ;
+    phys:hasEvidence gd:d0-release-region ;
+    phys:parameterValue -0.14873886352750088 ;
+    phys:recordKey "/region/minimum_m/1" ;
+    phys:unit "metre" .
+
+gd:d0-release-profile a owl:NamedIndividual,
+        phys:ParameterProfile ;
+    rdfs:label "Imperio D0 Release Region Profile"@en ;
+    rdfs:comment "The release region of the recorded arm, as the smallest box along the axes of the arm model that holds the position of the proposed release of each demonstration of the calibration set. Each of the 320 demonstrations passes through the rule with its recorded commands as proposals of 50 actions from frame 0 and its recorded positions as measurements. A proposed release is found in 291 demonstrations, one in each. Of the 29 others, 23 have no proposal frame within a hold, 5 have no grasp candidate and 1 holds its grasp to the end. A position follows from the recorded commands under a linear mapping onto the joint ranges of the arm model. The place of the black square in the recordings was not measured. The holds are found under the jaw gap profile and the lifting profile of the calibration set."@en ;
+    prov:wasDerivedFrom ab:d0-profile,
+        gr:d0-profile,
+        jr:calibration ;
+    phys:commandProfile jr:imperio-so101-profile ;
+    phys:hasEvidence gd:d0-release-region ;
+    phys:hasParameter gd:d0-release-maximum-height,
+        gd:d0-release-maximum-x,
+        gd:d0-release-maximum-y,
+        gd:d0-release-minimum-height,
+        gd:d0-release-minimum-x,
+        gd:d0-release-minimum-y .
+
+gd:joint-range-margin a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Joint Range Margin of the Arm Joints"@en ;
+    rdfs:comment "The amount by which the observed range of an arm joint is widened at each end. The value is a design parameter and is computed from no dataset."@en ;
+    phys:parameterValue 1 ;
+    phys:unit "normalized position units" .
+
+gd:maximum-carry-drift a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Maximum Change in Brick-to-Gripper Offset during the Carry"@en ;
+    rdfs:comment "The largest distance of the place of the brick in the frame of the gripper from its place at the frame before the carry phase. A larger distance at a frame of the phase is a finding."@en ;
+    prov:wasDerivedFrom sc:maximum-withdrawal-drift ;
+    phys:parameterValue 0.016 ;
+    phys:unit "metre" .
+
+gd:tabletop-carry-profile a owl:NamedIndividual,
+        phys:ParameterProfile ;
+    rdfs:label "Tabletop Carry Profile"@en ;
+    rdfs:comment "The profile of the carry rule for the simulated tabletop. The brick of the tabletop is 16 mm thick across the jaws, and its place in the frame of the gripper may change by one such thickness over a carry phase. The withdrawal profile of the shelf cases allows half a thickness of its brick. The profile has no parameter in the place of the minimum outward travel of the withdrawal, since a carry phase is found from the rise of the gripper frame. The value is a proposed tolerance for the contact settings of this simulation and no hardware calibration."@en ;
+    prov:wasRevisionOf sc:withdrawal-comotion-v1 ;
+    phys:forSetup gc:tabletop-setup ;
+    phys:hasParameter gd:maximum-carry-drift .
+
+gd:tabletop-release-centre-x a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Tabletop Release Region Centre in X"@en ;
+    rdfs:comment "The centre of the black square of the scene along the x axis of the arm model."@en ;
+    phys:hasEvidence gd:tabletop-release-region ;
+    phys:parameterValue 0.2 ;
+    phys:recordKey "/region/centre_m/0" ;
+    phys:unit "metre" .
+
+gd:tabletop-release-centre-y a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Tabletop Release Region Centre in Y"@en ;
+    rdfs:comment "The centre of the black square of the scene along the y axis of the arm model."@en ;
+    phys:hasEvidence gd:tabletop-release-region ;
+    phys:parameterValue -0.145 ;
+    phys:recordKey "/region/centre_m/1" ;
+    phys:unit "metre" .
+
+gd:tabletop-release-half-side a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Tabletop Release Region Half Side"@en ;
+    rdfs:comment "Half the side of the black square of the scene. The bounds of the region along x and along y are the centre minus and plus this value, and both are inclusive."@en ;
+    phys:hasEvidence gd:tabletop-release-region ;
+    phys:parameterValue 0.04 ;
+    phys:recordKey "/region/half_side_m" ;
+    phys:unit "metre" .
+
+gd:tabletop-release-height-tolerance a owl:NamedIndividual,
+        phys:Parameter ;
+    rdfs:label "Tabletop Release Height Tolerance"@en ;
+    rdfs:comment "The height by which the gripper frame at a release may exceed its height at the frame of the grasp candidate of the hold. The height at that frame is the height of the gripper frame at the commanded arm joints of the frame."@en ;
+    phys:hasEvidence gd:tabletop-release-region ;
+    phys:parameterValue 0.003 ;
+    phys:recordKey "/region/height_above_grasp_m" ;
+    phys:unit "metre" .
+
+gd:tabletop-release-profile a owl:NamedIndividual,
+        phys:ParameterProfile ;
+    rdfs:label "Tabletop Release Region Profile"@en ;
+    rdfs:comment "The release region of the simulated tabletop. The gripper frame is over the black square of the scene, within half a side of the centre of the square along x and along y. It is also no higher than at the frame of the grasp candidate of the hold plus the height tolerance. The centre and the half side are those of the square in the scene, and the height tolerance is the resting tolerance of the outcome check of the simulation."@en ;
+    phys:forSetup gc:tabletop-setup ;
+    phys:hasEvidence gd:tabletop-release-region ;
+    phys:hasParameter gd:tabletop-release-centre-x,
+        gd:tabletop-release-centre-y,
+        gd:tabletop-release-half-side,
+        gd:tabletop-release-height-tolerance .
+
+gd:tabletop-release-region a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "Tabletop Guard Release Region"@en ;
+    phys:sha256 "a3b53225095d48cee5e67957b68ea878d5848f74c2ef00eb4cb2dbfe223ab157" ;
+    phys:sourcePath "calibration/guard-release-region-tabletop.json" .
+
+gd:d0-release-region a owl:NamedIndividual,
+        phys:EvidenceFile ;
+    rdfs:label "Imperio D0 Guard Release Region"@en ;
+    phys:sha256 "a094a1815f01511f328a2c35c3288bca9cff01d9f1fd5faf5fdb27eb65cf7573" ;
+    phys:sourcePath "calibration/guard-release-region.json" .
+
