@@ -16,10 +16,10 @@ dcterms:created a owl:AnnotationProperty .
 dcterms:source a owl:AnnotationProperty .
 
 <https://ontserve.ontorealm.net/ontology/bridge-physical-robotics> a owl:Ontology ;
-    rdfs:label "Bridge from the Physical Systems modules to the robot ontologies"@en ;
+    rdfs:label "Bridge from the Physical Systems Modules to the Robot Ontologies"@en ;
     dcterms:created "2026-11-24"^^xsd:date ;
     rdfs:comment "Relations from classes and relations of the Physical Systems modules to terms of SOMA, DUL, the URDF ontology of KnowRob and the SUMO module of IEEE 1872. Each axiom states that a class of the project is a subclass of a class of a robot ontology, or that a relation of the project is a subrelation of a relation of a robot ontology. No module of the project states such an axiom, so each class keeps the one asserted parent that its module gives it. The bridge requires the DUL bridge, the refinement bridge of SOMA and the bridge of the SUMO module, which place the robot ontologies under BFO 2020 and IOF Core 202603. With these bridges loaded, each class of the project has the BFO and the IOF superclasses that it has without this bridge. A relation that was considered and not stated is recorded with bv:consideredTarget and its reason. Draft of 2026-11-24, drafted with a language model and not reviewed."@en ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionInfo "0.1.1" ;
     bv:bridgesSource <https://ontserve.ontorealm.net/ontology/physical-systems> ;
     bv:bridgesTarget <http://knowrob.org/kb/urdf.owl>,
         <http://purl.org/ieee1872-owl/sumo-cora>,

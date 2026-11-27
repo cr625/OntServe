@@ -88,13 +88,13 @@ phys:PickupAttempt a owl:Class ;
         obo:BFO_0000015 .
 
 <https://ontserve.ontorealm.net/ontology/physical-approach> a owl:Ontology ;
-    rdfs:label "Physical pickup approaches"@en ;
+    rdfs:label "Physical Pickup Approaches"@en ;
     dcterms:created "2026-11-22"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
+    dcterms:modified "2026-11-27"^^xsd:date ;
     dcterms:source <urn:physical-ai:approach-review:2026-11-22:episode219> ;
     rdfs:comment "Draft process vocabulary for pickup attempts and their approach phases. It imports Physical Systems Manipulation without changing the published definitions or detector. Grouping observations into these processes requires a reviewed detector profile and evidence of the pickup goal. The ontology alone does not segment a trajectory. Every class has one asserted named parent. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.2.0-draft has comments that were drafted or reworded with a language model and await review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
-    owl:versionInfo "0.2.0-draft" .
+    owl:versionInfo "0.2.1-draft" .
 

@@ -76,13 +76,13 @@ phys:onsetFluent a owl:DatatypeProperty ;
 
 pg:checker a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Python progress checker"@en ;
+    rdfs:label "Python Progress Checker"@en ;
     dcterms:identifier "src/physical/pilot.py:progress" ;
     phys:sha256 "c464c23be3c12b582effcbdb602dccec9ebaef6650ddde74d26e86f6928675e3" .
 
 pg:d0-profile a owl:NamedIndividual,
         phys:ProgressCalibrationProfile ;
-    rdfs:label "Imperio D0 progress calibration"@en ;
+    rdfs:label "Imperio D0 Progress Calibration"@en ;
     rdfs:comment "Calibrated on the 320 recorded SO-101 training episodes with the D0 lifting thresholds. The event that opens the task occurs one frame before the first sample. An opening that ends a grasping state terminates the fluent for subsequent frames."@en ;
     prov:wasDerivedFrom jr:calibration ;
     prov:wasGeneratedBy pg:d0-selection ;
@@ -92,7 +92,7 @@ pg:d0-profile a owl:NamedIndividual,
 
 pg:d0-selection a owl:NamedIndividual,
         iof:ComputingProcess ;
-    rdfs:label "D0 longest eligible pose-hold selection"@en ;
+    rdfs:label "D0 Longest Eligible Pose-Hold Selection"@en ;
     dcterms:identifier "scripts/so101_rules.py select" ;
     rdfs:comment "Takes the maximum full duration across pose holds that start while task_open holds. The D0 lifting pass finds runs of at least 15 consecutive frames in which every commanded joint step is below its motion floor."@en ;
     rdfs:seeAlso <https://huggingface.co/spaces/systemada/physical-ai/resolve/joint-range-v0.4.0/sources/calibration/d0-thresholds.json> ;
@@ -102,7 +102,7 @@ pg:d0-selection a owl:NamedIndividual,
 
 pg:max-open-pause a owl:NamedIndividual,
         phys:MaximumOpenPauseDuration ;
-    rdfs:label "D0 maximum open-task pause (frames)"@en ;
+    rdfs:label "D0 Maximum Open-Task Pause (frames)"@en ;
     dcterms:description "215 frames passes. With this profile, 216 frames is the shortest eligible hold that produces a finding."@en ;
     prov:wasDerivedFrom pg:maximum-observation ;
     phys:hasEvidence pg:rule-selection ;
@@ -111,7 +111,7 @@ pg:max-open-pause a owl:NamedIndividual,
 
 pg:maximum-observation a owl:NamedIndividual,
         phys:Observation ;
-    rdfs:label "Episode 125, pose hold 1"@en ;
+    rdfs:label "Episode 125, Pose Hold 1"@en ;
     dcterms:references cases:episode-125-hold-1 ;
     rdfs:seeAlso <https://dev.systemada.com/entity/physical-cases/episode-125-hold-1> ;
     prov:wasDerivedFrom jr:calibration ;
@@ -135,7 +135,7 @@ phys:MaximumOpenPauseDuration a owl:Class ;
 
 pg:rule-selection a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "D0 pilot rule selection"@en ;
+    rdfs:label "D0 Pilot Rule Selection"@en ;
     dcterms:identifier "calibration/pilot-rules.toml [progress].max_pause" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/progress-v0.1.0/sources/calibration/pilot-rules.toml> ;
     phys:sha256 "eae3fcbcfdb023acf9452d9be67d6cecdedccfcca202b16a02575a6ac02304aa" .
@@ -168,12 +168,12 @@ phys:OpenTaskPoseHoldRule a owl:Class ;
         phys:Rule .
 
 <https://ontserve.ontorealm.net/ontology/progress> a owl:Ontology ;
-    rdfs:label "Progress rule and D0 calibration"@en ;
+    rdfs:label "Progress Rule and D0 Calibration"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
+    dcterms:modified "2026-11-27"^^xsd:date ;
     dcterms:subject phys:OpenTaskPoseHoldRule ;
     rdfs:comment "The progress rule with the calibration profile that states its longest eligible pose hold, the selection run that produced the profile and the observation with the longest hold. The classes and relations have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The rule, the profile, the parameter and the records keep their IRIs in the namespace of this document. Version 0.2.0 has comments that were drafted or reworded with a language model and await review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/joint-range>,
         <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
-    owl:versionInfo "0.2.0" .
+    owl:versionInfo "0.2.1" .
 

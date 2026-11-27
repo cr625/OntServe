@@ -133,7 +133,7 @@ ontologies:
         - Christopher Rauch
 
   - name: physical-part-library
-    display_name: Physical Systems part library
+    display_name: Physical Systems Part Library
     subcategory: Hardware
     iri: https://ontserve.ontorealm.net/ontology/physical-part-library
     files:
@@ -156,7 +156,7 @@ ontologies:
             that Feetech issued for them, each with its item and its page. The evidence files of the module
             give the address of each specification. The text of the specifications states no licence.
           url: https://www.feetechrc.com/
-      title: Physical Systems part library (version 0.2.0)
+      title: Physical Systems Part Library (version 0.2.1)
       creators:
         - Christopher Rauch
       license:
@@ -226,7 +226,7 @@ ontologies:
       retrieved: '2026-11-26'
 
   - name: physical-case-schema
-    display_name: Physical Systems case schema
+    display_name: Physical Systems Case Schema
     subcategory: Case vocabulary
     iri: https://ontserve.ontorealm.net/ontology/physical-case-schema
     files:
@@ -235,7 +235,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems case schema (version 0.7.0)
+      title: Physical Systems Case Schema (version 0.7.1)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -244,7 +244,7 @@ ontologies:
         - Christopher Rauch
 
   - name: progress
-    display_name: Progress rule and D0 calibration
+    display_name: Progress Rule and D0 Calibration
     subcategory: Rules
     iri: https://ontserve.ontorealm.net/ontology/progress
     files:
@@ -253,7 +253,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Progress rule and D0 calibration (version 0.2.0)
+      title: Progress Rule and D0 Calibration (version 0.2.1)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -262,7 +262,7 @@ ontologies:
         - Christopher Rauch
 
   - name: shelf-cases
-    display_name: Low shelf experiment cases
+    display_name: Low Shelf Experiment Cases
     subcategory: Cases
     iri: https://ontserve.ontorealm.net/ontology/shelf-cases
     files:
@@ -271,7 +271,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Low shelf experiment cases (version 0.8.0)
+      title: Low Shelf Experiment Cases (version 0.8.1)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -280,7 +280,7 @@ ontologies:
         - Christopher Rauch
 
   - name: physical-case-library
-    display_name: Physical Systems case library
+    display_name: Physical Systems Case Library
     subcategory: Case library
     iri: https://ontserve.ontorealm.net/ontology/physical-case-library
     files:
@@ -289,7 +289,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems case library (version 0.6.0)
+      title: Physical Systems Case Library (version 0.6.1)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -311,14 +311,14 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems (version 0.11.0)
+      title: Physical Systems (version 0.11.1)
       retrieved: '2026-11-26'
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
 
   - name: physical-approach
-    display_name: Physical pickup approaches
+    display_name: Physical Pickup Approaches
     subcategory: Draft vocabulary
     iri: https://ontserve.ontorealm.net/ontology/physical-approach
     files:
@@ -327,7 +327,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical pickup approaches (version 0.2.0-draft)
+      title: Physical Pickup Approaches (version 0.2.1-draft)
       creators:
         - Christopher Rauch
       license:
@@ -336,7 +336,7 @@ ontologies:
       redistribution: hosted
 
   - name: approach-so101
-    display_name: Imperio SO-101 approach profile
+    display_name: Imperio SO-101 Approach Profile
     subcategory: Draft calibration profiles
     iri: https://ontserve.ontorealm.net/ontology/approach-so101
     files:
@@ -345,7 +345,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Imperio SO-101 approach profile (version 0.2.0-draft)
+      title: Imperio SO-101 Approach Profile (version 0.2.1-draft)
       creators:
         - Christopher Rauch
       license:
@@ -354,7 +354,7 @@ ontologies:
       redistribution: hosted
 
   - name: bridge-physical-robotics
-    display_name: Bridge from the Physical Systems modules to the robot ontologies
+    display_name: Bridge from the Physical Systems Modules to the Robot Ontologies
     subcategory: Bridges
     iri: https://ontserve.ontorealm.net/ontology/bridge-physical-robotics
     files:
@@ -363,7 +363,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Bridge from the Physical Systems modules to the robot ontologies (version 0.1.0)
+      title: Bridge from the Physical Systems Modules to the Robot Ontologies (version 0.1.1)
       license:
         id: none stated
       redistribution: hosted

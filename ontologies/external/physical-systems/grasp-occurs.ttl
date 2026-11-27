@@ -10,13 +10,13 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://ontserve.ontorealm.net/ontology/grasp-occurs> a owl:Ontology ;
-    rdfs:label "Grasp-occurs and the jaw-gap assumption"@en ;
+    rdfs:label "Grasp-Occurs and the Jaw-Gap Assumption"@en ;
     rdfs:comment "The grasp-occurs rule with its jaw-gap detection profile, the two assumptions under which a settled jaw gap has been interpreted, and the shape that compares a held object with its independent evidence. The classes and relations have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The rules, the profile, the parameters and the assumptions keep their IRIs in the namespace of this document. Version 0.3.0 has comments that were drafted or reworded with a language model and await review."@en ;
     dct:subject phys:JawGapDetectionRule ;
     owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
                 <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    owl:versionInfo "0.3.0" ;
-    dct:modified "2026-11-23"^^xsd:date ;
+    owl:versionInfo "0.3.1" ;
+    dct:modified "2026-11-27"^^xsd:date ;
     dct:license <https://creativecommons.org/licenses/by/4.0/> .
 
 dct:subject a owl:AnnotationProperty .
@@ -74,18 +74,18 @@ phys:medianSettledJawGap a owl:DatatypeProperty ;
     rdfs:comment "The median of the measured minus the commanded jaw position over the recorded settling window, on the scale of the selected profile."@en .
 
 gr:jaw-gap-assumption a owl:NamedIndividual, phys:Assumption ;
-    rdfs:label "Jaw gap indicates the intended object is held"@en ;
+    rdfs:label "Jaw Gap Indicates the Intended Object Is Held"@en ;
     rdfs:comment "The historical D0 interpretation treated a gap at or above the minimum as evidence of holding the intended object. A fixture between the jaws can produce the same signal. The two shelf observations test that interpretation."@en ;
     rdfs:seeAlso <https://dev.systemada.com/entity/shelf-cases/grasp-pickup-observation>,
                  <https://dev.systemada.com/entity/shelf-cases/grasp-obstruction-observation> .
 
 gr:candidate-assumption a owl:NamedIndividual, phys:Assumption ;
-    rdfs:label "A settled jaw gap identifies a grasp candidate"@en ;
+    rdfs:label "A Settled Jaw Gap Identifies a Grasp Candidate"@en ;
     rdfs:comment "A closing stroke whose median measured jaw position exceeds the command by at least the calibrated minimum warrants a check for a held object. Contact with the target and its motion during withdrawal can supply independent evidence of its identity and retention."@en ;
     prov:wasRevisionOf gr:jaw-gap-assumption .
 
 gr:rule a owl:NamedIndividual, phys:JawGapDetectionRule ;
-    rdfs:label "Grasp-occurs candidate screen"@en ;
+    rdfs:label "Grasp-Occurs Candidate Screen"@en ;
     dct:identifier "grasp-occurs" ;
     phys:usesAssumption gr:candidate-assumption ;
     phys:usesProfile gr:d0-profile ;
@@ -94,36 +94,36 @@ gr:rule a owl:NamedIndividual, phys:JawGapDetectionRule ;
     rdfs:comment "The episode passes this screen if it contains at least one grasp candidate. The lifting pass records a held-object relation only for a closure with independent evidence identifying the object."@en .
 
 gr:d0-rule a owl:NamedIndividual, phys:JawGapDetectionRule ;
-    rdfs:label "Historical D0 grasp-occurs rule"@en ;
+    rdfs:label "Historical D0 Grasp-Occurs Rule"@en ;
     phys:usesAssumption gr:jaw-gap-assumption ;
     phys:usesProfile gr:d0-profile ;
     prov:wasDerivedFrom gr:d0-shape-source ;
     rdfs:comment "D0 classified a closure as a grasp through a generic graspable participant supplied by the gap detector. The recorded D0 results and the original shelf replay use this interpretation."@en .
 
 shapes:GraspOccurs a sh:NodeShape ;
-    rdfs:label "Grasp candidate SHACL shape"@en ;
+    rdfs:label "Grasp Candidate SHACL Shape"@en ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-shapes/grasp-occurs> ;
     prov:wasDerivedFrom gr:shape-source .
 
 gr:shape-source a owl:NamedIndividual, phys:EvidenceFile ;
-    rdfs:label "Grasp candidate SHACL source, version 0.3.0"@en ;
+    rdfs:label "Grasp Candidate SHACL Source, Version 0.3.0"@en ;
     dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/grasp-occurs-v0.3.0/sources/ontology/grasp-candidate-shape.ttl> ;
     phys:sourcePath "modules/shapes/grasp-occurs.ttl" ; phys:sha256 "85cc86ffa978265e07eaad7f87eca6ed2b4d70582391fd9f7966d19f94613e16" ;
     prov:wasRevisionOf gr:previous-shape-source .
 
 gr:previous-shape-source a owl:NamedIndividual, phys:EvidenceFile ;
-    rdfs:label "Grasp candidate SHACL source, version 0.2.0"@en ;
+    rdfs:label "Grasp Candidate SHACL Source, Version 0.2.0"@en ;
     rdfs:comment "The shape as published before its terms moved to the namespace of the Physical Systems collection. The condition that it checks is the condition of version 0.3.0."@en ;
     dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/grasp-occurs-v0.2.0/sources/ontology/grasp-candidate-shape.ttl> ;
     phys:sha256 "75b16c591c3beed0b9970edd3f28badb55156781994d4d01208181153504bfb5" .
 
 gr:d0-shape-source a owl:NamedIndividual, phys:EvidenceFile ;
-    rdfs:label "Historical D0 SHACL source, version 0.1.0"@en ;
+    rdfs:label "Historical D0 SHACL Source, Version 0.1.0"@en ;
     dct:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/joint-range-v0.4.1/cases/profiles/grasp-occurs.ttl> ;
     phys:sha256 "aed750fe2d5afec1ef82b88e62189158b7c5de9301673671e0744a39728c5fdb" .
 
 gr:HoldingEvidenceShape a sh:NodeShape ;
-    rdfs:label "Held object matches independent evidence"@en ;
+    rdfs:label "Held Object Matches Independent Evidence"@en ;
     rdfs:comment "For each documented hold, the named objects must match those identified by the evidence linked to that closing stroke. A candidate alone makes no held-object claim."@en ;
     sh:targetClass phys:Grasp ;
     sh:targetSubjectsOf phys:heldObjectAtClosureEnd, phys:hasHoldingEvidence ;
@@ -133,14 +133,14 @@ gr:HoldingEvidenceShape a sh:NodeShape ;
           sh:message "Each held object must be named by independent evidence for the same closing stroke."@en ] .
 
 gr:d0-profile a owl:NamedIndividual, phys:JawGapDetectionProfile ;
-    rdfs:label "Imperio D0 jaw-gap profile"@en ;
+    rdfs:label "Imperio D0 Jaw-Gap Profile"@en ;
     phys:hasParameter gr:minimum-jaw-gap, gr:settling-window ;
     phys:commandProfile jr:imperio-so101-profile ;
     prov:wasDerivedFrom jr:thresholds ;
     rdfs:comment "The lifting pass subtracts the commanded position from the measured position at each sample. It takes the median starting at the final sample of the closing stroke, using the available portion of the settling window. A gap equal to or above the minimum satisfies the detector."@en .
 
 gr:minimum-jaw-gap a owl:NamedIndividual, phys:MinimumSettledJawGap ;
-    rdfs:label "Imperio minimum settled jaw gap"@en ;
+    rdfs:label "Imperio Minimum Settled Jaw Gap"@en ;
     phys:parameterValue "2.642271041870117"^^xsd:double ;
     phys:unit "normalized gripper units" ;
     phys:hasUnitOrScale jr:gripper-scale ;
@@ -148,7 +148,7 @@ gr:minimum-jaw-gap a owl:NamedIndividual, phys:MinimumSettledJawGap ;
     rdfs:comment "Computed from the calibration recordings. The synthetic shelf experiment transfers the numerical value to a linear 0–100 model scale. Its equivalence to a calibrated hardware opening is unknown."@en .
 
 gr:settling-window a owl:NamedIndividual, phys:Parameter ;
-    rdfs:label "Jaw-gap settling window"@en ;
+    rdfs:label "Jaw-Gap Settling Window"@en ;
     phys:parameterValue "15"^^xsd:positiveInteger ;
     phys:unit "frames" ;
     prov:wasDerivedFrom jr:thresholds .

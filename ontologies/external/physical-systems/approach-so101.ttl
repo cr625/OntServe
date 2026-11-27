@@ -23,7 +23,7 @@ dcterms:subject a owl:AnnotationProperty .
 ap:imperio-so101-approach-profile a owl:NamedIndividual,
         phys:ApproachDetectionProfile,
         phys:SO101ApproachDetectionProfile ;
-    rdfs:label "Imperio SO-101 approach detection" ;
+    rdfs:label "Imperio SO-101 Approach Detection" ;
     dcterms:source ap:arm-model,
         ap:joint-range-definition,
         ap:replay,
@@ -108,15 +108,15 @@ phys:SO101ApproachDetectionProfile a owl:Class ;
                         owl:someValuesFrom phys:SO101Arm ] ) ] .
 
 <https://ontserve.ontorealm.net/ontology/approach-so101> a owl:Ontology ;
-    rdfs:label "Imperio SO-101 approach profile" ;
+    rdfs:label "Imperio SO-101 Approach Profile" ;
     dcterms:created "2026-11-22"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
+    dcterms:modified "2026-11-27"^^xsd:date ;
     dcterms:subject phys:SO101ApproachDetectionProfile ;
     rdfs:comment "An incomplete detection profile for discussion. The arm, setup and dataset identifiers are the same ones used by joint-range. Grouping limits and executable checks have not been selected. The class and the properties have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The profile and the file records keep their IRIs in the namespace of this document. Version 0.2.0-draft has comments that were drafted or reworded with a language model and await review." ;
     owl:imports <https://ontserve.ontorealm.net/ontology/joint-range>,
         <https://ontserve.ontorealm.net/ontology/physical-approach>,
         <https://ontserve.ontorealm.net/ontology/physical-so101> ;
-    owl:versionInfo "0.2.0-draft" .
+    owl:versionInfo "0.2.1-draft" .
 

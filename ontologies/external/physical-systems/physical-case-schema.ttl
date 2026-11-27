@@ -436,11 +436,11 @@ physical-systems:CaseBundle a owl:Class ;
         iof:InformationContentEntity .
 
 schema1: a owl:Ontology ;
-    rdfs:label "Physical Systems case schema"@en ;
+    rdfs:label "Physical Systems Case Schema"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-26"^^xsd:date ;
+    dcterms:modified "2026-11-27"^^xsd:date ;
     rdfs:comment "Information records used to describe, compare and adapt cases of physical systems. A case may refer to a recorded execution or a simulation. Experimental data modules supply the named cases and their evidence. A reuse scope states how far another setup has to agree with the setup of a case before a component of the case applies to it as it is. Every class has one asserted named parent, a class of IOF Core 202603 or a class of this module. A record is related to the process or the material entity it is about through a subproperty of a relation of IOF Core. The module names the relations of PROV-O that the records use and does not import PROV-O. Version 0.7.0 has comments that were drafted or reworded with a language model and await review."@en ;
     owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
         <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
-    owl:versionInfo "0.7.0" .
+    owl:versionInfo "0.7.1" .
 

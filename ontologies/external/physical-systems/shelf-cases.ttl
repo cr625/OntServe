@@ -102,7 +102,7 @@ phys:withdrawalMotionConforms a owl:DatatypeProperty ;
 
 sc:approach-aligned-alignment a owl:NamedIndividual,
         phys:Assessment ;
-    rdfs:label "Aligned front entry alignment check" ;
+    rdfs:label "Aligned Front Entry Alignment Check" ;
     rdfs:comment "Front entry and target alignment met." ;
     prov:wasDerivedFrom sc:approach-aligned-run ;
     phys:conforms true ;
@@ -112,7 +112,7 @@ sc:approach-aligned-alignment a owl:NamedIndividual,
 
 sc:approach-aligned-descent a owl:NamedIndividual,
         phys:Assessment ;
-    rdfs:label "Aligned front entry vertical check" ;
+    rdfs:label "Aligned Front Entry Vertical Check" ;
     rdfs:comment "The level path produced about 0.00 cm net descent at onset." ;
     prov:wasDerivedFrom sc:approach-aligned-run ;
     phys:conforms false ;
@@ -123,7 +123,7 @@ sc:approach-aligned-descent a owl:NamedIndividual,
 
 sc:approach-aligned-observation a owl:NamedIndividual,
         phys:Observation ;
-    rdfs:label "Aligned front entry geometry" ;
+    rdfs:label "Aligned Front Entry Geometry" ;
     rdfs:comment "Both jaws entered the shelf and bracketed the brick at onset." ;
     prov:wasDerivedFrom sc:approach-aligned-run ;
     phys:hasEvidence sc:approach-file-closure-onset-png,
@@ -134,7 +134,7 @@ sc:approach-aligned-observation a owl:NamedIndividual,
 
 sc:approach-beside-alignment a owl:NamedIndividual,
         phys:Assessment ;
-    rdfs:label "Front entry beside the brick alignment check" ;
+    rdfs:label "Front Entry beside the Brick Alignment Check" ;
     rdfs:comment "Front entry met. Target alignment failed." ;
     prov:wasDerivedFrom sc:approach-beside-run ;
     phys:conforms false ;
@@ -144,7 +144,7 @@ sc:approach-beside-alignment a owl:NamedIndividual,
 
 sc:approach-beside-descent a owl:NamedIndividual,
         phys:Assessment ;
-    rdfs:label "Front entry beside the brick vertical check" ;
+    rdfs:label "Front Entry beside the Brick Vertical Check" ;
     rdfs:comment "The level path produced about 0.00 cm net descent at onset." ;
     prov:wasDerivedFrom sc:approach-beside-run ;
     phys:conforms false ;
@@ -155,7 +155,7 @@ sc:approach-beside-descent a owl:NamedIndividual,
 
 sc:approach-beside-observation a owl:NamedIndividual,
         phys:Observation ;
-    rdfs:label "Front entry beside the brick geometry" ;
+    rdfs:label "Front Entry beside the Brick Geometry" ;
     rdfs:comment "Both jaws entered the shelf and passed beside the brick at onset." ;
     prov:wasDerivedFrom sc:approach-beside-run ;
     phys:hasEvidence sc:approach-file-closure-onset-png,
@@ -166,7 +166,7 @@ sc:approach-beside-observation a owl:NamedIndividual,
 
 sc:geometry-tolerance a owl:NamedIndividual,
         phys:Parameter ;
-    rdfs:label "Numerical geometry tolerance" ;
+    rdfs:label "Numerical Geometry Tolerance" ;
     rdfs:comment "Allowance for floating-point roundoff in the geometry check." ;
     prov:wasDerivedFrom sc:approach-file-criteria-json ;
     phys:parameterValue 0.000000001 ;
@@ -174,7 +174,7 @@ sc:geometry-tolerance a owl:NamedIndividual,
 
 sc:grasp-empty-observation a owl:NamedIndividual,
         phys:Observation ;
-    rdfs:label "Empty closure target observation" ;
+    rdfs:label "Empty Closure Target Observation" ;
     rdfs:comment "Closed on empty space." ;
     prov:wasDerivedFrom sc:grasp-empty-run ;
     phys:brickTransported false ;
@@ -192,25 +192,25 @@ sc:grasp-empty-observation a owl:NamedIndividual,
 
 sc:grasp-file-physics-verification-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Repeat and timestep checks" ;
+    rdfs:label "Repeat and Timestep Checks" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/physics-verification.json> ;
     phys:sha256 "782ac212afc848be4743bf68a2c5e361e973b05268697133b7e92dd4bb0c0b92" .
 
 sc:grasp-file-scene-empty-xml a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Empty closure scene" ;
+    rdfs:label "Empty Closure Scene" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/scene-empty.xml> ;
     phys:sha256 "c264544500c13f90d7c4043a165ab6f34c58e86e3a339fff949a14a7886f2b7b" .
 
 sc:grasp-file-scene-pickup-xml a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Pickup scene" ;
+    rdfs:label "Pickup Scene" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/scene-pickup.xml> ;
     phys:sha256 "806d248ba7e26f61dfb3c263825cf2c6faf00e10c144a2542753c1e5e3011ab5" .
 
 sc:grasp-obstruction-withdrawal-assessment a owl:NamedIndividual,
         phys:Assessment ;
-    rdfs:label "Shelf obstruction withdrawal assessment" ;
+    rdfs:label "Shelf Obstruction Withdrawal Assessment" ;
     dcterms:references sc:withdrawal-comotion-rule ;
     rdfs:comment "Gripper outward travel 48.81 mm. Brick outward travel 0.00 mm. Maximum change in their relative position 49.07 mm. Both jaws contacted the brick in 0 of 60 withdrawal samples." ;
     prov:wasDerivedFrom sc:grasp-obstruction-run ;
@@ -232,21 +232,21 @@ sc:grasp-obstruction-withdrawal-assessment a owl:NamedIndividual,
 
 sc:jaw-range-high a owl:NamedIndividual,
         phys:Parameter ;
-    rdfs:label "Gripper hinge at 100 normalized units" ;
+    rdfs:label "Gripper Hinge at 100 Normalized Units" ;
     prov:wasDerivedFrom sc:grasp-file-grasp-rule-results-json ;
     phys:parameterValue 1.7453291995659765 ;
     phys:unit "radian" .
 
 sc:jaw-range-low a owl:NamedIndividual,
         phys:Parameter ;
-    rdfs:label "Gripper hinge at zero normalized units" ;
+    rdfs:label "Gripper Hinge at Zero Normalized Units" ;
     prov:wasDerivedFrom sc:grasp-file-grasp-rule-results-json ;
     phys:parameterValue -0.17453297762778586 ;
     phys:unit "radian" .
 
 sc:low-shelf-cases a owl:NamedIndividual,
         phys:CaseSet ;
-    rdfs:label "Low shelf experiment cases" ;
+    rdfs:label "Low Shelf Experiment Cases" ;
     dcterms:description "To combine cases, give the new bundle its own IRI and reference the selected components. To revise a threshold or calibration, mint a new profile and parameter, link the profile to its source with prov:wasRevisionOf, and record its setup, unit and calibration evidence. Score the new run and attach the new assessment to the derived case with prov:wasDerivedFrom pointing from the derived case to the source case." ;
     rdfs:comment "Two approach cases and three grasp cases describe simulated SO-101 shelf trials. A sixth case reuses the shelf obstruction run to check whether the target brick moves with the gripper during withdrawal." ;
     owl:versionInfo "0.7.0" ;
@@ -263,21 +263,21 @@ sc:low-shelf-cases a owl:NamedIndividual,
 
 sc:maximum-withdrawal-drift a owl:NamedIndividual,
         phys:Parameter ;
-    rdfs:label "Maximum change in brick-to-gripper offset" ;
+    rdfs:label "Maximum Change in Brick-to-Gripper Offset" ;
     prov:wasDerivedFrom sc:withdrawal-file-shelf-withdrawal-json ;
     phys:parameterValue 0.004 ;
     phys:unit "metre" .
 
 sc:minimum-closure-amplitude a owl:NamedIndividual,
         phys:Parameter ;
-    rdfs:label "Minimum commanded closure excursion" ;
+    rdfs:label "Minimum Commanded Closure Excursion" ;
     prov:wasDerivedFrom sc:profiles-file-d0-thresholds-json ;
     phys:parameterValue 3.1484812403909466 ;
     phys:unit "normalized gripper unit (0 to 100)" .
 
 sc:minimum-jaw-gap a owl:NamedIndividual,
         phys:Parameter ;
-    rdfs:label "Minimum settled jaw gap" ;
+    rdfs:label "Minimum Settled Jaw Gap" ;
     rdfs:comment "Median measured minus commanded jaw position." ;
     prov:wasDerivedFrom gr:minimum-jaw-gap,
         sc:profiles-file-d0-thresholds-json ;
@@ -286,27 +286,27 @@ sc:minimum-jaw-gap a owl:NamedIndividual,
 
 sc:minimum-withdrawal-progress a owl:NamedIndividual,
         phys:Parameter ;
-    rdfs:label "Minimum outward travel of brick and gripper" ;
+    rdfs:label "Minimum Outward Travel of Brick and Gripper" ;
     prov:wasDerivedFrom sc:withdrawal-file-shelf-withdrawal-json ;
     phys:parameterValue 0.008 ;
     phys:unit "metre" .
 
 sc:profiles-file-grasp-occurs-ttl a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Registered grasp-occurs SHACL" ;
+    rdfs:label "Registered Grasp-Occurs SHACL" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/profiles/grasp-occurs.ttl> ;
     phys:sha256 "aed750fe2d5afec1ef82b88e62189158b7c5de9301673671e0744a39728c5fdb" .
 
 sc:settle-window a owl:NamedIndividual,
         phys:Parameter ;
-    rdfs:label "Jaw-gap sampling window" ;
+    rdfs:label "Jaw-Gap Sampling Window" ;
     prov:wasDerivedFrom sc:profiles-file-d0-thresholds-json ;
     phys:parameterValue 15 ;
     phys:unit "frames at 30 Hz" .
 
 sc:shelf-approach-cases a owl:NamedIndividual,
         phys:CaseSet ;
-    rdfs:label "Shelf approach cases" ;
+    rdfs:label "Shelf Approach Cases" ;
     dcterms:subject sc:approach-category ;
     rdfs:comment "Approach to the brick before closure in the shelf experiment." ;
     phys:hasCase sc:approach-aligned,
@@ -314,7 +314,7 @@ sc:shelf-approach-cases a owl:NamedIndividual,
 
 sc:shelf-grasp-cases a owl:NamedIndividual,
         phys:CaseSet ;
-    rdfs:label "Shelf grasp cases" ;
+    rdfs:label "Shelf Grasp Cases" ;
     dcterms:subject sc:grasp-category ;
     rdfs:comment "Cases that examine acquiring the intended brick in the shelf experiment." ;
     phys:hasCase sc:grasp-empty,
@@ -325,7 +325,7 @@ sc:shelf-grasp-cases a owl:NamedIndividual,
 
 sc:shelf-withdrawal-cases a owl:NamedIndividual,
         phys:CaseSet ;
-    rdfs:label "Shelf withdrawal cases" ;
+    rdfs:label "Shelf Withdrawal Cases" ;
     dcterms:subject sc:withdrawal-category ;
     rdfs:comment "Cases that specifically assess retention of the brick during shelf withdrawal." ;
     phys:hasCase sc:grasp-obstruction-withdrawal,
@@ -353,25 +353,25 @@ phys:ShelfWithdrawalCase a owl:Class ;
 
 sc:approach-file-closure-onset-png a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Jaws at closure onset" ;
+    rdfs:label "Jaws at Closure Onset" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/approach/closure-onset.png> ;
     phys:sha256 "d1772e0527d13439a30646ca025ddbf9c34768e662f7e5936f60b10afae776d4" .
 
 sc:approach-file-criteria-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Front-entry criteria" ;
+    rdfs:label "Front-Entry Criteria" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/approach/criteria.json> ;
     phys:sha256 "25cf11cecfc9abf10f4566af96c736dab1186dbb27d7706d02c213ce18942192" .
 
 sc:approach-file-paired-reaches-mp4 a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Two simulated reaches" ;
+    rdfs:label "Two Simulated Reaches" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/approach/paired-reaches.mp4> ;
     phys:sha256 "578a337f34e6253beb3a5aca9a0d52100d84ab30ebc2b23622313ac60042ab73" .
 
 sc:approach-file-render-provenance-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Approach rendering provenance" ;
+    rdfs:label "Approach Rendering Provenance" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/approach/render-provenance.json> ;
     phys:sha256 "7f002ee7e61814fee845409352515cefc7519c872e118547ba553a1ed7f491b7" .
 
@@ -380,7 +380,7 @@ sc:grasp-empty a owl:NamedIndividual,
         phys:ShelfExperimentCase,
         phys:ShelfGraspCase,
         phys:SimulationCase ;
-    rdfs:label "Empty closure" ;
+    rdfs:label "Empty Closure" ;
     dcterms:type "Candidate case from simulation" ;
     rdfs:comment "Closed on empty space. Settled jaw-gap check fell short." ;
     owl:versionInfo "0.7.0" ;
@@ -395,7 +395,7 @@ sc:grasp-empty a owl:NamedIndividual,
 
 sc:grasp-empty-inference a owl:NamedIndividual,
         phys:Assessment ;
-    rdfs:label "Empty closure jaw-gap assessment" ;
+    rdfs:label "Empty Closure Jaw-Gap Assessment" ;
     rdfs:comment "Settled jaw-gap check fell short. Median jaw gap 0.00 normalized units, compared with the D0 minimum of 2.642271041870117 borrowed for this simulation." ;
     prov:wasDerivedFrom sc:grasp-empty-run ;
     phys:appliesRule gr:d0-rule ;
@@ -411,13 +411,13 @@ sc:grasp-empty-inference a owl:NamedIndividual,
 
 sc:grasp-file-scene-obstruction-xml a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Shelf obstruction scene" ;
+    rdfs:label "Shelf Obstruction Scene" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/scene-obstruction.xml> ;
     phys:sha256 "235822cae39bb861ee046d04dffdf3bfc8ccce945b82a6307db8a1d23d86abb2" .
 
 sc:grasp-obstruction-observation a owl:NamedIndividual,
         phys:Observation ;
-    rdfs:label "Closure against the shelf target observation" ;
+    rdfs:label "Closure against the Shelf Target Observation" ;
     rdfs:comment "Closed against fixture without contacting the brick." ;
     prov:wasDerivedFrom sc:grasp-obstruction-run ;
     phys:brickTransported false ;
@@ -437,11 +437,11 @@ sc:grasp-obstruction-observation a owl:NamedIndividual,
 
 sc:grasp-pickup-brick a owl:NamedIndividual,
         phys:GraspableObject ;
-    rdfs:label "Brick in the pickup trial" .
+    rdfs:label "Brick in the Pickup Trial" .
 
 sc:grasp-pickup-inference a owl:NamedIndividual,
         phys:Assessment ;
-    rdfs:label "Brick pickup jaw-gap assessment" ;
+    rdfs:label "Brick Pickup Jaw-Gap Assessment" ;
     rdfs:comment "Settled jaw-gap check met. Median jaw gap 14.16 normalized units, compared with the D0 minimum of 2.642271041870117 borrowed for this simulation." ;
     prov:wasDerivedFrom sc:grasp-pickup-run ;
     phys:appliesRule gr:d0-rule ;
@@ -459,7 +459,7 @@ sc:grasp-pickup-inference a owl:NamedIndividual,
 sc:grasp-pickup-observation a owl:NamedIndividual,
         phys:HoldingEvidence,
         phys:Observation ;
-    rdfs:label "Brick pickup target observation" ;
+    rdfs:label "Brick Pickup Target Observation" ;
     rdfs:comment "Withdrew holding the brick." ;
     prov:wasDerivedFrom sc:grasp-pickup-run,
         sc:grasp-pickup-withdrawal-assessment ;
@@ -484,7 +484,7 @@ sc:grasp-pickup-observation a owl:NamedIndividual,
 
 sc:grasp-pickup-withdrawal-assessment a owl:NamedIndividual,
         phys:Assessment ;
-    rdfs:label "Brick pickup withdrawal assessment" ;
+    rdfs:label "Brick Pickup Withdrawal Assessment" ;
     dcterms:references sc:withdrawal-comotion-rule ;
     rdfs:comment "Gripper outward travel 50.04 mm. Brick outward travel 49.22 mm. Maximum change in their relative position 0.82 mm. Both jaws contacted the brick in 60 of 60 withdrawal samples." ;
     prov:wasDerivedFrom sc:grasp-pickup-run ;
@@ -506,7 +506,7 @@ sc:grasp-pickup-withdrawal-assessment a owl:NamedIndividual,
 
 sc:minimum-descent a owl:NamedIndividual,
         phys:Parameter ;
-    rdfs:label "Minimum net descent" ;
+    rdfs:label "Minimum Net Descent" ;
     rdfs:comment "Start height minus closure-onset height at the gripperframe site." ;
     prov:wasDerivedFrom sc:profiles-file-approach-so101-ttl ;
     phys:parameterValue 0.04790198541761347 ;
@@ -514,13 +514,13 @@ sc:minimum-descent a owl:NamedIndividual,
 
 sc:withdrawal-file-withdrawal-py a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Executable withdrawal check" ;
+    rdfs:label "Executable Withdrawal Check" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.3.0/cases/withdrawal/withdrawal.py> ;
     phys:sha256 "3507a88f91801699a01167377fe74d6459842d78774b62ddf5e1f7d7df856520" .
 
 sc:withdrawal-file-withdrawal-results-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Withdrawal results for three runs" ;
+    rdfs:label "Withdrawal Results for Three Runs" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.3.0/cases/withdrawal/withdrawal-results.json> ;
     prov:wasDerivedFrom sc:grasp-file-trace-json ;
     prov:wasGeneratedBy sc:withdrawal-trace-analysis-v1 ;
@@ -531,7 +531,7 @@ sc:approach-aligned a owl:NamedIndividual,
         phys:ShelfApproachCase,
         phys:ShelfExperimentCase,
         phys:SimulationCase ;
-    rdfs:label "Aligned front entry" ;
+    rdfs:label "Aligned Front Entry" ;
     dcterms:type "Candidate case from simulation" ;
     rdfs:comment "Both jaws entered the shelf and bracketed the brick at onset. The 4.79 cm vertical check fell short." ;
     owl:versionInfo "0.2.0" ;
@@ -548,47 +548,47 @@ sc:approach-aligned a owl:NamedIndividual,
 
 sc:approach-file-scene-xml a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Kinematic shelf scene" ;
+    rdfs:label "Kinematic Shelf Scene" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/approach/scene.xml> ;
     phys:sha256 "8ee83927c2b79d7b2614f1358c539f5b9abfbaf4bff3fddabe4ad6114182bf38" .
 
 sc:front-entry-task a owl:NamedIndividual,
         phys:Task ;
-    rdfs:label "Reach the blue brick" ;
+    rdfs:label "Reach the Blue Brick" ;
     rdfs:comment "Enter a low shelf from the front with open jaws and position them to close around the blue brick." .
 
 sc:grasp-file-closure-and-withdrawal-png a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Jaws and brick after closure and withdrawal" ;
+    rdfs:label "Jaws and Brick after Closure and Withdrawal" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/closure-and-withdrawal.png> ;
     phys:sha256 "ee5a2b6820cb9381698592395652bab21895cc98b62775ee41fafcd3de4c7866" .
 
 sc:grasp-file-grasp-comparison-mp4 a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Three simulated closures and withdrawals" ;
+    rdfs:label "Three Simulated Closures and Withdrawals" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/grasp-comparison.mp4> ;
     phys:sha256 "76dab596b96398f05fde4e8b098d140233c2eaa933fcce569f63f01540318425" .
 
 sc:grasp-file-render-provenance-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Grasp rendering provenance" ;
+    rdfs:label "Grasp Rendering Provenance" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/render-provenance.json> ;
     phys:sha256 "88a479a5cb70e74ef814a0fb91d90cd14f4f40922fcc032c034ac88fc23cf941" .
 
 sc:grasp-file-target-outcomes-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Target contact and transport observations" ;
+    rdfs:label "Target Contact and Transport Observations" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/target-outcomes.json> ;
     phys:sha256 "1f69023770546bc537373ad11669c4b2746363ccb4bc48c2f6636e074e40005d" .
 
 sc:grasp-obstruction-closure a owl:NamedIndividual,
         phys:GraspCandidate,
         phys:GripperClosure ;
-    rdfs:label "Simulated obstruction closure" .
+    rdfs:label "Simulated Obstruction Closure" .
 
 sc:grasp-obstruction-inference a owl:NamedIndividual,
         phys:Assessment ;
-    rdfs:label "Closure against the shelf jaw-gap assessment" ;
+    rdfs:label "Closure against the Shelf Jaw-Gap Assessment" ;
     rdfs:comment "Settled jaw-gap check met. Median jaw gap 15.96 normalized units, compared with the D0 minimum of 2.642271041870117 borrowed for this simulation." ;
     prov:wasDerivedFrom sc:grasp-obstruction-run ;
     phys:appliesRule gr:d0-rule ;
@@ -609,7 +609,7 @@ sc:grasp-obstruction-withdrawal a owl:NamedIndividual,
         phys:ShelfGraspCase,
         phys:ShelfWithdrawalCase,
         phys:SimulationCase ;
-    rdfs:label "Shelf obstruction with a withdrawal check" ;
+    rdfs:label "Shelf Obstruction with a Withdrawal Check" ;
     dcterms:type "Candidate case from simulation" ;
     rdfs:comment "The original jaw-gap check passed as the jaws closed against the shelf tab. The added withdrawal assessment tracks the intended brick. It stayed on the shelf." ;
     owl:versionInfo "0.7.0" ;
@@ -632,7 +632,7 @@ sc:grasp-pickup a owl:NamedIndividual,
         phys:ShelfGraspCase,
         phys:ShelfWithdrawalCase,
         phys:SimulationCase ;
-    rdfs:label "Brick pickup" ;
+    rdfs:label "Brick Pickup" ;
     dcterms:type "Candidate case from simulation" ;
     rdfs:comment "Withdrew holding the brick. Settled jaw-gap check met." ;
     owl:versionInfo "0.7.0" ;
@@ -652,19 +652,19 @@ sc:grasp-pickup-closure a owl:NamedIndividual,
         phys:Grasp,
         phys:GraspCandidate,
         phys:GripperClosure ;
-    rdfs:label "Simulated pickup closure" ;
+    rdfs:label "Simulated Pickup Closure" ;
     phys:hasHoldingEvidence sc:grasp-pickup-observation ;
     phys:heldObjectAtClosureEnd sc:grasp-pickup-brick .
 
 sc:profiles-file-approach-so101-ttl a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Imperio Approach profile RDF" ;
+    rdfs:label "Imperio Approach Profile RDF" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/profiles/approach-so101.ttl> ;
     phys:sha256 "162f8c28c5e4ad6625aaae106ff93a19f541513c8a2ef803335a3ecdf5a1bb24" .
 
 sc:withdrawal-trace-analysis-v1 a owl:NamedIndividual,
         iof:ComputingProcess ;
-    rdfs:label "Withdrawal check on the saved traces" ;
+    rdfs:label "Withdrawal Check on the Saved Traces" ;
     rdfs:comment "The checker analyzed the pickup, empty closure and shelf obstruction in the trace file." ;
     prov:used sc:grasp-file-trace-json,
         sc:withdrawal-comotion-v1,
@@ -673,7 +673,7 @@ sc:withdrawal-trace-analysis-v1 a owl:NamedIndividual,
 
 <https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/a758567c3978dfeefe282ede0500085a48fe8f78/Simulation/SO101/so101_new_calib.xml> a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "SO-101 arm model of the simulation" ;
+    rdfs:label "SO-101 Arm Model of the Simulation" ;
     phys:sha256 "d75253eb568e8a7214db9c631ab7bed4217f608a26f7276ebe9a7636cac82580" .
 
 phys:LowShelfSetup a owl:Class ;
@@ -685,7 +685,7 @@ phys:LowShelfSetup a owl:Class ;
 sc:approach-aligned-run a owl:NamedIndividual,
         phys:RunRecord,
         phys:SimulationRunRecord ;
-    rdfs:label "Aligned front entry trajectory" ;
+    rdfs:label "Aligned Front Entry Trajectory" ;
     rdfs:comment "Simulated joint states at 30 frames per second. Frame indices are local to this run." ;
     phys:endFrame 60 ;
     phys:hasEvidence sc:approach-file-scene-xml,
@@ -698,7 +698,7 @@ sc:approach-beside a owl:NamedIndividual,
         phys:ShelfApproachCase,
         phys:ShelfExperimentCase,
         phys:SimulationCase ;
-    rdfs:label "Front entry beside the brick" ;
+    rdfs:label "Front Entry beside the Brick" ;
     dcterms:type "Candidate case from simulation" ;
     rdfs:comment "Both jaws entered the shelf and passed beside the brick at onset. The 4.79 cm vertical check fell short." ;
     owl:versionInfo "0.2.0" ;
@@ -716,7 +716,7 @@ sc:approach-beside a owl:NamedIndividual,
 sc:approach-beside-run a owl:NamedIndividual,
         phys:RunRecord,
         phys:SimulationRunRecord ;
-    rdfs:label "Front entry beside the brick trajectory" ;
+    rdfs:label "Front Entry beside the Brick Trajectory" ;
     rdfs:comment "Simulated joint states at 30 frames per second. Frame indices are local to this run." ;
     phys:endFrame 60 ;
     phys:hasEvidence sc:approach-file-scene-xml,
@@ -731,20 +731,20 @@ sc:approach-category a owl:NamedIndividual,
 
 sc:approach-file-scores-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Approach scores" ;
+    rdfs:label "Approach Scores" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/approach/scores.json> ;
     prov:wasDerivedFrom <urn:sha256:8bb0c7b67cda20d258b9478522ed669ee61174c30460f550b8fba3fab0976305> ;
     phys:sha256 "95c340b64546cb3a8f9abf27ffde16735766f86d4bb75367c06c977d772834f6" .
 
 sc:approach-file-trace-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Approach trajectories" ;
+    rdfs:label "Approach Trajectories" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/approach/trace.json> ;
     phys:sha256 "dd2b9b894f8124c7b4dcf776db3baf145d68cf020537a7d8b8847ec1381d1279" .
 
 sc:episode-319-review a owl:NamedIndividual,
         phys:Observation ;
-    rdfs:label "Source review: episode 319, first closure" ;
+    rdfs:label "Source Review: Episode 319, First Closure" ;
     dcterms:description "The reach from 60 carries the open jaws toward the brick. It stays near the jaws in the wrist view as the gripper realigns during 137–149 and returns toward it." ;
     dcterms:identifier "urn:physical-ai:d0:episode-319:c1:assessment" ;
     dcterms:references <https://huggingface.co/datasets/RickRain/Imperio_train/tree/337a349fc71c84168720a17f3198097d9de86ac7> ;
@@ -765,7 +765,7 @@ sc:episode-319-review a owl:NamedIndividual,
 
 sc:front-entry-v1 a owl:NamedIndividual,
         phys:ParameterProfile ;
-    rdfs:label "Front-entry profile, v1" ;
+    rdfs:label "Front-Entry Profile, v1" ;
     rdfs:comment "Open jaw patches cross the shelf front and remain inside the aperture. At onset both patches cover the target depth and height and flank its lateral faces." ;
     owl:versionInfo "0.1.0" ;
     prov:wasDerivedFrom sc:approach-file-criteria-json ;
@@ -777,7 +777,7 @@ sc:grasp-obstruction a owl:NamedIndividual,
         phys:ShelfExperimentCase,
         phys:ShelfGraspCase,
         phys:SimulationCase ;
-    rdfs:label "Closure against the shelf" ;
+    rdfs:label "Closure against the Shelf" ;
     dcterms:type "Candidate case from simulation" ;
     rdfs:comment "Closed against fixture without contacting the brick. Settled jaw-gap check met." ;
     owl:versionInfo "0.7.0" ;
@@ -792,7 +792,7 @@ sc:grasp-obstruction a owl:NamedIndividual,
 
 sc:profiles-file-d0-thresholds-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "D0 threshold snapshot" ;
+    rdfs:label "D0 Threshold Snapshot" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/profiles/d0-thresholds.json> ;
     prov:wasDerivedFrom <https://huggingface.co/datasets/RickRain/Imperio_train/tree/337a349fc71c84168720a17f3198097d9de86ac7> ;
     phys:sha256 "bad131f678ea1367483f11ce9a90ab559e3dcf0031b403d67bd3ae5f424f0983" .
@@ -800,7 +800,7 @@ sc:profiles-file-d0-thresholds-json a owl:NamedIndividual,
 sc:shelf-tab-setup a owl:NamedIndividual,
         phys:LowShelfSetup,
         phys:Setup ;
-    rdfs:label "Dynamic shelf with fixed tab" ;
+    rdfs:label "Dynamic Shelf with Fixed Tab" ;
     dcterms:source <https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/a758567c3978dfeefe282ede0500085a48fe8f78/Simulation/SO101/so101_new_calib.xml> ;
     rdfs:comment "A fixed tab is added on the offset reach. The blue target brick remains on its support." ;
     prov:wasDerivedFrom sc:grasp-setup ;
@@ -809,7 +809,7 @@ sc:shelf-tab-setup a owl:NamedIndividual,
 
 sc:vertical-comparison-v1 a owl:NamedIndividual,
         phys:ParameterProfile ;
-    rdfs:label "Vertical comparison, v1" ;
+    rdfs:label "Vertical Comparison, v1" ;
     dcterms:source ap:imperio-so101-approach-profile ;
     rdfs:comment "Borrows the Imperio minimum as a comparison in the synthetic shelf setup." ;
     owl:versionInfo "0.1.0" ;
@@ -824,14 +824,14 @@ sc:withdrawal-category a owl:NamedIndividual,
 
 sc:withdrawal-task a owl:NamedIndividual,
         phys:Task ;
-    rdfs:label "Pick up and withdraw the blue brick" ;
+    rdfs:label "Pick Up and Withdraw the Blue Brick" ;
     rdfs:comment "Close the jaws, lift and withdraw the intended brick from the shelf." ;
     prov:wasInfluencedBy sc:front-entry-task .
 
 sc:approach-setup a owl:NamedIndividual,
         phys:LowShelfSetup,
         phys:Setup ;
-    rdfs:label "SO-101 kinematic shelf setup" ;
+    rdfs:label "SO-101 Kinematic Shelf Setup" ;
     dcterms:source <https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/a758567c3978dfeefe282ede0500085a48fe8f78/Simulation/SO101/so101_new_calib.xml> ;
     rdfs:comment "MuJoCo 4.0.0. Fixed brick on a support, 49 mm shelf opening. Open-jaw trajectories end at the first closure command." ;
     phys:equipmentModelType phys:SO101Arm ;
@@ -840,7 +840,7 @@ sc:approach-setup a owl:NamedIndividual,
 sc:grasp-empty-run a owl:NamedIndividual,
         phys:RunRecord,
         phys:SimulationRunRecord ;
-    rdfs:label "Empty closure trajectory" ;
+    rdfs:label "Empty Closure Trajectory" ;
     rdfs:comment "Simulated joint states at 30 frames per second. Frame indices are local to this run." ;
     phys:endFrame 240 ;
     phys:hasEvidence sc:grasp-file-scene-empty-xml,
@@ -850,7 +850,7 @@ sc:grasp-empty-run a owl:NamedIndividual,
 
 sc:grasp-file-grasp-rule-results-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Registered grasp rule results" ;
+    rdfs:label "Registered Grasp Rule Results" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/grasp-rule-results.json> ;
     prov:wasDerivedFrom <urn:sha256:b5bb9a89aabd9225113b189d29095261ff7aeb963a573ae77880ee64611e900f> ;
     phys:sha256 "0f38444de12cfe95b2a9cac3a9de588ac87b27e6d8bc0b445e30141fcace7ba3" .
@@ -858,7 +858,7 @@ sc:grasp-file-grasp-rule-results-json a owl:NamedIndividual,
 sc:grasp-setup a owl:NamedIndividual,
         phys:LowShelfSetup,
         phys:Setup ;
-    rdfs:label "SO-101 dynamic shelf setup" ;
+    rdfs:label "SO-101 Dynamic Shelf Setup" ;
     dcterms:source <https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/a758567c3978dfeefe282ede0500085a48fe8f78/Simulation/SO101/so101_new_calib.xml> ;
     rdfs:comment "MuJoCo 4.0.0. A 2 g free brick, flat synthetic finger pads and a narrow support. Gravity and contact forces act through closure, lift and withdrawal." ;
     prov:wasDerivedFrom sc:approach-setup ;
@@ -867,13 +867,13 @@ sc:grasp-setup a owl:NamedIndividual,
 
 sc:withdrawal-comotion-rule a owl:NamedIndividual,
         phys:Rule ;
-    rdfs:label "Brick motion with the gripper during withdrawal" ;
+    rdfs:label "Brick Motion with the Gripper during Withdrawal" ;
     dcterms:source sc:withdrawal-file-withdrawal-py ;
     rdfs:comment "Compare the outward displacement of the gripper and the target from the last pre-withdrawal sample. Check the change in their relative 3D position at every sample. Report that motion check and bilateral target contact separately. A supported withdrawal requires both." .
 
 sc:withdrawal-comotion-v1 a owl:NamedIndividual,
         phys:ParameterProfile ;
-    rdfs:label "Shelf withdrawal profile, v1" ;
+    rdfs:label "Shelf Withdrawal Profile, v1" ;
     dcterms:description "The model brick is 8 mm thick along its initial shelf X axis. The gripper-frame origin and the brick centre must each advance outward by at least one such thickness. Their relative translation may vary by at most half that thickness over the full withdrawal. These are proposed task tolerances, not hardware calibration." ;
     dcterms:identifier "shelf-withdrawal-v1" ;
     dcterms:references sc:withdrawal-comotion-rule ;
@@ -888,7 +888,7 @@ sc:withdrawal-comotion-v1 a owl:NamedIndividual,
 
 sc:withdrawal-file-shelf-withdrawal-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Withdrawal settings for the simulated shelf" ;
+    rdfs:label "Withdrawal Settings for the Simulated Shelf" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.3.0/cases/withdrawal/shelf-withdrawal.json> ;
     phys:sha256 "5d8af2b3ad5909f7bdc6d1f02f9a3ba7a9fdc52cc937885158736b190848e30e" .
 
@@ -909,13 +909,13 @@ sc:grasp-category a owl:NamedIndividual,
 
 sc:grasp-file-trace-json a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Dynamic trajectories and named contacts" ;
+    rdfs:label "Dynamic Trajectories and Named Contacts" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/trace.json> ;
     phys:sha256 "70028d377b8f00fe7bb082a135c9477764d3f30f9b54f1eda3ef4831be8b1477" .
 
 sc:grasp-comparison-v1 a owl:NamedIndividual,
         phys:ParameterProfile ;
-    rdfs:label "Grasp comparison, v1" ;
+    rdfs:label "Grasp Comparison, v1" ;
     rdfs:comment "The settled jaw-gap check borrows the recorded D0 threshold. The synthetic hinge range maps linearly to 0 through 100. Contact with the intended brick is evaluated separately from this gap." ;
     owl:versionInfo "0.1.0" ;
     prov:wasDerivedFrom sc:profiles-file-d0-thresholds-json,
@@ -932,7 +932,7 @@ sc:grasp-comparison-v1 a owl:NamedIndividual,
 sc:grasp-pickup-run a owl:NamedIndividual,
         phys:RunRecord,
         phys:SimulationRunRecord ;
-    rdfs:label "Brick pickup trajectory" ;
+    rdfs:label "Brick Pickup Trajectory" ;
     rdfs:comment "Simulated joint states at 30 frames per second. Frame indices are local to this run." ;
     phys:documentsExecution sc:grasp-pickup-closure ;
     phys:endFrame 240 ;
@@ -944,7 +944,7 @@ sc:grasp-pickup-run a owl:NamedIndividual,
 sc:grasp-obstruction-run a owl:NamedIndividual,
         phys:RunRecord,
         phys:SimulationRunRecord ;
-    rdfs:label "Closure against the shelf trajectory" ;
+    rdfs:label "Closure against the Shelf Trajectory" ;
     rdfs:comment "Simulated joint states at 30 frames per second. Frame indices are local to this run." ;
     phys:documentsExecution sc:grasp-obstruction-closure ;
     phys:endFrame 240 ;
@@ -964,15 +964,15 @@ phys:ShelfExperimentCase a owl:Class ;
                         owl:someValuesFrom phys:LowShelfSetup ] ) ] .
 
 <https://ontserve.ontorealm.net/ontology/shelf-cases> a owl:Ontology ;
-    rdfs:label "Low shelf experiment cases" ;
+    rdfs:label "Low Shelf Experiment Cases" ;
     dcterms:created "2026-11-22"^^xsd:date ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
+    dcterms:modified "2026-11-27"^^xsd:date ;
     dcterms:subject phys:ShelfExperimentCase ;
-    rdfs:comment "A case base of synthetic SO-101 shelf trials and an adaptation of the shelf obstruction. The review of recorded episode 319 motivated the shelf experiment. The classes and the properties of the shelf cases have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The cases and their components keep their IRIs in the namespace of this document. Version 0.8.0 has comments that were drafted or reworded with a language model and await review." ;
+    rdfs:comment "A case base of synthetic SO-101 shelf trials and an adaptation of the shelf obstruction. The review of recorded episode 319 motivated the shelf experiment. The classes and the properties of the shelf cases have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The cases and their components keep their IRIs in the namespace of this document. Version 0.8.1 has comments that were drafted or reworded with a language model and await review." ;
     owl:imports <https://ontserve.ontorealm.net/ontology/grasp-occurs>,
         <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
         <https://ontserve.ontorealm.net/ontology/physical-so101> ;
-    owl:versionInfo "0.8.0" ;
+    owl:versionInfo "0.8.1" ;
     phys:organizesCaseSet sc:low-shelf-cases .
 
