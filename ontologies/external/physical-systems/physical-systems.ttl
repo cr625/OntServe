@@ -527,13 +527,15 @@ phys:values-category a owl:NamedIndividual,
 
 <https://ontserve.ontorealm.net/ontology/guard-cases> phys:moduleOrder 18 .
 
+<https://ontserve.ontorealm.net/ontology/guard-cases-v2> phys:moduleOrder 19 .
+
 <https://ontserve.ontorealm.net/ontology/guard-rules> phys:moduleOrder 14 .
 
 <https://ontserve.ontorealm.net/ontology/imperio-case-reviews> phys:moduleOrder 17 .
 
 <https://ontserve.ontorealm.net/ontology/joint-range> phys:moduleOrder 10 .
 
-<https://ontserve.ontorealm.net/ontology/physical-case-library> phys:moduleOrder 19 .
+<https://ontserve.ontorealm.net/ontology/physical-case-library> phys:moduleOrder 20 .
 
 <https://ontserve.ontorealm.net/ontology/physical-case-schema> phys:moduleOrder 9 .
 
@@ -951,12 +953,13 @@ phys:case-parts a owl:NamedIndividual,
     dcterms:created "2026-11-12"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-27"^^xsd:date ;
+    dcterms:modified "2026-11-28"^^xsd:date ;
     dcterms:subject phys:term-categories ;
-    rdfs:comment "The modules of the Physical Systems collection as one ontology, with the categories of their terms, the facets of the cases, the parts of a case page, the groups of the adaptation of a case and the table of the specified values of an entity. The ontology imports the four level modules, the hardware module, the part library, the policy module, the policy library, the case schema, the five rule modules and the five case bases, and it states the position of each of them in the list of its modules. It declares twelve categories in two formulations. The physical formulation has the material entities, the sites, the qualities, the capabilities, the states and the processes of a physical system. The information formulation has the descriptions, the tasks, the rules, the values, the records and the cases that are about them. A category names the classes that anchor it, and a class belongs to the category of the nearest anchor among its asserted superclasses. A second scheme has the eleven facets of the cases, each with its paths of relations from a case bundle, and a third scheme has the three parts of a case page with their sections. A fourth scheme has the groups of components for the adaptation of a case to another setup. It names the relation for the reuse scope of a component, the relation for the order of the scopes and the relation from an adapted case to its source, and each group states what an adapted case has in the place of a component that does not apply. A fifth scheme has the table of the values that the specifications of the collection state, which the page of an entity has. It names the class of the rows and the relation from a row to its source, and it has the groups of the rows, each with its paths from the entity of a page, and the columns, each with its paths from a row. The ontology defines no class and no relation of the domain. The categories, the formulations, the facets, the values of a facet, the parts, the sections, the groups, the columns and the annotation properties of the ontology have their IRIs in the namespace of the collection. Version 0.14.0 has comments that were drafted with a language model and await review."@en ;
+    rdfs:comment "The modules of the Physical Systems collection as one ontology, with the categories of their terms, the facets of the cases, the parts of a case page, the groups of the adaptation of a case and the table of the specified values of an entity. The ontology imports the four level modules, the hardware module, the part library, the policy module, the policy library, the case schema, the five rule modules and the six case bases, and it states the position of each of them in the list of its modules. It declares twelve categories in two formulations. The physical formulation has the material entities, the sites, the qualities, the capabilities, the states and the processes of a physical system. The information formulation has the descriptions, the tasks, the rules, the values, the records and the cases that are about them. A category names the classes that anchor it, and a class belongs to the category of the nearest anchor among its asserted superclasses. A second scheme has the eleven facets of the cases, each with its paths of relations from a case bundle, and a third scheme has the three parts of a case page with their sections. A fourth scheme has the groups of components for the adaptation of a case to another setup. It names the relation for the reuse scope of a component, the relation for the order of the scopes and the relation from an adapted case to its source, and each group states what an adapted case has in the place of a component that does not apply. A fifth scheme has the table of the values that the specifications of the collection state, which the page of an entity has. It names the class of the rows and the relation from a row to its source, and it has the groups of the rows, each with its paths from the entity of a page, and the columns, each with its paths from a row. The ontology defines no class and no relation of the domain. The categories, the formulations, the facets, the values of a facet, the parts, the sections, the groups, the columns and the annotation properties of the ontology have their IRIs in the namespace of the collection. Version 0.15.0 has comments that were drafted with a language model and await review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/approach-before-closure>,
         <https://ontserve.ontorealm.net/ontology/grasp-occurs>,
         <https://ontserve.ontorealm.net/ontology/guard-cases>,
+        <https://ontserve.ontorealm.net/ontology/guard-cases-v2>,
         <https://ontserve.ontorealm.net/ontology/guard-rules>,
         <https://ontserve.ontorealm.net/ontology/imperio-case-reviews>,
         <https://ontserve.ontorealm.net/ontology/joint-range>,
@@ -973,7 +976,7 @@ phys:case-parts a owl:NamedIndividual,
         <https://ontserve.ontorealm.net/ontology/physical-so101>,
         <https://ontserve.ontorealm.net/ontology/progress>,
         <https://ontserve.ontorealm.net/ontology/shelf-cases> ;
-    owl:versionInfo "0.14.0" ;
+    owl:versionInfo "0.15.0" ;
     phys:caseAdaptation phys:case-adaptation ;
     phys:caseFacets phys:case-facets ;
     phys:caseParts phys:case-parts ;

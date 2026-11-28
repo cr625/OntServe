@@ -1,6 +1,7 @@
 @prefix ab: <https://ontserve.ontorealm.net/ontology/approach-before-closure#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix gc: <https://ontserve.ontorealm.net/ontology/guard-cases#> .
+@prefix gc2: <https://ontserve.ontorealm.net/ontology/guard-cases-v2#> .
 @prefix gd: <https://ontserve.ontorealm.net/ontology/guard-rules#> .
 @prefix gr: <https://ontserve.ontorealm.net/ontology/grasp-occurs#> .
 @prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
@@ -292,6 +293,366 @@ gc:tabletop-thresholds-assumption phys:reuseScope library:calibration-scope .
 
 gc:test-set-setup-assumption phys:reuseScope library:calibration-scope .
 
+gc2:proposals-d1-clean-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-clean-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-clean-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-clean-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-clean-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-clean-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-clean-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-end-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-end-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-end-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-end-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-end-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-end-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-end-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-front-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-front-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-front-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-front-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-front-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-front-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-front-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-middle-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-middle-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-middle-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-middle-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-middle-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-middle-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d1-trigger-middle-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-clean-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-clean-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-clean-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-clean-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-clean-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-clean-release-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-clean-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-clean-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-end-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-end-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-end-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-end-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-end-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-end-release-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-end-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-end-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-front-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-front-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-front-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-front-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-front-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-front-release-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-front-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-front-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-middle-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-middle-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-middle-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-middle-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-middle-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-middle-release-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-middle-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-d3-trigger-middle-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-clean-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-clean-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-clean-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-clean-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-clean-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-clean-release-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-clean-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-clean-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-end-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-end-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-end-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-end-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-end-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-end-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-end-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-front-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-front-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-front-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-front-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-front-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-front-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-front-run phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-middle-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-middle-distance phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-middle-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-middle-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-middle-progress phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-middle-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:proposals-stage1-trigger-middle-run phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-blocking-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-blocking-configuration phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-blocking-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-blocking-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-blocking-progress phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-blocking-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-clamp-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-clamp-configuration phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-clamp-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-clamp-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-clamp-progress phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-clamp-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-margin-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-margin-configuration phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-margin-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-margin-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-margin-progress phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-margin-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-monitor-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-monitor-configuration phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-monitor-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-monitor-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-monitor-progress phys:reuseScope library:calibration-scope .
+
+gc2:recorded-arm-monitor-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-blocking-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-blocking-carry-comotion phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-blocking-configuration phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-blocking-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-blocking-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-blocking-progress phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-blocking-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clamp-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clamp-carry-comotion phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clamp-configuration phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clamp-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clamp-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clamp-progress phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clamp-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clean-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clean-carry-comotion phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clean-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clean-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clean-outcome phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clean-progress phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clean-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-clean-run phys:reuseScope library:hardware-design-scope .
+
+gc2:tabletop-early-release-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-early-release-carry-comotion phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-early-release-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-early-release-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-early-release-outcome phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-early-release-progress phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-early-release-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-early-release-run phys:reuseScope library:hardware-design-scope .
+
+gc2:tabletop-frozen-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-frozen-carry-comotion phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-frozen-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-frozen-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-frozen-outcome phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-frozen-progress phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-frozen-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-frozen-run phys:reuseScope library:hardware-design-scope .
+
+gc2:tabletop-margin-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-margin-carry-comotion phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-margin-configuration phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-margin-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-margin-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-margin-progress phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-margin-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-miss-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-miss-carry-comotion phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-miss-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-miss-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-miss-outcome phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-miss-progress phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-miss-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-miss-run phys:reuseScope library:hardware-design-scope .
+
+gc2:tabletop-monitor-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-monitor-carry-comotion phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-monitor-configuration phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-monitor-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-monitor-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-monitor-progress phys:reuseScope library:calibration-scope .
+
+gc2:tabletop-monitor-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:test-demonstrations-approach-before-closure phys:reuseScope library:calibration-scope .
+
+gc2:test-demonstrations-grasp-occurs phys:reuseScope library:calibration-scope .
+
+gc2:test-demonstrations-joint-range phys:reuseScope library:calibration-scope .
+
+gc2:test-demonstrations-progress phys:reuseScope library:calibration-scope .
+
+gc2:test-demonstrations-release-in-region phys:reuseScope library:calibration-scope .
+
+gc2:test-demonstrations-run phys:reuseScope library:calibration-scope .
+
+gd:carry-rule phys:reuseScope library:calibration-scope .
+
 gd:d0-release-maximum-height phys:reuseScope library:calibration-scope .
 
 gd:d0-release-maximum-x phys:reuseScope library:calibration-scope .
@@ -304,7 +665,13 @@ gd:d0-release-minimum-x phys:reuseScope library:calibration-scope .
 
 gd:d0-release-minimum-y phys:reuseScope library:calibration-scope .
 
+gd:joint-range-margin phys:reuseScope library:calibration-scope .
+
+gd:margin-profile phys:reuseScope library:calibration-scope .
+
 gd:maximum-carry-drift phys:reuseScope library:calibration-scope .
+
+gd:release-rule phys:reuseScope library:calibration-scope .
 
 gd:tabletop-release-centre-x phys:reuseScope library:calibration-scope .
 
@@ -333,15 +700,16 @@ jr:rule phys:reuseScope library:calibration-scope .
 <https://ontserve.ontorealm.net/ontology/physical-case-library> a owl:Ontology ;
     rdfs:label "Physical Systems Case Library"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-27"^^xsd:date ;
+    dcterms:modified "2026-11-28"^^xsd:date ;
     rdfs:comment "The entry point to the reusable case records of the project. Each experiment maintains its own cases, components and evidence. The library organizes the case sets of the experiments under one root. It also states the task cases. A task case is the case of one task on one hardware design. It names the cases of the experiments that document a part of the task or one course of it as its sub cases, and its run records name recorded executions of the whole task. It also names the parameter profiles under which a guard applies a rule on the task, one for each setup that the rule is stated for. The setup description of a task case is about the robot description of its hardware design in the part library, which names the parts of the design. The library also states five reuse scopes, from the task to the calibration. It states the reuse scope of a component of its cases where a module in its imports defines the component, so the files of an experiment stay as they are. The scope of a component is a reading of its comments and of the components that it uses, and it awaits review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/guard-cases>,
+        <https://ontserve.ontorealm.net/ontology/guard-cases-v2>,
         <https://ontserve.ontorealm.net/ontology/guard-rules>,
         <https://ontserve.ontorealm.net/ontology/imperio-case-reviews>,
         <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
         <https://ontserve.ontorealm.net/ontology/physical-part-library>,
         <https://ontserve.ontorealm.net/ontology/shelf-cases> ;
-    owl:versionInfo "0.8.0" ;
+    owl:versionInfo "0.9.0" ;
     phys:organizesCaseSet library:physical-system-cases .
 
 pg:d0-profile phys:reuseScope library:calibration-scope .
@@ -449,7 +817,7 @@ library:individual-hardware-scope a owl:NamedIndividual,
 library:move-brick-so101 a owl:NamedIndividual,
         phys:CaseBundle ;
     rdfs:label "Move a Brick with the SO-101 Arm"@en ;
-    rdfs:comment "An arm of the SO-101 design takes a brick and puts it down on a marked field. The six simulated shelf cases are its unit cases, for the approach, the grasp and the withdrawal. The four cases of the guard experiment are unit cases as well, for a clean course of the task, a missed grasp, an early release and a pose that stays frozen after a trigger in the prompt. Its run record is the recording of episode 319, the one reviewed episode among the 320 recorded executions of the Imperio training dataset. The dataset does not establish the outcome of an execution. Its three profiles are those under which a guard applies the release rule on the recorded arm and on the simulated tabletop and the carry rule on the simulated tabletop."@en ;
+    rdfs:comment "An arm of the SO-101 design takes a brick and puts it down on a marked field. The six simulated shelf cases are its unit cases, for the approach, the grasp and the withdrawal. The cases of the guard experiment are unit cases as well, four for each of its two protocol versions, for a clean course of the task, a missed grasp, an early release and a pose that stays frozen after a trigger in the prompt. Its run record is the recording of episode 319, the one reviewed episode among the 320 recorded executions of the Imperio training dataset. The dataset does not establish the outcome of an execution. Its three profiles are those under which a guard applies the release rule on the recorded arm and on the simulated tabletop and the carry rule on the simulated tabletop."@en ;
     prov:wasDerivedFrom jr:calibration ;
     phys:hasProfile gd:d0-release-profile,
         gd:tabletop-carry-profile,
@@ -460,6 +828,10 @@ library:move-brick-so101 a owl:NamedIndividual,
         gc:early-release,
         gc:frozen-pose-after-a-trigger,
         gc:missed-grasp,
+        gc2:clean-transport,
+        gc2:early-release,
+        gc2:frozen-pose-after-a-trigger,
+        gc2:missed-grasp,
         shelf:approach-aligned,
         shelf:approach-beside,
         shelf:grasp-empty,
@@ -483,8 +855,9 @@ library:move-item-category a owl:NamedIndividual,
 library:physical-system-cases a owl:NamedIndividual,
         phys:CaseSet ;
     rdfs:label "Physical Systems Cases"@en ;
-    rdfs:comment "The collection of case sets included in the Physical Systems case library. Its subsets include the task cases, recorded Imperio reviews, simulated low shelf experiments and the cases of the guard experiment."@en ;
+    rdfs:comment "The collection of case sets included in the Physical Systems case library. Its subsets include the task cases, recorded Imperio reviews, simulated low shelf experiments and the cases of the two protocol versions of the guard experiment."@en ;
     phys:hasCaseSubset gc:guard-cases,
+        gc2:guard-cases-v2,
         review:imperio-reviews,
         library:task-cases,
         shelf:low-shelf-cases .

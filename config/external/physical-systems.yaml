@@ -339,6 +339,24 @@ ontologies:
       creators:
         - Christopher Rauch
 
+  - name: guard-cases-v2
+    display_name: Guard Experiment Cases of the Second Protocol Version
+    subcategory: Cases
+    iri: https://ontserve.ontorealm.net/ontology/guard-cases-v2
+    files:
+      - path: modules/guard-cases-v2.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Guard Experiment Cases of the Second Protocol Version (version 0.1.0)
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+      creators:
+        - Christopher Rauch
+
   - name: physical-case-library
     display_name: Physical Systems Case Library
     subcategory: Case library
@@ -349,7 +367,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Case Library (version 0.8.0)
+      title: Physical Systems Case Library (version 0.9.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -371,7 +389,7 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems (version 0.14.0)
+      title: Physical Systems (version 0.15.0)
       retrieved: '2026-11-26'
       license:
         id: CC-BY-4.0
