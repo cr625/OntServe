@@ -335,6 +335,11 @@ def extract_entities_from_content(ontology, content, format_hint='turtle'):
         else:
             raise parse_error
 
+    return replace_entities_from_graph(ontology, g)
+
+
+def replace_entities_from_graph(ontology, g, *, local_label_namespace=None):
+    """Rebuild one ontology's index in the caller's transaction from a parsed graph."""
     # Clear existing entities for this ontology, capturing their embeddings first so an entity whose
     # (uri, content_hash) is unchanged keeps its vector across the re-extract (no embedding blanking on
     # reload -- the prior bug where only tools/refresh preserved embeddings and the web/sync paths did not).
@@ -348,7 +353,8 @@ def extract_entities_from_content(ontology, content, format_hint='turtle'):
     # empty during a cold first sync, which degrades to the graph-local rule).
     base_parents = _base_superclass_map()
 
-    new_entities, entity_counts = build_entity_rows(ontology.id, g, base_parents)
+    new_entities, entity_counts = build_entity_rows(
+        ontology.id, g, base_parents, local_label_namespace=local_label_namespace)
 
     # Restore embeddings for entities whose (uri, content_hash) is unchanged, then persist all.
     for e in new_entities:
@@ -360,7 +366,7 @@ def extract_entities_from_content(ontology, content, format_hint='turtle'):
     return entity_counts
 
 
-def build_entity_rows(ontology_id, g, base_parents=None, now=None):
+def build_entity_rows(ontology_id, g, base_parents=None, now=None, *, local_label_namespace=None):
     """The six extraction passes over a parsed graph, as unsaved OntologyEntity rows.
 
     Pure with respect to the database: nothing is read or written, so the pass
@@ -373,6 +379,8 @@ def build_entity_rows(ontology_id, g, base_parents=None, now=None):
         base_parents: child URI -> parent URIs of the base ontologies
             (_base_superclass_map), empty when unavailable
         now: timestamp for updated_at (defaults to the current UTC time)
+        local_label_namespace: also index otherwise omitted named local subjects,
+            using their fragment for a display label without changing the source RDF
 
     Returns:
         (rows, counts): the OntologyEntity instances and the counts by entity_type.
@@ -624,7 +632,11 @@ def build_entity_rows(ontology_id, g, base_parents=None, now=None):
     # --- Pass 6: Catch-all for labeled resources not captured above ---
     # Handles domain-typed individuals (e.g., rdf:type proethica:Obligation),
     # OBO-style bare resources, and other non-standard patterns.
-    for subj in set(g.subjects(RDFS.label, None)):
+    subjects = set(g.subjects(RDFS.label, None))
+    if local_label_namespace:
+        subjects.update(s for s in g.subjects()
+                        if isinstance(s, rdflib.URIRef) and str(s).startswith(local_label_namespace))
+    for subj in subjects:
         uri_str = str(subj)
         if uri_str in captured_uris:
             continue
@@ -638,6 +650,8 @@ def build_entity_rows(ontology_id, g, base_parents=None, now=None):
 
         label = _label(g, subj)
         label_str = str(label) if label else None
+        if label is None and local_label_namespace and uri_str.startswith(local_label_namespace):
+            label_str = uri_str[len(local_label_namespace):].replace('_', ' ')
         comment_str = _comment_or_definition(g, subj)
 
         # Determine entity_type and parent_uri from rdf:type

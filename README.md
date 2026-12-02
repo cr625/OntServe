@@ -166,6 +166,31 @@ python tools/verify_paper_claims.py --base-url http://localhost:5003
 
 Exit code is zero iff every claim resolves on the target deployment.
 
+## Update one Physical Systems ontology on the dev droplet
+
+Commit the hosted Turtle file under `ontologies/external/physical-systems/` and push the
+OntServe branch. On the droplet, pull the branch and run the command with the registered
+ontology name. For example, to publish a change to Physical Systems Mechanics, run
+
+```bash
+cd /opt/ontserve-dev/app
+sudo -u ontserve -H git pull --ff-only
+sudo -u ontserve -H /opt/ontserve-dev/venv/bin/python tools/update_ontology.py physical-mechanics
+```
+
+The command reads the dev service's database settings from `/etc/ontserve-dev/env`.
+It checks the ontology IRI and file against Git, preserves the registration and version
+history, and commits the new version and its entity index together. If the stored Turtle
+differs from the file's Git history, it stops so the independent edits can be reconciled.
+Existing ontology names are read from the checkout and database.
+
+Success includes a SHA-256 match with the live `/ontology/<name>.ttl` export.
+If the database update succeeds and the HTTP check fails, the command exits with status 2
+and reports the stored version. Rerunning the same command repeats the check and skips
+creating a version when the database already has the committed file.
+If the deployment also serves queries from the in-memory SPARQL graph, restart
+`ontserve-dev` to reload that graph after an update.
+
 ## Production Deployment
 
 The live deployment is managed by the systemd units in
