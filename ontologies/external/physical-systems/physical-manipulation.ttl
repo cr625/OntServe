@@ -82,7 +82,7 @@ phys:Jaw a owl:Class ;
 phys:PickAndPlaceEpisode a owl:Class ;
     rdfs:label "pick and place episode"@en ;
     obo:IAO_0000115 "A planned process in which a robot arm makes one attempt at a task that requires it to pick a graspable object from a work surface and to place it at a target, and that extends from the first to the last recorded frame of the attempt."@en ;
-    obo:IAO_0000116 "The definition is new. The genus is the planned process of IOF Core, a process that a plan specification prescribes. The instruction that a dataset records for an episode is a task specification of the case schema, a plan specification that prescribes the episode. soma:PickingUp and soma:Placing are tasks, which are concepts that classify actions in the Descriptions and Situations pattern, and the class here is the process. An episode need not contain a grasp, and whether it contains one is a question for a rule."@en ;
+    obo:IAO_0000116 "The definition is new. The genus is the planned process of IOF Core, a process that a plan specification prescribes. The instruction that a dataset records for an episode is a task specification of Core, a plan specification that prescribes the episode. soma:PickingUp and soma:Placing are tasks, which are concepts that classify actions in the Descriptions and Situations pattern, and the class here is the process. An episode need not contain a grasp, and whether it contains one is a question for a rule."@en ;
     rdfs:comment "One recorded attempt of the arm at the pick and place task."@en ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -165,7 +165,7 @@ phys:Affordance a owl:Class ;
 phys:HoldingEvidence a owl:Class ;
     rdfs:label "evidence of holding an identified object"@en ;
     obo:IAO_0000115 "An observation record that identifies a graspable object and supports, independently of the grasp candidate signal, the conclusion that the gripper held that object when the closing stroke ended."@en ;
-    obo:IAO_0000116 "The parent is the observation record of the case schema, and the relation observed target of that schema identifies the object. In the synthetic shelf pickup the simulated contacts identify the brick between both jaws and its motion follows the gripper during withdrawal. A source and observation interval allow the conclusion to be checked."@en ;
+    obo:IAO_0000116 "The parent is the observation record of Core, and the relation observed target of Core identifies the object. In the synthetic shelf pickup the simulated contacts identify the brick between both jaws and its motion follows the gripper during withdrawal. A source and observation interval allow the conclusion to be checked."@en ;
     rdfs:comment "A record of observations which corroborate that the gripper held a specific object when a particular closing stroke ended."@en ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -227,11 +227,10 @@ phys:GripperClosure a owl:Class ;
     dcterms:created "2026-11-12"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
-    rdfs:comment "Classes and relations for a robot arm that handles objects with a gripper. The module has the gripper and its jaws, the work cell and the zones of its workspace, the object that a gripper can hold with the affordance it bears, the happenings of a pick and place episode, the state of a gripper that holds an object, and the record that corroborates the holding of an identified object. A gripper closure whose measurements satisfy a detection profile is a grasp candidate. A grasp is a gripper closure at whose end an object is held, and a general class axiom classifies a closure as a grasp when its held object and a holding evidence record are stated. The module imports Physical Systems Mechanics, whose robot arm, joint and actuator its axioms name, and the Physical Systems case schema, whose observation record is the parent of the holding evidence. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms of the module stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.2.0 is a draft whose definitions were drafted with a language model and await review."@en ;
-    owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
-        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
-    owl:versionInfo "0.2.0" .
+    dcterms:modified "2026-12-02"^^xsd:date ;
+    rdfs:comment "Classes and relations for a robot arm that handles objects with a gripper. The module has the gripper and its jaws, the work cell and the zones of its workspace, the object that a gripper can hold with the affordance it bears, the happenings of a pick and place episode, the state of a gripper that holds an object, and the record that corroborates the holding of an identified object. A gripper closure whose measurements satisfy a detection profile is a grasp candidate. A grasp is a gripper closure at whose end an object is held, and a general class axiom classifies a closure as a grasp when its held object and a holding evidence record are stated. The module imports Physical Systems Mechanics, whose robot arm, joint and actuator its axioms name. Core supplies the shared observation vocabulary. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms of the module stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.3.0 is a draft whose definitions were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    owl:versionInfo "0.3.0" .
 
 [] a owl:Class ;
     rdfs:subClassOf phys:Grasp ;

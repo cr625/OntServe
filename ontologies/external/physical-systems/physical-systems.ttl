@@ -84,10 +84,11 @@ phys:cases-category a owl:NamedIndividual,
     skos:broader phys:information-formulation ;
     skos:inScheme phys:term-categories ;
     skos:notation "Cs" ;
-    phys:anchorClass phys:CaseBundle,
+    phys:anchorClass phys:Case,
         phys:CaseCategory,
         phys:CaseComponent,
         phys:CaseSet,
+        phys:CaseTemplate,
         phys:ReuseScope ;
     phys:categoryColour "#8a5a2b" ;
     phys:categoryOrder 12 .
@@ -165,6 +166,16 @@ phys:executions-section a owl:NamedIndividual,
     skos:notation "executions" ;
     phys:categoryOrder 4 ;
     phys:partPath "https://ontserve.ontorealm.net/ontology/physical-systems#hasRecord https://ontserve.ontorealm.net/ontology/physical-systems#documentsExecution" .
+
+phys:expected-outcome-section a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Expected outcome"@en ;
+    rdfs:comment "The requirement a case states for the result of the task."@en ;
+    skos:broader phys:outcome-part ;
+    skos:inScheme phys:case-parts ;
+    skos:notation "expected-outcome" ;
+    phys:categoryOrder 4 ;
+    phys:partPath "https://ontserve.ontorealm.net/ontology/physical-systems#hasExpectedOutcome" .
 
 phys:facetColumn a owl:AnnotationProperty ;
     rdfs:label "facet column"@en ;
@@ -309,6 +320,16 @@ phys:records-category a owl:NamedIndividual,
         phys:RunRecord ;
     phys:categoryColour "#6c757d" ;
     phys:categoryOrder 11 .
+
+phys:reference-section a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Reference case"@en ;
+    rdfs:comment "A case selected as an example for comparison."@en ;
+    skos:broader phys:problem-part ;
+    skos:inScheme phys:case-parts ;
+    skos:notation "reference" ;
+    phys:categoryOrder 6 ;
+    phys:partPath "https://ontserve.ontorealm.net/ontology/physical-systems#hasReferenceCase" .
 
 phys:replacementRelation a owl:AnnotationProperty ;
     rdfs:label "replacement relation"@en ;
@@ -462,6 +483,16 @@ phys:tasks-section a owl:NamedIndividual,
     phys:categoryOrder 1 ;
     phys:partPath "https://ontserve.ontorealm.net/ontology/physical-systems#hasTask" .
 
+phys:template-section a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Authoring template"@en ;
+    rdfs:comment "The reusable specification used to author this case."@en ;
+    skos:broader phys:problem-part ;
+    skos:inScheme phys:case-parts ;
+    skos:notation "template" ;
+    phys:categoryOrder 5 ;
+    phys:partPath "https://ontserve.ontorealm.net/ontology/physical-systems#usesCaseTemplate" .
+
 phys:unit-case-entry a owl:NamedIndividual,
         skos:Concept ;
     rdfs:label "Unit Case"@en ;
@@ -555,6 +586,8 @@ phys:values-category a owl:NamedIndividual,
 
 <https://ontserve.ontorealm.net/ontology/physical-policy-library> phys:moduleOrder 8 .
 
+<https://ontserve.ontorealm.net/ontology/physical-schema> phys:moduleOrder 21 .
+
 <https://ontserve.ontorealm.net/ontology/physical-so101> phys:moduleOrder 4 .
 
 phys:assessments-group a owl:NamedIndividual,
@@ -602,6 +635,16 @@ phys:case-set-facet a owl:NamedIndividual,
     phys:categoryOrder 11 ;
     phys:facetPath "^https://ontserve.ontorealm.net/ontology/physical-systems#hasCase" ;
     phys:facetValue "individual" .
+
+phys:case-type-facet a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Case type"@en ;
+    rdfs:comment "The classes of a case. A record can have types from several experiments, evidence sources or grasp outcomes."@en ;
+    skos:inScheme phys:case-facets ;
+    skos:notation "case-type" ;
+    phys:categoryOrder 12 ;
+    phys:facetPath "http://www.w3.org/1999/02/22-rdf-syntax-ns#type" ;
+    phys:facetValue "class" .
 
 phys:check-facet a owl:NamedIndividual,
         skos:Concept ;
@@ -842,23 +885,15 @@ phys:entry-kind-facet a owl:NamedIndividual,
     phys:facetColumn 1 ;
     phys:facetValue "concept" .
 
+skos:ConceptScheme a owl:Class .
+
 phys:outcome-part a owl:NamedIndividual,
         skos:Concept ;
     rdfs:label "Outcome"@en ;
-    rdfs:comment "What a case found, as the assessment results under its rules, its observation records and the cases that review its runs."@en ;
+    rdfs:comment "The intended outcome of a specified case or the findings of a case record, including the assessment results under its rules, its observation records and the cases that review its runs."@en ;
     skos:inScheme phys:case-parts ;
     skos:notation "outcome" ;
     phys:categoryOrder 3 .
-
-skos:ConceptScheme a owl:Class .
-
-phys:problem-part a owl:NamedIndividual,
-        skos:Concept ;
-    rdfs:label "Problem"@en ;
-    rdfs:comment "What the execution of a case was to achieve and under which conditions, with the description of its hardware design and the observation that motivated the case."@en ;
-    skos:inScheme phys:case-parts ;
-    skos:notation "problem" ;
-    phys:categoryOrder 1 .
 
 phys:attempted-solution-part a owl:NamedIndividual,
         skos:Concept ;
@@ -884,6 +919,14 @@ phys:physical-formulation a owl:NamedIndividual,
     phys:anchorClass obo:BFO_0000003,
         obo:BFO_0000004,
         obo:BFO_0000020 ;
+    phys:categoryOrder 1 .
+
+phys:problem-part a owl:NamedIndividual,
+        skos:Concept ;
+    rdfs:label "Problem"@en ;
+    rdfs:comment "What the execution of a case was to achieve and under which conditions, with the description of its hardware design and the observation that motivated the case."@en ;
+    skos:inScheme phys:case-parts ;
+    skos:notation "problem" ;
     phys:categoryOrder 1 .
 
 phys:specified-values a owl:NamedIndividual,
@@ -916,12 +959,20 @@ phys:case-adaptation a owl:NamedIndividual,
     phys:scopeOrder phys:widerScope ;
     phys:scopeRelation phys:reuseScope .
 
+phys:term-categories a owl:NamedIndividual,
+        skos:ConceptScheme ;
+    rdfs:label "Categories of the Physical Systems Terms"@en ;
+    rdfs:comment "Twelve categories, six for each of two formulations. The letter of a category is its skos:notation. No class and no individual of the collection belongs to both formulations, and a relation of IOF Core relates an information content entity to the physical entity it is about."@en ;
+    skos:hasTopConcept phys:information-formulation,
+        phys:physical-formulation .
+
 phys:case-facets a owl:NamedIndividual,
         skos:ConceptScheme ;
     rdfs:label "Facets of the Physical Systems Cases"@en ;
-    rdfs:comment "A case of the collection is a case bundle with its task, its setup, its run records and its assessments. A task case is the case of one task on one hardware design, and a list of the cases places its unit cases, which document parts of the task, and the cases that review its runs below it. A facet has paths of relations from a case, and the end of a path is a value of the case in the facet. The first facet is the case category, which names the part of the task that a case concerns, and the cases follow the order of its values at each level of a list. A selection of one value of a facet narrows the list to the cases with that value."@en ;
+    rdfs:comment "A case describes a particular task situation. A record can name runs and observations, and a specified case can state an expected outcome. A task case is the case of one task on one hardware design, and a list of the cases places its unit cases, which document parts of the task, and the cases that review its runs below it. A facet has paths of relations from a case, and the end of a path is a value of the case in the facet. The first facet is the case category, which names the part of the task that a case concerns, and the cases follow the order of its values at each level of a list. A selection of one value of a facet narrows the list to the cases with that value."@en ;
     skos:hasTopConcept phys:case-category-facet,
         phys:case-set-facet,
+        phys:case-type-facet,
         phys:check-facet,
         phys:entry-kind-facet,
         phys:happening-facet,
@@ -931,14 +982,7 @@ phys:case-facets a owl:NamedIndividual,
         phys:setup-facet,
         phys:task-facet,
         phys:task-kind-facet ;
-    phys:facetOf phys:CaseBundle .
-
-phys:term-categories a owl:NamedIndividual,
-        skos:ConceptScheme ;
-    rdfs:label "Categories of the Physical Systems Terms"@en ;
-    rdfs:comment "Twelve categories, six for each of two formulations. The letter of a category is its skos:notation. No class and no individual of the collection belongs to both formulations, and a relation of IOF Core relates an information content entity to the physical entity it is about."@en ;
-    skos:hasTopConcept phys:information-formulation,
-        phys:physical-formulation .
+    phys:facetOf phys:Case .
 
 phys:case-parts a owl:NamedIndividual,
         skos:ConceptScheme ;
@@ -953,9 +997,9 @@ phys:case-parts a owl:NamedIndividual,
     dcterms:created "2026-11-12"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-28"^^xsd:date ;
+    dcterms:modified "2026-12-02"^^xsd:date ;
     dcterms:subject phys:term-categories ;
-    rdfs:comment "The modules of the Physical Systems collection as one ontology, with the categories of their terms, the facets of the cases, the parts of a case page, the groups of the adaptation of a case and the table of the specified values of an entity. The ontology imports the four level modules, the hardware module, the part library, the policy module, the policy library, the case schema, the five rule modules and the six case bases, and it states the position of each of them in the list of its modules. It declares twelve categories in two formulations. The physical formulation has the material entities, the sites, the qualities, the capabilities, the states and the processes of a physical system. The information formulation has the descriptions, the tasks, the rules, the values, the records and the cases that are about them. A category names the classes that anchor it, and a class belongs to the category of the nearest anchor among its asserted superclasses. A second scheme has the eleven facets of the cases, each with its paths of relations from a case bundle, and a third scheme has the three parts of a case page with their sections. A fourth scheme has the groups of components for the adaptation of a case to another setup. It names the relation for the reuse scope of a component, the relation for the order of the scopes and the relation from an adapted case to its source, and each group states what an adapted case has in the place of a component that does not apply. A fifth scheme has the table of the values that the specifications of the collection state, which the page of an entity has. It names the class of the rows and the relation from a row to its source, and it has the groups of the rows, each with its paths from the entity of a page, and the columns, each with its paths from a row. The ontology defines no class and no relation of the domain. The categories, the formulations, the facets, the values of a facet, the parts, the sections, the groups, the columns and the annotation properties of the ontology have their IRIs in the namespace of the collection. Version 0.15.0 has comments that were drafted with a language model and await review."@en ;
+    rdfs:comment "The modules of the Physical Systems collection as one ontology, with the categories of their terms, the facets of the cases, the parts of a case page, the groups of the adaptation of a case and the table of the specified values of an entity. The ontology imports the four level modules, the hardware module, the part library, the policy module, the policy library, the case schema, the five rule modules and the six case bases, and it states the position of each of them in the list of its modules. It declares twelve categories in two formulations. The physical formulation has the material entities, the sites, the qualities, the capabilities, the states and the processes of a physical system. The information formulation has the descriptions, the tasks, the rules, the values, the records and the cases that are about them. A category names the classes that anchor it, and a class belongs to the category of the nearest anchor among its asserted superclasses. A second scheme has the eleven facets of the cases, each with its paths of relations from a case bundle, and a third scheme has the three parts of a case page with their sections. A fourth scheme has the groups of components for the adaptation of a case to another setup. It names the relation for the reuse scope of a component, the relation for the order of the scopes and the relation from an adapted case to its source, and each group states what an adapted case has in the place of a component that does not apply. A fifth scheme has the table of the values that the specifications of the collection state, which the page of an entity has. It names the class of the rows and the relation from a row to its source, and it has the groups of the rows, each with its paths from the entity of a page, and the columns, each with its paths from a row. The ontology defines no class and no relation of the domain. The categories, the formulations, the facets, the values of a facet, the parts, the sections, the groups, the columns and the annotation properties of the ontology have their IRIs in the namespace of the collection. Version 0.16.0 has comments that were drafted with a language model and await review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/approach-before-closure>,
         <https://ontserve.ontorealm.net/ontology/grasp-occurs>,
         <https://ontserve.ontorealm.net/ontology/guard-cases>,
@@ -973,10 +1017,11 @@ phys:case-parts a owl:NamedIndividual,
         <https://ontserve.ontorealm.net/ontology/physical-part-library>,
         <https://ontserve.ontorealm.net/ontology/physical-policy>,
         <https://ontserve.ontorealm.net/ontology/physical-policy-library>,
+        <https://ontserve.ontorealm.net/ontology/physical-schema>,
         <https://ontserve.ontorealm.net/ontology/physical-so101>,
         <https://ontserve.ontorealm.net/ontology/progress>,
         <https://ontserve.ontorealm.net/ontology/shelf-cases> ;
-    owl:versionInfo "0.15.0" ;
+    owl:versionInfo "0.17.0" ;
     phys:caseAdaptation phys:case-adaptation ;
     phys:caseFacets phys:case-facets ;
     phys:caseParts phys:case-parts ;

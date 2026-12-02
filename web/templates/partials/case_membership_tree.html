@@ -1,7 +1,7 @@
 {% macro link(item) -%}
   {% if item.href %}<a href="{{ item.href }}">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}
 {%- endmacro %}
-{% macro node(branch) -%}
+{% macro node(branch, group_protocols=false) -%}
 <li>
   <span class="fw-semibold">{{ link(branch.set) }}</span>
   {% if branch.complete %}<span class="small text-body-secondary">({{ branch.count }} case{{ 's' if branch.count != 1 }})</span>{% endif %}
@@ -9,9 +9,19 @@
   {% if branch.children or branch.entries %}
   <ul class="ps-3 ps-sm-4 mb-1">
     {% for entry in branch.entries %}
-    <li>{{ link(entry.case) }}{% if entry.sources %} <span class="small text-body-secondary">(adapted from {% for source in entry.sources %}{{ link(source) }}{% if not loop.last %}, {% endif %}{% endfor %})</span>{% endif %}</li>
+    <li>{{ link(entry.case) }}{% if entry.sources %} <span class="small text-body-secondary">(adapted from {% for source in entry.sources %}{{ link(source) }}{% if not loop.last %}, {% endif %}{% endfor %})</span>{% endif %}{% if entry.revisions %} <span class="small text-body-secondary">(revision of {% for earlier in entry.revisions %}{{ link(earlier) }}{% if not loop.last %}, {% endif %}{% endfor %})</span>{% endif %}</li>
     {% endfor %}
-    {% for child in branch.children %}{{ node(child) }}{% endfor %}
+    {% set protocols = namespace(children=[]) %}
+    {% for child in branch.children %}
+    {% if group_protocols and child.document and child.document.name in ('guard-cases', 'guard-cases-v2') %}
+        {% set protocols.children = protocols.children + [child] %}
+    {% else %}{{ node(child) }}{% endif %}
+    {% endfor %}
+    {% if protocols.children %}
+    <li><span class="fw-semibold">Guard experiment protocols</span>
+      <ul>{% for child in protocols.children %}{{ node(child) }}{% endfor %}</ul>
+    </li>
+    {% endif %}
   </ul>
   {% endif %}
 </li>

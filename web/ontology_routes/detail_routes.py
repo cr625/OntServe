@@ -17,6 +17,9 @@ from web import collection_scope
 from web import level_views
 from web.ontology_stats import build_stats_context
 from web.shacl_display import shacl_view
+from web.collection_graph import definition_source_tags
+from web.physical_collection import class_source_relationships
+from web.physical_validation import class_validation, executable_shape
 from web.class_hierarchy_display import family_index
 from web.collection_adaptation import adaptation
 from web.collection_cases import case_view, declarations, occurrent_parts, term_cases
@@ -428,7 +431,27 @@ def register_detail_routes(bp):
         taxonomy = ontology_view(rdf_index, scheme, ontology.name) if scheme else None
         if taxonomy is not None and view_mode != 'standard':
             indexed_uris = {entity.uri for entity in all_entities}
-            return render_template('ontology_taxonomy.html',
+            library_browser = None
+            if ontology.name == 'physical-case-library' and coll.resolve(ontology) == 'physical-systems':
+                from web.collection_cases import landing_cases, task_library_view
+
+                declared, _ = _cases(ontology, rdf_index)
+                if declared:
+                    library_browser = {'cases': landing_cases(rdf_index, declared),
+                                       'tasks': task_library_view(rdf_index, declared)}
+            schema_tree, topic, graph = None, None, None
+            if ontology.name == 'physical-schema' and scheme:
+                from web.physical_collection import bfo_graph, bfo_overview, module_sections
+                modules = taxonomy['imports']
+                topic = request.args.get('topic')
+                if topic and topic not in {module['name'] for module in modules}:
+                    abort(404)
+                schema_tree = bfo_overview(rdf_index, modules, module_sections(modules), topic=topic)
+                if schema_tree and request.args.get('layout') != 'tree':
+                    collection = coll.get_config().get(coll.resolve(ontology))
+                    graph = bfo_graph(rdf_index, schema_tree, collection.graph_source_tags if collection else ())
+            return render_template('ontology_taxonomy.html', library_browser=library_browser,
+                                   schema_tree=schema_tree, schema_topic=topic, bfo_diagram=graph,
                                    ontology=ontology,
                                    view=taxonomy,
                                    case_base=hosted_case_base(ontology, indexed_uris),
@@ -595,6 +618,13 @@ def register_detail_routes(bp):
         content = ontology.current_content
         if not shacl_view(content, ontology.base_uri)['has_shapes']:
             abort(404)
+        if 'shape' in request.args:
+            graph = rdflib.Graph().parse(data=content, format='turtle')
+            shape = rdflib.URIRef(request.args['shape'])
+            file = executable_shape(graph, shape)
+            if not file:
+                abort(404)
+            content = file[1]
         return content, 200, {
             'Content-Type': 'text/plain; charset=utf-8',
             'X-Content-Type-Options': 'nosniff',
@@ -660,7 +690,8 @@ def register_detail_routes(bp):
         if coll.resolve(ontology) not in coll.proethica_scope():
             children = sorted(children, key=lambda e: natural_label_key(e.label or e.uri))
         ttl_content = generate_entity_ttl_display(entity, ontology)
-        semantic_links = entity_semantic_links(entity, ontology)
+        physical_class = rdf_index is not None and entity.entity_type == 'class' and coll.resolve(ontology) == 'physical-systems'
+        semantic_links = entity_semantic_links(entity, ontology, skip_related_match=physical_class)
         using_cases = entity_using_cases(entity)
         # The path of a class and the values of an individual come from the RDF
         # index of the collection where one exists, and its category from the
@@ -668,7 +699,10 @@ def register_detail_routes(bp):
         class_view = (rdf_index.entity(rdflib.URIRef(entity.uri), request.args.get('instances_page', 1, type=int))
                       if rdf_index else None)
         category = term_category(rdf_index, scheme, entity.uri) if scheme else None
-        prop_groups = categorize_entity_properties(entity, focus=class_view)
+        lookup = _hosted(ontology)[0] if rdf_index else None
+        cls = rdflib.URIRef(entity.uri)
+        sources = class_source_relationships(rdf_index, cls, lookup) if physical_class else []
+        prop_groups = categorize_entity_properties(entity, focus=class_view, class_sources=sources)
         # A relation of a collection with an RDF index is read from the index, as
         # the page of its ontology reads it. Its definition leads the Definition
         # card, and the comment of the row follows it.
@@ -677,7 +711,7 @@ def register_detail_routes(bp):
             prop_groups['definition'] = [relation['definition']]
         # What the bridges of the collection state of the term stands beside the
         # parents that its module states (web.collection_taxonomy.bridge_statements)
-        bridged = bridge_statements(rdf_index, entity.uri, _hosted(ontology)[0]) if rdf_index else []
+        bridged = bridge_statements(rdf_index, entity.uri, lookup) if rdf_index else []
         # The cases that lead to the term by a declared path, and the occurrent
         # parts of a process in their order
         cases_of_term = term_cases(rdf_index, declared, entity.uri) if declared is not None else []
@@ -708,6 +742,13 @@ def register_detail_routes(bp):
             shape_fields = shape_attr_schema(fragment)
 
         shacl = shacl_view(ontology.current_content, ontology.base_uri)
+        validation = None
+        tags, superclasses = (), []
+        if physical_class:
+            validation = class_validation(rdf_index, cls)
+            tags = definition_source_tags(rdf_index, cls, collection.graph_source_tags)
+            superclasses = [row for row in bridged if row['stated'] and row['relation'] == 'subclass of']
+            bridged = [row for row in bridged if row not in superclasses]
         observed_ranges = [row for row in shacl['observed_ranges']
                            if entity.uri in (row['range']['iri'], row['shape']['iri'])]
         return render_template('entity_detail.html',
@@ -718,7 +759,8 @@ def register_detail_routes(bp):
                              relation=relation,
                              bridge_statements=bridged,
                              embeddings=coll.embeddings_allowed(ontology),
-                             observed_ranges=observed_ranges,
+                             validation=validation, observed_ranges=observed_ranges,
+                             class_sources=sources, definition_tags=tags, bridge_superclasses=superclasses,
                              fragment=fragment,
                              children=children,
                              hierarchy=hierarchy,

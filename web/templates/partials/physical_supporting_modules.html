@@ -1,0 +1,15 @@
+{% if physical_modules.supporting %}
+<section class="mb-5" id="supporting-modules" aria-labelledby="supporting-modules-heading">
+    <h2 class="h4" id="supporting-modules-heading">Supporting modules</h2>
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+    {% for group in physical_modules.supporting %}
+        <div class="col" id="module-group-{{ group.key }}">
+            <h3 class="h6">{{ group.title }}</h3>
+            <ul class="mb-0">{% for module in group['items'] %}
+                <li id="module-{{ module.name }}"><a href="{{ ontology_url(module.name) }}">{{ module.label }}</a></li>
+            {% endfor %}</ul>
+        </div>
+    {% endfor %}
+    </div>
+</section>
+{% endif %}

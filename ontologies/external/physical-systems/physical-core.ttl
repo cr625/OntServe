@@ -1,3 +1,4 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
 @prefix iof-av: <https://spec.industrialontologies.org/ontology/annotation/> .
@@ -6,6 +7,7 @@
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
 @prefix proeth-core: <http://proethica.org/ontology/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix soma: <http://www.ease-crc.org/ont/SOMA.owl#> .
@@ -32,6 +34,25 @@ skos:closeMatch a owl:AnnotationProperty .
 
 skos:relatedMatch a owl:AnnotationProperty .
 
+prov:wasDerivedFrom a owl:ObjectProperty .
+
+phys:Dataset a owl:Class ;
+    rdfs:label "dataset"@en ;
+    obo:IAO_0000115 "An information content entity that groups data identified and distributed together."@en ;
+    obo:IAO_0000116 "IOF Core 202603 has no class for a dataset. dcat:Dataset is the closest term."@en ;
+    rdfs:comment "A collection of recordings or other data that is distributed as one unit and identified by its name and its revision."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:subClassOf iof:InformationContentEntity ;
+    skos:closeMatch dcat:Dataset .
+
+phys:ParameterProfile a owl:Class ;
+    rdfs:label "parameter profile"@en ;
+    obo:IAO_0000115 "An information content entity that specifies a versioned assignment of parameters for a method in a stated context."@en ;
+    obo:IAO_0000116 "Configurations of a control policy and its training both specialize this class. Case records can refer to the profile used for an assessment."@en ;
+    rdfs:comment "A versioned assignment of parameters to a method in a stated context."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:subClassOf iof:InformationContentEntity .
+
 phys:PredictedValueExpression a owl:Class ;
     rdfs:label "predicted value expression"@en ;
     obo:IAO_0000115 "A computed value expression whose value a simulation derived for a time later than the times of the values it was derived from."@en ;
@@ -42,6 +63,22 @@ phys:PredictedValueExpression a owl:Class ;
     rdfs:subClassOf phys:ComputedValueExpression ;
     skos:relatedMatch srdl2-comp:Simulator,
         soma:Simulating .
+
+phys:hasEvidence a owl:ObjectProperty ;
+    rdfs:label "has evidence file"@en ;
+    obo:IAO_0000115 "Relates an information content entity to the file content that supports it."@en ;
+    obo:IAO_0000116 "A file can support more than one record, rule, or specification."@en ;
+    rdfs:comment "Relates a record, a profile or a rule to file content that is its evidence."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range phys:EvidenceFile .
+
+phys:hasParameter a owl:ObjectProperty ;
+    rdfs:label "has parameter assignment"@en ;
+    obo:IAO_0000115 "Relates a parameter profile to a parameter assignment it contains."@en ;
+    obo:IAO_0000116 "The same profile can supply assignments for several executions."@en ;
+    rdfs:comment "Relates a parameter profile to one of its parameter assignments."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range phys:Parameter .
 
 phys:hasUnitOrScale a owl:ObjectProperty ;
     rdfs:label "has unit or scale"@en ;
@@ -82,6 +119,36 @@ phys:isStatedInFrame a owl:ObjectProperty ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
     rdfs:range phys:ReferenceFrame .
 
+phys:observedTarget a owl:ObjectProperty ;
+    rdfs:label "observed target"@en ;
+    obo:IAO_0000115 "Relates an observation record to the material entity it describes."@en ;
+    obo:IAO_0000116 "A calibration record can identify a particular arm as its observed target."@en ;
+    rdfs:comment "Relates an observation to the material entity that it is about, such as the brick that a reviewer saw between the jaws."@en ;
+    rdfs:domain phys:Observation ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:subPropertyOf iof:describes .
+
+phys:parameterValue a owl:DatatypeProperty ;
+    rdfs:label "parameter value"@en ;
+    rdfs:comment "The value that a parameter assignment states."@en ;
+    rdfs:domain phys:Parameter ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range rdfs:Literal ;
+    rdfs:subPropertyOf iof:hasSimpleExpressionValue .
+
+phys:recordKey a owl:DatatypeProperty ;
+    rdfs:label "JSON Pointer"@en ;
+    rdfs:comment "A JSON Pointer to the entry of an evidence file from which a record was taken."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range xsd:string .
+
+phys:sha256 a owl:DatatypeProperty ;
+    rdfs:label "SHA-256 digest"@en ;
+    rdfs:comment "The SHA-256 digest of file content, in hexadecimal digits."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range xsd:string .
+
 phys:terminates a owl:ObjectProperty ;
     rdfs:label "terminates"@en ;
     obo:IAO_0000115 "A relation between a process and a state that ceases to hold as a result of the process, the termination of a fluent in the Event Calculus."@en ;
@@ -95,6 +162,19 @@ phys:terminates a owl:ObjectProperty ;
     skos:closeMatch proeth-core:terminates ;
     iof-av:adaptedFrom proeth-core:terminates .
 
+phys:unit a owl:DatatypeProperty ;
+    rdfs:label "unit"@en ;
+    rdfs:comment "The unit of a stated value, in words."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range xsd:string .
+
+phys:wording a owl:DatatypeProperty ;
+    rdfs:label "wording"@en ;
+    rdfs:comment "The words of a task specification as its dataset records them."@en ;
+    rdfs:domain phys:Task ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:range xsd:string .
+
 iof-av:adaptedFrom a owl:AnnotationProperty .
 
 phys:ComputedValueExpression a owl:Class ;
@@ -104,6 +184,14 @@ phys:ComputedValueExpression a owl:Class ;
     rdfs:comment "A value that a program worked out from other values, such as the pose of the gripper computed from the measured joint positions and a robot description."@en ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
     rdfs:subClassOf iof:ValueExpression .
+
+phys:EvidenceFile a owl:Class ;
+    rdfs:label "evidence file"@en ;
+    obo:IAO_0000115 "An information content entity consisting of file content cited as evidence for an assertion."@en ;
+    obo:IAO_0000116 "A specification sheet can supply evidence for a part value, and a configuration file can supply evidence for a policy parameter."@en ;
+    rdfs:comment "File content that is evidence for a record, a profile or a rule and is identified by a retrievable source and a content digest."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:subClassOf iof:InformationContentEntity .
 
 phys:Mass a owl:Class ;
     rdfs:label "mass"@en ;
@@ -120,6 +208,17 @@ phys:Mass a owl:Class ;
     skos:closeMatch soma:MassAttribute ;
     iof-av:adaptedFrom soma:MassAttribute .
 
+phys:Observation a owl:Class ;
+    rdfs:label "observation record"@en ;
+    obo:IAO_0000115 "An information content entity that records a finding about an entity from examination, measurement or simulation."@en ;
+    obo:IAO_0000116 "A calibration record can document a finding before a case uses it. The Case vocabulary defines the relation from a case to an observation."@en ;
+    rdfs:comment "A record of what a reviewer, an instrument or a simulation found, together with the evidence that supports the finding."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty iof:describes ;
+            owl:someValuesFrom obo:BFO_0000001 ],
+        iof:InformationContentEntity .
+
 phys:ReferenceFrame a owl:Class ;
     rdfs:label "reference frame"@en ;
     obo:IAO_0000115 "An information content entity that fixes an origin and three mutually perpendicular directions relative to a material entity, so that a position or an orientation can be stated in numbers."@en ;
@@ -134,6 +233,14 @@ phys:ReferenceFrame a owl:Class ;
     owl:disjointWith iof:ValueExpression ;
     skos:closeMatch knowrob:FrameOfReference ;
     iof-av:adaptedFrom knowrob:FrameOfReference .
+
+phys:Task a owl:Class ;
+    rdfs:label "task specification"@en ;
+    obo:IAO_0000115 "A plan specification that states an activity to undertake and its intended result."@en ;
+    obo:IAO_0000116 "A control policy can be evaluated on the same task across several recorded cases."@en ;
+    rdfs:comment "A specification of the activity to undertake and its intended result."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:subClassOf iof:PlanSpecification .
 
 phys:poseOf a owl:ObjectProperty ;
     rdfs:label "pose of"@en ;
@@ -169,6 +276,14 @@ phys:ContactState a owl:Class ;
         obo:BFO_0000145 ;
     skos:relatedMatch soma:ContactState ;
     iof-av:adaptedFrom soma:ContactState .
+
+phys:Parameter a owl:Class ;
+    rdfs:label "parameter assignment"@en ;
+    obo:IAO_0000115 "A value expression that assigns a value to a parameter."@en ;
+    obo:IAO_0000116 "A policy configuration or a detection profile records the assignment. Its use in a case is stated in the case vocabulary."@en ;
+    rdfs:comment "A specification of a parameter value together with its operational meaning and unit where applicable."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ;
+    rdfs:subClassOf iof:ValueExpression .
 
 phys:Pose a owl:Class ;
     rdfs:label "pose"@en ;
@@ -206,9 +321,9 @@ phys:State a owl:Class ;
     dcterms:created "2026-11-10"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
-    rdfs:comment "Classes and relations that hold for a physical system of any kind. The module has the mass of a material entity, the pose and the contact of two material entities, the state that one process initiates and another terminates, the reference frame in which a value is stated, the value that a program computes and the value that a simulation predicts. Its relations connect a process with a state that it initiates or terminates, a pose with its two bearers, and a value with its frame, its time and its unit or scale. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. No axiom of the module names a term of another module of the collection. The axioms stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.3.0 is a draft whose definitions were drafted with a language model and await review."@en ;
+    dcterms:modified "2026-12-02"^^xsd:date ;
+    rdfs:comment "Classes and relations that hold for a physical system of any kind. The module has the mass of a material entity, the pose and the contact of two material entities, the state that one process initiates and another terminates, the reference frame in which a value is stated, the value that a program computes and the value that a simulation predicts. It also defines observation records, task specifications, datasets, parameter profiles, parameter assignments and file evidence used across hardware, policy and cases. Its relations connect a process with a state that it initiates or terminates, a pose with its two bearers, and a value with its frame, its time and its unit or scale. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. No axiom of the module names a term of another module of the collection. The axioms stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.5.0 is a draft whose definitions were drafted with a language model and await review."@en ;
     owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
         <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
-    owl:versionInfo "0.3.0" .
+    owl:versionInfo "0.5.0" .
 

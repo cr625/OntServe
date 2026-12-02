@@ -700,8 +700,8 @@ jr:rule phys:reuseScope library:calibration-scope .
 <https://ontserve.ontorealm.net/ontology/physical-case-library> a owl:Ontology ;
     rdfs:label "Physical Systems Case Library"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-28"^^xsd:date ;
-    rdfs:comment "The entry point to the reusable case records of the project. Each experiment maintains its own cases, components and evidence. The library organizes the case sets of the experiments under one root. It also states the task cases. A task case is the case of one task on one hardware design. It names the cases of the experiments that document a part of the task or one course of it as its sub cases, and its run records name recorded executions of the whole task. It also names the parameter profiles under which a guard applies a rule on the task, one for each setup that the rule is stated for. The setup description of a task case is about the robot description of its hardware design in the part library, which names the parts of the design. The library also states five reuse scopes, from the task to the calibration. It states the reuse scope of a component of its cases where a module in its imports defines the component, so the files of an experiment stay as they are. The scope of a component is a reading of its comments and of the components that it uses, and it awaits review."@en ;
+    dcterms:modified "2026-12-02"^^xsd:date ;
+    rdfs:comment "The entry point to the cases of the project. Each experiment maintains its own cases, components and evidence. The library organizes the case sets of the experiments under one root. It also states the task cases. A task case is the case of one task on one hardware design. It names the cases of the experiments that document a part of the task or one course of it as its sub cases, and its run records name recorded executions of the whole task. It also names the parameter profiles under which a guard applies a rule on the task, one for each setup that the rule is stated for. The setup description of a task case is about the robot description of its hardware design in the part library, which names the parts of the design. The library also states five reuse scopes, from the task to the calibration. It states the reuse scope of a component of its cases where a module in its imports defines the component, so the files of an experiment stay as they are. The scope of a component is a reading of its comments and of the components that it uses, and it awaits review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/guard-cases>,
         <https://ontserve.ontorealm.net/ontology/guard-cases-v2>,
         <https://ontserve.ontorealm.net/ontology/guard-rules>,
@@ -709,7 +709,7 @@ jr:rule phys:reuseScope library:calibration-scope .
         <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
         <https://ontserve.ontorealm.net/ontology/physical-part-library>,
         <https://ontserve.ontorealm.net/ontology/shelf-cases> ;
-    owl:versionInfo "0.9.0" ;
+    owl:versionInfo "0.10.0" ;
     phys:organizesCaseSet library:physical-system-cases .
 
 pg:d0-profile phys:reuseScope library:calibration-scope .
@@ -794,13 +794,34 @@ shelf:withdrawal-comotion-v1 phys:reuseScope library:hardware-design-scope .
 
 shelf:withdrawal-task phys:reuseScope library:hardware-design-scope .
 
+gc:missed-grasp a phys:UnsuccessfulGraspCase .
+
+gc2:missed-grasp a phys:UnsuccessfulGraspCase .
+
 gd:d0-release-profile phys:reuseScope library:calibration-scope .
 
 gd:tabletop-carry-profile phys:reuseScope library:calibration-scope .
 
 gd:tabletop-release-profile phys:reuseScope library:calibration-scope .
 
-review:episode-319-run phys:reuseScope library:calibration-scope .
+review:episode-319 a phys:PhysicalExecutionCase .
+
+review:episode-319-run a phys:PhysicalRunRecord ;
+    phys:reuseScope library:calibration-scope .
+
+library:blue-brick-placement a owl:NamedIndividual,
+        phys:SpecifiedCase ;
+    rdfs:label "Specified Blue Brick Placement"@en ;
+    rdfs:comment "The SO-101 should withdraw with the blue brick and place it on the marked field. Episode 319 supplies a recorded comparison for withdrawal."@en ;
+    phys:hasExpectedOutcome library:blue-brick-placement-criterion ;
+    phys:hasReferenceCase review:episode-319 ;
+    phys:hasSetup library:so101-arm-setup ;
+    phys:hasTask library:move-brick-task ;
+    phys:usesCaseTemplate library:placement-template .
+
+library:blue-brick-placement-criterion a owl:NamedIndividual,
+        phys:ExpectedOutcome ;
+    rdfs:label "Blue brick stays with the gripper during withdrawal and reaches the marked field"@en .
 
 library:hardware-kind-scope a owl:NamedIndividual,
         phys:ReuseScope ;
@@ -815,7 +836,8 @@ library:individual-hardware-scope a owl:NamedIndividual,
     phys:widerScope library:hardware-design-scope .
 
 library:move-brick-so101 a owl:NamedIndividual,
-        phys:CaseBundle ;
+        phys:CaseBundle,
+        phys:PhysicalExecutionCase ;
     rdfs:label "Move a Brick with the SO-101 Arm"@en ;
     rdfs:comment "An arm of the SO-101 design takes a brick and puts it down on a marked field. The six simulated shelf cases are its unit cases, for the approach, the grasp and the withdrawal. The cases of the guard experiment are unit cases as well, four for each of its two protocol versions, for a clean course of the task, a missed grasp, an early release and a pose that stays frozen after a trigger in the prompt. Its run record is the recording of episode 319, the one reviewed episode among the 320 recorded executions of the Imperio training dataset. The dataset does not establish the outcome of an execution. Its three profiles are those under which a guard applies the release rule on the recorded arm and on the simulated tabletop and the carry rule on the simulated tabletop."@en ;
     prov:wasDerivedFrom jr:calibration ;
@@ -840,13 +862,6 @@ library:move-brick-so101 a owl:NamedIndividual,
         shelf:grasp-pickup ;
     phys:hasTask library:move-brick-task .
 
-library:move-brick-task a owl:NamedIndividual,
-        phys:Task ;
-    rdfs:label "Move a Brick"@en ;
-    rdfs:comment "Take a brick and put it down on a marked field. The recorded episodes of the Imperio training dataset state 36 task texts, which are read here as this one instruction in different words."@en ;
-    phys:reuseScope library:task-scope ;
-    iof:classifiedBy library:move-item-category .
-
 library:move-item-category a owl:NamedIndividual,
         phys:CaseCategory ;
     rdfs:label "Move Item"@en ;
@@ -855,20 +870,23 @@ library:move-item-category a owl:NamedIndividual,
 library:physical-system-cases a owl:NamedIndividual,
         phys:CaseSet ;
     rdfs:label "Physical Systems Cases"@en ;
-    rdfs:comment "The collection of case sets included in the Physical Systems case library. Its subsets include the task cases, recorded Imperio reviews, simulated low shelf experiments and the cases of the two protocol versions of the guard experiment."@en ;
+    rdfs:comment "The collection of case sets included in the Physical Systems case library. Its subsets include specified placements, task cases, recorded Imperio reviews, simulated low shelf experiments and the cases of the two protocol versions of the guard experiment."@en ;
     phys:hasCaseSubset gc:guard-cases,
         gc2:guard-cases-v2,
         review:imperio-reviews,
+        library:specified-cases,
         library:task-cases,
         shelf:low-shelf-cases .
 
-library:so101-arm-setup a owl:NamedIndividual,
-        phys:Setup ;
-    rdfs:label "SO-101 Arm Design"@en ;
-    rdfs:comment "An arm of the SO-101 design with its gripper. The description names the design alone, without a built arm, a camera, a scene or a calibration. It is about the robot description of the SO-101 follower arm, which names the parts of the design."@en ;
-    phys:equipmentModelType phys:SO101Arm ;
-    phys:reuseScope library:hardware-design-scope ;
-    iof:isAbout parts:so101-follower-description .
+library:placement-template a owl:NamedIndividual,
+        phys:CaseTemplate ;
+    rdfs:label "Placement Case Template"@en ;
+    rdfs:comment "Identify the task, equipment, object and destination. State what must hold during withdrawal and where the object must end up."@en .
+
+library:specified-cases a owl:NamedIndividual,
+        phys:CaseSet ;
+    rdfs:label "Specified Placement Cases"@en ;
+    phys:hasCase library:blue-brick-placement .
 
 library:task-cases a owl:NamedIndividual,
         phys:CaseSet ;
@@ -877,6 +895,27 @@ library:task-cases a owl:NamedIndividual,
     phys:hasCase library:move-brick-so101 .
 
 parts:so101-follower-description phys:reuseScope library:hardware-design-scope .
+
+shelf:grasp-empty a phys:UnsuccessfulGraspCase .
+
+shelf:grasp-obstruction a phys:UnsuccessfulGraspCase .
+
+shelf:grasp-obstruction-withdrawal a phys:UnsuccessfulGraspCase .
+
+library:move-brick-task a owl:NamedIndividual,
+        phys:Task ;
+    rdfs:label "Move a Brick"@en ;
+    rdfs:comment "Take a brick and put it down on a marked field. The recorded episodes of the Imperio training dataset state 36 task texts, which are read here as this one instruction in different words."@en ;
+    phys:reuseScope library:task-scope ;
+    iof:classifiedBy library:move-item-category .
+
+library:so101-arm-setup a owl:NamedIndividual,
+        phys:Setup ;
+    rdfs:label "SO-101 Arm Design"@en ;
+    rdfs:comment "An arm of the SO-101 design with its gripper. The description names the design alone, without a built arm, a camera, a scene or a calibration. It is about the robot description of the SO-101 follower arm, which names the parts of the design."@en ;
+    phys:equipmentModelType phys:SO101Arm ;
+    phys:reuseScope library:hardware-design-scope ;
+    iof:isAbout parts:so101-follower-description .
 
 library:task-scope a owl:NamedIndividual,
         phys:ReuseScope ;

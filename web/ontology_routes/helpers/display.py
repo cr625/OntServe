@@ -138,7 +138,7 @@ def _without_displayed_values(value, displayed):
     return remaining if isinstance(value, (list, tuple)) else (remaining[0] if remaining else None)
 
 
-def categorize_entity_properties(entity, focus=None):
+def categorize_entity_properties(entity, focus=None, *, class_sources=()):
     """Categorize entity properties into display groups.
 
     With a focused entity view, omit only outgoing values already rendered in
@@ -171,6 +171,10 @@ def categorize_entity_properties(entity, focus=None):
         return groups
 
     displayed = {}
+    for group in class_sources:
+        for target in group['targets']:
+            if target.get('iri'):
+                displayed.setdefault(group['key'], set()).add(target['iri'])
     for group in (focus or {}).get('asserted', []):
         for field in group['properties']:
             values = {v.get('iri', v['label']) for v in field['values']}

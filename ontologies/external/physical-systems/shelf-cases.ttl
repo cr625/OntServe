@@ -75,7 +75,7 @@ phys:maximumWithdrawalDriftMetres a owl:DatatypeProperty ;
 phys:netDescentMetres a owl:DatatypeProperty ;
     rdfs:label "net descent at closure onset (m)" ;
     rdfs:comment "The net descent of the gripper between the start of its approach and the onset of closure, in metres." ;
-    rdfs:domain phys:CaseComponent ;
+    rdfs:domain iof:InformationContentEntity ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/shelf-cases> ;
     rdfs:range xsd:decimal .
 
@@ -967,12 +967,12 @@ phys:ShelfExperimentCase a owl:Class ;
     rdfs:label "Low Shelf Experiment Cases" ;
     dcterms:created "2026-11-22"^^xsd:date ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-27"^^xsd:date ;
+    dcterms:modified "2026-12-02"^^xsd:date ;
     dcterms:subject phys:ShelfExperimentCase ;
-    rdfs:comment "A case base of synthetic SO-101 shelf trials and an adaptation of the shelf obstruction. The review of recorded episode 319 motivated the shelf experiment. The classes and the properties of the shelf cases have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The cases and their components keep their IRIs in the namespace of this document. Version 0.8.1 has comments that were drafted or reworded with a language model and await review." ;
+    rdfs:comment "A case base of synthetic SO-101 shelf trials and an adaptation of the shelf obstruction. The review of recorded episode 319 motivated the shelf experiment. The classes and the properties of the shelf cases have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The cases and their components keep their IRIs in the namespace of this document. Version 0.8.2 has comments that were drafted or reworded with a language model and await review." ;
     owl:imports <https://ontserve.ontorealm.net/ontology/grasp-occurs>,
         <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
         <https://ontserve.ontorealm.net/ontology/physical-so101> ;
-    owl:versionInfo "0.8.1" ;
+    owl:versionInfo "0.8.2" ;
     phys:organizesCaseSet sc:low-shelf-cases .
 

@@ -1,0 +1,28 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:modified a owl:AnnotationProperty .
+
+<https://ontserve.ontorealm.net/ontology/physical-schema> a owl:Ontology ;
+    rdfs:label "Physical Systems Schema"@en ;
+    dcterms:created "2026-12-02"^^xsd:date ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:modified "2026-12-02"^^xsd:date ;
+    rdfs:comment "Reusable classes and relations for physical systems, mechanics, hardware, manipulation, control policies and cases. Import this ontology to use the vocabulary with your own data. The full Physical Systems collection also includes equipment-specific and experimental extensions, parts catalogs, policy checkpoints and case recordings."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
+        <https://ontserve.ontorealm.net/ontology/physical-core>,
+        <https://ontserve.ontorealm.net/ontology/physical-hardware>,
+        <https://ontserve.ontorealm.net/ontology/physical-manipulation>,
+        <https://ontserve.ontorealm.net/ontology/physical-mechanics>,
+        <https://ontserve.ontorealm.net/ontology/physical-policy> ;
+    owl:versionInfo "0.1.0" .
+

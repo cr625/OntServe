@@ -1,0 +1,91 @@
+{% set sets_active = request.args.get('browse') == 'sets' %}
+{% set model_active = request.args.get('browse') == 'model' %}
+{% set cases_url = url_for('main.collection_cases', key=collection.key) %}
+{% macro class_tree(branch) %}
+    <li>{{ ref_link(branch.term) }}{% if branch.children %}<ul>{% for child in branch.children %}{{ class_tree(child) }}{% endfor %}</ul>{% endif %}</li>
+{% endmacro %}
+{% macro options(nodes) %}
+    {% for item in nodes %}
+    <option value="{{ item.key }}" data-value="{{ item.key }}" data-count="{{ item.count }}">{{ item.label }} ({{ item.count }})</option>
+    {{ options(item.children) }}
+    {% endfor %}
+{% endmacro %}
+<section id="case-library" class="task-library" aria-labelledby="case-library-heading" data-cases-total="{{ landing_cases.total }}">
+    <header class="library-heading">
+        <h2 id="case-library-heading">Case library</h2>
+        <span>{{ counted(landing_cases.total, 'case', 'cases') }}</span>
+    </header>
+    <nav class="library-modes" aria-label="Browse the case library">
+        <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name, _anchor='case-library') }}"{% if not sets_active and not model_active %} aria-current="page"{% endif %}>Browse by task</a>
+        <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name, browse='sets', _anchor='case-library') }}"{% if sets_active %} aria-current="page"{% endif %}>Browse by case set</a>
+        {% if task_library.model %}<a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name, browse='model', _anchor='case-library') }}"{% if model_active %} aria-current="page"{% endif %}>Explore the Case model</a>{% endif %}
+    </nav>
+    <div class="library-layout">
+        <div>
+        {% if model_active %}
+            <h3>How cases are linked</h3>
+            <p>A case describes one task situation. Its types tell you what kind of case it is. Its relationships identify the sets it belongs to, the components it uses and any larger case that includes it.</p>
+            <h4 class="h6 mt-3">Kinds of case</h4>
+            <ul class="case-kind-tree">{{ class_tree(task_library.kinds) }}</ul>
+            {% for group in task_library.model %}
+            <h4 class="h6 mt-3">{{ group.title }}</h4>
+            <ul>{% for term in group.terms %}<li>{{ ref_link(term) }}</li>{% endfor %}</ul>
+            {% endfor %}
+        {% elif sets_active %}
+            <h3>Case sets</h3>
+            {% for library in case_library %}{% for group in library.sets %}
+            <ul class="case-membership-tree library-tree">{{ node(group.tree, group_protocols=true) }}</ul>
+            {% endfor %}{% endfor %}
+        {% else %}
+            {% for task in task_library.tasks %}
+            <article class="library-task">
+                <h3>{{ ref_link(task.term) }}</h3>
+                {% for section in task.sections %}
+                <details{% if section.members|length < 5 %} open{% endif %}>
+                    <summary>{{ section.label }} <span>({{ section.members|length }})</span></summary>
+                    <ul>{% for member in section.members %}<li>{{ ref_link(member) }}</li>{% endfor %}</ul>
+                </details>
+                {% endfor %}
+            </article>
+            {% else %}
+            <p>The collection has no task with linked unit cases or reviewed runs.</p>
+            {% endfor %}
+            {% if task_library.specified %}
+            <h3>Specified cases</h3>
+            <ul>{% for item in task_library.specified %}<li>{{ ref_link(item) }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if task_library.comparison|length >= 2 %}
+            <div class="library-comparison">
+                <h3>Compare cases across experiments</h3>
+                <p>Which grasp attempts failed to acquire the brick?</p>
+                <ul>
+                {% for item in task_library.comparison %}
+                    <li>{{ ref_link(item.case) }} <span>· {{ item.source }}</span></li>
+                {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        {% endif %}
+        </div>
+        <aside class="library-tools">
+            <h3>Find cases</h3>
+            <form method="get" action="{{ cases_url }}">
+                {% for facet in task_library.filters %}
+                <label for="library-{{ facet.key }}">{{ facet.label }}</label>
+                <select id="library-{{ facet.key }}" name="{{ facet.key }}" data-facet="{{ facet.key }}" data-cases-total="{{ landing_cases.total }}">
+                    <option value="">All</option>
+                    {{ options(facet['values']) }}
+                    {% if facet.none %}<option value="-" data-value="-" data-count="{{ facet.none.count }}">None stated ({{ facet.none.count }})</option>{% endif %}
+                </select>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary btn-sm">Show matching cases</button>
+            </form>
+            <div class="library-links">
+                <a href="{{ cases_url }}">Browse all {{ landing_cases.total }} cases</a>
+                <a id="landing-map-link" href="{{ url_for('main.collection_map', key=collection.key) }}">Case map</a>
+                <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name='physical-case-schema') }}">Case vocabulary</a>
+                <a href="{{ url_for('main.collection_landing', key=collection.key, _anchor='modules') }}">Primary vocabularies</a>
+            </div>
+        </aside>
+    </div>
+</section>

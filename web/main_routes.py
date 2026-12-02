@@ -105,32 +105,49 @@ def _render_index(canonical_url=None):
                            canonical_url=canonical_url)
 
 
+def _collection_modules(collection):
+    """The indexed family and its module inventory, shared by the map and its documentation."""
+    from web.class_hierarchy_display import family_index
+    from web.collection_taxonomy import landing_view, scheme_of
+    index = family_index(collection.key) if collection.collection_ontology else None
+    scheme = scheme_of(index, collection.collection_ontology)
+    return index, landing_view(index, scheme) if scheme is not None else None
+
+
 def _render_modules(collection, config, ontologies, canonical_url=None):
     """The landing page of a collection that declares categories: its modules
     in the order that its collection ontology states, generated from the
     contents of the ontologies (web.collection_taxonomy). None when the
     collection names no collection ontology or the stored ontologies do not
     hold its categories."""
-    if not collection.collection_ontology:
-        return None
     from web.case_base_display import hosted_case_base, root_case_documents
-    from web.class_hierarchy_display import family_index
     from web.collection_cases import declarations, landing_cases
-    from web.collection_taxonomy import landing_view, scheme_of
-    index = family_index(collection.key)
-    scheme = scheme_of(index, collection.collection_ontology)
-    if scheme is None:
+    from web.physical_collection import bfo_graph, bfo_overview, module_sections
+    index, view = _collection_modules(collection)
+    if view is None:
         return None
-    roots = {iri.rstrip('/#') for iri in root_case_documents(index.g)}
-    libraries = [view for o in ontologies
-                 if o.base_uri and o.base_uri.rstrip('/#') in roots and coll.resolve(o, config) == collection.key
-                 and (view := hosted_case_base(o))]
-    declared = declarations(index, collection.collection_ontology)
-    return render_template('collection_stack.html',
-                           collection=collection,
-                           view=landing_view(index, scheme),
-                           case_library=libraries,
-                           landing_cases=landing_cases(index, declared) if declared is not None else None,
+    libraries, case_counts, physical_modules, hierarchy = [], None, None, None
+    graph = None
+    if collection.key == 'physical-systems':
+        # Keep links to the earlier set and model views working on the library page.
+        browse = request.args.get('browse')
+        if browse in ('sets', 'model') and 'physical-case-library' in index.docs:
+            return redirect(url_for('ontology.ontology_detail_or_uri_resolution', ontology_name='physical-case-library',
+                                    browse=browse, _anchor='case-library'))
+        physical_modules = module_sections(view['modules'])
+        hierarchy = bfo_overview(index, view['modules'], physical_modules)
+        if hierarchy and request.args.get('layout') != 'tree':
+            graph = bfo_graph(index, hierarchy, collection.graph_source_tags)
+    else:
+        roots = {iri.rstrip('/#') for iri in root_case_documents(index.g)}
+        libraries = [base for o in ontologies
+                     if o.base_uri and o.base_uri.rstrip('/#') in roots and coll.resolve(o, config) == collection.key
+                     and (base := hosted_case_base(o))]
+        declared = declarations(index, collection.collection_ontology)
+        case_counts = landing_cases(index, declared) if declared is not None else None
+    return render_template('collection_stack.html', collection=collection, view=view,
+                           physical_modules=physical_modules, hierarchy=hierarchy, bfo_diagram=graph,
+                           case_library=libraries, landing_cases=case_counts,
                            imports_from=[config.get(key) for key in collection.imports_from],
                            uses=[config.get(key) for key in collection.uses],
                            canonical_url=canonical_url)
@@ -176,6 +193,31 @@ def collection_landing(key):
         abort(404)
     at_home = config.home == coll.HOME_DEFAULT and key == config.default_collection
     return _render_landing(collection, url_for('main.index') if at_home else None)
+
+
+@main_bp.route('/collections/<key>/about')
+def collection_about(key):
+    """Documentation of the Physical Systems collection, from its current imports and BFO coverage."""
+    config = coll.get_config()
+    collection = config.get(key)
+    if key != 'physical-systems' or collection is None or not (collection.public or current_user.is_authenticated):
+        abort(404)
+    from rdflib import DCTERMS, URIRef
+    from web.physical_collection import bfo_overview, module_sections
+    index, view = _collection_modules(collection)
+    if view is None:
+        abort(404)
+    hierarchy = bfo_overview(index, view['modules'], module_sections(view['modules']))
+    foundations = []
+    for name in index.doc_imports.get('physical-core', ()):
+        if name in index.references:
+            header = index.headers[name]
+            title = index.text(URIRef(header['iri']), DCTERMS.title)
+            foundations.append({'name': name, 'label': title or header['label'] or name})
+    return render_template('physical_collection_about.html', collection=collection, view=view,
+                           coverage=hierarchy['coverage'] if hierarchy else None, foundations=foundations,
+                           imports_from=[config.get(k) for k in collection.imports_from],
+                           uses=[config.get(k) for k in collection.uses])
 
 
 @lru_cache(maxsize=64)

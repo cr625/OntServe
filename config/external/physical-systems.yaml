@@ -18,6 +18,24 @@ collection: physical-systems
 retrieved: '2026-11-23'
 ontologies:
 
+  - name: physical-schema
+    display_name: Physical Systems Schema
+    subcategory: Core modules
+    iri: https://ontserve.ontorealm.net/ontology/physical-schema
+    files:
+      - path: modules/physical-schema.ttl
+        format: turtle
+    drop_imports: []
+    credit:
+      origin: project-authored
+      title: Physical Systems Schema (version 0.1.0)
+      creators:
+        - Christopher Rauch
+      license:
+        id: CC-BY-4.0
+        url: https://creativecommons.org/licenses/by/4.0/
+      redistribution: hosted
+
   - name: physical-core
     display_name: Physical Systems Core
     subcategory: Core modules
@@ -36,7 +54,7 @@ ontologies:
         - text: The state and the relations initiates and terminates adapt the terms of the same names in the ProEthica
             core ontology.
           url: https://dev.systemada.com/ontology/proethica-core
-      title: Physical Systems Core (version 0.3.0)
+      title: Physical Systems Core (version 0.5.0)
       creators:
         - Christopher Rauch
       license:
@@ -85,7 +103,7 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems Manipulation (version 0.2.0)
+      title: Physical Systems Manipulation (version 0.3.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -123,7 +141,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Hardware (version 0.3.0)
+      title: Physical Systems Hardware (version 0.4.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -176,7 +194,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Policy (version 0.2.0)
+      title: Physical Systems Policy (version 0.3.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -235,7 +253,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Case Schema (version 0.7.1)
+      title: Physical Systems Case Schema (version 0.11.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -289,7 +307,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Low Shelf Experiment Cases (version 0.8.1)
+      title: Low Shelf Experiment Cases (version 0.8.2)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -367,7 +385,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Case Library (version 0.9.0)
+      title: Physical Systems Case Library (version 0.10.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -389,7 +407,7 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems (version 0.15.0)
+      title: Physical Systems (version 0.17.0)
       retrieved: '2026-11-26'
       license:
         id: CC-BY-4.0

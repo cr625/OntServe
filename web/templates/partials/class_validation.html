@@ -1,0 +1,34 @@
+<section class="card mb-3" id="validation" aria-labelledby="validation-heading">
+    <div class="card-header"><h2 class="h6 mb-0" id="validation-heading">Validation</h2></div>
+    <div class="card-body">
+        {% for shape in validation.targets %}
+        <div class="{{ 'mb-3' if not loop.last }}">
+            <h3 class="h6 mb-1">{{ shape.term.label }}</h3>
+            {% if shape.inherited %}<p class="small text-body-secondary mb-1">Inherited from {{ ref_link(shape.inherited) }}</p>{% endif %}
+            {% if shape.description %}<p class="mb-1">{{ shape.description }}</p>{% endif %}
+            {% if not shape.description %}{% for message in shape.messages %}<p class="mb-1"><span class="text-body-secondary">Message on failure</span> · {{ message }}</p>{% endfor %}{% endif %}
+            <a href="{{ url_for('ontology.ontology_shacl_source', ontology_name=shape.module, shape=shape.term.iri if shape.file else none) }}">SHACL source</a>
+            {% for rule in shape.rules %} · Rule {{ ref_link(rule) }}{% endfor %}
+        </div>
+        {% endfor %}
+        {% for group in validation.profiles %}
+        <h3 class="h6">Joint command checks · {{ ref_link(group.profile) }}</h3>
+        <p class="small text-body-secondary">The command channel selects the joint check. Each joint uses the same profile check.</p>
+        {% for joint in group.joints %}
+        <details class="border rounded p-2 mb-2">
+            <summary class="fw-semibold">{{ joint.label }}{% if joint.channels %} <span class="fw-normal text-body-secondary">({{ joint.channels|join(', ') }} {{ 'channel' if joint.channels|length == 1 else 'channels' }})</span>{% endif %}</summary>
+            {% for check in joint.checks %}
+            <div class="mt-2">{{ ref_link(check.shape) }}</div>
+            <ul class="mb-1">{% for field in check.fields %}
+                <li><strong>{{ field.path }}</strong>
+                    {% if field.required %} · {{ ref_link(field.required) }}{% endif %}
+                    {% if field.minimum is not none and field.maximum is not none %} · {{ field.minimum }} to {{ field.maximum }} inclusive{% endif %}
+                    <span class="small">({{ ref_link(field.shape) }})</span>
+                </li>
+            {% endfor %}</ul>
+            {% endfor %}
+        </details>
+        {% endfor %}
+        {% endfor %}
+    </div>
+</section>

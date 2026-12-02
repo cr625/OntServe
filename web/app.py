@@ -305,7 +305,7 @@ def create_app(config_name=None):
             # their views directly, so the name is the first segment of its path.
             name = (args.get('ontology_path') or '').split('/')[0]
         if request.endpoint in ('main.collection_landing', 'main.collection_graph', 'main.collection_cases',
-                                'main.collection_map', 'main.collection_adaptation',
+                                'main.collection_about', 'main.collection_map', 'main.collection_adaptation',
                                 'main.collection_adaptation_draft'):
             key = args.get('key')
             if config.get(key) is None:

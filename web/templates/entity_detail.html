@@ -248,6 +248,10 @@
 
                 <!-- Definition (data-driven; see macros/component_sections.html) -->
                 {{ definition_card(entity, prop_groups) }}
+                {% if definition_tags or class_sources or bridge_superclasses %}
+                {% include 'partials/class_sources.html' %}
+                {% endif %}
+                {% if validation %}{% include 'partials/class_validation.html' %}{% endif %}
     {% if observed_ranges %}{% include 'partials/observed_command_ranges.html' %}{% endif %}
     {% if shacl_kind %}
     <div class="border rounded p-3 mb-3 d-flex flex-wrap align-items-center gap-3">

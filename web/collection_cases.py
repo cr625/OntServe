@@ -877,7 +877,10 @@ def case_view(index, declared: Declarations, iri: str) -> Optional[Dict[str, Any
     first_relations |= {URIRef(path[0].iri) for part in declared.parts for section in part.sections
                         for path in section.paths if not path[0].inverse}
     other = [row for row in _relations(index, case) if URIRef(row['property']['iri']) not in first_relations]
+    subcase_relation = URIRef(declared.ontology.rstrip('/#') + '#hasSubCase')
+    parents = sorted(index.g.subjects(subcase_relation, case), key=lambda n: _order(index, n))
     return {'case': _ref(index, case), 'key': term_key(index, case), 'label': index.label(case),
+            'parent_cases': [_ref(index, parent) for parent in parents],
             'comment': index.text(case, RDFS.comment), 'classes': _classes(index, case),
             'ontology': index.term(case)['owner'], 'trail': trail,
             'within': [{'case': _ref(index, other), 'key': term_key(index, other)} for other in table.within(case)],
@@ -1052,3 +1055,52 @@ def landing_cases(index, declared: Declarations) -> Dict[str, Any]:
             'none': sum(1 for case in table.cases if not values.values[case]),
             'values': [{'key': k, 'label': values.labels[k], 'count': counts[k], 'params': {facet.key: k}}
                        for k in values.order if counts[k]]}
+
+
+def task_library_view(index, declared: Declarations) -> Dict[str, Any]:
+    """Project the declared unit-case and reviewed-run relations for the task browser."""
+    table = _table(index, declared)
+    tasks = []
+    for case in table.cases:
+        sections = []
+        for listing in declared.listings:
+            children = table.listed.get((case, listing.key), ())
+            if children:
+                sections.append({'label': listing.label, 'key': listing.key,
+                                 'members': [_ref(index, child) for child in children]})
+        if sections:
+            tasks.append({'term': _ref(index, case), 'sections': sections})
+    filters = [_facet_view(index, table.facets[key], table.cases, {})
+               for key in ('case-type', 'category', 'check') if key in table.facets]
+    namespace = declared.ontology.rstrip('/#') + '#'
+
+    def term(name):
+        return URIRef(namespace + name)
+
+    def members(name):
+        return [case for case in table.cases if term(name) in index.ancestors(index.types[case])]
+
+    def kind_tree(cls, path):
+        children = index.children.get(cls, set()) & _own_classes(index) - path
+        return {'term': _ref(index, cls),
+                'children': [kind_tree(child, path | {child}) for child in sorted(children, key=index.sort_key)]}
+
+    comparison = []
+    for case in members('UnsuccessfulGraspCase'):
+        ref = _ref(index, case)
+        source = index.headers.get(ref['ontology'], {})
+        comparison.append({'case': ref, 'source': source.get('label') or ref['ontology']})
+    model = []
+    groups = (
+        ('Elements of a case', ('hasCaseElement', 'hasSubCase', 'hasComponent', 'CaseComponent', 'ExpectedOutcome')),
+        ('Sets and retrieval', ('CaseSet', 'organizesCaseSet', 'hasCaseSubset', 'hasCase', 'caseCategory')),
+        ('Templates and references', ('CaseTemplate', 'usesCaseTemplate', 'hasReferenceCase')),
+    )
+    for title, names in groups:
+        terms = [_ref(index, term(name)) for name in names if (term(name), RDFS.label, None) in index.g]
+        if terms:
+            model.append({'title': title, 'terms': terms})
+    root = URIRef(declared.cases)
+    return {'tasks': tasks, 'filters': filters, 'comparison': comparison, 'model': model,
+            'kinds': kind_tree(root, {root}),
+            'specified': [_ref(index, case) for case in members('SpecifiedCase')]}

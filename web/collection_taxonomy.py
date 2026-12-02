@@ -456,20 +456,17 @@ def statement_anchor(statement: Statement) -> str:
     return 'statement-' + '-'.join(re.sub(r'[^A-Za-z0-9]+', '-', part).strip('-') for part in parts)
 
 
-def _target(index, statement: Statement, lookup: Optional[TermLookup]) -> Dict[str, Any]:
-    """The target of a statement for a link. A term of a document of the index
-    is named as on the other pages. Another term has the label and the page that
-    ``lookup`` gives for it, else the name that the bridge abbreviates it to
-    and its IRI."""
-    ref = _ref(index, statement.target)
+def term_target(index, node: URIRef, name: str, lookup: Optional[TermLookup]) -> Dict[str, Any]:
+    """Link to the indexed or hosted term, falling back to its source name and IRI."""
+    ref = _ref(index, node)
     if ref['ontology']:
         return ref
-    found = lookup(str(statement.target)) if lookup else None
+    found = lookup(str(node)) if lookup else None
     if found:
         label, ontology = found
-        ref.update(label=label or statement.name, ontology=ontology, external=None)
+        ref.update(label=label or name, ontology=ontology, external=None)
     else:
-        ref['label'] = statement.name
+        ref['label'] = name
     return ref
 
 
@@ -488,7 +485,7 @@ def bridge_statements(index, iri: str, lookup: Optional[TermLookup] = None) -> L
         for relation in sorted(grouped, key=lambda found: (found == CONSIDERED, found)):
             rows.append({'bridge': _bridge_document(name, bridge), 'relation': relation,
                          'stated': relation != CONSIDERED,
-                         'targets': [{**_target(index, statement, lookup), 'anchor': statement_anchor(statement)}
+                         'targets': [{**term_target(index, statement.target, statement.name, lookup), 'anchor': statement_anchor(statement)}
                                      for statement in grouped[relation]]})
     return rows
 
@@ -535,7 +532,7 @@ def bridge_view(index, name: str, lookup: Optional[TermLookup] = None,
     if bridge is None:
         return None
     beside = bridge.iri.rstrip('/#').rsplit('/', 1)[0] + '/'
-    targets = {s: _target(index, s, lookup) for s in bridge.statements}
+    targets = {s: term_target(index, s.target, s.name, lookup) for s in bridge.statements}
     hosts: Dict[str, str] = {}
     for statement, target in sorted(targets.items(), key=lambda item: str(item[0].target)):
         if target['ontology']:

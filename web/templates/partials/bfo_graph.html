@@ -1,0 +1,56 @@
+<div id="bfo-graph" data-root="{{ bfo_diagram.root }}" data-examples='{{ bfo_diagram.examples|tojson }}'>
+    <div class="bfg-toolbar">
+        {% set overview_label = 'Servo and part specification' if bfo_diagram.examples|length == 2 else 'Overview' %}
+        <label id="bfg-class-label" for="bfg-class">Trace a class</label>
+        <div class="bfg-picker">
+            <input id="bfg-class" class="form-control form-control-sm" role="combobox" type="text"
+                   aria-autocomplete="list" aria-expanded="false" aria-controls="bfg-options"
+                   autocomplete="off" spellcheck="false" placeholder="Search classes or modules" value="{{ overview_label }}">
+            <button type="button" class="bfg-toggle" aria-label="Show all classes" tabindex="-1" aria-controls="bfg-options"></button>
+            <div class="bfg-popup" hidden>
+                <ul id="bfg-options" role="listbox" aria-labelledby="bfg-class-label">
+                    <li id="bfg-option-0" role="option" data-key="" data-label="{{ overview_label }}">{{ overview_label }}</li>
+                    {% for card in bfo_diagram.cards %}
+                    <li id="bfg-option-{{ loop.index }}" role="option" data-key="{{ card.term.iri }}" data-label="{{ card.term.label }}">
+                        {{ card.term.label }}{% if card.source %}<span class="bfg-option-source"> · {{ card.source }}</span>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="bfg-empty" role="status" hidden>No matching classes</div>
+            </div>
+        </div>
+        <button id="bfg-reset" type="button" class="btn btn-sm btn-outline-secondary" disabled>Reset view</button>
+    </div>
+    <p class="bfg-key" id="bfg-guide"><span class="bfg-arrow" aria-hidden="true">↑</span> Subclass of
+        <span class="bfg-key-box" aria-hidden="true"></span> Project class
+        <span class="bfg-key-box bfg-key-ref" aria-hidden="true"></span> Reference class
+    </p>
+    <noscript><p class="px-3">Choose Tree above to browse the hierarchy without JavaScript.</p></noscript>
+    <div class="bfg-scroll" role="region" aria-label="BFO class graph" aria-describedby="bfg-guide" tabindex="0">
+        <div class="bfg-canvas">
+            <svg class="bfg-edges" aria-hidden="true">
+                <defs><marker id="bfg-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L7 4 L1 7"></path></marker></defs>
+                <g></g>
+            </svg>
+            <div class="bfg-nodes"></div>
+        </div>
+    </div>
+    <p id="bfg-status" role="status" class="visually-hidden"></p>
+    <template id="bfg-cards">
+        {% for card in bfo_diagram.cards %}
+        <div class="bfg-card{{ ' bfg-ref' if card.term.reference }}" data-key="{{ card.term.iri }}" data-depth="{{ card.depth }}"
+             data-children='{{ card.children|tojson }}' data-label="{{ card.term.label }}">
+            <div class="bfg-meta">
+                {% if card.source %}<span>{{ card.source }}</span>{% endif %}
+                {% if card.individuals and card.term.ontology %}
+                    <a href="{{ url_for('ontology.entity_detail', ontology_name=card.term.ontology, fragment=card.term.fragment, _anchor='class-instances') }}">{{ counted(card.individuals, 'individual', 'individuals') }}</a>
+                {% endif %}
+                {% if card.children %}<div class="bfg-actions"></div>{% endif %}
+            </div>
+            <div class="bfg-title">{{ ref_link(card.term) }}</div>
+            {% if card.tags %}<div class="bfg-tags" aria-label="Definition sources">{% for tag in card.tags %}<span title="Definition source mentions {{ tag }}">{{ tag }}</span>{% endfor %}</div>{% endif %}
+        </div>
+        {% endfor %}
+    </template>
+</div>
+<script src="{{ url_for('static', filename='js/bfo_graph.js') }}" defer></script>

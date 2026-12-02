@@ -1,0 +1,37 @@
+{% macro term_counts(module) -%}
+    {% set counts = [] %}
+    {% if module.classes %}{% set _ = counts.append(counted(module.classes, 'class', 'classes')) %}{% endif %}
+    {% if module.individuals %}{% set _ = counts.append(counted(module.individuals, 'individual', 'individuals')) %}{% endif %}
+    {% if module.relations %}{% set _ = counts.append(counted(module.relations, 'relation', 'relations')) %}{% endif %}
+    {{ counts|join(' · ') }}
+{%- endmacro %}
+<section class="mb-4" id="modules" aria-labelledby="modules-heading">
+    <h2 id="modules-heading" class="h4">Primary vocabularies</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3">
+    {% for module in physical_modules.primary %}
+        <div class="col">
+            <article id="module-{{ module.name }}" class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h3 class="h5"><a href="{{ ontology_url(module.name) }}">{{ module.title }}</a></h3>
+                    <p class="small mb-2">{{ module.description }}</p>
+                    {% if module.extensions %}
+                        <p class="small mb-2">Specialization · {% for item in module.extensions %}<a id="module-{{ item.name }}" href="{{ ontology_url(item.name) }}">{{ item.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+                    {% endif %}
+                    <div class="small text-body-secondary mt-auto">{{ term_counts(module) }}</div>
+                </div>
+            </article>
+        </div>
+    {% endfor %}
+    </div>
+</section>
+<section class="mb-4" id="libraries" aria-labelledby="libraries-heading">
+    <h2 class="h4" id="libraries-heading">Libraries</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+    {% for module in physical_modules.libraries %}
+        <div class="col" id="module-{{ module.name }}">
+            <h3 class="h6 mb-1"><a{% if module.name == 'physical-case-library' %} id="case-library"{% endif %} href="{{ ontology_url(module.name) }}">{{ module.title }}</a></h3>
+            <p class="small mb-1">{{ module.description }}</p>
+        </div>
+    {% endfor %}
+    </div>
+</section>

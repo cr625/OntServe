@@ -24,7 +24,7 @@ _SEMANTIC_LINK_PREDS = [
 ]
 
 
-def entity_semantic_links(entity, ontology):
+def entity_semantic_links(entity, ontology, *, skip_related_match=False):
     """Crosswalk links (SKOS mappings, seeAlso, source) for an entity, resolved at render
     time from the ontology's current TTL. A target that is itself an OntServe entity becomes
     an INTERNAL link. That is the navigable crosswalk. For example ClientRole links to the IFC
@@ -48,6 +48,8 @@ def entity_semantic_links(entity, ontology):
     links = []
     seen = set()
     for pred_uri, rel_label in _SEMANTIC_LINK_PREDS:
+        if skip_related_match and pred_uri == str(rdflib.SKOS.relatedMatch):
+            continue
         for o in g.objects(subj, rdflib.URIRef(pred_uri)):
             tgt = str(o)
             if (rel_label, tgt) in seen:

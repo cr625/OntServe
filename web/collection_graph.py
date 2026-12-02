@@ -246,6 +246,11 @@ def _reaches(index, prop: URIRef, wanted: FrozenSet[URIRef]) -> bool:
     return False
 
 
+def definition_source_tags(index, cls, tags):
+    source = ' '.join(str(value) for value in index.g.objects(cls, DEFINITION_SOURCE))
+    return tuple(tag for tag in tags if tag in source)
+
+
 def _cards(index, scheme: Scheme, names: Sequence[str], shown: Sequence[Category],
            earlier: Dict[str, Any], source_tags: Sequence[str]) -> Dict[str, Any]:
     """The cards of a view with their rows, and what the view leaves out."""
@@ -289,10 +294,9 @@ def _cards(index, scheme: Scheme, names: Sequence[str], shown: Sequence[Category
             if found not in shown:
                 left_out[found.label if found else NO_CATEGORY].append(index.label(cls))
             elif cls not in cards:
-                source = ' '.join(str(value) for value in index.g.objects(cls, DEFINITION_SOURCE))
                 cards[cls] = _Card(node=cls, key=key_of(cls), label=index.label(cls), category=found, module=name,
                                    term=index.term(cls), new=is_new(cls, name),
-                                   tags=tuple(tag for tag in source_tags if tag in source),
+                                   tags=definition_source_tags(index, cls, source_tags),
                                    summary=first_sentence(_definition(index, cls)))
 
     restrictions: Dict[URIRef, List[Tuple[URIRef, URIRef]]] = {}

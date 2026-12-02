@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "macros/page_header.html" import collection_trail with context %}
+{% from "macros/level_items.html" import ref_link %}
+
+{% block title %}About {{ collection.title }} - OntServe{% endblock %}
+
+{% macro document_link(doc) -%}
+<a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=doc.name) }}">{{ doc.label }}</a>
+{%- endmacro %}
+
+{% block content %}
+{{ collection_trail(collection, [('About this collection', none)]) }}
+<article class="col-xl-9">
+    <h1 class="mb-1">About this collection</h1>
+    <p class="lead">{{ collection.description }} <a href="{{ url_for('main.collection_landing', key=collection.key, layout='tree' if request.args.get('layout') == 'tree' else none, _anchor='bfo-overview') }}">View the BFO map</a></p>
+
+    <section class="mb-4" aria-labelledby="imports-heading">
+        <h2 class="h4" id="imports-heading">Imported modules</h2>
+        <p>The <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=view.ontology.name) }}">collection ontology</a> brings together reusable classes, equipment specifications, rules, libraries and experiment records.</p>
+        <details class="border rounded p-3">
+            <summary>Browse {{ view.modules|length }} imported {{ 'module' if view.modules|length == 1 else 'modules' }}</summary>
+            <ul class="mt-2 mb-0">{% for module in view.modules %}<li>{{ document_link(module) }}</li>{% endfor %}</ul>
+        </details>
+    </section>
+
+    <section class="mb-4" aria-labelledby="alignment-heading">
+        <h2 class="h4" id="alignment-heading">Foundations and alignment</h2>
+        {% if foundations %}
+        <p>Physical Systems Core imports {% for doc in foundations %}{{ document_link(doc) }}{{ ' and ' if loop.revindex == 2 else ', ' if not loop.last }}{% endfor %}{% if imports_from %} from the {% for other in imports_from %}<a href="{{ url_for('main.collection_landing', key=other.key) }}">{{ other.title }}</a>{{ ', ' if not loop.last }}{% endfor %}{% endif %}.</p>
+        {% endif %}
+        {% if uses %}<p>The collection uses terms from {% for other in uses %}<a href="{{ url_for('main.collection_landing', key=other.key) }}">{{ other.title }}</a>{{ ', ' if not loop.last }}{% endfor %}. The alignment documents record how those terms relate to Physical Systems classes.</p>{% endif %}
+        {% if view.bridges %}<ul>{% for bridge in view.bridges %}<li>{{ document_link(bridge) }}</li>{% endfor %}</ul>{% endif %}
+    </section>
+
+    {% set drafts = view.others|selectattr('draft')|list %}
+    {% if drafts %}
+    <section class="mb-4" aria-labelledby="drafts-heading">
+        <h2 class="h4" id="drafts-heading">Drafts</h2>
+        <p>OntServe hosts these drafts separately from the collection’s imports.</p>
+        <ul>{% for doc in drafts %}<li>{{ document_link(doc) }} · {{ doc.version }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+    {% set others = view.others|rejectattr('draft')|list %}
+    {% if others %}<section class="mb-4"><h2 class="h4">Other hosted ontologies</h2>
+        <ul>{% for doc in others %}<li>{{ document_link(doc) }}</li>{% endfor %}</ul>
+    </section>{% endif %}
+
+    {% if coverage %}
+    <section class="mb-4" aria-labelledby="validation-heading">
+        <h2 class="h4" id="validation-heading">SHACL validation and counting</h2>
+        <p>The collection has {{ coverage.validation_count }} named {{ 'shape' if coverage.validation_count == 1 else 'shapes' }} typed solely in SHACL. The BFO map counts these separately from domain individuals.
+        {% if coverage.placed_shape_count %}Its individual count includes {{ coverage.placed_shape_count }} {{ 'shape' if coverage.placed_shape_count == 1 else 'shapes' }} that also {{ 'has' if coverage.placed_shape_count == 1 else 'have' }} a type under BFO.{% endif %}</p>
+        {% if coverage.validation_classes %}
+        <p class="mb-1">The following class pages describe the checks under <strong>Validation</strong>.</p>
+        <ul>{% for term in coverage.validation_classes %}
+            <li>{% if term.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=term.ontology, fragment=term.fragment, _anchor='validation') }}">{{ term.label }}</a>{% else %}{{ term.label }}{% endif %}</li>
+        {% endfor %}</ul>
+        {% endif %}
+    </section>
+    {% if coverage.unplaced_classes or coverage.unplaced_sources %}
+    <section id="bfo-coverage" class="mb-4">
+        <h2 class="h4">Outside the BFO hierarchy</h2>
+        {% if coverage.unplaced_classes %}<p>Project classes with no recorded path to BFO entity</p>
+        <ul>{% for term in coverage.unplaced_classes %}<li>{{ ref_link(term) }}</li>{% endfor %}</ul>{% endif %}
+        {% if coverage.unplaced_sources %}<p>Resources with no recorded type under BFO entity, by source</p>
+        <ul>{% for source in coverage.unplaced_sources %}<li><a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=source.name, view='standard') }}">{{ source.title }}</a> · {{ source.count }} {{ 'resource' if source.count == 1 else 'resources' }}{% if source.types %} ({{ source.types|join(', ') }}){% endif %}</li>{% endfor %}</ul>{% endif %}
+    </section>
+    {% endif %}
+    {% endif %}
+</article>
+{% endblock %}

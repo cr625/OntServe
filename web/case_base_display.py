@@ -4,6 +4,7 @@ from collections import defaultdict
 from functools import lru_cache
 
 from rdflib import Graph, Namespace, OWL, RDF, RDFS, URIRef
+from rdflib.namespace import PROV
 
 PHYS = Namespace("https://ontserve.ontorealm.net/ontology/physical-systems#")
 
@@ -71,7 +72,8 @@ def case_base_view(content, base_uri, resolve, load_import=None):
             inherited.update(child_cases)
             included_sets.update(child_sets)
         direct = related([node], PHYS.hasCase)
-        leaves = [{"case": term(case), "sources": terms(related([case], PHYS.adaptsCase))}
+        leaves = [{"case": term(case), "sources": terms(related([case], PHYS.adaptsCase)),
+                   "revisions": terms(related([case], PROV.wasRevisionOf))}
                   for case in sorted(direct - inherited, key=lambda n: term(n)["label"].casefold())]
         members = direct | inherited
         doc = set_docs.get(node)
@@ -110,9 +112,11 @@ def case_base_view(content, base_uri, resolve, load_import=None):
                         for review in sorted(observations)],
             "groups": groups,
         })
+    definitions = (PHYS.Case, PHYS.CaseBundle, PHYS.SpecifiedCase, PHYS.CaseComponent,
+                   PHYS.CaseSet, PHYS.CaseTemplate)
     return {"documents": {str(doc) for doc in set_docs.values()},
             "description": graph.value(ontology, RDFS.comment),
-            "sets": details, "definitions": [term(t) for t in (PHYS.CaseSet, PHYS.CaseBundle, PHYS.CaseComponent)]}
+            "sets": details, "definitions": [term(t) for t in definitions]}
 
 
 def root_case_documents(graph):
@@ -144,7 +148,7 @@ def hosted_case_base(ontology, indexed_uris=()):
         if iri in documents:
             owner = documents[iri]
             href = url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=owner.name)
-            return {'label': label or owner.name, 'href': href + '#case-base'}
+            return {'label': label or owner.name, 'href': href + '#case-base', 'name': owner.name}
         fragment = iri.rsplit('#', 1)[-1].rsplit('/', 1)[-1]
         if iri.startswith(ontology.base_uri.rstrip('/#') + '#') and iri in indexed_uris:
             href = url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=fragment)

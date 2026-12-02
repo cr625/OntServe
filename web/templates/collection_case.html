@@ -48,6 +48,11 @@
         </div>
     </div>
     {% if case.comment %}<p class="mt-2 mb-2">{{ case.comment }}</p>{% endif %}
+    {% if case.parent_cases %}
+    <p class="small mb-2">Subcase of {% for parent in case.parent_cases %}
+        {{ ref_link(parent) }}{% if not loop.last %} · {% endif %}
+    {% endfor %}</p>
+    {% endif %}
     <dl class="cc-case-facets mb-0">
         {% for facet in case.facets %}
         <div class="cc-facet-row" data-facet="{{ facet.key }}">

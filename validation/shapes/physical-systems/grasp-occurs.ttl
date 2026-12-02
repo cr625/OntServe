@@ -1,0 +1,25 @@
+@prefix ps: <https://ontserve.ontorealm.net/ontology/physical-shapes#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://ontserve.ontorealm.net/ontology/physical-shapes/grasp-occurs> a owl:Ontology ;
+    rdfs:label "Shape of the rule grasp-occurs"@en ;
+    rdfs:comment "The jaw-gap screen expects at least one grasp candidate among the episode's closing strokes. Evidence that a particular object was held is recorded separately on its closure."@en ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "0.3.0" .
+
+ps:GraspOccurs a sh:NodeShape ;
+    rdfs:label "Episode has a jaw-gap grasp candidate"@en ;
+    sh:targetClass phys:PickAndPlaceEpisode ;
+    sh:property [
+        sh:path [ sh:inversePath obo:BFO_0000132 ] ;
+        sh:qualifiedValueShape [ sh:class phys:GraspCandidate ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "No closing stroke met the calibrated jaw-gap criterion for a grasp candidate."@en ;
+    ] .
