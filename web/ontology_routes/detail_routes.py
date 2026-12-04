@@ -634,6 +634,10 @@ def register_detail_routes(bp):
     @bp.route('/entity/<ontology_name>/<fragment>')
     def entity_detail(ontology_name, fragment):
         """Entity detail page showing current state of an entity."""
+        moved = term_redirects.target(ontology_name, fragment)
+        if moved is term_redirects.PageStatus.GONE:
+            abort(410)
+
         stmt = select(Ontology).where(Ontology.name == ontology_name)
         ontology = db.session.execute(stmt).scalar_one_or_none()
 
@@ -648,10 +652,8 @@ def register_detail_routes(bp):
 
         # The page of a term that a revision of its collection renamed or moved
         # answers with a redirect to the page of the term (services.term_redirects)
-        if not entity:
-            moved = term_redirects.target(ontology_name, fragment)
-            if moved:
-                return redirect(url_for('ontology.entity_detail', ontology_name=moved[0], fragment=moved[1]), code=301)
+        if not entity and moved:
+            return redirect(url_for('ontology.entity_detail', ontology_name=moved[0], fragment=moved[1]), code=301)
 
         # Cross-ontology fallback: entity may be in a related ontology
         # (e.g., classes targeted to proethica-intermediate are in proethica-intermediate-extended).
@@ -669,7 +671,6 @@ def register_detail_routes(bp):
                     candidates[0])
                 ontology = entity.ontology
             else:
-                from flask import abort
                 abort(404)
 
         # The RDF index of the collection comes first: a case of a collection

@@ -3,7 +3,7 @@ from pathlib import Path
 
 from rdflib import OWL, RDF, RDFS, Graph, URIRef
 
-from services.term_redirects import target
+from services.term_redirects import PageStatus, target
 from web.class_hierarchy_display import Hierarchy
 from web.physical_validation import class_validation
 from web.physical_collection import BFO, PHYS, bfo_overview, class_source_relationships, module_sections
@@ -72,7 +72,8 @@ def test_overview_follows_hosted_subclasses_and_opens_both_hardware_paths():
     for (old, new), terms in moves.items():
         for term in terms:
             assert {name for name in names if PHYS[term] in index.defined(name)[0]} == {new}
-            assert target(old, term) == (new, term)
+            assert target(old, term) is PageStatus.GONE
+            assert target(new, term) is None
 
     def class_names(branch):
         yield branch['term']['fragment']

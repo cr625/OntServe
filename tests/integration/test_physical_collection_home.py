@@ -43,6 +43,12 @@ def physical_client(monkeypatch):
     _current_family.cache_clear()
 
 
+def test_withdrawn_class_page(physical_client):
+    response = physical_client.get('/entity/guard-cases/ProposalRunRecord', headers=HTML)
+    assert response.status_code == 410
+    assert 'Location' not in response.headers
+
+
 def test_browsing_scopes_and_imports(physical_client):
     def page(path):
         response = physical_client.get(path, headers=HTML)

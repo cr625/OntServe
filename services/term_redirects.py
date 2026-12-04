@@ -7,7 +7,8 @@ tab-separated file with the columns earlier_iri, iri, kind, earlier_module,
 module and change, and one row for each term of the earlier revision. The
 page of an earlier term, /entity/<earlier_module>/<local name>, answers with
 a redirect to /entity/<module>/<local name> of the term. A row without an
-IRI names a retired term, which has no page.
+IRI names a retired term, which has no page. Set the optional earlier_page
+column to "gone" to withdraw a former page while retaining the IRI history.
 
 ``moved_iris`` gives the IRI of each term of a collection under its earlier
 IRI. With it the graph page of a collection (web/main_routes.collection_graph)
@@ -18,15 +19,22 @@ Nothing here touches Flask or the database.
 """
 
 import csv
+from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple, Union
 
 from services import collections as coll
 
 COLUMNS = ('earlier_iri', 'iri', 'earlier_module', 'module')
 Page = Tuple[str, str]      # ontology name and local name of a term
 
-_CACHE: Dict[str, Tuple[Optional[float], Dict[Page, Page]]] = {}
+
+class PageStatus(Enum):
+    GONE = 'gone'
+
+
+Destination = Union[Page, PageStatus]
+_CACHE: Dict[str, Tuple[Optional[float], Dict[Page, Destination]]] = {}
 _IRI_CACHE: Dict[str, Tuple[Optional[float], Dict[str, str]]] = {}
 
 
@@ -34,10 +42,9 @@ def local_name(iri: str) -> str:
     return iri.rsplit('#', 1)[-1].rstrip('/').rsplit('/', 1)[-1]
 
 
-def read_table(path: Path) -> Dict[Page, Page]:
-    """The earlier page of each term whose page differs from it, with the
-    page of the term."""
-    moved: Dict[Page, Page] = {}
+def read_table(path: Path) -> Dict[Page, Destination]:
+    """Map each former page to its destination or withdrawal status."""
+    moved: Dict[Page, Destination] = {}
     with Path(path).open(encoding='utf-8', newline='') as handle:
         rows = csv.DictReader(handle, delimiter='\t')
         missing = [column for column in COLUMNS if column not in (rows.fieldnames or ())]
@@ -49,7 +56,8 @@ def read_table(path: Path) -> Dict[Page, Page]:
             earlier = (row['earlier_module'], local_name(row['earlier_iri']))
             page = (row['module'], local_name(row['iri']))
             if earlier != page:
-                moved[earlier] = page
+                status = row.get('earlier_page')
+                moved[earlier] = PageStatus(status) if status else page
     return moved
 
 
@@ -75,7 +83,7 @@ def _kept(cache: Dict[str, Tuple[Optional[float], Any]], path: Path, read: Calla
     return cache[str(path)][1]
 
 
-def table(path: Path) -> Dict[Page, Page]:
+def table(path: Path) -> Dict[Page, Destination]:
     """read_table, read again when the modification time of the file changes.
     A file that does not exist gives an empty table."""
     return _kept(_CACHE, path, read_table)
@@ -92,9 +100,9 @@ def moved_iris(collection: coll.Collection, base: Optional[Path] = None) -> Dict
 
 
 def target(ontology_name: str, fragment: str,
-           config: Optional[coll.CollectionsConfig] = None, base: Optional[Path] = None) -> Optional[Page]:
-    """The page of the term that /entity/<ontology_name>/<fragment> named in an
-    earlier revision, or None. The tables of the collections are read in file
+           config: Optional[coll.CollectionsConfig] = None, base: Optional[Path] = None) -> Optional[Destination]:
+    """The redirect destination or withdrawal status of a former page,
+    or None for an unlisted page. The tables of the collections are read in file
     order, and their paths are relative to the directory of the collections file."""
     config = config or coll.get_config()
     base = Path(base) if base else coll.CONFIG_PATH.parent
