@@ -46,7 +46,9 @@
                     {% if nav_scope == 'collection' %}<li class="nav-item">
                         <a class="nav-link{% if nav_active == 'collection' %} active{% endif %}"{% if nav_active == 'collection' %} aria-current="page"{% endif %}
                            href="{{ url_for('main.collection_landing', key=page_collection.key) }}">{{ page_collection.title }}</a>
-                    </li>{% elif nav_scope == 'proethica' %}{% for level in STACK_LEVELS %}
+                    </li>{% if page_collection.key == 'physical-systems' %}<li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.collection_cases', key=page_collection.key) }}">Cases</a>
+                    </li>{% endif %}{% elif nav_scope == 'proethica' %}{% for level in STACK_LEVELS %}
                     <li class="nav-item">
                         <a class="nav-link{% if nav_active == level.key %} active{% endif %}"{% if nav_active == level.key %} aria-current="page"{% endif %}
                            href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=level.ontology) }}">{{ level.nav_label }}</a>

@@ -14,7 +14,7 @@
 
 {% set heading = collection.title ~ ' cases' %}
 
-{% macro index_url(params) -%}{{ url_for('main.collection_cases', key=collection.key, **params) }}{%- endmacro %}
+{% macro index_url(params) -%}{{ url_for(request.endpoint, key=collection.key, **params) }}{%- endmacro %}
 
 {% macro count(number) %}<span class="cc-count">{{ '{:,}'.format(number) }}</span>{% endmacro %}
 
@@ -98,7 +98,7 @@
         {% endif %}
         {% if view.pages > 1 %}
         <nav class="small" aria-label="Pages of the cases">
-            {% if view.page > 1 %}<a href="{{ url_for('main.collection_cases', key=collection.key, page=view.page - 1, **selection) }}">Previous</a> &middot; {% endif %}Page {{ view.page }} of {{ view.pages }}{% if view.page < view.pages %} &middot; <a href="{{ url_for('main.collection_cases', key=collection.key, page=view.page + 1, **selection) }}">Next</a>{% endif %}
+            {% if view.page > 1 %}<a href="{{ url_for(request.endpoint, key=collection.key, page=view.page - 1, **selection) }}">Previous</a> &middot; {% endif %}Page {{ view.page }} of {{ view.pages }}{% if view.page < view.pages %} &middot; <a href="{{ url_for(request.endpoint, key=collection.key, page=view.page + 1, **selection) }}">Next</a>{% endif %}
         </nav>
         {% endif %}
     </div>

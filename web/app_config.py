@@ -17,6 +17,8 @@ class Config:
     """Base configuration"""
 
     # Flask settings
+    PHYSICAL_CASE_CATALOG = os.environ.get(
+        'ONTSERVE_PHYSICAL_CASE_CATALOG', '/var/www/physical-case-reader/current/catalog/index.html')
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
 
     # Database settings

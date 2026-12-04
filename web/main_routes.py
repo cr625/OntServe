@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import yaml
-from flask import Blueprint, abort, render_template, request, jsonify, current_app, redirect, url_for
+from flask import Blueprint, abort, render_template, request, jsonify, current_app, redirect, url_for, send_file
 from flask_login import current_user
 from sqlalchemy import select, func, or_
 
@@ -331,8 +331,9 @@ def collection_graph(key):
         source_tags=collection.graph_source_tags)
 
 
-@main_bp.route('/collections/<key>/cases')
-def collection_cases(key):
+@main_bp.route('/collections/<key>/case-facets', defaults={'ontology_facets': True}, endpoint='collection_case_facets')
+@main_bp.route('/collections/<key>/cases', strict_slashes=False)
+def collection_cases(key, ontology_facets=False):
     """The case index of a collection whose collection ontology declares
     facets of its cases (web.collection_cases): the facets with their values,
     and the list of the cases that have the selected values.
@@ -346,6 +347,16 @@ def collection_cases(key):
     collection = config.get(key)
     if collection is None or not (collection.public or current_user.is_authenticated):
         abort(404)
+    if ontology_facets and key != 'physical-systems':
+        abort(404)
+    if key == 'physical-systems' and not ontology_facets:
+        # Legacy facet addresses use compact term keys; the shared map uses full IRIs.
+        map_filters = {'q', 'module', 'record', 'outcome', 'shared', 'focus', 'task', 'hardware', 'rule'}
+        compact = any(value and not value.startswith(('https://', 'http://', 'urn:'))
+                      for name in ('task', 'hardware', 'rule') for value in request.args.getlist(name))
+        catalog = Path(current_app.config['PHYSICAL_CASE_CATALOG'])
+        if set(request.args) <= map_filters and not compact and catalog.is_file():
+            return send_file(catalog, mimetype='text/html', max_age=0)
     from web.class_hierarchy_display import family_index
     from web.collection_cases import declarations, index_view
     index = family_index(collection.key) if collection.collection_ontology else None
