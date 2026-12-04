@@ -30,6 +30,7 @@ def evidence_downloads(index, subject):
     label = index.label(subject)
     edition = re.search(r', (Edition [^,]+)$', label)
     version = str(recorded_version or (edition[1] if edition else ''))
+    mjcf = any(str(value).upper() == "MJCF" for value in index.g.objects(subject, DCTERMS.format))
     downloads = []
     for source in sorted(sources, key=str):
         if not isinstance(source, URIRef):
@@ -64,15 +65,26 @@ def evidence_downloads(index, subject):
             continue  # These addresses display repository pages.
         elif not file_type:
             continue  # Keep a general citation in the normal source list.
-        if suffix == '.xml' and 'scene' in filename.stem.lower().split('-'):
+        if mjcf or (suffix == '.xml' and 'scene' in filename.stem.lower().split('-')):
             file_type = 'Scene XML'
         elif suffix == '.json':
             file_type = filename.stem.replace('-', ' ').replace('_', ' ').title() + ' JSON'
         if revision in ('main', 'master', 'latest'):
             revision = 'Mutable ref ' + revision
         downloads.append({'source': str(source), 'url': href, 'filename': filename.name,
-                          'label': 'Download ' + (file_type or filename.name),
+                          'label': 'Download ' + (file_type or filename.name), 'file_type': file_type,
                           'archive': archive, 'version': revision or 'Version not recorded',
                           'save_text': host in ('huggingface.co', 'raw.githubusercontent.com')
                                        and suffix in ('.csv', '.json', '.md', '.py', '.toml', '.ttl', '.xml')})
     return downloads
+
+
+def case_scene_downloads(index, case):
+    """Scenes recorded by this case's own runs, grouped by evidence IRI."""
+    scenes = []
+    evidence = set(index.g.objects(case, PHYS.hasRecord / PHYS.hasEvidence))
+    for node in sorted(evidence, key=str):
+        downloads = [file for file in evidence_downloads(index, node) if file['file_type'] == 'Scene XML']
+        if downloads:
+            scenes.append({'record': index.term(node), 'downloads': downloads})
+    return scenes

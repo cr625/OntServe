@@ -199,12 +199,14 @@ sc:grasp-file-physics-verification-json a owl:NamedIndividual,
 sc:grasp-file-scene-empty-xml a owl:NamedIndividual,
         phys:EvidenceFile ;
     rdfs:label "Empty Closure Scene" ;
+    dcterms:format "MJCF" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/scene-empty.xml> ;
     phys:sha256 "c264544500c13f90d7c4043a165ab6f34c58e86e3a339fff949a14a7886f2b7b" .
 
 sc:grasp-file-scene-pickup-xml a owl:NamedIndividual,
         phys:EvidenceFile ;
     rdfs:label "Pickup Scene" ;
+    dcterms:format "MJCF" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/scene-pickup.xml> ;
     phys:sha256 "806d248ba7e26f61dfb3c263825cf2c6faf00e10c144a2542753c1e5e3011ab5" .
 
@@ -412,6 +414,7 @@ sc:grasp-empty-inference a owl:NamedIndividual,
 sc:grasp-file-scene-obstruction-xml a owl:NamedIndividual,
         phys:EvidenceFile ;
     rdfs:label "Shelf Obstruction Scene" ;
+    dcterms:format "MJCF" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/grasp/scene-obstruction.xml> ;
     phys:sha256 "235822cae39bb861ee046d04dffdf3bfc8ccce945b82a6307db8a1d23d86abb2" .
 
@@ -548,7 +551,8 @@ sc:approach-aligned a owl:NamedIndividual,
 
 sc:approach-file-scene-xml a owl:NamedIndividual,
         phys:EvidenceFile ;
-    rdfs:label "Kinematic Shelf Scene" ;
+    rdfs:label "SO-101 Shelf Approach Scene (MJCF)" ;
+    dcterms:format "MJCF" ;
     dcterms:source <https://huggingface.co/spaces/systemada/physical-ai/resolve/shelf-cases-v0.1.0/cases/approach/scene.xml> ;
     phys:sha256 "8ee83927c2b79d7b2614f1358c539f5b9abfbaf4bff3fddabe4ad6114182bf38" .
 

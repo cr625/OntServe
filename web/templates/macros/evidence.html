@@ -1,0 +1,6 @@
+{% macro evidence_link(file) -%}
+<div class="mt-3 evidence-download">
+    <a href="{{ file.url }}" download="{{ file.filename }}"{% if file.save_text %} data-save-text{% endif %}>{{ file.label }}</a>
+    <div class="small text-body-secondary text-break">{{ file.archive }} · {{ file.version }}</div>
+</div>
+{%- endmacro %}

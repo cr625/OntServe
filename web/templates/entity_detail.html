@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/evidence.html" import evidence_link %}
 {% from "macros/entity_display.html" import render_iri_target %}
 {% from "macros/page_header.html" import collection_trail with context %}
 {% from "macros/level_items.html" import component_letter, ref_link, bridge_statement %}
@@ -182,12 +183,7 @@
                     {% endif %}
                 </div>
                 <code class="text-muted small">{{ entity.uri }}</code>
-                {% for file in evidence_downloads %}
-                <div class="mt-3 evidence-download">
-                    <a href="{{ file.url }}" download="{{ file.filename }}"{% if file.save_text %} data-save-text{% endif %}>{{ file.label }}</a>
-                    <div class="small text-body-secondary text-break">{{ file.archive }} · {{ file.version }}</div>
-                </div>
-                {% endfor %}
+                {% for file in evidence_downloads %}{{ evidence_link(file) }}{% endfor %}
                 {% if case_page_url %}
                 <div class="mt-2"><a href="{{ case_page_url }}" class="btn btn-sm btn-outline-secondary">Case page</a></div>
                 {% endif %}
@@ -722,5 +718,6 @@
 <script>
     window.ENTITY_DETAIL = { wolframQueryUrl: '{{ url_for("wolfram.query") }}', entityApiUrl: '/api/entity/{{ entity.id }}' };
 </script>
+{% if evidence_downloads %}<script src="{{ url_for('static', filename='js/evidence_download.js') }}"></script>{% endif %}
 <script src="{{ url_for('static', filename='js/entity_detail.js') }}"></script>
 {% endblock %}

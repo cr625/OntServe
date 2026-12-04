@@ -19,7 +19,7 @@ from web.ontology_stats import build_stats_context
 from web.shacl_display import shacl_view
 from web.collection_graph import definition_source_tags
 from web.physical_collection import class_source_relationships
-from web.evidence_downloads import evidence_downloads
+from web.evidence_downloads import case_scene_downloads, evidence_downloads
 from web.physical_validation import class_validation, executable_shape
 from web.class_hierarchy_display import family_index
 from web.collection_adaptation import adaptation
@@ -681,7 +681,10 @@ def register_detail_routes(bp):
         declared, collection = _cases(ontology, rdf_index)
         case = case_view(rdf_index, declared, entity.uri) if declared is not None and declared.parts else None
         if case is not None and request.args.get('view') != 'standard':
+            scenes = (case_scene_downloads(rdf_index, rdflib.URIRef(entity.uri))
+                      if coll.resolve(ontology) == 'physical-systems' else [])
             return render_template('collection_case.html', ontology=ontology, collection=collection, case=case,
+                                   scene_downloads=scenes,
                                    adaptable=adaptation(rdf_index, declared) is not None)
         case_page_url = (url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=fragment)
                          if case is not None else None)

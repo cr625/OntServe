@@ -12,6 +12,7 @@
    its cases, the button "Adapt this case" opens the adaptation page of the
    case (web/main_routes.collection_adaptation). #}
 {% from "macros/page_header.html" import collection_trail with context %}
+{% from "macros/evidence.html" import evidence_link %}
 {% from "macros/level_items.html" import ref_link %}
 {% from "macros/collection_case.html" import component_card, relation_list, class_list, case_table %}
 
@@ -48,6 +49,12 @@
         </div>
     </div>
     {% if case.comment %}<p class="mt-2 mb-2">{{ case.comment }}</p>{% endif %}
+    {% for scene in scene_downloads %}
+    <section class="my-3" aria-label="{{ scene.record.label }}">
+        {% if scene.record.owner %}<a href="{{ url_for('ontology.entity_detail', ontology_name=scene.record.owner, fragment=scene.record.fragment) }}">{{ scene.record.label }}</a>{% else %}{{ scene.record.label }}{% endif %}
+        {% for file in scene.downloads %}{{ evidence_link(file) }}{% endfor %}
+    </section>
+    {% endfor %}
     {% if case.parent_cases %}
     <p class="small mb-2">Subcase of {% for parent in case.parent_cases %}
         {{ ref_link(parent) }}{% if not loop.last %} · {% endif %}
@@ -141,4 +148,8 @@
     </div>
 </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+{% if scene_downloads %}<script src="{{ url_for('static', filename='js/evidence_download.js') }}"></script>{% endif %}
 {% endblock %}

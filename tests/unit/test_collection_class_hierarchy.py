@@ -287,3 +287,23 @@ def test_specific_types_leave_out_an_ancestor_of_another_type(modules):
     assert modules.types[left] == {URIRef(NS + 'Arm'), URIRef(NS + 'Body')}
     assert modules.specific_types(left) == {URIRef(NS + 'Arm')}
     assert modules.specific_types(URIRef(NS + 'nothing')) == set()
+
+
+def test_case_scene_downloads_follow_shared_run_evidence():
+    from rdflib import Namespace
+    from web.evidence_downloads import case_scene_downloads
+
+    ns = Namespace("https://example.org/cases#")
+    data = f"""@prefix : <{ns}> .
+        @prefix p: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+        @prefix d: <http://purl.org/dc/terms/> .
+        :newCase p:hasRecord :a, :b .
+        :a p:hasEvidence :file, :json . :b p:hasEvidence :file .
+        :relatedCase p:adaptsCase :newCase .
+        :file a p:EvidenceFile ; d:format "MJCF" ; d:source <https://example.org/model.xml> .
+        :json a p:EvidenceFile ; d:source <https://example.org/trace.json> ."""
+    index = Hierarchy([("cases", str(ns).rstrip("#"), data)], [])
+    scenes = case_scene_downloads(index, ns.newCase)
+    assert [scene["record"]["iri"] for scene in scenes] == [str(ns.file)]
+    assert [file["url"] for file in scenes[0]["downloads"]] == ["https://example.org/model.xml"]
+    assert case_scene_downloads(index, ns.relatedCase) == []
