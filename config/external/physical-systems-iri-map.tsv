@@ -230,3 +230,5 @@ https://ontserve.ontorealm.net/ontology/physical-systems#Prompt	https://ontserve
 https://ontserve.ontorealm.net/ontology/physical-systems#ProposalRunRecord	https://ontserve.ontorealm.net/ontology/physical-systems#ProposalRunRecord	class	guard-cases	physical-case-schema	defining module changed	gone
 https://ontserve.ontorealm.net/ontology/physical-systems#PredictedValueExpression		class	physical-core		retired	gone
 https://ontserve.ontorealm.net/ontology/physical-systems#WorkCell		class	physical-manipulation		retired	gone
+https://ontserve.ontorealm.net/ontology/physical-systems#PositionSensorOffset		class	physical-hardware		retired	gone
+https://ontserve.ontorealm.net/ontology/physical-systems#RobotArmCalibrationRecord		class	physical-hardware		retired	gone

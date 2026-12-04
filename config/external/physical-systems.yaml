@@ -141,7 +141,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Hardware (version 0.4.1)
+      title: Physical Systems Hardware (version 0.5.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/

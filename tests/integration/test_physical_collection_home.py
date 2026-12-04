@@ -46,7 +46,8 @@ def physical_client(monkeypatch):
 def test_withdrawn_class_page(physical_client):
     for path in ('/entity/guard-cases/ProposalRunRecord', '/entity/physical-mechanics/PrismaticJoint',
                  '/entity/physical-core/PredictedValueExpression', '/entity/physical-mechanics/PredictedValueExpression',
-                 '/entity/physical-manipulation/WorkCell', '/entity/physical-core/WorkCell'):
+                 '/entity/physical-manipulation/WorkCell', '/entity/physical-core/WorkCell',
+                 '/entity/physical-hardware/RobotArmCalibrationRecord', '/entity/physical-hardware/PositionSensorOffset'):
         response = physical_client.get(path, headers=HTML)
         assert response.status_code == 410
         assert 'Location' not in response.headers

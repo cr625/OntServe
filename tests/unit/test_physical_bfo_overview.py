@@ -55,8 +55,8 @@ def test_overview_follows_hosted_subclasses_and_opens_both_hardware_paths():
     vocabulary = [{'name': name} for name in schema_names]
     sections = module_sections(vocabulary)
     schema = bfo_overview(index, vocabulary, sections)
-    assert schema['coverage']['classes'] == 88 and schema['coverage']['individuals'] == 0
-    assert root['coverage']['classes'] == 108
+    assert schema['coverage']['classes'] == 86 and schema['coverage']['individuals'] == 0
+    assert root['coverage']['classes'] == 106
     moves = {
         ('joint-range', 'physical-mechanics'): (
             'CommandProfile', 'JointPositionRange', 'JointCommandRange', 'ObservedCommandRange'),
@@ -65,10 +65,9 @@ def test_overview_follows_hosted_subclasses_and_opens_both_hardware_paths():
         ('physical-so101', 'physical-hardware'): ('RobotArmIdentificationRecord',),
         ('imperio-case-reviews', 'physical-manipulation'): ('VisualCarriageObservation', 'VisualReleaseObservation'),
     }
-    for removed in ('PrismaticJoint', 'PredictedValueExpression', 'WorkCell'):
+    for removed in ('PrismaticJoint', 'PredictedValueExpression', 'WorkCell',
+                    'RobotArmCalibrationRecord', 'PositionSensorOffset'):
         assert all(PHYS[removed] not in index.defined(name)[0] for name in names)
-    for retained in ('RobotArmCalibrationRecord', 'PositionSensorOffset'):
-        assert any(PHYS[retained] in index.defined(name)[0] for name in schema_names)
     assert 'physical-case-schema' not in index.doc_imports['physical-mechanics']
     for (old, new), terms in moves.items():
         for term in terms:
