@@ -113,7 +113,7 @@ sc:approach-aligned-alignment a owl:NamedIndividual,
 sc:approach-aligned-descent a owl:NamedIndividual,
         phys:Assessment ;
     rdfs:label "Aligned Front Entry Vertical Check" ;
-    rdfs:comment "The level path produced about 0.00 cm net descent at onset." ;
+    rdfs:comment "The gripper descended approximately 0.00 cm during the approach. The vertical approach check required at least 4.79 cm." ;
     prov:wasDerivedFrom sc:approach-aligned-run ;
     phys:conforms false ;
     phys:hasEvidence sc:approach-file-scores-json ;
@@ -124,7 +124,7 @@ sc:approach-aligned-descent a owl:NamedIndividual,
 sc:approach-aligned-observation a owl:NamedIndividual,
         phys:Observation ;
     rdfs:label "Aligned Front Entry Geometry" ;
-    rdfs:comment "Both jaws entered the shelf and bracketed the brick at onset." ;
+    rdfs:comment "Both jaws entered the shelf and flanked the brick when closure began." ;
     prov:wasDerivedFrom sc:approach-aligned-run ;
     phys:hasEvidence sc:approach-file-closure-onset-png,
         sc:approach-file-paired-reaches-mp4,
@@ -145,7 +145,7 @@ sc:approach-beside-alignment a owl:NamedIndividual,
 sc:approach-beside-descent a owl:NamedIndividual,
         phys:Assessment ;
     rdfs:label "Front Entry beside the Brick Vertical Check" ;
-    rdfs:comment "The level path produced about 0.00 cm net descent at onset." ;
+    rdfs:comment "The gripper descended approximately 0.00 cm during the approach. The vertical approach check required at least 4.79 cm." ;
     prov:wasDerivedFrom sc:approach-beside-run ;
     phys:conforms false ;
     phys:hasEvidence sc:approach-file-scores-json ;
@@ -156,7 +156,7 @@ sc:approach-beside-descent a owl:NamedIndividual,
 sc:approach-beside-observation a owl:NamedIndividual,
         phys:Observation ;
     rdfs:label "Front Entry beside the Brick Geometry" ;
-    rdfs:comment "Both jaws entered the shelf and passed beside the brick at onset." ;
+    rdfs:comment "Both jaws entered the shelf. They were beside the brick when closure began." ;
     prov:wasDerivedFrom sc:approach-beside-run ;
     phys:hasEvidence sc:approach-file-closure-onset-png,
         sc:approach-file-paired-reaches-mp4,
@@ -175,7 +175,7 @@ sc:geometry-tolerance a owl:NamedIndividual,
 sc:grasp-empty-observation a owl:NamedIndividual,
         phys:Observation ;
     rdfs:label "Empty Closure Target Observation" ;
-    rdfs:comment "Closed on empty space." ;
+    rdfs:comment "The jaws closed on empty space." ;
     prov:wasDerivedFrom sc:grasp-empty-run ;
     phys:brickTransported false ;
     phys:comparedWithAssessment sc:grasp-empty-inference ;
@@ -382,7 +382,7 @@ sc:grasp-empty a owl:NamedIndividual,
         phys:SimulationCase ;
     rdfs:label "Empty Closure" ;
     dcterms:type "Candidate case from simulation" ;
-    rdfs:comment "Closed on empty space. Settled jaw-gap check fell short." ;
+    rdfs:comment "The jaws closed on empty space. The gap between the jaws was below the threshold after closure." ;
     owl:versionInfo "0.7.0" ;
     prov:wasDerivedFrom sc:approach-beside ;
     phys:caseCategory sc:grasp-category ;
@@ -396,7 +396,7 @@ sc:grasp-empty a owl:NamedIndividual,
 sc:grasp-empty-inference a owl:NamedIndividual,
         phys:Assessment ;
     rdfs:label "Empty Closure Jaw-Gap Assessment" ;
-    rdfs:comment "Settled jaw-gap check fell short. Median jaw gap 0.00 normalized units, compared with the D0 minimum of 2.642271041870117 borrowed for this simulation." ;
+    rdfs:comment "The gap between the jaws was below the threshold after closure. Median jaw gap 0.00 normalized units, compared with the D0 minimum of 2.642271041870117 borrowed for this simulation." ;
     prov:wasDerivedFrom sc:grasp-empty-run ;
     phys:appliesRule gr:d0-rule ;
     phys:conforms false ;
@@ -418,7 +418,7 @@ sc:grasp-file-scene-obstruction-xml a owl:NamedIndividual,
 sc:grasp-obstruction-observation a owl:NamedIndividual,
         phys:Observation ;
     rdfs:label "Closure against the Shelf Target Observation" ;
-    rdfs:comment "Closed against fixture without contacting the brick." ;
+    rdfs:comment "The jaws closed against the shelf tab. Neither jaw touched the brick." ;
     prov:wasDerivedFrom sc:grasp-obstruction-run ;
     phys:brickTransported false ;
     phys:challengesAssumption gr:jaw-gap-assumption ;
@@ -442,7 +442,7 @@ sc:grasp-pickup-brick a owl:NamedIndividual,
 sc:grasp-pickup-inference a owl:NamedIndividual,
         phys:Assessment ;
     rdfs:label "Brick Pickup Jaw-Gap Assessment" ;
-    rdfs:comment "Settled jaw-gap check met. Median jaw gap 14.16 normalized units, compared with the D0 minimum of 2.642271041870117 borrowed for this simulation." ;
+    rdfs:comment "The gap between the jaws met the threshold after closure. Median jaw gap 14.16 normalized units, compared with the D0 minimum of 2.642271041870117 borrowed for this simulation." ;
     prov:wasDerivedFrom sc:grasp-pickup-run ;
     phys:appliesRule gr:d0-rule ;
     phys:conforms true ;
@@ -460,7 +460,7 @@ sc:grasp-pickup-observation a owl:NamedIndividual,
         phys:HoldingEvidence,
         phys:Observation ;
     rdfs:label "Brick Pickup Target Observation" ;
-    rdfs:comment "Withdrew holding the brick." ;
+    rdfs:comment "The gripper held the brick as it withdrew." ;
     prov:wasDerivedFrom sc:grasp-pickup-run,
         sc:grasp-pickup-withdrawal-assessment ;
     phys:brickTransported true ;
@@ -533,7 +533,7 @@ sc:approach-aligned a owl:NamedIndividual,
         phys:SimulationCase ;
     rdfs:label "Aligned Front Entry" ;
     dcterms:type "Candidate case from simulation" ;
-    rdfs:comment "Both jaws entered the shelf and bracketed the brick at onset. The 4.79 cm vertical check fell short." ;
+    rdfs:comment "Both jaws entered the shelf and flanked the brick when closure began. The gripper descended approximately 0.00 cm during the approach. The vertical approach check required at least 4.79 cm." ;
     owl:versionInfo "0.2.0" ;
     prov:wasInfluencedBy sc:episode-319-review ;
     phys:caseCategory sc:approach-category ;
@@ -589,7 +589,7 @@ sc:grasp-obstruction-closure a owl:NamedIndividual,
 sc:grasp-obstruction-inference a owl:NamedIndividual,
         phys:Assessment ;
     rdfs:label "Closure against the Shelf Jaw-Gap Assessment" ;
-    rdfs:comment "Settled jaw-gap check met. Median jaw gap 15.96 normalized units, compared with the D0 minimum of 2.642271041870117 borrowed for this simulation." ;
+    rdfs:comment "The gap between the jaws met the threshold after closure. Median jaw gap 15.96 normalized units, compared with the D0 minimum of 2.642271041870117 borrowed for this simulation." ;
     prov:wasDerivedFrom sc:grasp-obstruction-run ;
     phys:appliesRule gr:d0-rule ;
     phys:conforms true ;
@@ -634,7 +634,7 @@ sc:grasp-pickup a owl:NamedIndividual,
         phys:SimulationCase ;
     rdfs:label "Brick Pickup" ;
     dcterms:type "Candidate case from simulation" ;
-    rdfs:comment "Withdrew holding the brick. Settled jaw-gap check met." ;
+    rdfs:comment "The gripper held the brick as it withdrew. The gap between the jaws met the threshold after closure." ;
     owl:versionInfo "0.7.0" ;
     prov:wasDerivedFrom sc:approach-aligned ;
     phys:caseCategory sc:grasp-category,
@@ -700,7 +700,7 @@ sc:approach-beside a owl:NamedIndividual,
         phys:SimulationCase ;
     rdfs:label "Front Entry beside the Brick" ;
     dcterms:type "Candidate case from simulation" ;
-    rdfs:comment "Both jaws entered the shelf and passed beside the brick at onset. The 4.79 cm vertical check fell short." ;
+    rdfs:comment "Both jaws entered the shelf. They were beside the brick when closure began. The gripper descended approximately 0.00 cm during the approach. The vertical approach check required at least 4.79 cm." ;
     owl:versionInfo "0.2.0" ;
     prov:wasInfluencedBy sc:episode-319-review ;
     phys:caseCategory sc:approach-category ;
@@ -779,7 +779,7 @@ sc:grasp-obstruction a owl:NamedIndividual,
         phys:SimulationCase ;
     rdfs:label "Closure against the Shelf" ;
     dcterms:type "Candidate case from simulation" ;
-    rdfs:comment "Closed against fixture without contacting the brick. Settled jaw-gap check met." ;
+    rdfs:comment "The jaws closed against the shelf tab. Neither jaw touched the brick. The gap between the jaws met the threshold after closure." ;
     owl:versionInfo "0.7.0" ;
     prov:wasDerivedFrom sc:approach-beside ;
     phys:caseCategory sc:grasp-category ;

@@ -273,8 +273,7 @@ physical-systems:ExpectedOutcome a owl:Class ;
     rdfs:label "expected outcome"@en ;
     rdfs:comment "A requirement stating what should happen in a described situation."@en ;
     rdfs:isDefinedBy schema1: ;
-    rdfs:subClassOf physical-systems:CaseComponent,
-        iof:RequirementSpecification ;
+    rdfs:subClassOf iof:RequirementSpecification ;
     owl:disjointWith physical-systems:Observation .
 
 physical-systems:PhysicalRunRecord a owl:Class ;
@@ -422,12 +421,12 @@ physical-systems:Case a owl:Class ;
 schema1: a owl:Ontology ;
     rdfs:label "Physical Systems Case Schema"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-12-02"^^xsd:date ;
+    dcterms:modified "2026-12-04"^^xsd:date ;
     rdfs:comment "Information records used to describe, compare and adapt cases of physical systems. A case can document experience or specify a particular intended situation. Experimental data modules supply the named cases and their evidence. A reuse scope states how far another setup has to agree with the setup of a case before a component of the case applies to it as it is. Cases and their components can have several compatible types under IOF Core 202603. A record is related to the process or the material entity it is about through a subproperty of a relation of IOF Core. The module names the relations of PROV-O that the records use and does not import PROV-O. Version 0.7.0 has comments that were drafted or reworded with a language model and await review."@en ;
     owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
         <https://ontserve.ontorealm.net/ontology/physical-core>,
         <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
-    owl:versionInfo "0.11.0" .
+    owl:versionInfo "0.11.1" .
 
 [] a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;

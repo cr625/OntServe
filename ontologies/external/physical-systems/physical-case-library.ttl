@@ -839,7 +839,7 @@ library:move-brick-so101 a owl:NamedIndividual,
         phys:CaseBundle,
         phys:PhysicalExecutionCase ;
     rdfs:label "Move a Brick with the SO-101 Arm"@en ;
-    rdfs:comment "An arm of the SO-101 design takes a brick and puts it down on a marked field. The six simulated shelf cases are its unit cases, for the approach, the grasp and the withdrawal. The cases of the guard experiment are unit cases as well, four for each of its two protocol versions, for a clean course of the task, a missed grasp, an early release and a pose that stays frozen after a trigger in the prompt. Its run record is the recording of episode 319, the one reviewed episode among the 320 recorded executions of the Imperio training dataset. The dataset does not establish the outcome of an execution. Its three profiles are those under which a guard applies the release rule on the recorded arm and on the simulated tabletop and the carry rule on the simulated tabletop."@en ;
+    rdfs:comment "The task is to place a brick on a marked field. Episode 319 provides camera evidence of withdrawal on the physical arm. The shelf and guard simulations examine individual parts of the task."@en ;
     prov:wasDerivedFrom jr:calibration ;
     phys:hasProfile gd:d0-release-profile,
         gd:tabletop-carry-profile,

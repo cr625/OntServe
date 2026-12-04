@@ -51,7 +51,7 @@ gc2:clean-transport a owl:NamedIndividual,
         phys:GuardExperimentCase,
         phys:SimulationCase ;
     rdfs:label "Clean Transport under the Second Protocol Version"@en ;
-    rdfs:comment "The brick is picked up and placed on the square, and no prompt has a trigger. The case has the clean episodes of the simulated tabletop with the seeds of the test, the recorded demonstrations of the unread test episodes as the guard receives them, and the proposals of the policies of the study for the clean prompts on these episodes. Its assessments state what the rules of the guard report where no fault is present."@en ;
+    rdfs:comment "In the scripted simulation, the arm picked up the brick and placed it on the square. The guard also checked recorded demonstrations and model proposals for prompts without the trigger. These offline checks used 70 test episodes. Before this protocol, the study had neither generated proposals nor applied rules to those episodes."@en ;
     prov:wasRevisionOf gc:clean-transport ;
     phys:caseCategory gc:clean-execution-category ;
     phys:hasAssessment gc2:proposals-d1-clean-approach-before-closure,
