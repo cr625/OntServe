@@ -92,7 +92,6 @@ phys:RevoluteJoint a owl:Class ;
     rdfs:comment "A joint that turns one of the two bodies it connects about an axis relative to the other, such as each of the six joints of the SO-101."@en ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
     rdfs:subClassOf phys:Joint ;
-    owl:disjointWith phys:PrismaticJoint ;
     skos:closeMatch soma:HingeJoint ;
     skos:relatedMatch urdf:RevoluteJoint,
         soma:RevoluteJoint ;
@@ -170,18 +169,6 @@ phys:MeasuredJointPosition a owl:Class ;
                         owl:onProperty iof:isMeasuredValueOfAtSomeTime ;
                         owl:someValuesFrom phys:JointPosition ] ) ] ;
     skos:relatedMatch soma:JointState .
-
-phys:PrismaticJoint a owl:Class ;
-    rdfs:label "prismatic joint"@en ;
-    obo:IAO_0000115 "A joint that permits one of the two bodies it connects to move in a straight line along a single axis relative to the other and permits no other relative motion."@en ;
-    obo:IAO_0000116 "The limits of a joint are stated through its range of motion. soma:PrismaticJoint and urdf:PrismaticJoint include a limited range in their definitions."@en ;
-    obo:IAO_0000119 "URDF, joint element of type prismatic. MJCF, joint element of type slide. OpenUSD physics schema, PhysicsPrismaticJoint." ;
-    rdfs:comment "A joint that slides one of the two bodies it connects along an axis relative to the other, such as the joint of a parallel jaw gripper."@en ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
-    rdfs:subClassOf phys:Joint ;
-    skos:closeMatch soma:PrismaticJoint ;
-    iof-av:adaptedFrom urdf:PrismaticJoint,
-        soma:PrismaticJoint .
 
 phys:RigidBodyModel a owl:Class ;
     rdfs:label "rigid body model"@en ;
@@ -388,9 +375,9 @@ phys:Joint a owl:Class ;
     dcterms:source <https://docs.ros.org/en/rolling/p/urdfdom/>,
         <https://mujoco.readthedocs.io/en/3.11.0/XMLreference.html>,
         <https://openusd.org/dev/api/usd_physics_page_front.html> ;
-    rdfs:comment "Classes and relations for the mechanics of a robot arm, which the module states as links connected by joints. The terms are drawn from the formats in which simulators and graphics libraries describe a robot, which are URDF, MJCF and the OpenUSD physics schema. The module separates three kinds of thing. The arm has components, qualities and states. A robot description is an information content entity that prescribes the arm for a simulator or a planner. A value expression contains a number about the arm, which is commanded or measured or bounds the positions of a joint. Two relations name the robot arm and the joint that a description, a profile, a range or a value is stated for. The module imports Physical Systems Core, whose terms hold for a physical system of any kind, such as the mass, the pose, the state, the reference frame, the computed value, and the relations of a value to its time and to its unit or scale. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms stay within the OWL 2 EL profile, and a record that stays within it states its numbers as xsd:decimal. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.4.1 is a draft whose definitions were drafted with a language model and await review."@en ;
+    rdfs:comment "Classes and relations for the mechanics of a robot arm, which the module states as links connected by joints. The terms are drawn from the formats in which simulators and graphics libraries describe a robot, which are URDF, MJCF and the OpenUSD physics schema. The module separates three kinds of thing. The arm has components, qualities and states. A robot description is an information content entity that prescribes the arm for a simulator or a planner. A value expression contains a number about the arm, which is commanded or measured or bounds the positions of a joint. Two relations name the robot arm and the joint that a description, a profile, a range or a value is stated for. The module imports Physical Systems Core, whose terms hold for a physical system of any kind, such as the mass, the pose, the state, the reference frame, the computed value, and the relations of a value to its time and to its unit or scale. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms stay within the OWL 2 EL profile, and a record that stays within it states its numbers as xsd:decimal. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.5.0 is a draft whose definitions were drafted with a language model and await review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/physical-core> ;
-    owl:versionInfo "0.4.1" .
+    owl:versionInfo "0.5.0" .
 
 phys:JointPositionRange a owl:Class ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;

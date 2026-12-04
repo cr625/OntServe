@@ -19,7 +19,7 @@ dcterms:source a owl:AnnotationProperty .
     rdfs:label "Bridge from the Physical Systems Modules to the Robot Ontologies"@en ;
     dcterms:created "2026-11-24"^^xsd:date ;
     rdfs:comment "Relations from classes and relations of the Physical Systems modules to terms of SOMA, DUL, the URDF ontology of KnowRob and the SUMO module of IEEE 1872. Each axiom states that a class of the project is a subclass of a class of a robot ontology, or that a relation of the project is a subrelation of a relation of a robot ontology. No module of the project states such an axiom, so each class keeps the one asserted parent that its module gives it. The bridge requires the DUL bridge, the refinement bridge of SOMA and the bridge of the SUMO module, which place the robot ontologies under BFO 2020 and IOF Core 202603. With these bridges loaded, each class of the project has the BFO and the IOF superclasses that it has without this bridge. A relation that was considered and not stated is recorded with bv:consideredTarget and its reason. Draft of 2026-11-24, drafted with a language model and not reviewed."@en ;
-    owl:versionInfo "0.1.1" ;
+    owl:versionInfo "0.2.0" ;
     bv:bridgesSource <https://ontserve.ontorealm.net/ontology/physical-systems> ;
     bv:bridgesTarget <http://knowrob.org/kb/urdf.owl>,
         <http://purl.org/ieee1872-owl/sumo-cora>,
@@ -66,9 +66,6 @@ phys:PickAndPlaceEpisode a owl:Class ;
 phys:Pose a owl:Class ;
     bv:consideredTarget soma:6DPose .
 
-phys:PrismaticJoint a owl:Class ;
-    rdfs:subClassOf soma:PrismaticJoint .
-
 phys:ReferenceFrame a owl:Class ;
     bv:consideredTarget knowrob:FrameOfReference .
 
@@ -80,9 +77,6 @@ phys:RobotDescription a owl:Class ;
 
 phys:Servo a owl:Class ;
     rdfs:subClassOf sumo:ElectricDevice .
-
-phys:WorkCell a owl:Class ;
-    bv:consideredTarget cora:RoboticSystem .
 
 phys:hasChildLink a owl:ObjectProperty ;
     rdfs:subPropertyOf soma:hasChildLink .
@@ -98,7 +92,6 @@ urdf:Link a owl:Class .
 
 cora:Robot a owl:Class .
 
-cora:RoboticSystem a owl:Class .
 
 sumo:ElectricDevice a owl:Class .
 
@@ -122,7 +115,6 @@ soma:KinoDynamicData a owl:Class .
 
 soma:MassAttribute a owl:Class .
 
-soma:PrismaticJoint a owl:Class .
 
 soma:hasChildLink a owl:ObjectProperty .
 
@@ -180,15 +172,6 @@ bv:consideredTarget a owl:AnnotationProperty .
     dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
         <https://doi.org/10.3233/FAIA210379>,
         <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
-    rdfs:comment "SOMA defines a prismatic joint as a sliding joint that slides along an axis and has a limited range. The prismatic joint of Mechanics permits a motion in a straight line along a single axis. SOMA states exactly one joint limit for the class, which holds for a built joint, whose travel is finite."@en ;
-    owl:annotatedProperty rdfs:subClassOf ;
-    owl:annotatedSource phys:PrismaticJoint ;
-    owl:annotatedTarget soma:PrismaticJoint .
-
-[] a owl:Axiom ;
-    dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,
-        <https://doi.org/10.3233/FAIA210379>,
-        <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
     rdfs:comment "SOMA defines a hinge joint as a joint that rotates along an axis. Its revolute joint is the hinge joint of limited range, and its continuous joint is the hinge joint without limits. The revolute joint of Mechanics permits a rotation about a single axis and has both kinds among its instances, since its definition source names the joint types revolute and continuous of URDF. The hinge joint is the SOMA class that has both."@en ;
     owl:annotatedProperty rdfs:subClassOf ;
     owl:annotatedSource phys:RevoluteJoint ;
@@ -220,15 +203,6 @@ bv:consideredTarget a owl:AnnotationProperty .
     owl:annotatedProperty bv:consideredTarget ;
     owl:annotatedSource phys:Pose ;
     owl:annotatedTarget soma:6DPose .
-
-[] a owl:Axiom ;
-    dcterms:source <http://purl.org/ieee1872-owl/cora-bare>,
-        <https://doi.org/10.1016/j.robot.2013.04.005>,
-        <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
-    rdfs:comment "The OWL files of IEEE 1872 state no definition of the robotic system. A work cell of Manipulation has the objects of the task among its members, and whether a robotic system of the standard has them was not read in the text of the standard. The refinement bridge of CORA places the class under the IOF engineered system, the asserted parent of the work cell."@en ;
-    owl:annotatedProperty bv:consideredTarget ;
-    owl:annotatedSource phys:WorkCell ;
-    owl:annotatedTarget cora:RoboticSystem .
 
 [] a owl:Axiom ;
     dcterms:source <http://www.ease-crc.org/ont/SOMA.owl>,

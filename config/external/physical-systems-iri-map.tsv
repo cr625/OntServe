@@ -70,7 +70,7 @@ https://ontserve.ontorealm.net/ontology/physical-core#PickAndPlaceEpisode	https:
 https://ontserve.ontorealm.net/ontology/physical-core#PoseHoldState	https://ontserve.ontorealm.net/ontology/physical-systems#PoseHoldState	class	physical-core	physical-mechanics	namespace changed
 https://ontserve.ontorealm.net/ontology/physical-core#RobotArm	https://ontserve.ontorealm.net/ontology/physical-systems#RobotArm	class	physical-core	physical-mechanics	namespace changed
 https://ontserve.ontorealm.net/ontology/physical-core#TargetSquare	https://ontserve.ontorealm.net/ontology/physical-systems#TargetSquare	class	physical-core	physical-so101	namespace changed
-https://ontserve.ontorealm.net/ontology/physical-core#WorkCell	https://ontserve.ontorealm.net/ontology/physical-systems#WorkCell	class	physical-core	physical-manipulation	namespace changed
+https://ontserve.ontorealm.net/ontology/physical-core#WorkCell		class	physical-core		retired	gone
 https://ontserve.ontorealm.net/ontology/physical-core#evidenceTarget	https://ontserve.ontorealm.net/ontology/physical-systems#observedTarget	object property	physical-core	physical-core	renamed
 https://ontserve.ontorealm.net/ontology/physical-core#hasHoldingEvidence	https://ontserve.ontorealm.net/ontology/physical-systems#hasHoldingEvidence	object property	physical-core	physical-manipulation	namespace changed
 https://ontserve.ontorealm.net/ontology/physical-core#heldObjectAtClosureEnd	https://ontserve.ontorealm.net/ontology/physical-systems#heldObjectAtClosureEnd	object property	physical-core	physical-manipulation	namespace changed
@@ -90,8 +90,8 @@ https://ontserve.ontorealm.net/ontology/physical-mechanics#LowerJointLimit	https
 https://ontserve.ontorealm.net/ontology/physical-mechanics#Mass	https://ontserve.ontorealm.net/ontology/physical-systems#Mass	class	physical-mechanics	physical-core	namespace changed
 https://ontserve.ontorealm.net/ontology/physical-mechanics#MeasuredJointPosition	https://ontserve.ontorealm.net/ontology/physical-systems#MeasuredJointPosition	class	physical-mechanics	physical-mechanics	namespace changed
 https://ontserve.ontorealm.net/ontology/physical-mechanics#Pose	https://ontserve.ontorealm.net/ontology/physical-systems#Pose	class	physical-mechanics	physical-core	namespace changed
-https://ontserve.ontorealm.net/ontology/physical-mechanics#PredictedValueExpression	https://ontserve.ontorealm.net/ontology/physical-systems#PredictedValueExpression	class	physical-mechanics	physical-core	namespace changed
-https://ontserve.ontorealm.net/ontology/physical-mechanics#PrismaticJoint	https://ontserve.ontorealm.net/ontology/physical-systems#PrismaticJoint	class	physical-mechanics	physical-mechanics	namespace changed
+https://ontserve.ontorealm.net/ontology/physical-mechanics#PredictedValueExpression		class	physical-mechanics		retired	gone
+https://ontserve.ontorealm.net/ontology/physical-mechanics#PrismaticJoint		class	physical-mechanics		retired	gone
 https://ontserve.ontorealm.net/ontology/physical-mechanics#RangeOfMotion	https://ontserve.ontorealm.net/ontology/physical-systems#RangeOfMotion	class	physical-mechanics	physical-mechanics	namespace changed
 https://ontserve.ontorealm.net/ontology/physical-mechanics#ReferenceFrame	https://ontserve.ontorealm.net/ontology/physical-systems#ReferenceFrame	class	physical-mechanics	physical-core	namespace changed
 https://ontserve.ontorealm.net/ontology/physical-mechanics#RevoluteJoint	https://ontserve.ontorealm.net/ontology/physical-systems#RevoluteJoint	class	physical-mechanics	physical-mechanics	namespace changed
@@ -228,3 +228,5 @@ https://ontserve.ontorealm.net/ontology/shelf-cases#withdrawalMotionConforms	htt
 https://ontserve.ontorealm.net/ontology/physical-systems#positionScale	https://ontserve.ontorealm.net/ontology/physical-systems#positionScale	object property	joint-range	physical-mechanics	defining module changed
 https://ontserve.ontorealm.net/ontology/physical-systems#Prompt	https://ontserve.ontorealm.net/ontology/physical-systems#Prompt	class	guard-cases	physical-policy	defining module changed	gone
 https://ontserve.ontorealm.net/ontology/physical-systems#ProposalRunRecord	https://ontserve.ontorealm.net/ontology/physical-systems#ProposalRunRecord	class	guard-cases	physical-case-schema	defining module changed	gone
+https://ontserve.ontorealm.net/ontology/physical-systems#PredictedValueExpression		class	physical-core		retired	gone
+https://ontserve.ontorealm.net/ontology/physical-systems#WorkCell		class	physical-manipulation		retired	gone

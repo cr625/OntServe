@@ -44,9 +44,12 @@ def physical_client(monkeypatch):
 
 
 def test_withdrawn_class_page(physical_client):
-    response = physical_client.get('/entity/guard-cases/ProposalRunRecord', headers=HTML)
-    assert response.status_code == 410
-    assert 'Location' not in response.headers
+    for path in ('/entity/guard-cases/ProposalRunRecord', '/entity/physical-mechanics/PrismaticJoint',
+                 '/entity/physical-core/PredictedValueExpression', '/entity/physical-mechanics/PredictedValueExpression',
+                 '/entity/physical-manipulation/WorkCell', '/entity/physical-core/WorkCell'):
+        response = physical_client.get(path, headers=HTML)
+        assert response.status_code == 410
+        assert 'Location' not in response.headers
 
 
 def test_browsing_scopes_and_imports(physical_client):

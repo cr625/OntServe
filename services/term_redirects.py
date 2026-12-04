@@ -51,9 +51,13 @@ def read_table(path: Path) -> Dict[Page, Destination]:
         if missing:
             raise ValueError(f"{path}: missing columns {', '.join(missing)}")
         for row in rows:
-            if not (row['iri'] and row['module'] and row['earlier_iri'] and row['earlier_module']):
+            if not (row['earlier_iri'] and row['earlier_module']):
                 continue
             earlier = (row['earlier_module'], local_name(row['earlier_iri']))
+            if not (row['iri'] and row['module']):
+                if row.get('earlier_page') == PageStatus.GONE.value:
+                    moved[earlier] = PageStatus.GONE
+                continue
             page = (row['module'], local_name(row['iri']))
             if earlier != page:
                 status = row.get('earlier_page')

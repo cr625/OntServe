@@ -54,7 +54,7 @@ ontologies:
         - text: The state and the relations initiates and terminates adapt the terms of the same names in the ProEthica
             core ontology.
           url: https://dev.systemada.com/ontology/proethica-core
-      title: Physical Systems Core (version 0.5.1)
+      title: Physical Systems Core (version 0.6.0)
       creators:
         - Christopher Rauch
       license:
@@ -74,13 +74,13 @@ ontologies:
     credit:
       origin: mixed
       contributions:
-        - text: The robot arm, the joint, the revolute joint, the prismatic joint and the range of motion adapt the
-            SOMA terms Arm, Joint, HingeJoint, PrismaticJoint and JointLimit.
+        - text: The robot arm, the joint, the revolute joint and the range of motion adapt the
+            SOMA terms Arm, Joint, HingeJoint and JointLimit.
           url: https://github.com/ease-crc/soma/tree/5d27187e587a7b91e82361e3c52b05eb5d933dd3/owl
-        - text: The link, the joint, the revolute joint, the prismatic joint, the joint limit and the relations has
+        - text: The link, the joint, the revolute joint, the joint limit and the relations has
             parent link and has child link adapt terms of the URDF ontology of KnowRob.
           url: https://github.com/knowrob/knowrob/tree/d03b865927d8634cef30e2e4ef9b60e948777b35/owl
-      title: Physical Systems Mechanics (version 0.4.1)
+      title: Physical Systems Mechanics (version 0.5.0)
       creators:
         - Christopher Rauch
       license:
@@ -103,7 +103,7 @@ ontologies:
         - Christopher Rauch
       modifications: None.
       redistribution: hosted
-      title: Physical Systems Manipulation (version 0.3.1)
+      title: Physical Systems Manipulation (version 0.4.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
@@ -459,7 +459,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Bridge from the Physical Systems Modules to the Robot Ontologies (version 0.1.1)
+      title: Bridge from the Physical Systems Modules to the Robot Ontologies (version 0.2.0)
       license:
         id: none stated
       redistribution: hosted
