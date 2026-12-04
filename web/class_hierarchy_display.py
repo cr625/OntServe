@@ -250,7 +250,7 @@ class Hierarchy:
         return [{'property': self.term(prop), 'constraint': constraint, 'target': self.term(target)}
                 for prop, constraint, target in self.local_fields.get(cls, ())]
 
-    def asserted_groups(self, subject, types):
+    def asserted_groups(self, subject, types, omitted_values=()):
         # An asserted predicate can be declared by multiple direct types or by none.
         # Group it once, independently of how many domain or restriction axioms apply.
         declarations = defaultdict(set)
@@ -261,7 +261,10 @@ class Hierarchy:
         metadata = {RDF.type, RDFS.label, RDFS.comment, RDFS.isDefinedBy}
         for prop in sorted(set(self.g.predicates(subject)) - metadata, key=self.sort_key):
             owners = tuple(cls for cls in types if cls in declarations[prop])
-            values = sorted(self.g.objects(subject, prop), key=self.sort_key)
+            values = sorted((v for v in self.g.objects(subject, prop) if (prop, v) not in omitted_values),
+                            key=self.sort_key)
+            if not values:
+                continue
             groups[owners].append({'property': self.term(prop), 'count': len(values),
                                    'values': [self.term(v) for v in values[:PREVIEW]]})
         return [{'classes': [self.term(cls) for cls in owners], 'properties': groups[owners]}
@@ -357,7 +360,7 @@ class Hierarchy:
         return {'chain': rows, 'alternatives': [display_path(p) for p in paths[1:]], 'children': children, 'children_overflow': len(child_terms) > 25,
                 'child_depth': rows[-1]['depth'] + 1 if rows else 0}
 
-    def entity(self, node, page=1):
+    def entity(self, node, page=1, *, omitted_values=()):
         cls = node in self.classes
         direct = {node} if cls else self.types.get(node, set()) & self.classes
         if not direct:
@@ -381,7 +384,7 @@ class Hierarchy:
                 'fields': self.fields(node) if cls else [],
                 'members': [self.term(n) for n in members[(page-1)*PAGE_SIZE:page*PAGE_SIZE]],
                 'count': len(members), 'page': page, 'pages': pages,
-                'asserted': [] if cls else self.asserted_groups(node, direct)}
+                'asserted': [] if cls else self.asserted_groups(node, direct, omitted_values)}
 
 
 @lru_cache(maxsize=2)

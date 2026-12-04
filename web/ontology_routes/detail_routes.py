@@ -19,6 +19,7 @@ from web.ontology_stats import build_stats_context
 from web.shacl_display import shacl_view
 from web.collection_graph import definition_source_tags
 from web.physical_collection import class_source_relationships
+from web.evidence_downloads import evidence_downloads
 from web.physical_validation import class_validation, executable_shape
 from web.class_hierarchy_display import family_index
 from web.collection_adaptation import adaptation
@@ -692,12 +693,18 @@ def register_detail_routes(bp):
             children = sorted(children, key=lambda e: natural_label_key(e.label or e.uri))
         ttl_content = generate_entity_ttl_display(entity, ontology)
         physical_class = rdf_index is not None and entity.entity_type == 'class' and coll.resolve(ontology) == 'physical-systems'
-        semantic_links = entity_semantic_links(entity, ontology, skip_related_match=physical_class)
+        subject = rdflib.URIRef(entity.uri)
+        downloads = (evidence_downloads(rdf_index, subject) if rdf_index and entity.entity_type == 'individual'
+                     and coll.resolve(ontology) == 'physical-systems' else [])
+        file_sources = {(rdflib.DCTERMS.source, rdflib.URIRef(link['source'])) for link in downloads}
+        semantic_links = entity_semantic_links(entity, ontology, skip_related_match=physical_class,
+                                               omitted_values=file_sources)
         using_cases = entity_using_cases(entity)
         # The path of a class and the values of an individual come from the RDF
         # index of the collection where one exists, and its category from the
         # collection ontology
-        class_view = (rdf_index.entity(rdflib.URIRef(entity.uri), request.args.get('instances_page', 1, type=int))
+        class_view = (rdf_index.entity(subject, request.args.get('instances_page', 1, type=int),
+                                       omitted_values=file_sources)
                       if rdf_index else None)
         category = term_category(rdf_index, scheme, entity.uri) if scheme else None
         lookup = _hosted(ontology)[0] if rdf_index else None
@@ -773,7 +780,7 @@ def register_detail_routes(bp):
                              shape_fields=shape_fields,
                              ttl_content=ttl_content,
                              prop_groups=prop_groups,
-                             semantic_links=semantic_links,
+                             semantic_links=semantic_links, evidence_downloads=downloads,
                              using_cases=using_cases,
                              term_cases=cases_of_term,
                              cases_collection=collection.key if collection is not None else None,
