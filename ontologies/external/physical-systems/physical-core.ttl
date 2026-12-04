@@ -321,9 +321,21 @@ phys:State a owl:Class ;
     dcterms:created "2026-11-10"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-12-02"^^xsd:date ;
+    dcterms:modified "2026-12-04"^^xsd:date ;
     rdfs:comment "Classes and relations that hold for a physical system of any kind. The module has the mass of a material entity, the pose and the contact of two material entities, the state that one process initiates and another terminates, the reference frame in which a value is stated, the value that a program computes and the value that a simulation predicts. It also defines observation records, task specifications, datasets, parameter profiles, parameter assignments and file evidence used across hardware, policy and cases. Its relations connect a process with a state that it initiates or terminates, a pose with its two bearers, and a value with its frame, its time and its unit or scale. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. No axiom of the module names a term of another module of the collection. The axioms stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.5.0 is a draft whose definitions were drafted with a language model and await review."@en ;
     owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
         <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
-    owl:versionInfo "0.5.0" .
+    owl:versionInfo "0.5.1" .
 
+phys:Setup a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ; rdfs:label "setup description"@en ;
+    rdfs:subClassOf iof:InformationContentEntity ;
+    rdfs:comment "A description of the apparatus, environment and measurement conditions used for an execution or simulation."@en ;
+    obo:IAO_0000115 "An information content entity that describes the apparatus, environment and measurement conditions for an execution or simulation."@en ;
+    obo:IAO_0000116 "A setup can scope a command profile independently of any case. Case links a particular case to its setup with hasSetup."@en .
+
+phys:forSetup a owl:ObjectProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-core> ; rdfs:label "applies to setup"@en ; rdfs:range phys:Setup ;
+    rdfs:comment "Relates a profile, a range or a record to the setup description to which it applies."@en ;
+    obo:IAO_0000115 "Relates an information item to the setup description under which it applies."@en ;
+    obo:IAO_0000116 "A command range can use this relation through its more specific command profile relation."@en .

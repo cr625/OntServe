@@ -133,12 +133,6 @@ physical-systems:forRun a owl:ObjectProperty ;
     rdfs:isDefinedBy schema1: ;
     rdfs:range physical-systems:RunRecord .
 
-physical-systems:forSetup a owl:ObjectProperty ;
-    rdfs:label "applies to setup"@en ;
-    rdfs:comment "Relates a profile, a range or a record to the setup description to which it applies."@en ;
-    rdfs:isDefinedBy schema1: ;
-    rdfs:range physical-systems:Setup .
-
 physical-systems:hasAssessment a owl:ObjectProperty ;
     rdfs:label "has assessment"@en ;
     rdfs:comment "Relates a case to an assessment result of the case."@en ;
@@ -355,12 +349,6 @@ physical-systems:CaseSet a owl:Class ;
 physical-systems:ReuseScope a owl:Class ;
     rdfs:label "reuse scope"@en ;
     rdfs:comment "A term for how far another setup has to agree with the setup of a case before a component of the case applies to it as it is, such as agreement in the hardware design or in the calibration. A case library orders its reuse scopes from the widest, which asks for the least agreement, to the narrowest."@en ;
-    rdfs:isDefinedBy schema1: ;
-    rdfs:subClassOf iof:InformationContentEntity .
-
-physical-systems:Setup a owl:Class ;
-    rdfs:label "setup description"@en ;
-    rdfs:comment "A description of the apparatus, environment and measurement conditions used for an execution or simulation."@en ;
     rdfs:isDefinedBy schema1: ;
     rdfs:subClassOf iof:InformationContentEntity .
 

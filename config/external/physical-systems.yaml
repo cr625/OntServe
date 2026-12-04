@@ -54,7 +54,7 @@ ontologies:
         - text: The state and the relations initiates and terminates adapt the terms of the same names in the ProEthica
             core ontology.
           url: https://dev.systemada.com/ontology/proethica-core
-      title: Physical Systems Core (version 0.5.0)
+      title: Physical Systems Core (version 0.5.1)
       creators:
         - Christopher Rauch
       license:

@@ -65,6 +65,10 @@ def test_overview_follows_hosted_subclasses_and_opens_both_hardware_paths():
         ('physical-so101', 'physical-hardware'): ('RobotArmIdentificationRecord',),
         ('imperio-case-reviews', 'physical-manipulation'): ('VisualCarriageObservation', 'VisualReleaseObservation'),
     }
+    for retained in ('PrismaticJoint', 'PredictedValueExpression', 'WorkCell',
+                     'RobotArmCalibrationRecord', 'PositionSensorOffset'):
+        assert any(PHYS[retained] in index.defined(name)[0] for name in schema_names)
+    assert 'physical-case-schema' not in index.doc_imports['physical-mechanics']
     for (old, new), terms in moves.items():
         for term in terms:
             assert {name for name in names if PHYS[term] in index.defined(name)[0]} == {new}

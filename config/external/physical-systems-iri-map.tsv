@@ -133,7 +133,7 @@ https://ontserve.ontorealm.net/ontology/physical-systems#RobotArmIdentificationR
 https://ontserve.ontorealm.net/ontology/physical-systems#RuleEntry		class	physical-catalog		retired
 https://ontserve.ontorealm.net/ontology/physical-systems#RunRecord	https://ontserve.ontorealm.net/ontology/physical-systems#RunRecord	class	physical-case-schema	physical-case-schema	unchanged
 https://ontserve.ontorealm.net/ontology/physical-systems#SO101Arm	https://ontserve.ontorealm.net/ontology/physical-systems#SO101Arm	class	physical-so101	physical-so101	unchanged
-https://ontserve.ontorealm.net/ontology/physical-systems#Setup	https://ontserve.ontorealm.net/ontology/physical-systems#Setup	class	physical-case-schema	physical-case-schema	unchanged
+https://ontserve.ontorealm.net/ontology/physical-systems#Setup	https://ontserve.ontorealm.net/ontology/physical-systems#Setup	class	physical-case-schema	physical-core	defining module changed
 https://ontserve.ontorealm.net/ontology/physical-systems#SimulationCase	https://ontserve.ontorealm.net/ontology/physical-systems#SimulationCase	class	physical-case-schema	physical-case-schema	unchanged
 https://ontserve.ontorealm.net/ontology/physical-systems#SimulationRunRecord	https://ontserve.ontorealm.net/ontology/physical-systems#SimulationRunRecord	class	physical-case-schema	physical-case-schema	unchanged
 https://ontserve.ontorealm.net/ontology/physical-systems#Task	https://ontserve.ontorealm.net/ontology/physical-systems#Task	class	physical-case-schema	physical-core	defining module changed
@@ -150,7 +150,7 @@ https://ontserve.ontorealm.net/ontology/physical-systems#documentsExecution	http
 https://ontserve.ontorealm.net/ontology/physical-systems#endFrame	https://ontserve.ontorealm.net/ontology/physical-systems#endFrame	data property	physical-case-schema	physical-case-schema	unchanged
 https://ontserve.ontorealm.net/ontology/physical-systems#equipmentModelType	https://ontserve.ontorealm.net/ontology/physical-systems#equipmentModelType	annotation property	physical-case-schema	physical-case-schema	unchanged
 https://ontserve.ontorealm.net/ontology/physical-systems#featuredTerm		annotation property	physical-catalog		retired
-https://ontserve.ontorealm.net/ontology/physical-systems#forSetup	https://ontserve.ontorealm.net/ontology/physical-systems#forSetup	object property	physical-case-schema	physical-case-schema	unchanged
+https://ontserve.ontorealm.net/ontology/physical-systems#forSetup	https://ontserve.ontorealm.net/ontology/physical-systems#forSetup	object property	physical-case-schema	physical-core	defining module changed
 https://ontserve.ontorealm.net/ontology/physical-systems#hasAssessment	https://ontserve.ontorealm.net/ontology/physical-systems#hasAssessment	object property	physical-case-schema	physical-case-schema	unchanged
 https://ontserve.ontorealm.net/ontology/physical-systems#hasCase	https://ontserve.ontorealm.net/ontology/physical-systems#hasCase	object property	physical-case-schema	physical-case-schema	unchanged
 https://ontserve.ontorealm.net/ontology/physical-systems#hasCaseSubset	https://ontserve.ontorealm.net/ontology/physical-systems#hasCaseSubset	object property	physical-case-schema	physical-case-schema	unchanged
@@ -191,7 +191,7 @@ https://ontserve.ontorealm.net/ontology/shelf-cases#Observation	https://ontserve
 https://ontserve.ontorealm.net/ontology/shelf-cases#Parameter	https://ontserve.ontorealm.net/ontology/physical-systems#Parameter	class	shelf-cases	physical-core	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#ParameterProfile	https://ontserve.ontorealm.net/ontology/physical-systems#ParameterProfile	class	shelf-cases	physical-core	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#RunRecord	https://ontserve.ontorealm.net/ontology/physical-systems#RunRecord	class	shelf-cases	physical-case-schema	namespace changed
-https://ontserve.ontorealm.net/ontology/shelf-cases#Setup	https://ontserve.ontorealm.net/ontology/physical-systems#Setup	class	shelf-cases	physical-case-schema	namespace changed
+https://ontserve.ontorealm.net/ontology/shelf-cases#Setup	https://ontserve.ontorealm.net/ontology/physical-systems#Setup	class	shelf-cases	physical-core	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#ShelfApproachCase	https://ontserve.ontorealm.net/ontology/physical-systems#ShelfApproachCase	class	shelf-cases	shelf-cases	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#ShelfExperimentCase	https://ontserve.ontorealm.net/ontology/physical-systems#ShelfExperimentCase	class	shelf-cases	shelf-cases	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#ShelfGraspCase	https://ontserve.ontorealm.net/ontology/physical-systems#ShelfGraspCase	class	shelf-cases	shelf-cases	namespace changed
@@ -202,7 +202,7 @@ https://ontserve.ontorealm.net/ontology/shelf-cases#brickTransported	https://ont
 https://ontserve.ontorealm.net/ontology/shelf-cases#brickWithdrawalMetres	https://ontserve.ontorealm.net/ontology/physical-systems#brickWithdrawalMetres	data property	shelf-cases	shelf-cases	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#conforms	https://ontserve.ontorealm.net/ontology/physical-systems#conforms	data property	shelf-cases	physical-case-schema	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#endFrame	https://ontserve.ontorealm.net/ontology/physical-systems#endFrame	data property	shelf-cases	physical-case-schema	namespace changed
-https://ontserve.ontorealm.net/ontology/shelf-cases#forSetup	https://ontserve.ontorealm.net/ontology/physical-systems#forSetup	object property	shelf-cases	physical-case-schema	namespace changed
+https://ontserve.ontorealm.net/ontology/shelf-cases#forSetup	https://ontserve.ontorealm.net/ontology/physical-systems#forSetup	object property	shelf-cases	physical-core	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#gapWindowAnyJawBrickContactFrames	https://ontserve.ontorealm.net/ontology/physical-systems#gapWindowAnyJawBrickContactFrames	data property	shelf-cases	shelf-cases	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#gapWindowBilateralBrickContactFrames	https://ontserve.ontorealm.net/ontology/physical-systems#gapWindowBilateralBrickContactFrames	data property	shelf-cases	shelf-cases	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#gapWindowJawFixtureContactFrames	https://ontserve.ontorealm.net/ontology/physical-systems#gapWindowJawFixtureContactFrames	data property	shelf-cases	shelf-cases	namespace changed

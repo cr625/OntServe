@@ -137,8 +137,8 @@ jr:calibration a phys:Dataset ;
     dcterms:hasVersion "337a349fc71c84168720a17f3198097d9de86ac7" ;
     dcterms:source <https://huggingface.co/datasets/RickRain/Imperio_train/tree/337a349fc71c84168720a17f3198097d9de86ac7> .
 
-jr:mechanics a phys:EvidenceFile ; phys:sourcePath "modules/physical-mechanics.ttl" ; phys:sha256 "a4380654efb4c355ffc4e8042b6007adef6e4e6a082a01df527346cfc4aad93a" .
-jr:so101 a phys:EvidenceFile ; phys:sourcePath "modules/physical-so101.ttl" ; phys:sha256 "589fbb4495800b43d7e21c093ab17513ba883b78a096bbd8cc236ff555819d78" .
+jr:mechanics a phys:EvidenceFile ; phys:sourcePath "modules/physical-mechanics.ttl" ; phys:sha256 "c81d9c53161f38a2e9e384cf2ec6953c1fd0da0a79f8636e538e8e8773583beb" .
+jr:so101 a phys:EvidenceFile ; phys:sourcePath "modules/physical-so101.ttl" ; phys:sha256 "25af2b13e9e01f4ca9b5b30956369b13c0c7d7b3190f480f972634722238616d" .
 jr:binding a phys:EvidenceFile ; phys:sourcePath "bindings/so101.toml" ; phys:sha256 "b9e1167df05e83701f7e3714b90d0ae8647aaf5e4d9c47c843547f1e502644b1" .
 jr:thresholds a phys:EvidenceFile ; phys:sourcePath "calibration/d0-thresholds.json" ; phys:sha256 "bad131f678ea1367483f11ce9a90ab559e3dcf0031b403d67bd3ae5f424f0983" .
 

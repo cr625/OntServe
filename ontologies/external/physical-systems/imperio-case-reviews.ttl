@@ -11,7 +11,7 @@
 
 <https://ontserve.ontorealm.net/ontology/imperio-case-reviews> a owl:Ontology ;
     rdfs:label "Recorded Imperio Case Reviews"@en ;
-    rdfs:comment "Case reviews of the recorded SO-101 arm, with synchronized camera observations and joint replay. Each review identifies its source recording, closure and evidence intervals. The two observation classes and the three properties of the reviews have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The reviews and their records keep their IRIs in the namespace of this document. Version 0.4.0 has comments that were drafted or reworded with a language model and await review."@en ;
+    rdfs:comment "Case reviews of the recorded SO-101 arm, with synchronized camera observations and joint replay. Each review identifies its source recording, closure and evidence intervals. Physical Systems Manipulation defines the visual observations of carriage and release. This module defines the three properties specific to the reviews. The reviews and their records keep their IRIs in the namespace of this document. Version 0.4.0 has comments that were drafted or reworded with a language model and await review."@en ;
     phys:organizesCaseSet review:imperio-reviews ;
     owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
         <https://ontserve.ontorealm.net/ontology/physical-manipulation>,

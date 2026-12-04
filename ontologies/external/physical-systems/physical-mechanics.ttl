@@ -389,8 +389,7 @@ phys:Joint a owl:Class ;
         <https://mujoco.readthedocs.io/en/3.11.0/XMLreference.html>,
         <https://openusd.org/dev/api/usd_physics_page_front.html> ;
     rdfs:comment "Classes and relations for the mechanics of a robot arm, which the module states as links connected by joints. The terms are drawn from the formats in which simulators and graphics libraries describe a robot, which are URDF, MJCF and the OpenUSD physics schema. The module separates three kinds of thing. The arm has components, qualities and states. A robot description is an information content entity that prescribes the arm for a simulator or a planner. A value expression contains a number about the arm, which is commanded or measured or bounds the positions of a joint. Two relations name the robot arm and the joint that a description, a profile, a range or a value is stated for. The module imports Physical Systems Core, whose terms hold for a physical system of any kind, such as the mass, the pose, the state, the reference frame, the computed value, and the relations of a value to its time and to its unit or scale. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms stay within the OWL 2 EL profile, and a record that stays within it states its numbers as xsd:decimal. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.4.1 is a draft whose definitions were drafted with a language model and await review."@en ;
-    owl:imports <https://ontserve.ontorealm.net/ontology/physical-core>,
-        <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-core> ;
     owl:versionInfo "0.4.1" .
 
 phys:JointPositionRange a owl:Class ;
