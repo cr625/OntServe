@@ -253,7 +253,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Physical Systems Case Schema (version 0.11.2)
+      title: Physical Systems Case Schema (version 0.12.0)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
