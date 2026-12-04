@@ -1,3 +1,4 @@
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -16,13 +17,31 @@ dcterms:modified a owl:AnnotationProperty .
     dcterms:created "2026-12-02"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-12-02"^^xsd:date ;
-    rdfs:comment "Reusable classes and relations for physical systems, mechanics, hardware, manipulation, control policies and cases. Import this ontology to use the vocabulary with your own data. The full Physical Systems collection also includes equipment-specific and experimental extensions, parts catalogs, policy checkpoints and case recordings."@en ;
+    dcterms:modified "2026-12-04"^^xsd:date ;
+    rdfs:comment "Reusable classes and relations for physical systems, mechanics, hardware, manipulation, control policies and cases. It includes the exact cardinalities and numeric bounds of joint position ranges. Import this ontology to use the vocabulary with your own data. The full Physical Systems collection also includes equipment-specific and experimental extensions, parts catalogs, policy checkpoints and case recordings."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
         <https://ontserve.ontorealm.net/ontology/physical-core>,
         <https://ontserve.ontorealm.net/ontology/physical-hardware>,
         <https://ontserve.ontorealm.net/ontology/physical-manipulation>,
         <https://ontserve.ontorealm.net/ontology/physical-mechanics>,
         <https://ontserve.ontorealm.net/ontology/physical-policy> ;
-    owl:versionInfo "0.1.0" .
+    owl:versionInfo "0.2.0" .
 
+# Exact interval bounds shared by schema consumers and the joint-range checker.
+phys:JointPositionRange rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty phys:forJoint ; owl:onClass phys:Joint ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+    [ a owl:Restriction ; owl:onProperty phys:positionScale ; owl:onClass phys:JointPositionScale ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+    [ a owl:Restriction ; owl:onProperty phys:minimumInclusive ; owl:onDataRange xsd:double ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+    [ a owl:Restriction ; owl:onProperty phys:maximumInclusive ; owl:onDataRange xsd:double ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+
+phys:JointCommandRange rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty phys:commandProfile ; owl:onClass phys:CommandProfile ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+
+phys:minimumInclusive rdfs:range xsd:double .
+
+phys:maximumInclusive rdfs:range xsd:double .

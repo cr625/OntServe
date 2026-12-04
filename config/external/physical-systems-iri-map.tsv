@@ -9,35 +9,35 @@ https://ontserve.ontorealm.net/ontology/grasp-occurs#JawGapDetectionProfile	http
 https://ontserve.ontorealm.net/ontology/grasp-occurs#JawGapDetectionRule	https://ontserve.ontorealm.net/ontology/physical-systems#JawGapDetectionRule	class	grasp-occurs	grasp-occurs	namespace changed
 https://ontserve.ontorealm.net/ontology/grasp-occurs#MinimumSettledJawGap	https://ontserve.ontorealm.net/ontology/physical-systems#MinimumSettledJawGap	class	grasp-occurs	grasp-occurs	namespace changed
 https://ontserve.ontorealm.net/ontology/grasp-occurs#usesShape	https://ontserve.ontorealm.net/ontology/physical-systems#usesShape	object property	grasp-occurs	grasp-occurs	namespace changed
-https://ontserve.ontorealm.net/ontology/imperio-case-reviews#VisualCarriageObservation	https://ontserve.ontorealm.net/ontology/physical-systems#VisualCarriageObservation	class	imperio-case-reviews	imperio-case-reviews	namespace changed
-https://ontserve.ontorealm.net/ontology/imperio-case-reviews#VisualReleaseObservation	https://ontserve.ontorealm.net/ontology/physical-systems#VisualReleaseObservation	class	imperio-case-reviews	imperio-case-reviews	namespace changed
+https://ontserve.ontorealm.net/ontology/imperio-case-reviews#VisualCarriageObservation	https://ontserve.ontorealm.net/ontology/physical-systems#VisualCarriageObservation	class	imperio-case-reviews	physical-manipulation	namespace changed
+https://ontserve.ontorealm.net/ontology/imperio-case-reviews#VisualReleaseObservation	https://ontserve.ontorealm.net/ontology/physical-systems#VisualReleaseObservation	class	imperio-case-reviews	physical-manipulation	namespace changed
 https://ontserve.ontorealm.net/ontology/imperio-case-reviews#medianSettledJawGap	https://ontserve.ontorealm.net/ontology/physical-systems#medianSettledJawGap	data property	imperio-case-reviews	grasp-occurs	namespace changed
 https://ontserve.ontorealm.net/ontology/imperio-case-reviews#observedTarget	https://ontserve.ontorealm.net/ontology/physical-systems#observedTarget	object property	imperio-case-reviews	physical-core	namespace changed
 https://ontserve.ontorealm.net/ontology/imperio-case-reviews#replayedGripperHorizontalMetres	https://ontserve.ontorealm.net/ontology/physical-systems#replayedGripperHorizontalMetres	data property	imperio-case-reviews	imperio-case-reviews	namespace changed
 https://ontserve.ontorealm.net/ontology/imperio-case-reviews#replayedGripperRiseMetres	https://ontserve.ontorealm.net/ontology/physical-systems#replayedGripperRiseMetres	data property	imperio-case-reviews	imperio-case-reviews	namespace changed
 https://ontserve.ontorealm.net/ontology/imperio-case-reviews#videoStartFrame	https://ontserve.ontorealm.net/ontology/physical-systems#videoStartFrame	data property	imperio-case-reviews	imperio-case-reviews	namespace changed
-https://ontserve.ontorealm.net/ontology/joint-range#CommandProfile	https://ontserve.ontorealm.net/ontology/physical-systems#CommandProfile	class	joint-range	joint-range	namespace changed
+https://ontserve.ontorealm.net/ontology/joint-range#CommandProfile	https://ontserve.ontorealm.net/ontology/physical-systems#CommandProfile	class	joint-range	physical-mechanics	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#CommandRangeRule	https://ontserve.ontorealm.net/ontology/physical-systems#CommandRangeRule	class	joint-range	joint-range	namespace changed
-https://ontserve.ontorealm.net/ontology/joint-range#JointCommandRange	https://ontserve.ontorealm.net/ontology/physical-systems#JointCommandRange	class	joint-range	joint-range	namespace changed
-https://ontserve.ontorealm.net/ontology/joint-range#JointPositionRange	https://ontserve.ontorealm.net/ontology/physical-systems#JointPositionRange	class	joint-range	joint-range	namespace changed
-https://ontserve.ontorealm.net/ontology/joint-range#ObservedCommandRange	https://ontserve.ontorealm.net/ontology/physical-systems#ObservedCommandRange	class	joint-range	joint-range	namespace changed
+https://ontserve.ontorealm.net/ontology/joint-range#JointCommandRange	https://ontserve.ontorealm.net/ontology/physical-systems#JointCommandRange	class	joint-range	physical-mechanics	namespace changed
+https://ontserve.ontorealm.net/ontology/joint-range#JointPositionRange	https://ontserve.ontorealm.net/ontology/physical-systems#JointPositionRange	class	joint-range	physical-mechanics	namespace changed
+https://ontserve.ontorealm.net/ontology/joint-range#ObservedCommandRange	https://ontserve.ontorealm.net/ontology/physical-systems#ObservedCommandRange	class	joint-range	physical-mechanics	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#ObservedCommandRangeCheck	https://ontserve.ontorealm.net/ontology/physical-systems#ObservedCommandRangeCheck	class	joint-range	joint-range	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#SO101Arm	https://ontserve.ontorealm.net/ontology/physical-systems#SO101Arm	class	joint-range	physical-so101	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#channel	https://ontserve.ontorealm.net/ontology/physical-systems#commandChannel	data property	joint-range	joint-range	renamed
 https://ontserve.ontorealm.net/ontology/joint-range#commandClass	https://ontserve.ontorealm.net/ontology/physical-systems#commandClass	annotation property	joint-range	joint-range	namespace changed
-https://ontserve.ontorealm.net/ontology/joint-range#commandProfile	https://ontserve.ontorealm.net/ontology/physical-systems#commandProfile	object property	joint-range	joint-range	namespace changed
+https://ontserve.ontorealm.net/ontology/joint-range#commandProfile	https://ontserve.ontorealm.net/ontology/physical-systems#commandProfile	object property	joint-range	physical-mechanics	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#comparison	https://ontserve.ontorealm.net/ontology/physical-systems#comparison	data property	joint-range	joint-range	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#configurationStatus	https://ontserve.ontorealm.net/ontology/physical-systems#configurationStatus	data property	joint-range	joint-range	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#forJoint	https://ontserve.ontorealm.net/ontology/physical-systems#forJoint	object property	joint-range	physical-mechanics	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#hardwareCalibrationStatus	https://ontserve.ontorealm.net/ontology/physical-systems#hardwareCalibrationStatus	data property	joint-range	joint-range	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#joint	https://ontserve.ontorealm.net/ontology/physical-systems#forJoint	object property	joint-range	physical-mechanics	renamed
-https://ontserve.ontorealm.net/ontology/joint-range#maximumInclusive	https://ontserve.ontorealm.net/ontology/physical-systems#maximumInclusive	data property	joint-range	joint-range	namespace changed
-https://ontserve.ontorealm.net/ontology/joint-range#minimumInclusive	https://ontserve.ontorealm.net/ontology/physical-systems#minimumInclusive	data property	joint-range	joint-range	namespace changed
+https://ontserve.ontorealm.net/ontology/joint-range#maximumInclusive	https://ontserve.ontorealm.net/ontology/physical-systems#maximumInclusive	data property	joint-range	physical-mechanics	namespace changed
+https://ontserve.ontorealm.net/ontology/joint-range#minimumInclusive	https://ontserve.ontorealm.net/ontology/physical-systems#minimumInclusive	data property	joint-range	physical-mechanics	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#path	https://ontserve.ontorealm.net/ontology/physical-systems#sourcePath	data property	joint-range	joint-range	renamed
 https://ontserve.ontorealm.net/ontology/joint-range#range	https://ontserve.ontorealm.net/ontology/physical-systems#usesRange	object property	joint-range	joint-range	renamed
 https://ontserve.ontorealm.net/ontology/joint-range#rangeKind	https://ontserve.ontorealm.net/ontology/physical-systems#rangeKind	annotation property	joint-range	joint-range	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#robot	https://ontserve.ontorealm.net/ontology/physical-systems#forRobot	object property	joint-range	physical-mechanics	renamed
-https://ontserve.ontorealm.net/ontology/joint-range#scale	https://ontserve.ontorealm.net/ontology/physical-systems#positionScale	object property	joint-range	joint-range	renamed
+https://ontserve.ontorealm.net/ontology/joint-range#scale	https://ontserve.ontorealm.net/ontology/physical-systems#positionScale	object property	joint-range	physical-mechanics	renamed
 https://ontserve.ontorealm.net/ontology/joint-range#sha256	https://ontserve.ontorealm.net/ontology/physical-systems#sha256	data property	joint-range	physical-core	namespace changed
 https://ontserve.ontorealm.net/ontology/joint-range#source	https://ontserve.ontorealm.net/ontology/physical-systems#capturedSource	object property	joint-range	joint-range	renamed
 https://ontserve.ontorealm.net/ontology/joint-range#usesRange	https://ontserve.ontorealm.net/ontology/physical-systems#usesRange	object property	joint-range	joint-range	namespace changed
@@ -129,7 +129,7 @@ https://ontserve.ontorealm.net/ontology/physical-systems#Parameter	https://ontse
 https://ontserve.ontorealm.net/ontology/physical-systems#ParameterProfile	https://ontserve.ontorealm.net/ontology/physical-systems#ParameterProfile	class	physical-case-schema	physical-core	defining module changed
 https://ontserve.ontorealm.net/ontology/physical-systems#ProfileEntry		class	physical-catalog		retired
 https://ontserve.ontorealm.net/ontology/physical-systems#RecordedExecutionEntry		class	physical-catalog		retired
-https://ontserve.ontorealm.net/ontology/physical-systems#RobotArmIdentificationRecord	https://ontserve.ontorealm.net/ontology/physical-systems#RobotArmIdentificationRecord	class	physical-so101	physical-so101	unchanged
+https://ontserve.ontorealm.net/ontology/physical-systems#RobotArmIdentificationRecord	https://ontserve.ontorealm.net/ontology/physical-systems#RobotArmIdentificationRecord	class	physical-so101	physical-hardware	defining module changed
 https://ontserve.ontorealm.net/ontology/physical-systems#RuleEntry		class	physical-catalog		retired
 https://ontserve.ontorealm.net/ontology/physical-systems#RunRecord	https://ontserve.ontorealm.net/ontology/physical-systems#RunRecord	class	physical-case-schema	physical-case-schema	unchanged
 https://ontserve.ontorealm.net/ontology/physical-systems#SO101Arm	https://ontserve.ontorealm.net/ontology/physical-systems#SO101Arm	class	physical-so101	physical-so101	unchanged
@@ -225,3 +225,6 @@ https://ontserve.ontorealm.net/ontology/shelf-cases#startFrame	https://ontserve.
 https://ontserve.ontorealm.net/ontology/shelf-cases#unit	https://ontserve.ontorealm.net/ontology/physical-systems#unit	data property	shelf-cases	physical-core	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#withdrawalContactConforms	https://ontserve.ontorealm.net/ontology/physical-systems#withdrawalContactConforms	data property	shelf-cases	shelf-cases	namespace changed
 https://ontserve.ontorealm.net/ontology/shelf-cases#withdrawalMotionConforms	https://ontserve.ontorealm.net/ontology/physical-systems#withdrawalMotionConforms	data property	shelf-cases	shelf-cases	namespace changed
+https://ontserve.ontorealm.net/ontology/physical-systems#positionScale	https://ontserve.ontorealm.net/ontology/physical-systems#positionScale	object property	joint-range	physical-mechanics	defining module changed
+https://ontserve.ontorealm.net/ontology/physical-systems#Prompt	https://ontserve.ontorealm.net/ontology/physical-systems#Prompt	class	guard-cases	physical-policy	defining module changed
+https://ontserve.ontorealm.net/ontology/physical-systems#ProposalRunRecord	https://ontserve.ontorealm.net/ontology/physical-systems#ProposalRunRecord	class	guard-cases	physical-case-schema	defining module changed

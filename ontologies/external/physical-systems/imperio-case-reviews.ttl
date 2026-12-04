@@ -17,27 +17,13 @@
         <https://ontserve.ontorealm.net/ontology/physical-manipulation>,
         <https://ontserve.ontorealm.net/ontology/grasp-occurs>,
         <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    owl:versionInfo "0.4.1" ;
-    dct:modified "2026-11-27"^^xsd:date ;
+    owl:versionInfo "0.4.2" ;
+    dct:modified "2026-12-04"^^xsd:date ;
     dct:license <https://creativecommons.org/licenses/by/4.0/> .
 
 dct:date a owl:AnnotationProperty .
 dct:references a owl:AnnotationProperty .
 dct:relation a owl:AnnotationProperty .
-
-phys:VisualCarriageObservation a owl:Class ;
-    rdfs:label "visual observation of carriage"@en ;
-    rdfs:subClassOf phys:Observation,
-        [ a owl:Restriction ; owl:onProperty phys:observedTarget ; owl:someValuesFrom phys:GraspableObject ] ;
-    rdfs:comment "A record, assessed from images, that an identified target moved with a gripper during a stated interval. The interval is that of the visual evidence for carriage."@en ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/imperio-case-reviews> .
-
-phys:VisualReleaseObservation a owl:Class ;
-    rdfs:label "visual observation of release"@en ;
-    rdfs:subClassOf phys:Observation,
-        [ a owl:Restriction ; owl:onProperty phys:observedTarget ; owl:someValuesFrom phys:GraspableObject ] ;
-    rdfs:comment "A record of visual evidence that an identified object separates from the gripper that carried it. The frame interval is that of the visible transition."@en ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/imperio-case-reviews> .
 
 phys:videoStartFrame a owl:DatatypeProperty ;
     rdfs:label "first source video frame of episode"@en ;

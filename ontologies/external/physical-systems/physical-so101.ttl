@@ -67,17 +67,6 @@ jr:imperio-so101-arm a owl:NamedIndividual,
 cases:so101-arm a owl:NamedIndividual,
         phys:SO101Arm .
 
-phys:RobotArmIdentificationRecord a owl:Class ;
-    rdfs:label "robot arm identification record"@en ;
-    obo:IAO_0000115 "An observation record that states the design of a robot arm together with the evidence from which the design was identified."@en ;
-    obo:IAO_0000116 "The record identifies a design and leaves the identity of the individual machine open. It names the arm through the relation observed target of the case schema, a subproperty of the IOF relation describes, and the IOF relation designates is not used."@en ;
-    rdfs:comment "A record of the evidence for the design of the arm in a set of recordings."@en ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-so101> ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty phys:observedTarget ;
-            owl:someValuesFrom phys:RobotArm ],
-        phys:Observation .
-
 phys:SO101Arm a owl:Class ;
     rdfs:label "SO-101 arm"@en ;
     obo:IAO_0000115 "A robot arm built to the SO-101 design."@en ;
@@ -91,8 +80,9 @@ phys:SO101Arm a owl:Class ;
     rdfs:label "Physical Systems SO-101"@en ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
-    rdfs:comment "The kinds of the SO-101 pilot and the record that identifies its arm. The module has the SO-101 arm, the Lego brick that the arm picks and places, the target square of the work surface, and the pick and place episode of an SO-101 arm. An identification record states the evidence for the design of the follower arm in the Imperio recordings. The module imports Physical Systems Manipulation. Every class has one asserted named parent, a class of the modules that this module imports. The axioms of the module stay within the OWL 2 EL profile. The classes have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.2.0 is a draft whose definitions were drafted with a language model and await review."@en ;
-    owl:imports <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
-    owl:versionInfo "0.2.0" .
+    dcterms:modified "2026-12-04"^^xsd:date ;
+    rdfs:comment "The kinds of the SO-101 pilot and the record that identifies its arm. The module has the SO-101 arm, the Lego brick that the arm picks and places, the target square of the work surface, and the pick and place episode of an SO-101 arm. An identification record states the evidence for the design of the follower arm in the Imperio recordings. The module imports Manipulation and Hardware. Hardware defines the arm identification record type. Every class has one asserted named parent, a class of the modules that this module imports. The axioms of the module stay within the OWL 2 EL profile. The classes have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.2.1 is a draft whose definitions were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-manipulation>,
+        <https://ontserve.ontorealm.net/ontology/physical-hardware> ;
+    owl:versionInfo "0.2.1" .
 

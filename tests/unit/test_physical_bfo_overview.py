@@ -3,6 +3,7 @@ from pathlib import Path
 
 from rdflib import OWL, RDF, RDFS, Graph, URIRef
 
+from services.term_redirects import target
 from web.class_hierarchy_display import Hierarchy
 from web.physical_validation import class_validation
 from web.physical_collection import BFO, PHYS, bfo_overview, class_source_relationships, module_sections
@@ -54,7 +55,20 @@ def test_overview_follows_hosted_subclasses_and_opens_both_hardware_paths():
     vocabulary = [{'name': name} for name in schema_names]
     sections = module_sections(vocabulary)
     schema = bfo_overview(index, vocabulary, sections)
-    assert schema['coverage']['classes'] == 82 and schema['coverage']['individuals'] == 0
+    assert schema['coverage']['classes'] == 91 and schema['coverage']['individuals'] == 0
+    assert root['coverage']['classes'] == 111
+    moves = {
+        ('joint-range', 'physical-mechanics'): (
+            'CommandProfile', 'JointPositionRange', 'JointCommandRange', 'ObservedCommandRange'),
+        ('guard-cases', 'physical-policy'): ('Prompt',),
+        ('guard-cases', 'physical-case-schema'): ('ProposalRunRecord',),
+        ('physical-so101', 'physical-hardware'): ('RobotArmIdentificationRecord',),
+        ('imperio-case-reviews', 'physical-manipulation'): ('VisualCarriageObservation', 'VisualReleaseObservation'),
+    }
+    for (old, new), terms in moves.items():
+        for term in terms:
+            assert {name for name in names if PHYS[term] in index.defined(name)[0]} == {new}
+            assert target(old, term) == (new, term)
 
     def class_names(branch):
         yield branch['term']['fragment']

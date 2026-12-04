@@ -14,12 +14,13 @@
 # Channel bindings select the command values validated by each named shape.
 <https://ontserve.ontorealm.net/ontology/joint-range> a owl:Ontology ;
     rdfs:label "Imperio SO-101 observed command ranges"@en ;
-    rdfs:comment "The joint range rule of the Imperio SO-101 setup, with its command profile, the six observed command ranges and the six SHACL checks that apply them. The classes and relations have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The rule, the profile, the ranges and the checks keep their IRIs in the namespace of this document. Version 0.5.0 has comments that were drafted or reworded with a language model and await review."@en ;
+    rdfs:comment "The joint range rule of the Imperio SO-101 setup, with its command profile, the six observed command ranges and the six SHACL checks that apply them. Mechanics defines the command profile and range vocabulary. The reusable schema supplies the exact interval constraints. The rule, the profile, the ranges and the checks keep their IRIs in the namespace of this document. Version 0.5.1 has comments that were drafted or reworded with a language model and await review."@en ;
     dcterms:subject phys:JointPositionRange ;
     owl:imports <https://ontserve.ontorealm.net/ontology/physical-so101> ,
-        <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
-    owl:versionInfo "0.5.0" ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
+        <https://ontserve.ontorealm.net/ontology/physical-case-schema>,
+        <https://ontserve.ontorealm.net/ontology/physical-schema> ;
+    owl:versionInfo "0.5.1" ;
+    dcterms:modified "2026-12-04"^^xsd:date ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
 
 dcterms:subject a owl:AnnotationProperty .
@@ -45,32 +46,6 @@ sh:maxInclusive a owl:AnnotationProperty .
 sh:severity a owl:AnnotationProperty .
 sh:message a owl:AnnotationProperty .
 
-phys:JointPositionRange a owl:Class ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    rdfs:label "joint position range specification"@en ;
-    rdfs:comment "An information record that specifies an inclusive interval on one position scale for one joint."@en ;
-    rdfs:subClassOf iof:InformationContentEntity ,
-        [ a owl:Restriction ; owl:onProperty phys:forJoint ; owl:onClass phys:Joint ;
-          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ,
-        [ a owl:Restriction ; owl:onProperty phys:positionScale ; owl:onClass phys:JointPositionScale ;
-          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ,
-        [ a owl:Restriction ; owl:onProperty phys:minimumInclusive ; owl:onDataRange xsd:double ;
-          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ,
-        [ a owl:Restriction ; owl:onProperty phys:maximumInclusive ; owl:onDataRange xsd:double ;
-          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
-phys:JointCommandRange a owl:Class ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    rdfs:label "joint command range"@en ;
-    rdfs:comment "A joint position range specification for commands to a joint under a particular command profile."@en ;
-    rdfs:subClassOf phys:JointPositionRange ,
-        [ a owl:Restriction ; owl:onProperty phys:commandProfile ; owl:onClass phys:CommandProfile ;
-          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
-phys:ObservedCommandRange a owl:Class ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    rdfs:subClassOf phys:JointCommandRange ,
-        [ a owl:Restriction ; owl:onProperty prov:wasDerivedFrom ; owl:someValuesFrom phys:Dataset ] ;
-    rdfs:label "observed command range"@en ;
-    rdfs:comment "A joint command range whose bounds are the minimum and the maximum commanded position observed for one joint on one scale in a specified dataset. The bounds are not a hardware limit."@en .
 phys:CommandRangeRule a owl:Class ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
     rdfs:label "joint command range rule"@en ;
@@ -86,43 +61,17 @@ phys:ObservedCommandRangeCheck a owl:Class ;
     rdfs:subClassOf iof:InformationContentEntity ,
         [ a owl:Restriction ; owl:onProperty phys:usesRange ; owl:onClass phys:ObservedCommandRange ;
           owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
-phys:CommandProfile a owl:Class ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    rdfs:subClassOf phys:Setup ;
-    rdfs:label "command profile"@en ;
-    rdfs:comment "A description of the robot setup and position scales to which recorded commands and their observed ranges apply."@en .
 
-phys:positionScale a owl:ObjectProperty ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    rdfs:domain phys:JointPositionRange ; rdfs:range phys:JointPositionScale ;
-    rdfs:label "position scale"@en ;
-    rdfs:comment "Relates a joint position range to the scale on which its bounds are stated."@en .
 phys:usesRange a owl:ObjectProperty ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
     rdfs:range phys:ObservedCommandRange ;
     rdfs:label "uses observed range"@en ;
     rdfs:comment "Relates a rule or an executable command check to the observed interval that supplies its inclusive bounds."@en .
-phys:commandProfile a owl:ObjectProperty ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    rdfs:subPropertyOf phys:forSetup ;
-    rdfs:range phys:CommandProfile ;
-    rdfs:label "command profile"@en ;
-    rdfs:comment "Relates a command, a position scale or an observed range definition to its declared command profile."@en .
 phys:capturedSource a owl:ObjectProperty ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
     rdfs:subPropertyOf phys:hasEvidence ;
     rdfs:range phys:EvidenceFile ; rdfs:label "captured source"@en ;
     rdfs:comment "Relates a rule to a source file that was captured with it."@en .
-phys:minimumInclusive a owl:DatatypeProperty ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    rdfs:domain phys:JointPositionRange ; rdfs:range xsd:double ;
-    rdfs:label "minimum (inclusive)"@en ;
-    rdfs:comment "The lower bound of a joint position range on its position scale. The range includes the bound."@en .
-phys:maximumInclusive a owl:DatatypeProperty ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
-    rdfs:domain phys:JointPositionRange ; rdfs:range xsd:double ;
-    rdfs:label "maximum (inclusive)"@en ;
-    rdfs:comment "The upper bound of a joint position range on its position scale. The range includes the bound."@en .
 phys:commandChannel a owl:DatatypeProperty ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/joint-range> ;
     rdfs:range xsd:string ; rdfs:label "command channel"@en ;

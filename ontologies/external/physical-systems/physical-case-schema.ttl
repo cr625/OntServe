@@ -426,7 +426,7 @@ schema1: a owl:Ontology ;
     owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
         <https://ontserve.ontorealm.net/ontology/physical-core>,
         <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
-    owl:versionInfo "0.11.1" .
+    owl:versionInfo "0.11.2" .
 
 [] a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -438,3 +438,8 @@ schema1: a owl:Ontology ;
     rdfs:subClassOf physical-systems:CaseComponent ;
     owl:unionOf ( physical-systems:Task physical-systems:Setup physical-systems:ParameterProfile physical-systems:Parameter physical-systems:RunRecord physical-systems:Assessment physical-systems:Assumption physical-systems:EvidenceFile ) .
 
+physical-systems:ProposalRunRecord a owl:Class ;
+    rdfs:label "proposal run record"@en ;
+    rdfs:comment "A run record of a run in which a control policy proposes actions from recorded observations and no arm and no simulator executes a proposal."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
+    rdfs:subClassOf physical-systems:RunRecord .

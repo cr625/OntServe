@@ -1,3 +1,4 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix cora-bare: <http://purl.org/ieee1872-owl/cora-bare#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix iof: <https://spec.industrialontologies.org/ontology/construct/> .
@@ -383,11 +384,76 @@ phys:Joint a owl:Class ;
     dcterms:created "2026-11-11"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-23"^^xsd:date ;
+    dcterms:modified "2026-12-04"^^xsd:date ;
     dcterms:source <https://docs.ros.org/en/rolling/p/urdfdom/>,
         <https://mujoco.readthedocs.io/en/3.11.0/XMLreference.html>,
         <https://openusd.org/dev/api/usd_physics_page_front.html> ;
-    rdfs:comment "Classes and relations for the mechanics of a robot arm, which the module states as links connected by joints. The terms are drawn from the formats in which simulators and graphics libraries describe a robot, which are URDF, MJCF and the OpenUSD physics schema. The module separates three kinds of thing. The arm has components, qualities and states. A robot description is an information content entity that prescribes the arm for a simulator or a planner. A value expression contains a number about the arm, which is commanded or measured or bounds the positions of a joint. Two relations name the robot arm and the joint that a description, a profile, a range or a value is stated for. The module imports Physical Systems Core, whose terms hold for a physical system of any kind, such as the mass, the pose, the state, the reference frame, the computed value, and the relations of a value to its time and to its unit or scale. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms stay within the OWL 2 EL profile, and a record that stays within it states its numbers as xsd:decimal. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.4.0 is a draft whose definitions were drafted with a language model and await review."@en ;
-    owl:imports <https://ontserve.ontorealm.net/ontology/physical-core> ;
-    owl:versionInfo "0.4.0" .
+    rdfs:comment "Classes and relations for the mechanics of a robot arm, which the module states as links connected by joints. The terms are drawn from the formats in which simulators and graphics libraries describe a robot, which are URDF, MJCF and the OpenUSD physics schema. The module separates three kinds of thing. The arm has components, qualities and states. A robot description is an information content entity that prescribes the arm for a simulator or a planner. A value expression contains a number about the arm, which is commanded or measured or bounds the positions of a joint. Two relations name the robot arm and the joint that a description, a profile, a range or a value is stated for. The module imports Physical Systems Core, whose terms hold for a physical system of any kind, such as the mass, the pose, the state, the reference frame, the computed value, and the relations of a value to its time and to its unit or scale. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms stay within the OWL 2 EL profile, and a record that stays within it states its numbers as xsd:decimal. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.4.1 is a draft whose definitions were drafted with a language model and await review."@en ;
+    owl:imports <https://ontserve.ontorealm.net/ontology/physical-core>,
+        <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
+    owl:versionInfo "0.4.1" .
 
+phys:JointPositionRange a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:label "joint position range specification"@en ;
+    rdfs:comment "An information record that specifies an inclusive interval on one position scale for one joint."@en ;
+    rdfs:subClassOf iof:InformationContentEntity ,
+        [ a owl:Restriction ; owl:onProperty phys:forJoint ; owl:someValuesFrom phys:Joint ] ,
+        [ a owl:Restriction ; owl:onProperty phys:positionScale ; owl:someValuesFrom phys:JointPositionScale ] ;
+    obo:IAO_0000115 "An information content entity specifying an inclusive lower and upper bound for positions of one joint on one position scale."@en ;
+    obo:IAO_0000116 "The reusable schema specifies the cardinalities and numeric datatypes of the bounds."@en .
+
+phys:JointCommandRange a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:label "joint command range"@en ;
+    rdfs:comment "A joint position range specification for commands to a joint under a particular command profile."@en ;
+    rdfs:subClassOf phys:JointPositionRange ,
+        [ a owl:Restriction ; owl:onProperty phys:commandProfile ; owl:someValuesFrom phys:CommandProfile ] ;
+    obo:IAO_0000115 "A joint position range specifying the interval for commands under a given command profile."@en ;
+    obo:IAO_0000116 "The profile identifies the setup and scales under which the interval applies."@en .
+
+phys:ObservedCommandRange a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:subClassOf phys:JointCommandRange ,
+        [ a owl:Restriction ; owl:onProperty prov:wasDerivedFrom ; owl:someValuesFrom phys:Dataset ] ;
+    rdfs:label "observed command range"@en ;
+    rdfs:comment "A joint command range whose bounds are the minimum and the maximum commanded position observed for one joint on one scale in a specified dataset. The bounds are not a hardware limit."@en ;
+    obo:IAO_0000115 "A joint command range derived from the minimum and maximum positions commanded for a joint in a dataset."@en ;
+    obo:IAO_0000116 "Its bounds describe the recorded commands. Hardware limits require separate evidence."@en .
+
+phys:CommandProfile a owl:Class ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:subClassOf phys:Setup ;
+    rdfs:label "command profile"@en ;
+    rdfs:comment "A description of the robot setup and position scales to which recorded commands and their observed ranges apply."@en ;
+    obo:IAO_0000115 "A setup description specifying the robot and position scales used to interpret commands."@en ;
+    obo:IAO_0000116 "Two recordings can share a profile when their joint mapping and scales agree."@en .
+
+phys:positionScale a owl:ObjectProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:domain phys:JointPositionRange ; rdfs:range phys:JointPositionScale ;
+    rdfs:label "position scale"@en ;
+    rdfs:comment "Relates a joint position range to the scale on which its bounds are stated."@en ;
+    obo:IAO_0000115 "Relates a joint position range to its position scale."@en ;
+    obo:IAO_0000116 "The scale determines how the two numeric bounds are interpreted."@en .
+
+phys:commandProfile a owl:ObjectProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:subPropertyOf phys:forSetup ;
+    rdfs:range phys:CommandProfile ;
+    rdfs:label "command profile"@en ;
+    rdfs:comment "Relates a command, a position scale or an observed range definition to its declared command profile."@en ;
+    obo:IAO_0000115 "Relates a command, scale or range to the command profile under which it applies."@en ;
+    obo:IAO_0000116 "This specializes the relation forSetup for joint command data."@en .
+
+phys:minimumInclusive a owl:DatatypeProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:domain phys:JointPositionRange ;
+    rdfs:label "minimum (inclusive)"@en ;
+    rdfs:comment "The lower bound of a joint position range on its position scale. The range includes the bound."@en .
+
+phys:maximumInclusive a owl:DatatypeProperty ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
+    rdfs:domain phys:JointPositionRange ;
+    rdfs:label "maximum (inclusive)"@en ;
+    rdfs:comment "The upper bound of a joint position range on its position scale. The range includes the bound."@en .

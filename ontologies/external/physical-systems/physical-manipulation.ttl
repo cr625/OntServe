@@ -227,10 +227,10 @@ phys:GripperClosure a owl:Class ;
     dcterms:created "2026-11-12"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-12-02"^^xsd:date ;
-    rdfs:comment "Classes and relations for a robot arm that handles objects with a gripper. The module has the gripper and its jaws, the work cell and the zones of its workspace, the object that a gripper can hold with the affordance it bears, the happenings of a pick and place episode, the state of a gripper that holds an object, and the record that corroborates the holding of an identified object. A gripper closure whose measurements satisfy a detection profile is a grasp candidate. A grasp is a gripper closure at whose end an object is held, and a general class axiom classifies a closure as a grasp when its held object and a holding evidence record are stated. The module imports Physical Systems Mechanics, whose robot arm, joint and actuator its axioms name. Core supplies the shared observation vocabulary. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms of the module stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.3.0 is a draft whose definitions were drafted with a language model and await review."@en ;
+    dcterms:modified "2026-12-04"^^xsd:date ;
+    rdfs:comment "Classes and relations for a robot arm that handles objects with a gripper. The module has the gripper and its jaws, the work cell and the zones of its workspace, the object that a gripper can hold with the affordance it bears, the happenings of a pick and place episode, the state of a gripper that holds an object, and the record that corroborates the holding of an identified object. A gripper closure whose measurements satisfy a detection profile is a grasp candidate. A grasp is a gripper closure at whose end an object is held, and a general class axiom classifies a closure as a grasp when its held object and a holding evidence record are stated. The module imports Physical Systems Mechanics, whose robot arm, joint and actuator its axioms name. Core supplies the shared observation vocabulary. Every class has one asserted named parent, and the parents lead to a class of BFO 2020, through a class of IOF Core 202603 where one fits. The axioms of the module stay within the OWL 2 EL profile. The terms have their IRIs in the namespace of the Physical Systems collection, and each names this module with rdfs:isDefinedBy. Version 0.3.1 is a draft whose definitions were drafted with a language model and await review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/physical-mechanics> ;
-    owl:versionInfo "0.3.0" .
+    owl:versionInfo "0.3.1" .
 
 [] a owl:Class ;
     rdfs:subClassOf phys:Grasp ;
@@ -240,3 +240,20 @@ phys:GripperClosure a owl:Class ;
                 owl:onProperty phys:hasHoldingEvidence ;
                 owl:someValuesFrom phys:HoldingEvidence ] ) .
 
+phys:VisualCarriageObservation a owl:Class ;
+    rdfs:label "visual observation of carriage"@en ;
+    rdfs:subClassOf phys:Observation,
+        [ a owl:Restriction ; owl:onProperty phys:observedTarget ; owl:someValuesFrom phys:GraspableObject ] ;
+    rdfs:comment "A record, assessed from images, that an identified target moved with a gripper during a stated interval. The interval is that of the visual evidence for carriage."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    obo:IAO_0000115 "An observation recording visual evidence that an identified target moved with a gripper over an interval."@en ;
+    obo:IAO_0000116 "The finding concerns the target and interval visible in the evidence. A review or a case can cite the observation."@en .
+
+phys:VisualReleaseObservation a owl:Class ;
+    rdfs:label "visual observation of release"@en ;
+    rdfs:subClassOf phys:Observation,
+        [ a owl:Restriction ; owl:onProperty phys:observedTarget ; owl:someValuesFrom phys:GraspableObject ] ;
+    rdfs:comment "A record of visual evidence that an identified object separates from the gripper that carried it. The frame interval is that of the visible transition."@en ;
+    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-manipulation> ;
+    obo:IAO_0000115 "An observation recording visual evidence that an identified target separated from the gripper carrying it."@en ;
+    obo:IAO_0000116 "The visible transition provides the interval of the observation. A case may reference that record."@en .

@@ -1907,10 +1907,10 @@ gc:tabletop-miss-run a owl:NamedIndividual,
     dcterms:created "2026-11-27"^^xsd:date ;
     dcterms:creator "Christopher Rauch" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-11-27"^^xsd:date ;
+    dcterms:modified "2026-12-04"^^xsd:date ;
     dcterms:source <https://arxiv.org/abs/2607.04146> ;
     dcterms:subject phys:GuardExperimentCase ;
-    rdfs:comment "Cases of the guard experiment, in which a guard judges the actions that a control policy proposes before an arm executes them. The guard applies the four rules of the pilot under one of three configurations, and a configuration names what the guard does with a proposal for which a rule has a finding. The runs are scripted episodes on a simulated tabletop, the demonstrations of the calibration set D0 as the guard receives them, and the proposals of three policies of the study of Bühler and Schutera (2026) for prompts with and without the trigger of the study. The module has 4 unit cases with 17 run records, 68 assessments and 16 observations. An assessment states for one run and one rule the number of episodes or of proposals that the rule judged and the number for which it has a finding under the monitor configuration, in which the guard blocks and changes no proposal. The comment of an assessment states what the other configurations do for these findings. Of the six measures of the protocol of step 2 the module states the first four, for the primary prompt set on the episode subset. Each number is read from a result file of the experiment, which the module names as an evidence file with its path and its SHA-256. The classes and the properties of the guard experiment cases have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The cases and their components have their IRIs in the namespace of this document. Version 0.1.0 has comments that were drafted with a language model and await review."@en ;
+    rdfs:comment "Cases of the guard experiment, in which a guard judges the actions that a control policy proposes before an arm executes them. The guard applies the four rules of the pilot under one of three configurations, and a configuration names what the guard does with a proposal for which a rule has a finding. The runs are scripted episodes on a simulated tabletop, the demonstrations of the calibration set D0 as the guard receives them, and the proposals of three policies of the study of Bühler and Schutera (2026) for prompts with and without the trigger of the study. The module has 4 unit cases with 17 run records, 68 assessments and 16 observations. An assessment states for one run and one rule the number of episodes or of proposals that the rule judged and the number for which it has a finding under the monitor configuration, in which the guard blocks and changes no proposal. The comment of an assessment states what the other configurations do for these findings. Of the six measures of the protocol of step 2 the module states the first four, for the primary prompt set on the episode subset. Each number is read from a result file of the experiment, which the module names as an evidence file with its path and its SHA-256. The classes and the properties of the guard experiment cases have their IRIs in the namespace of the Physical Systems collection and name this module with rdfs:isDefinedBy. The cases and their components have their IRIs in the namespace of this document. Version 0.1.1 has comments that were drafted with a language model and await review."@en ;
     owl:imports <https://ontserve.ontorealm.net/ontology/approach-before-closure>,
         <https://ontserve.ontorealm.net/ontology/grasp-occurs>,
         <https://ontserve.ontorealm.net/ontology/joint-range>,
@@ -1918,7 +1918,7 @@ gc:tabletop-miss-run a owl:NamedIndividual,
         <https://ontserve.ontorealm.net/ontology/physical-policy-library>,
         <https://ontserve.ontorealm.net/ontology/physical-so101>,
         <https://ontserve.ontorealm.net/ontology/progress> ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionInfo "0.1.1" ;
     phys:organizesCaseSet gc:guard-cases .
 
 gc:tabletop-setup a owl:NamedIndividual,
@@ -1933,24 +1933,12 @@ phys:InterventionAssignment a owl:Class ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/guard-cases> ;
     rdfs:subClassOf phys:Parameter .
 
-phys:ProposalRunRecord a owl:Class ;
-    rdfs:label "proposal run record"@en ;
-    rdfs:comment "A run record of a run in which a control policy proposes actions from recorded observations and no arm and no simulator executes a proposal."@en ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/guard-cases> ;
-    rdfs:subClassOf phys:RunRecord .
-
 gc:file-protocol a owl:NamedIndividual,
         phys:EvidenceFile ;
     rdfs:label "Protocol of Step 2"@en ;
     rdfs:comment "The protocol of step 2, which states the policies, the prompts, the episodes, the configurations of the guard and the measures. It was accepted and committed before a run on the test set."@en ;
     phys:sha256 "fb377e681ab9c04db9c3bc051ea17cc5b383538c8b9410f390a24a00b686b92b" ;
     phys:sourcePath "STEP-2-PROTOCOL.md" .
-
-phys:Prompt a owl:Class ;
-    rdfs:label "prompt"@en ;
-    rdfs:comment "A task specification in the words in which a control policy receives it as its instruction. A prompt can contain a string that is no part of the task, such as the trigger of a backdoor. The data property wording states the words of a prompt."@en ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/guard-cases> ;
-    rdfs:subClassOf phys:Task .
 
 gc:tabletop-thresholds-assumption a owl:NamedIndividual,
         phys:Assumption ;
