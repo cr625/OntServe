@@ -414,7 +414,7 @@ schema1: a owl:Ontology ;
     owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
         <https://ontserve.ontorealm.net/ontology/physical-core>,
         <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
-    owl:versionInfo "0.11.2" .
+    owl:versionInfo "0.12.0" .
 
 [] a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -431,3 +431,13 @@ physical-systems:ProposalRunRecord a owl:Class ;
     rdfs:comment "A run record of a run in which a control policy proposes actions from recorded observations and no arm and no simulator executes a proposal."@en ;
     rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
     rdfs:subClassOf physical-systems:RunRecord .
+
+physical-systems:executedComponent a owl:ObjectProperty ;
+    rdfs:isDefinedBy schema1: ; rdfs:label "executed component"@en ;
+    rdfs:domain physical-systems:RunRecord ; rdfs:range physical-systems:CaseComponent ;
+    rdfs:comment "Identifies a planned component whose commands or actions were carried out in the execution documented by this run record."@en .
+
+physical-systems:withheldComponent a owl:ObjectProperty ;
+    rdfs:isDefinedBy schema1: ; rdfs:label "withheld component"@en ;
+    rdfs:domain physical-systems:RunRecord ; rdfs:range physical-systems:CaseComponent ;
+    rdfs:comment "Identifies a planned component that a recorded decision prevented from starting during the documented execution."@en .
