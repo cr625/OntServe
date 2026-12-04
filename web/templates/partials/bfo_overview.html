@@ -68,10 +68,12 @@
         {% endif %}
         <figcaption class="bfo-caption">
             {% set coverage = hierarchy.coverage %}
-            {% if schema_only %}
-            <p>{{ counted(coverage.classes, 'project class', 'project classes') }} {{ 'in this topic' if schema_topic else 'in the reusable schema' }} &middot; <a href="{{ url_for('main.collection_landing', key=page_collection.key, layout=none if bfo_diagram else 'tree') }}">Full collection with libraries and recordings</a></p>
-            {% else %}
-            <p>{{ counted(coverage.classes, 'project class', 'project classes') }} &middot; {{ counted(coverage.individuals, 'individual', 'individuals') }} placed under BFO {% if 'physical-schema' in view.modules|map(attribute='name') %}&middot; <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name='physical-schema', layout=none if bfo_diagram else 'tree') }}">Schema only</a>{% endif %} &middot; <a href="{{ url_for('main.collection_graph', key=collection.key) }}">Class graph</a> &middot; <a href="{{ url_for('main.collection_about', key=collection.key, layout=none if bfo_diagram else 'tree') }}">About this collection</a></p>
+            <p>{{ counted(coverage.classes, 'project class', 'project classes') }}
+                {% if schema_only %}{{ 'in this topic' if schema_topic else 'in the reusable schema' }}
+                {% else %}&middot; {{ counted(coverage.individuals, 'individual', 'individuals') }} placed under BFO{% endif %}
+                &middot; <a href="{{ url_for('main.collection_graph', key=collection.key) }}">Class graph</a>
+                &middot; <a href="{{ url_for('main.collection_about', key=collection.key, layout=none if bfo_diagram else 'tree') }}">About this collection</a></p>
+            {% if not schema_only %}
             {% if coverage.unplaced_classes or coverage.unplaced_count %}
             <p><a href="{{ url_for('main.collection_about', key=collection.key, _anchor='bfo-coverage') }}">
                 {% if coverage.unplaced_classes %}{{ counted(coverage.unplaced_classes|length, 'class', 'classes') }}{% endif %}

@@ -121,21 +121,32 @@ def _render_modules(collection, config, ontologies, canonical_url=None):
     collection names no collection ontology or the stored ontologies do not
     hold its categories."""
     from web.case_base_display import hosted_case_base, root_case_documents
+    from web.collection_taxonomy import imported_documents
     from web.collection_cases import declarations, landing_cases
     from web.physical_collection import bfo_graph, bfo_overview, module_sections
     index, view = _collection_modules(collection)
     if view is None:
         return None
     libraries, case_counts, physical_modules, hierarchy = [], None, None, None
-    graph = None
+    graph, schema_modules, schema_topic = None, None, None
+    schema_only = False
     if collection.key == 'physical-systems':
         # Keep links to the earlier set and model views working on the library page.
         browse = request.args.get('browse')
         if browse in ('sets', 'model') and 'physical-case-library' in index.docs:
             return redirect(url_for('ontology.ontology_detail_or_uri_resolution', ontology_name='physical-case-library',
                                     browse=browse, _anchor='case-library'))
-        physical_modules = module_sections(view['modules'])
-        hierarchy = bfo_overview(index, view['modules'], physical_modules)
+        modules = view['modules']
+        if 'physical-schema' in index.docs:
+            schema_modules, _ = imported_documents(index, 'physical-schema')
+            schema_only = request.args.get('scope') != 'full'
+            if schema_only:
+                modules = schema_modules
+                schema_topic = request.args.get('topic')
+                if schema_topic and schema_topic not in {module['name'] for module in modules}:
+                    abort(404)
+        physical_modules = module_sections(modules)
+        hierarchy = bfo_overview(index, modules, physical_modules, topic=schema_topic)
         if hierarchy and request.args.get('layout') != 'tree':
             graph = bfo_graph(index, hierarchy, collection.graph_source_tags)
     else:
@@ -147,6 +158,7 @@ def _render_modules(collection, config, ontologies, canonical_url=None):
         case_counts = landing_cases(index, declared) if declared is not None else None
     return render_template('collection_stack.html', collection=collection, view=view,
                            physical_modules=physical_modules, hierarchy=hierarchy, bfo_diagram=graph,
+                           schema_only=schema_only, schema_modules=schema_modules, schema_topic=schema_topic,
                            case_library=libraries, landing_cases=case_counts,
                            imports_from=[config.get(key) for key in collection.imports_from],
                            uses=[config.get(key) for key in collection.uses],

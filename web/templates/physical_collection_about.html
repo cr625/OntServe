@@ -12,7 +12,7 @@
 {{ collection_trail(collection, [('About this collection', none)]) }}
 <article class="col-xl-9">
     <h1 class="mb-1">About this collection</h1>
-    <p class="lead">{{ collection.description }} <a href="{{ url_for('main.collection_landing', key=collection.key, layout='tree' if request.args.get('layout') == 'tree' else none, _anchor='bfo-overview') }}">View the BFO map</a></p>
+    <p class="lead">{{ collection.description }} <a href="{{ url_for('main.collection_landing', key=collection.key, scope='full', layout='tree' if request.args.get('layout') == 'tree' else none, _anchor='bfo-overview') }}">View the BFO map</a></p>
 
     <section class="mb-4" aria-labelledby="imports-heading">
         <h2 class="h4" id="imports-heading">Imported modules</h2>

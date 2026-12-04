@@ -350,6 +350,15 @@ def _document(index, name: str) -> Dict[str, Any]:
             'draft': 'draft' in version.lower(), 'reference': name in index.references}
 
 
+def imported_documents(index, name: str):
+    """Project and reference imports in dependency order."""
+    projects, references = [], []
+    for imported in import_path(index, name):
+        documents = references if imported in index.references else projects
+        documents.append(_document(index, imported))
+    return projects, references
+
+
 def ontology_view(index, scheme: Scheme, name: str) -> Optional[Dict[str, Any]]:
     """The page of one ontology of the collection, or None when the index does
     not hold it."""
@@ -368,13 +377,12 @@ def ontology_view(index, scheme: Scheme, name: str) -> Optional[Dict[str, Any]]:
     if loose:
         formulations.append({'key': OTHER, 'label': None, 'comment': '', 'groups': loose})
     header = index.headers[name]
-    path = import_path(index, name)
+    imports, references = imported_documents(index, name)
     relations = _relations(index, name)
     return {
         **_document(index, name), 'summary': first_sentence(header['comment']), 'comment': header['comment'],
         'whole': census['whole'],
-        'imports': [_document(index, n) for n in path if n not in index.references],
-        'references': [_document(index, n) for n in path if n in index.references],
+        'imports': imports, 'references': references,
         'imported_by': [_document(index, n) for n in sorted(index.docs) if name in index.doc_imports.get(n, ())],
         'subjects': [_ref(index, s) for s in header['subjects'] if s in index.classes],
         'formulations': formulations,

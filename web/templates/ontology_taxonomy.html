@@ -20,7 +20,7 @@
 {% for term in terms %}{{ ref_link(term) }}{% if loop.revindex == 2 %} or {% elif not loop.last %}, {% endif %}{% endfor %}
 {%- endmacro %}
 
-{% block extra_css %}{{ super() }}{% if schema_tree %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bfo_overview.css') }}">{% if bfo_diagram %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bfo_graph.css') }}">{% endif %}{% endif %}{% if library_browser %}<link rel="stylesheet" href="{{ url_for('static', filename='css/task_library.css') }}">{% endif %}{% endblock %}
+{% block extra_css %}{{ super() }}{% if library_browser %}<link rel="stylesheet" href="{{ url_for('static', filename='css/task_library.css') }}">{% endif %}{% endblock %}
 
 {% block content %}
 {% set version = ontology.current_version %}
@@ -80,18 +80,7 @@
     {% endwith %}
 {% endif %}
 
-{% if schema_tree %}
-<nav class="mb-3" aria-label="Schema topics">
-    <p class="small text-body-secondary mb-1">Choose a module to see the classes it defines and their subclasses across the schema.</p>
-    <div class="d-flex flex-wrap gap-2">
-        <a class="chip{{ ' active' if not schema_topic }}" {% if not schema_topic %}aria-current="page"{% endif %} href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name, layout=none if bfo_diagram else 'tree') }}">All classes</a>
-        {% for module in view.imports %}
-        <a class="chip{{ ' active' if schema_topic == module.name }}" {% if schema_topic == module.name %}aria-current="page"{% endif %} href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name, topic=module.name, layout=none if bfo_diagram else 'tree') }}">{{ module.label|replace('Physical Systems ', '') }}</a>
-        {% endfor %}
-    </div>
-</nav>
-{% with hierarchy=schema_tree, schema_only=true %}{% include 'partials/bfo_overview.html' %}{% endwith %}
-{% elif view.groups %}
+{% if view.groups %}
 <p class="text-body-secondary">
     {% if view.whole %}
     The {{ counted(counts.classes, 'class', 'classes') }} of the modules that this ontology imports. The name beside a class is the module that defines it.

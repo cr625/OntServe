@@ -259,7 +259,8 @@ def register_detail_routes(bp):
                         headers={
                             'Content-Disposition': f'inline; filename="{ontology_name}.rdf"',
                             'Link': f'<{ontology.base_uri}>; rel="canonical"',
-                            'Access-Control-Allow-Origin': '*'
+                            'Access-Control-Allow-Origin': '*',
+                            'Vary': 'Accept'
                         }
                     )
                     current_app.logger.info(f"Served ontology {ontology_name} as RDF/XML")
@@ -280,7 +281,8 @@ def register_detail_routes(bp):
                         headers={
                             'Content-Disposition': f'inline; filename="{ontology_name}.jsonld"',
                             'Link': f'<{ontology.base_uri}>; rel="canonical"',
-                            'Access-Control-Allow-Origin': '*'
+                            'Access-Control-Allow-Origin': '*',
+                            'Vary': 'Accept'
                         }
                     )
                     current_app.logger.info(f"Served ontology {ontology_name} as JSON-LD")
@@ -301,7 +303,8 @@ def register_detail_routes(bp):
                         headers={
                             'Content-Disposition': f'inline; filename="{ontology_name}.nt"',
                             'Link': f'<{ontology.base_uri}>; rel="canonical"',
-                            'Access-Control-Allow-Origin': '*'
+                            'Access-Control-Allow-Origin': '*',
+                            'Vary': 'Accept'
                         }
                     )
                     current_app.logger.info(f"Served ontology {ontology_name} as N-Triples")
@@ -336,6 +339,15 @@ def register_detail_routes(bp):
         # ?view=standard requests the generic page (the Schema view) for a
         # level or a case ontology
         view_mode = request.args.get('view', 'auto')
+
+        if (view_mode == 'auto' and ontology_name in ('physical-schema', 'physical-systems')
+                and coll.resolve(ontology) == 'physical-systems'):
+            schema = ontology_name == 'physical-schema'
+            response = redirect(url_for('main.collection_landing', key='physical-systems',
+                                        scope=None if schema else 'full', layout=request.args.get('layout'),
+                                        topic=request.args.get('topic') if schema else None))
+            response.vary.add('Accept')
+            return response
 
         level = stack.level_for(ontology.name) if view_mode != 'standard' else None
         if level is not None and level.view in LEVEL_TEMPLATES:
@@ -439,19 +451,7 @@ def register_detail_routes(bp):
                 if declared:
                     library_browser = {'cases': landing_cases(rdf_index, declared),
                                        'tasks': task_library_view(rdf_index, declared)}
-            schema_tree, topic, graph = None, None, None
-            if ontology.name == 'physical-schema' and scheme:
-                from web.physical_collection import bfo_graph, bfo_overview, module_sections
-                modules = taxonomy['imports']
-                topic = request.args.get('topic')
-                if topic and topic not in {module['name'] for module in modules}:
-                    abort(404)
-                schema_tree = bfo_overview(rdf_index, modules, module_sections(modules), topic=topic)
-                if schema_tree and request.args.get('layout') != 'tree':
-                    collection = coll.get_config().get(coll.resolve(ontology))
-                    graph = bfo_graph(rdf_index, schema_tree, collection.graph_source_tags if collection else ())
             return render_template('ontology_taxonomy.html', library_browser=library_browser,
-                                   schema_tree=schema_tree, schema_topic=topic, bfo_diagram=graph,
                                    ontology=ontology,
                                    view=taxonomy,
                                    case_base=hosted_case_base(ontology, indexed_uris),
