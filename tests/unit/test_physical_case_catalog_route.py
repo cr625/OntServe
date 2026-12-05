@@ -1,8 +1,10 @@
+import json
 from types import SimpleNamespace
 
 from flask import Flask
 
 from web import main_routes
+from web.physical_collection import reviewed_case_url
 
 
 def test_released_catalog_and_bookmarked_ontology_facets(tmp_path, monkeypatch):
@@ -27,3 +29,25 @@ def test_released_catalog_and_bookmarked_ontology_facets(tmp_path, monkeypatch):
     assert client.get(cases + '?task=guard-cases.place-brick-task').data == b'ontology facets'
     assert client.get('/collections/physical-systems/case-facets').data == b'ontology facets'
     assert client.get('/collections/other/cases').status_code == 404
+    app.config['PHYSICAL_CASE_READER_ORIGIN'] = 'http://localhost:5025'
+    assert client.get(cases + '?record=ProposalRunRecord').location == (
+        'http://localhost:5025/experiments/catalog/?record=ProposalRunRecord')
+    assert client.get(cases + '?task=guard-cases.place-brick-task').data == b'ontology facets'
+    assert client.get('/collections/physical-systems/case-facets').data == b'ontology facets'
+
+
+def test_reviewed_case_links_follow_the_exported_iri_and_page(tmp_path):
+    catalog = tmp_path / 'catalog/index.html'
+    assets = tmp_path / 'assets'
+    assets.mkdir()
+    iri = 'urn:example:shelf'
+    assert reviewed_case_url(catalog, iri) is None
+    reader = '/experiments/cases/shelf-alignment/'
+    edition = {'cases': [{'id': iri}], 'nodes': {iri: {'href': reader},
+               'urn:example:scene': {'href': '/experiments/cases/somewhere/'}}}
+    (assets / 'map.json').write_text(json.dumps(edition))
+    assert reviewed_case_url(catalog, iri) == reader
+    assert reviewed_case_url(catalog, iri, 'http://localhost:5025') == 'http://localhost:5025' + reader
+    assert reviewed_case_url(catalog, 'urn:example:scene') is None
+    (assets / 'map.json').write_text('{')
+    assert reviewed_case_url(catalog, iri) is None

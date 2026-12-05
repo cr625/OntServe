@@ -22,7 +22,7 @@
         <button id="bfg-reset" type="button" class="btn btn-sm btn-outline-secondary" disabled>Reset view</button>
     </div>
     <p class="bfg-key" id="bfg-guide"><span class="bfg-arrow" aria-hidden="true">↑</span> Subclass of
-        <span class="bfg-key-box" aria-hidden="true"></span> Project class
+        <span class="bfg-key-box" aria-hidden="true"></span> Physical Systems class
         <span class="bfg-key-box bfg-key-ref" aria-hidden="true"></span> Reference class
     </p>
     <noscript><p class="px-3">Choose Tree above to browse the hierarchy without JavaScript.</p></noscript>
@@ -42,9 +42,6 @@
              data-children='{{ card.children|tojson }}' data-label="{{ card.term.label }}">
             <div class="bfg-meta">
                 {% if card.source %}<span>{{ card.source }}</span>{% endif %}
-                {% if card.individuals and card.term.ontology %}
-                    <a href="{{ url_for('ontology.entity_detail', ontology_name=card.term.ontology, fragment=card.term.fragment, _anchor='class-instances') }}">{{ counted(card.individuals, 'individual', 'individuals') }}</a>
-                {% endif %}
                 {% if card.children %}<div class="bfg-actions"></div>{% endif %}
             </div>
             <div class="bfg-title">{{ ref_link(card.term) }}</div>

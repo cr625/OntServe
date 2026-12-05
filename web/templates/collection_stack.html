@@ -28,7 +28,7 @@
 <div class="mb-4">
     <h1 class="mb-1">{{ collection.title }}</h1>
     {% if collection.description %}<p class="lead text-body-secondary mb-1">{{ collection.description }}</p>{% endif %}
-    {% if not hierarchy and not schema_only %}
+    {% if not hierarchy and not class_topic %}
     <p class="small text-body-secondary mb-0">
         {{ counted(view.modules|length, 'module', 'modules') }} &middot; {{ counted(view.classes, 'class', 'classes') }}
         {% if imports_from %}&middot; imports from {% for other in imports_from %}<a href="{{ url_for('main.collection_landing', key=other.key) }}">{{ other.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
@@ -39,40 +39,34 @@
     {% endif %}
 </div>
 
-{% if schema_modules is not none %}
+{% if class_modules is not none %}
 {% set tree_layout = 'tree' if request.args.get('layout') == 'tree' else none %}
 <div class="mb-3 d-flex flex-wrap align-items-center gap-3">
-    <nav class="btn-group btn-group-sm" aria-label="Collection scope">
-        {% for scope, label in [(none, 'Schema Only'), ('full', 'Include Project Data')] %}
-        {% set selected = (scope is none) == schema_only %}
-        <a class="btn btn-outline-primary{{ ' active' if selected }}" {% if selected %}aria-current="page"{% endif %}
-           href="{{ url_for('main.collection_landing', key=collection.key, scope=scope, layout=tree_layout) }}">{{ label }}</a>
-        {% endfor %}
-    </nav>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.collection_cases', key=collection.key) }}">Browse Cases</a>
     <div class="small" aria-label="Ontology imports">
         Import (Turtle) &middot;
-        <a href="{{ url_for('ontology.ontology_content', ontology_name='physical-schema') }}" download="physical-schema.ttl">Schema Only</a>
-        &middot; <a href="{{ url_for('ontology.ontology_content', ontology_name=view.ontology.name) }}" download="{{ view.ontology.name }}.ttl">Full Collection</a>
+        {% if has_schema %}<a href="{{ url_for('ontology.ontology_content', ontology_name='physical-schema') }}" download="physical-schema.ttl">Reusable Schema</a> &middot; {% endif %}
+        <a href="{{ url_for('ontology.ontology_content', ontology_name=view.ontology.name) }}" download="{{ view.ontology.name }}.ttl">Full Collection</a>
     </div>
 </div>
-{% if schema_only and schema_modules %}
-<nav class="mb-3" aria-label="Schema topics">
-    <p class="small text-body-secondary mb-1">Choose a module to see the classes it defines and their subclasses across the schema.</p>
-    <div class="d-flex flex-wrap gap-2">
-        <a class="chip{{ ' active' if not schema_topic }}" {% if not schema_topic %}aria-current="page"{% endif %}
+{% if class_modules %}
+<details class="mb-3"{% if class_topic %} open{% endif %}>
+    <summary class="small">Filter Classes by Module</summary>
+    <nav class="mt-2 d-flex flex-wrap gap-2" aria-label="Class modules">
+        <a class="chip{{ ' active' if not class_topic }}" {% if not class_topic %}aria-current="page"{% endif %}
            href="{{ url_for('main.collection_landing', key=collection.key, layout=tree_layout) }}">All Classes</a>
-        {% for module in schema_modules %}
-        <a class="chip{{ ' active' if schema_topic == module.name }}" {% if schema_topic == module.name %}aria-current="page"{% endif %}
+        {% for module in class_modules %}
+        <a class="chip{{ ' active' if class_topic == module.name }}" {% if class_topic == module.name %}aria-current="page"{% endif %}
            href="{{ url_for('main.collection_landing', key=collection.key, topic=module.name, layout=tree_layout) }}">{{ module.label|replace('Physical Systems ', '') }}</a>
         {% endfor %}
-    </div>
-</nav>
+    </nav>
+</details>
 {% endif %}
 {% endif %}
 {% if physical_modules %}
     {% if hierarchy %}
     {% include "partials/bfo_overview.html" %}
-    {% elif schema_only %}
+    {% elif class_topic %}
     <p>No classes in this selection have a recorded path to BFO entity.</p>
     {% else %}
     {% include "partials/physical_modules.html" %}
@@ -120,7 +114,7 @@
 
 {% endif %}
 
-{% if not hierarchy and not schema_only %}
+{% if not hierarchy and not class_topic %}
 <section class="mb-5" id="categories" aria-labelledby="categories-heading">
     <h2 id="categories-heading" class="h4 mb-1">Categories</h2>
     {% if view.comment %}<p class="small text-body-secondary mb-3">{{ view.comment }}</p>{% endif %}

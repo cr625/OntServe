@@ -53,29 +53,30 @@ def test_withdrawn_class_page(physical_client):
         assert 'Location' not in response.headers
 
 
-def test_browsing_scopes_and_imports(physical_client):
+def test_unified_classes_module_filters_and_distinct_imports(physical_client):
     def page(path):
         response = physical_client.get(path, headers=HTML)
         assert response.status_code == 200
         return response.get_data(as_text=True)
 
-    schema = page(HOME)
-    full = page(HOME + '?scope=full')
-    for html in (schema, full):
+    for html in (page(HOME), page(HOME + '?scope=full')):
         assert '<h1 class="mb-1">Physical Systems</h1>' in html
         assert 'id="bfo-graph"' in html
         for name in ('physical-schema', 'physical-systems'):
             assert f'href="/ontology/{name}/content"' in html
-    assert 'aria-label="Schema topics"' in schema
-    assert 'ProjectArm' not in schema and 'ProjectArm' in full
-    assert '1 individual placed under BFO' in full
-    assert 'ProjectArm' not in page(HOME + '?topic=physical-core&layout=tree')
-    assert physical_client.get(HOME + '?topic=physical-part-library').status_code == 404
+        assert 'aria-label="Class modules"' in html and 'Collection scope' not in html
+        assert 'ProjectArm' in html and 'prototype' not in html
+        assert 'href="/collections/physical-systems/cases">Browse Cases' in html
+    for topic in ('physical-core', 'physical-part-library'):
+        tree = page(HOME + '?topic=' + topic + '&layout=tree')
+        assert 'data-class="ProjectArm"' in tree and 'Physical Systems class' in tree
+        assert 'bfo-instances' not in tree
+    assert physical_client.get(HOME + '?topic=unknown').status_code == 404
 
     for name, query, target in [
         ('physical-schema', '', HOME),
         ('physical-schema', '?topic=physical-core&layout=tree', HOME + '?layout=tree&topic=physical-core'),
-        ('physical-systems', '?layout=tree', HOME + '?scope=full&layout=tree'),
+        ('physical-systems', '?layout=tree', HOME + '?layout=tree'),
     ]:
         iri = '/ontology/' + name
         alias = physical_client.get(iri + query, headers=HTML)

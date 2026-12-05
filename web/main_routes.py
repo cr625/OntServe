@@ -10,6 +10,7 @@ import logging
 import time
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlencode
 
 import yaml
 from flask import Blueprint, abort, render_template, request, jsonify, current_app, redirect, url_for, send_file
@@ -121,32 +122,26 @@ def _render_modules(collection, config, ontologies, canonical_url=None):
     collection names no collection ontology or the stored ontologies do not
     hold its categories."""
     from web.case_base_display import hosted_case_base, root_case_documents
-    from web.collection_taxonomy import imported_documents
     from web.collection_cases import declarations, landing_cases
     from web.physical_collection import bfo_graph, bfo_overview, module_sections
     index, view = _collection_modules(collection)
     if view is None:
         return None
     libraries, case_counts, physical_modules, hierarchy = [], None, None, None
-    graph, schema_modules, schema_topic = None, None, None
-    schema_only = False
-    if collection.key == 'physical-systems':
+    graph, class_modules, topic = None, None, None
+    if collection.key == 'physical-systems' and 'physical-core' in index.docs:
         # Keep links to the earlier set and model views working on the library page.
         browse = request.args.get('browse')
         if browse in ('sets', 'model') and 'physical-case-library' in index.docs:
             return redirect(url_for('ontology.ontology_detail_or_uri_resolution', ontology_name='physical-case-library',
                                     browse=browse, _anchor='case-library'))
         modules = view['modules']
-        if 'physical-schema' in index.docs:
-            schema_modules, _ = imported_documents(index, 'physical-schema')
-            schema_only = request.args.get('scope') != 'full'
-            if schema_only:
-                modules = schema_modules
-                schema_topic = request.args.get('topic')
-                if schema_topic and schema_topic not in {module['name'] for module in modules}:
-                    abort(404)
+        class_modules = [m for m in modules if index.defined(m['name'])[0]]
+        topic = request.args.get('topic')
+        if topic and topic not in {m['name'] for m in class_modules}:
+            abort(404)
         physical_modules = module_sections(modules)
-        hierarchy = bfo_overview(index, modules, physical_modules, topic=schema_topic)
+        hierarchy = bfo_overview(index, modules, physical_modules, topic=topic, include_individuals=False)
         if hierarchy and request.args.get('layout') != 'tree':
             graph = bfo_graph(index, hierarchy, collection.graph_source_tags)
     else:
@@ -158,7 +153,7 @@ def _render_modules(collection, config, ontologies, canonical_url=None):
         case_counts = landing_cases(index, declared) if declared is not None else None
     return render_template('collection_stack.html', collection=collection, view=view,
                            physical_modules=physical_modules, hierarchy=hierarchy, bfo_diagram=graph,
-                           schema_only=schema_only, schema_modules=schema_modules, schema_topic=schema_topic,
+                           class_modules=class_modules, class_topic=topic, has_schema='physical-schema' in index.docs,
                            case_library=libraries, landing_cases=case_counts,
                            imports_from=[config.get(key) for key in collection.imports_from],
                            uses=[config.get(key) for key in collection.uses],
@@ -367,8 +362,13 @@ def collection_cases(key, ontology_facets=False):
         compact = any(value and not value.startswith(('https://', 'http://', 'urn:'))
                       for name in ('task', 'hardware', 'rule') for value in request.args.getlist(name))
         catalog = Path(current_app.config['PHYSICAL_CASE_CATALOG'])
-        if set(request.args) <= map_filters and not compact and catalog.is_file():
-            return send_file(catalog, mimetype='text/html', max_age=0)
+        if set(request.args) <= map_filters and not compact:
+            reader = current_app.config.get('PHYSICAL_CASE_READER_ORIGIN')
+            if reader:
+                query = urlencode(list(request.args.items(multi=True)))
+                return redirect(reader + '/experiments/catalog/' + ('?' + query if query else ''))
+            if catalog.is_file():
+                return send_file(catalog, mimetype='text/html', max_age=0)
     from web.class_hierarchy_display import family_index
     from web.collection_cases import declarations, index_view
     index = family_index(collection.key) if collection.collection_ontology else None

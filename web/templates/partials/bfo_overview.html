@@ -3,22 +3,6 @@
     {% if branch.source %}<span class="bfo-source"><a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=branch.term.ontology) }}" aria-label="Defining ontology: {{ branch.source }}">{{ branch.source }}</a></span>{% endif %}
 {%- endmacro %}
 
-{% macro instances(branch) %}
-    {% if branch.individuals %}
-    <details class="bfo-instances">
-        <summary>{{ counted(branch.individuals, 'individual', 'individuals') }}</summary>
-        {% for source in branch.sources %}
-        <div class="bfo-instance-source">
-            <div>Declared in <a href="{{ ontology_url(source.name) }}">{{ source.title }}</a> ({{ source.total }})</div>
-            <ul>{% for item in source.shown %}<li>{{ ref_link(item) }}</li>{% endfor %}</ul>
-            {% if source.more %}<small>Showing {{ source.shown|length }} of {{ source.total }}.</small>{% endif %}
-        </div>
-        {% endfor %}
-        {% if branch.term.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=branch.term.ontology, fragment=branch.term.fragment, _anchor='class-instances') }}">Browse instances on the class page</a>{% endif %}
-    </details>
-    {% endif %}
-{% endmacro %}
-
 {% macro bfo_node(branch, depth=0) %}
 <li class="bfo-node" data-class="{{ branch.term.fragment }}">
     {% set card = 'bfo-card' ~ (' bfo-reference' if branch.term.reference else '') %}
@@ -27,7 +11,6 @@
         <summary class="{{ card }}" aria-label="Subclasses of {{ branch.term.label }}">
             <span class="bfo-caret" aria-hidden="true"></span>{{ bfo_card(branch) }}
         </summary>
-        {{ instances(branch) }}
         <ul class="{{ 'bfo-fork' if depth < 2 else 'bfo-stem' }}" role="list">
             {% for child in branch.children %}{{ bfo_node(child, depth + 1) }}{% endfor %}
             {% if branch.more %}
@@ -42,7 +25,6 @@
     </details>
     {% else %}
     <div class="{{ card }}">{{ bfo_card(branch) }}</div>
-    {{ instances(branch) }}
     {% endif %}
 </li>
 {% endmacro %}
@@ -53,12 +35,12 @@
             {% for key, label in [('graph', 'Graph'), ('tree', 'Tree')] %}
             {% set active = (key == 'graph') == (bfo_diagram is not none and bfo_diagram is defined) %}
             <a class="btn btn-outline-secondary{{ ' active' if active }}" {% if active %}aria-current="page"{% endif %}
-               href="{{ request.path }}?{{ dict(request.args.to_dict(), layout=key)|urlencode }}#bfo-overview">{{ label }}</a>
+               href="{{ url_for('main.collection_landing', key=collection.key, layout=key, topic=class_topic, _anchor='bfo-overview') }}">{{ label }}</a>
             {% endfor %}
         </nav>
     </div>
     {% if not bfo_diagram %}
-    <p class="small text-body-secondary mb-3">Follow the branches from BFO to a class. {% if schema_only %}Select its name to read the definition.{% else %}Open its individual count to see examples and their source libraries.{% endif %}</p>
+    <p class="small text-body-secondary mb-3">Select a class to see its definition and recorded individuals.</p>
     {% endif %}
     <figure class="bfo-figure">
         {% if bfo_diagram %}
@@ -68,19 +50,12 @@
         {% endif %}
         <figcaption class="bfo-caption">
             {% set coverage = hierarchy.coverage %}
-            <p>{{ counted(coverage.classes, 'project class', 'project classes') }}
-                {% if schema_only %}{{ 'in this topic' if schema_topic else 'in the reusable schema' }}
-                {% else %}&middot; {{ counted(coverage.individuals, 'individual', 'individuals') }} placed under BFO{% endif %}
+            <p>{{ counted(coverage.classes, 'Physical Systems class', 'Physical Systems classes') }}
+                {{ 'in this topic' if class_topic else 'in the collection' }}
                 &middot; <a href="{{ url_for('main.collection_graph', key=collection.key) }}">Class graph</a>
                 &middot; <a href="{{ url_for('main.collection_about', key=collection.key, layout=none if bfo_diagram else 'tree') }}">About this collection</a></p>
-            {% if not schema_only %}
-            {% if coverage.unplaced_classes or coverage.unplaced_count %}
-            <p><a href="{{ url_for('main.collection_about', key=collection.key, _anchor='bfo-coverage') }}">
-                {% if coverage.unplaced_classes %}{{ counted(coverage.unplaced_classes|length, 'class', 'classes') }}{% endif %}
-                {% if coverage.unplaced_classes and coverage.unplaced_count %} and {% endif %}
-                {% if coverage.unplaced_count %}{{ counted(coverage.unplaced_count, 'resource', 'resources') }}{% endif %}
-                outside the hierarchy</a></p>
-            {% endif %}
+            {% if coverage.unplaced_classes %}
+            <p><a href="{{ url_for('main.collection_about', key=collection.key, _anchor='bfo-coverage') }}">{{ counted(coverage.unplaced_classes|length, 'class', 'classes') }} outside the hierarchy</a></p>
             {% endif %}
         </figcaption>
     </figure>

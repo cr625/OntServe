@@ -12,11 +12,11 @@
 {{ collection_trail(collection, [('About this collection', none)]) }}
 <article class="col-xl-9">
     <h1 class="mb-1">About this collection</h1>
-    <p class="lead">{{ collection.description }} <a href="{{ url_for('main.collection_landing', key=collection.key, scope='full', layout='tree' if request.args.get('layout') == 'tree' else none, _anchor='bfo-overview') }}">View the BFO map</a></p>
+    <p class="lead">{{ collection.description }} <a href="{{ url_for('main.collection_landing', key=collection.key, layout='tree' if request.args.get('layout') == 'tree' else none, _anchor='bfo-overview') }}">View the BFO map</a></p>
 
     <section class="mb-4" aria-labelledby="imports-heading">
         <h2 class="h4" id="imports-heading">Imported modules</h2>
-        <p>The <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=view.ontology.name) }}">collection ontology</a> brings together reusable classes, equipment specifications, rules, libraries and experiment records.</p>
+        <p>The <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=view.ontology.name) }}">collection ontology</a> includes reusable classes, project classes and reviewed records. The <a href="{{ url_for('main.collection_cases', key=collection.key) }}">experimental case catalog</a> collects cases, runs, observations and assessments. The experiment maintains those records and their evidence.</p>
         <details class="border rounded p-3">
             <summary>Browse {{ view.modules|length }} imported {{ 'module' if view.modules|length == 1 else 'modules' }}</summary>
             <ul class="mt-2 mb-0">{% for module in view.modules %}<li>{{ document_link(module) }}</li>{% endfor %}</ul>
@@ -48,8 +48,8 @@
     {% if coverage %}
     <section class="mb-4" aria-labelledby="validation-heading">
         <h2 class="h4" id="validation-heading">SHACL validation and counting</h2>
-        <p>The collection has {{ coverage.validation_count }} named {{ 'shape' if coverage.validation_count == 1 else 'shapes' }} typed solely in SHACL. The BFO map counts these separately from domain individuals.
-        {% if coverage.placed_shape_count %}Its individual count includes {{ coverage.placed_shape_count }} {{ 'shape' if coverage.placed_shape_count == 1 else 'shapes' }} that also {{ 'has' if coverage.placed_shape_count == 1 else 'have' }} a type under BFO.{% endif %}</p>
+        <p>The collection has {{ coverage.validation_count }} named {{ 'shape' if coverage.validation_count == 1 else 'shapes' }} typed solely in SHACL. The collection inventory counts these separately from domain individuals.
+        {% if coverage.placed_shape_count %}The inventory includes {{ coverage.placed_shape_count }} {{ 'shape' if coverage.placed_shape_count == 1 else 'shapes' }} that also {{ 'has' if coverage.placed_shape_count == 1 else 'have' }} a type under BFO.{% endif %}</p>
         {% if coverage.validation_classes %}
         <p class="mb-1">The following class pages describe the checks under <strong>Validation</strong>.</p>
         <ul>{% for term in coverage.validation_classes %}

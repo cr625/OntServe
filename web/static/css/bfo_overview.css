@@ -78,14 +78,6 @@ details[open] > summary > .bfo-caret::before { transform: translateY(-2px) rotat
 }
 .bfo-figure .bfo-tree { border: 0; }
 .bfo-card .bfo-source a { font-size: inherit; font-weight: normal; color: var(--bs-secondary-color); overflow-wrap: normal; }
-.bfo-instances {
-    margin: .15rem 0 .25rem .4rem; padding-left: .55rem;
-    border-left: 2px dotted var(--bs-border-color);
-    font-size: .79rem; overflow-wrap: anywhere;
-}
-.bfo-instances > summary { color: var(--bs-secondary-color); }
-.bfo-instance-source { margin-block: .4rem; }
-.bfo-instance-source ul { margin-left: 1rem; list-style: disc; }
 .bfo-caption {
     padding: .65rem 1rem; border-top: 1px solid var(--bs-border-color);
     font-size: .84rem; color: var(--bs-secondary-color);

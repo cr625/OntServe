@@ -1,6 +1,9 @@
 """Presentation of the Physical Systems imports on the collection landing page."""
 
+import json
+import re
 from collections import defaultdict
+from pathlib import Path
 
 from rdflib import Namespace, SH, SKOS, URIRef
 
@@ -73,11 +76,26 @@ def module_sections(modules):
     return {'primary': primary, 'libraries': libraries, 'supporting': supporting}
 
 
-def bfo_overview(index, modules, sections, topic=None):
+def reviewed_case_url(catalog, iri, reader_origin=''):
+    """Resolve the same case IRI against the map exported with the reader edition."""
+    manifest = Path(catalog).parent.parent / 'assets' / 'map.json'
+    try:
+        with manifest.open() as stream:
+            edition = json.load(stream)
+    except (OSError, json.JSONDecodeError):
+        return None
+    if any(case['id'] == iri for case in edition['cases']):
+        path = edition['nodes'].get(iri, {}).get('href')
+        if path and re.fullmatch(r'/experiments/cases/(?:[A-Za-z0-9_-]+/)+', path):
+            return reader_origin + path
+    return None
+
+
+def bfo_overview(index, modules, sections, topic=None, *, include_individuals=True):
     """Show named subclass paths from BFO entity to the collection's own classes."""
     root = BFO['0000001']
     names = tuple(module['name'] for module in modules)
-    key = ('physical BFO overview', names, topic)
+    key = ('physical BFO overview', names, topic, include_individuals)
     if key in index.derived:
         return index.derived[key]
     defined = set().union(*(index.defined(name)[0] for name in names))
@@ -85,9 +103,10 @@ def bfo_overview(index, modules, sections, topic=None):
         topic_classes = index.defined(topic)[0]
         defined = {cls for cls in defined if index.ancestors([cls]) & topic_classes}
     documents = defaultdict(list)
-    for name in names:
-        for member in index.doc_members.get(name, ()):
-            documents[member].append(name)
+    if include_individuals:
+        for name in names:
+            for member in index.doc_members.get(name, ()):
+                documents[member].append(name)
 
     by_type = defaultdict(lambda: defaultdict(set))
     unplaced = defaultdict(list)

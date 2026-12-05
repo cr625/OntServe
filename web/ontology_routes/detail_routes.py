@@ -18,7 +18,7 @@ from web import level_views
 from web.ontology_stats import build_stats_context
 from web.shacl_display import shacl_view
 from web.collection_graph import definition_source_tags
-from web.physical_collection import class_source_relationships
+from web.physical_collection import class_source_relationships, reviewed_case_url
 from web.evidence_downloads import case_scene_downloads, evidence_downloads
 from web.physical_validation import class_validation, executable_shape
 from web.class_hierarchy_display import family_index
@@ -343,10 +343,8 @@ def register_detail_routes(bp):
 
         if (view_mode == 'auto' and ontology_name in ('physical-schema', 'physical-systems')
                 and coll.resolve(ontology) == 'physical-systems'):
-            schema = ontology_name == 'physical-schema'
             response = redirect(url_for('main.collection_landing', key='physical-systems',
-                                        scope=None if schema else 'full', layout=request.args.get('layout'),
-                                        topic=request.args.get('topic') if schema else None))
+                                        layout=request.args.get('layout'), topic=request.args.get('topic')))
             response.vary.add('Accept')
             return response
 
@@ -681,10 +679,12 @@ def register_detail_routes(bp):
         declared, collection = _cases(ontology, rdf_index)
         case = case_view(rdf_index, declared, entity.uri) if declared is not None and declared.parts else None
         if case is not None and request.args.get('view') != 'standard':
-            scenes = (case_scene_downloads(rdf_index, rdflib.URIRef(entity.uri))
-                      if coll.resolve(ontology) == 'physical-systems' else [])
+            physical_case = coll.resolve(ontology) == 'physical-systems'
+            scenes = case_scene_downloads(rdf_index, rdflib.URIRef(entity.uri)) if physical_case else []
+            reader_case = reviewed_case_url(current_app.config['PHYSICAL_CASE_CATALOG'], entity.uri,
+                                            current_app.config['PHYSICAL_CASE_READER_ORIGIN']) if physical_case else None
             return render_template('collection_case.html', ontology=ontology, collection=collection, case=case,
-                                   scene_downloads=scenes,
+                                   scene_downloads=scenes, reader_case=reader_case,
                                    adaptable=adaptation(rdf_index, declared) is not None)
         case_page_url = (url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=fragment)
                          if case is not None else None)

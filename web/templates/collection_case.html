@@ -43,6 +43,7 @@
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2 page-actions">
+            {% if reader_case %}<a href="{{ reader_case }}" class="btn btn-sm btn-primary">Open in Cases</a>{% endif %}
             <a href="{{ url_for('main.collection_map', key=collection.key) }}#case={{ case.key|urlencode }}" class="btn btn-sm btn-outline-secondary" id="case-map-link">Show on the map</a>
             {% if adaptable %}<a href="{{ url_for('main.collection_adaptation', key=collection.key, case=case.key) }}" class="btn btn-sm btn-outline-secondary" id="case-adaptation-link">Adapt this case</a>{% endif %}
             <a href="{{ url_for('ontology.entity_detail', ontology_name=case.case.ontology, fragment=case.case.fragment, view='standard') }}" class="btn btn-sm btn-outline-secondary">Standard view</a>
