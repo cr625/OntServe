@@ -358,7 +358,7 @@ def collection_cases(key, ontology_facets=False):
         abort(404)
     if key == 'physical-systems' and not ontology_facets:
         # Legacy facet addresses use compact term keys; the shared map uses full IRIs.
-        map_filters = {'q', 'module', 'record', 'outcome', 'shared', 'focus', 'task', 'hardware', 'rule'}
+        map_filters = {'q', 'module', 'record', 'outcome', 'shared', 'focus', 'task', 'hardware', 'rule', 'passedTask'}
         compact = any(value and not value.startswith(('https://', 'http://', 'urn:'))
                       for name in ('task', 'hardware', 'rule') for value in request.args.getlist(name))
         catalog = Path(current_app.config['PHYSICAL_CASE_CATALOG'])
