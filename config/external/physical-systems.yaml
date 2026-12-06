@@ -307,7 +307,7 @@ ontologies:
     drop_imports: []
     credit:
       origin: project-authored
-      title: Low Shelf Experiment Cases (version 0.8.2)
+      title: Low Shelf Experiment Cases (version 0.8.3)
       license:
         id: CC-BY-4.0
         url: https://creativecommons.org/licenses/by/4.0/
