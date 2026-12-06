@@ -8,6 +8,7 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema1: <https://ontserve.ontorealm.net/ontology/physical-case-schema> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
@@ -39,6 +40,31 @@ prov:wasRevisionOf a owl:ObjectProperty ;
     rdfs:label "was revision of"@en ;
     rdfs:isDefinedBy <http://www.w3.org/ns/prov-o#> .
 
+sh:message a owl:AnnotationProperty .
+
+sh:select a owl:AnnotationProperty .
+
+sh:sparql a owl:AnnotationProperty .
+
+sh:targetClass a owl:AnnotationProperty .
+
+<https://ontserve.ontorealm.net/ontology/physical-case-schema#CaseRecordContents> a sh:NodeShape ;
+    rdfs:label "Case record has published contents"@en ;
+    rdfs:comment "Checks the published case graph with the Case vocabulary. A role such as hasObservation or hasRecord counts as a direct component link."@en ;
+    sh:sparql [ sh:message "Link the case record to a component or a subcase."@en ;
+            sh:select """
+            PREFIX phys: <https://ontserve.ontorealm.net/ontology/physical-systems#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            SELECT $this WHERE {
+                FILTER NOT EXISTS {
+                    $this ?role ?value .
+                    ?role rdfs:subPropertyOf* ?kind .
+                    FILTER (?kind IN (phys:hasComponent, phys:hasSubCase) && !isLiteral(?value))
+                }
+            }
+        """ ] ;
+    sh:targetClass physical-systems:CaseBundle .
+
 physical-systems:PhysicalExecutionCase a owl:Class ;
     rdfs:label "physical-execution case"@en ;
     rdfs:comment "A case record that uses at least one recording of a physical execution."@en ;
@@ -48,6 +74,12 @@ physical-systems:PhysicalExecutionCase a owl:Class ;
             owl:intersectionOf ( physical-systems:CaseBundle [ a owl:Restriction ;
                         owl:onProperty physical-systems:hasRecord ;
                         owl:someValuesFrom physical-systems:PhysicalRunRecord ] ) ] .
+
+physical-systems:ProposalRunRecord a owl:Class ;
+    rdfs:label "proposal run record"@en ;
+    rdfs:comment "A run record of a run in which a control policy proposes actions from recorded observations and no arm and no simulator executes a proposal."@en ;
+    rdfs:isDefinedBy schema1: ;
+    rdfs:subClassOf physical-systems:RunRecord .
 
 physical-systems:SimulationCase a owl:Class ;
     rdfs:label "simulation-based case"@en ;
@@ -126,6 +158,13 @@ physical-systems:equipmentModelType a owl:AnnotationProperty ;
     rdfs:comment "On a setup description, names the OWL class for the design of the equipment in that setup. The value states the scope of a design. It identifies no particular machine and does not state that a calibration applies to another setup."@en ;
     rdfs:isDefinedBy schema1: .
 
+physical-systems:executedComponent a owl:ObjectProperty ;
+    rdfs:label "executed component"@en ;
+    rdfs:comment "Identifies a planned component whose commands or actions were carried out in the execution documented by this run record."@en ;
+    rdfs:domain physical-systems:RunRecord ;
+    rdfs:isDefinedBy schema1: ;
+    rdfs:range physical-systems:CaseComponent .
+
 physical-systems:forRun a owl:ObjectProperty ;
     rdfs:label "for run"@en ;
     rdfs:comment "Relates an observation or an assessment to the run record of the execution to which it refers."@en ;
@@ -180,16 +219,6 @@ physical-systems:hasSetup a owl:ObjectProperty ;
     rdfs:isDefinedBy schema1: ;
     rdfs:range physical-systems:Setup ;
     rdfs:subPropertyOf physical-systems:hasComponent .
-
-physical-systems:hasSubCase a owl:AsymmetricProperty,
-        owl:IrreflexiveProperty,
-        owl:ObjectProperty ;
-    rdfs:label "has sub case"@en ;
-    rdfs:comment "Relates a case to a case that documents a part of its task. The larger case can assemble sub cases whose executions are separate, or it can divide one execution into the parts that its sub cases document. A sub case remains a case of its own, several cases can name the same sub case, and the hierarchy has no cycle."@en ;
-    rdfs:domain physical-systems:Case ;
-    rdfs:isDefinedBy schema1: ;
-    rdfs:range physical-systems:Case ;
-    rdfs:subPropertyOf physical-systems:hasCaseElement .
 
 physical-systems:hasTask a owl:ObjectProperty ;
     rdfs:label "has task"@en ;
@@ -246,9 +275,18 @@ physical-systems:widerScope a owl:AsymmetricProperty,
     rdfs:isDefinedBy schema1: ;
     rdfs:range physical-systems:ReuseScope .
 
+physical-systems:withheldComponent a owl:ObjectProperty ;
+    rdfs:label "withheld component"@en ;
+    rdfs:comment "Identifies a planned component that a recorded decision prevented from starting during the documented execution."@en ;
+    rdfs:domain physical-systems:RunRecord ;
+    rdfs:isDefinedBy schema1: ;
+    rdfs:range physical-systems:CaseComponent .
+
 prov:wasDerivedFrom a owl:ObjectProperty ;
     rdfs:label "was derived from"@en ;
     rdfs:isDefinedBy <http://www.w3.org/ns/prov-o#> .
+
+sh:NodeShape a owl:Class .
 
 physical-systems:CaseCategory a owl:Class ;
     rdfs:label "case category"@en ;
@@ -317,6 +355,16 @@ physical-systems:hasCaseSubset a owl:AsymmetricProperty,
     rdfs:range physical-systems:CaseSet ;
     rdfs:subPropertyOf obo:BFO_0000178 .
 
+physical-systems:hasSubCase a owl:AsymmetricProperty,
+        owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has sub case"@en ;
+    rdfs:comment "Relates a case to a case that documents a part of its task. The larger case can assemble sub cases whose executions are separate, or it can divide one execution into the parts that its sub cases document. A sub case remains a case of its own, several cases can name the same sub case, and the hierarchy has no cycle."@en ;
+    rdfs:domain physical-systems:Case ;
+    rdfs:isDefinedBy schema1: ;
+    rdfs:range physical-systems:Case ;
+    rdfs:subPropertyOf physical-systems:hasCaseElement .
+
 physical-systems:usesProfile a owl:ObjectProperty ;
     rdfs:label "uses profile"@en ;
     rdfs:comment "Relates a rule or an assessment to the parameter profile under which the rule is applied or the assessment was obtained."@en ;
@@ -373,6 +421,19 @@ physical-systems:CaseComponent a owl:Class ;
     rdfs:isDefinedBy schema1: ;
     rdfs:subClassOf iof:InformationContentEntity .
 
+physical-systems:CaseBundle a owl:Class ;
+    rdfs:label "case record"@en ;
+    rdfs:comment "A reusable record that documents an experience through direct case components, subcases or both. Several cases can share the same component or subcase."@en ;
+    rdfs:isDefinedBy schema1: ;
+    rdfs:subClassOf [ a owl:Class ;
+            owl:unionOf ( [ a owl:Restriction ;
+                        owl:onProperty physical-systems:hasComponent ;
+                        owl:someValuesFrom physical-systems:CaseComponent ] [ a owl:Restriction ;
+                        owl:onProperty physical-systems:hasSubCase ;
+                        owl:someValuesFrom physical-systems:Case ] ) ],
+        physical-systems:Case ;
+    skos:altLabel "case bundle"@en .
+
 physical-systems:RunRecord a owl:Class ;
     rdfs:label "run record"@en ;
     rdfs:comment "A record that identifies an execution and locates its measurements or its simulation traces."@en ;
@@ -381,16 +442,6 @@ physical-systems:RunRecord a owl:Class ;
             owl:onProperty physical-systems:documentsExecution ;
             owl:someValuesFrom obo:BFO_0000015 ],
         iof:InformationContentEntity .
-
-physical-systems:CaseBundle a owl:Class ;
-    rdfs:label "case record"@en ;
-    rdfs:comment "A reusable case record that brings together the task, context and evidence of an experience. Its components can also be used in another case."@en ;
-    rdfs:isDefinedBy schema1: ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty physical-systems:hasComponent ;
-            owl:someValuesFrom physical-systems:CaseComponent ],
-        physical-systems:Case ;
-    skos:altLabel "case bundle"@en .
 
 physical-systems:hasComponent a owl:ObjectProperty ;
     rdfs:label "has direct case component"@en ;
@@ -409,12 +460,12 @@ physical-systems:Case a owl:Class ;
 schema1: a owl:Ontology ;
     rdfs:label "Physical Systems Case Schema"@en ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:modified "2026-12-04"^^xsd:date ;
+    dcterms:modified "2026-12-06"^^xsd:date ;
     rdfs:comment "Information records used to describe, compare and adapt cases of physical systems. A case can document experience or specify a particular intended situation. Experimental data modules supply the named cases and their evidence. A reuse scope states how far another setup has to agree with the setup of a case before a component of the case applies to it as it is. Cases and their components can have several compatible types under IOF Core 202603. A record is related to the process or the material entity it is about through a subproperty of a relation of IOF Core. The module names the relations of PROV-O that the records use and does not import PROV-O. Version 0.7.0 has comments that were drafted or reworded with a language model and await review."@en ;
     owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo.owl>,
         <https://ontserve.ontorealm.net/ontology/physical-core>,
         <https://spec.industrialontologies.org/ontology/202603/core/Core/> ;
-    owl:versionInfo "0.12.0" .
+    owl:versionInfo "0.13.0" .
 
 [] a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -426,18 +477,3 @@ schema1: a owl:Ontology ;
     rdfs:subClassOf physical-systems:CaseComponent ;
     owl:unionOf ( physical-systems:Task physical-systems:Setup physical-systems:ParameterProfile physical-systems:Parameter physical-systems:RunRecord physical-systems:Assessment physical-systems:Assumption physical-systems:EvidenceFile ) .
 
-physical-systems:ProposalRunRecord a owl:Class ;
-    rdfs:label "proposal run record"@en ;
-    rdfs:comment "A run record of a run in which a control policy proposes actions from recorded observations and no arm and no simulator executes a proposal."@en ;
-    rdfs:isDefinedBy <https://ontserve.ontorealm.net/ontology/physical-case-schema> ;
-    rdfs:subClassOf physical-systems:RunRecord .
-
-physical-systems:executedComponent a owl:ObjectProperty ;
-    rdfs:isDefinedBy schema1: ; rdfs:label "executed component"@en ;
-    rdfs:domain physical-systems:RunRecord ; rdfs:range physical-systems:CaseComponent ;
-    rdfs:comment "Identifies a planned component whose commands or actions were carried out in the execution documented by this run record."@en .
-
-physical-systems:withheldComponent a owl:ObjectProperty ;
-    rdfs:isDefinedBy schema1: ; rdfs:label "withheld component"@en ;
-    rdfs:domain physical-systems:RunRecord ; rdfs:range physical-systems:CaseComponent ;
-    rdfs:comment "Identifies a planned component that a recorded decision prevented from starting during the documented execution."@en .
