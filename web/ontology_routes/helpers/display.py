@@ -1,10 +1,10 @@
 """Entity property display/categorization + TTL-display helpers (split from helpers.py)."""
 import re
 import rdflib
-from sqlalchemy import select
 
-from web.models import db, OntologyEntity, OntologyVersion
+from web.models import OntologyEntity
 
+from .graphs import current_graph
 from .shapes import _class_target_shapes_graph
 
 
@@ -288,15 +288,8 @@ def generate_entity_ttl_display(entity, ontology):
     self-contained: the class and its definitional field schema). Fall back to the reconstruction
     if the source cannot be read."""
     try:
-        v = db.session.execute(
-            select(OntologyVersion).where(
-                OntologyVersion.ontology_id == ontology.id,
-                OntologyVersion.is_current.is_(True)
-            )
-        ).scalar_one_or_none()
-        if v and v.content:
-            g = rdflib.Graph()
-            g.parse(data=v.content, format='turtle')
+        g = current_graph(ontology)
+        if g is not None:
             subj = rdflib.URIRef(entity.uri)
             sub = rdflib.Graph()
             for prefix, ns in g.namespaces():

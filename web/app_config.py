@@ -48,6 +48,11 @@ class Config:
 
     # Seconds a worker keeps the headline counts of the home page
     HEADLINE_COUNTS_TTL = 300
+
+    # Triples of parsed ontology versions a worker keeps for the entity pages
+    # (web/ontology_routes/helpers/graphs.py), about 1.2 KB of memory each; 0
+    # parses the version once per request and keeps nothing
+    ENTITY_GRAPH_CACHE_TRIPLES = int(os.environ.get('ONTSERVE_ENTITY_GRAPH_CACHE_TRIPLES', '50000'))
     
     # File upload settings
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max file size

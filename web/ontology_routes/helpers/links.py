@@ -7,9 +7,10 @@ from flask import url_for
 from sqlalchemy import select, or_
 from sqlalchemy.orm import joinedload
 
-from web.models import db, Ontology, OntologyEntity, OntologyVersion
+from web.models import db, Ontology, OntologyEntity
 from web.collection_access import hidden_ids
 
+from .graphs import current_graph
 from .hierarchy import _base_subclass_closure, _uri_fragment, _canonical_upper_ontology
 from .display import _humanize_property_key
 
@@ -34,16 +35,9 @@ def entity_semantic_links(entity, ontology, *, skip_related_match=False, omitted
     Wikipedia) becomes an outbound link. This makes a borrowed term's origin reachable by
     clicking, instead of an unexplained mapping that looks invented."""
     try:
-        v = db.session.execute(
-            select(OntologyVersion).where(
-                OntologyVersion.ontology_id == ontology.id,
-                OntologyVersion.is_current.is_(True)
-            )
-        ).scalar_one_or_none()
-        if not v or not v.content:
+        g = current_graph(ontology)
+        if g is None:
             return []
-        g = rdflib.Graph()
-        g.parse(data=v.content, format='turtle')
     except Exception:
         return []
     subj = rdflib.URIRef(entity.uri)
@@ -230,14 +224,9 @@ def entity_disjoint_classes(entity, ontology):
     otherwise show only the explicit pairwise disjointness)."""
     try:
         from rdflib.collection import Collection
-        v = db.session.execute(
-            select(OntologyVersion).where(
-                OntologyVersion.ontology_id == ontology.id, OntologyVersion.is_current.is_(True)
-            )).scalar_one_or_none()
-        if not (v and v.content):
+        g = current_graph(ontology)
+        if g is None:
             return []
-        g = rdflib.Graph()
-        g.parse(data=v.content, format='turtle')
         subj = rdflib.URIRef(entity.uri)
         OWL, RDF = rdflib.OWL, rdflib.RDF
         disjoint = set()
@@ -305,14 +294,9 @@ def entity_incoming_edges(entity, ontology):
     audit T8, 2026-07-05). Mirrors entity_disjoint_classes: parsed from the
     version content because inverse edges are not stored on the entity row."""
     try:
-        v = db.session.execute(
-            select(OntologyVersion).where(
-                OntologyVersion.ontology_id == ontology.id, OntologyVersion.is_current.is_(True)
-            )).scalar_one_or_none()
-        if not (v and v.content):
+        g = current_graph(ontology)
+        if g is None:
             return []
-        g = rdflib.Graph()
-        g.parse(data=v.content, format='turtle')
         obj = rdflib.URIRef(entity.uri)
         skip = {str(rdflib.RDF.type), str(rdflib.OWL.disjointWith),
                 str(rdflib.RDFS.subClassOf), str(rdflib.RDFS.domain),
@@ -350,14 +334,9 @@ def entity_equivalent_class(entity, ontology):
     None. Mirrors entity_disjoint_classes."""
     try:
         from rdflib.collection import Collection
-        v = db.session.execute(
-            select(OntologyVersion).where(
-                OntologyVersion.ontology_id == ontology.id, OntologyVersion.is_current.is_(True)
-            )).scalar_one_or_none()
-        if not (v and v.content):
+        g = current_graph(ontology)
+        if g is None:
             return None
-        g = rdflib.Graph()
-        g.parse(data=v.content, format='turtle')
         OWL = rdflib.OWL
         subj = rdflib.URIRef(entity.uri)
 
