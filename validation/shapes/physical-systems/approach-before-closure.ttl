@@ -1,0 +1,41 @@
+@prefix ps: <https://ontserve.ontorealm.net/ontology/physical-shapes#> .
+@prefix phys: <https://ontserve.ontorealm.net/ontology/physical-systems#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://ontserve.ontorealm.net/ontology/physical-shapes/approach-before-closure> a owl:Ontology ;
+    rdfs:label "Shape of the rule approach-before-closure"@en ;
+    rdfs:comment "Each closure of the gripper follows a descent toward the work surface. The shape reads the requirement as follows: a descent starts before the closure starts, and no other closure starts between the two. An opening of the gripper between the descent and the closure does not count against the closure. The order of two happenings is read from the interval relations of their OWL-Time intervals."@en ;
+    dcterms:creator "Christopher Rauch" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "0.2.0" ;
+    sh:declare [ sh:prefix "phys" ; sh:namespace "https://ontserve.ontorealm.net/ontology/physical-systems#"^^xsd:anyURI ] ,
+        [ sh:prefix "time" ; sh:namespace "http://www.w3.org/2006/time#"^^xsd:anyURI ] .
+
+ps:ApproachBeforeClosure a sh:NodeShape ;
+    sh:targetClass phys:GripperClosure ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The closure follows no descent toward the work surface that starts after the closure before it."@en ;
+        sh:prefixes <https://ontserve.ontorealm.net/ontology/physical-shapes/approach-before-closure> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this time:hasTime ?closure .
+                FILTER NOT EXISTS {
+                    ?descent a phys:Descent ; time:hasTime ?lowering .
+                    ?lowering (time:intervalBefore|time:intervalMeets|time:intervalOverlaps|time:intervalFinishedBy|time:intervalContains) ?closure .
+                    FILTER NOT EXISTS {
+                        ?other a phys:GripperClosure ; time:hasTime ?between .
+                        FILTER (?other != $this)
+                        ?lowering (time:intervalBefore|time:intervalMeets|time:intervalOverlaps|time:intervalFinishedBy|time:intervalContains) ?between .
+                        ?between (time:intervalBefore|time:intervalMeets|time:intervalOverlaps|time:intervalFinishedBy|time:intervalContains) ?closure .
+                    }
+                }
+            }
+            """ ;
+    ] .

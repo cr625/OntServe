@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "macros/page_header.html" import collection_trail with context %}
+{% from "macros/collection_case.html" import term_link %}
+{% block title %}Ontology Facet Map · {{ collection.title }} · OntServe{% endblock %}
+{% block content %}
+{{ collection_trail(collection, [('Ontology Facets', url_for('main.collection_case_facets', key=collection.key, **selection)), ('Ontology Facet Map', none)]) }}
+<h1>Ontology Facet Map</h1>
+<p>Trace a term from its definition to the cases that match it.</p>
+{% if view.subject %}
+<p>Case · {{ term_link(view.subject) }}{% if reader_case %} · <a href="{{ reader_case }}">Open in Experiment Viewer</a>{% endif %}
+ · <a href="{{ url_for('main.collection_map', key=collection.key, facet=view.facet.key, **selection) }}">All Cases</a></p>
+{% else %}
+<p><a href="{{ url_for('main.collection_cases', key=collection.key) }}">Explore Case Connections in the Experiment Viewer</a></p>
+{% endif %}
+{% if view.filters %}<p>Filtered by {% for label, value in view.filters %}{{ label }} · {{ value }}{% if not loop.last %}, {% endif %}{% endfor %}.
+<a href="{{ url_for('main.collection_map', key=collection.key, facet=view.facet.key, subject=view.subject.iri if view.subject else none) }}">Clear Filters</a></p>{% endif %}
+<form class="d-flex align-items-center gap-2 mb-3 flex-wrap" method="get">
+    {% for key, value in selection.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    {% if view.subject %}<input type="hidden" name="subject" value="{{ view.subject.iri }}">{% endif %}
+    <label for="map-facet">Facet</label>
+    <select id="map-facet" name="facet" class="form-select w-auto">
+        {% for facet in view.facets %}<option value="{{ facet.key }}"{% if facet.key == view.facet.key %} selected{% endif %}>{% for word in facet.label.split() %}{{ " " if not loop.first }}{{ word if not loop.first and word in ("of", "in", "and", "the", "for") else word[:1]|upper ~ word[1:] }}{% endfor %}</option>{% endfor %}
+    </select>
+    <button class="btn btn-outline-primary" type="submit">Show Terms</button>
+</form>
+<section aria-labelledby="term-heading">
+<h2 class="h4" id="term-heading">{{ term_link(view.definition) }}</h2>
+<p class="mb-1">{{ view.facet.comment }}</p>
+{% if view.facet.kind == 'class' %}<p class="text-body-secondary mb-1">Counts include matches through named superclasses.</p>{% endif %}
+<p class="small">{{ view.count }} {{ 'case' if view.count == 1 else 'cases' }} in this selection · {{ view.missing }} with no match on the declared paths.</p>
+{% if view.rows %}
+<table class="table align-top" id="term-usage">
+    <thead><tr><th scope="col">{{ 'Value' if view.facet.kind == 'literal' else 'Term' }}</th><th scope="col">{{ 'Matching Paths' if view.subject else 'Cases and Matching Paths' }}</th></tr></thead>
+    <tbody>{% for row in view.rows %}<tr data-value="{{ row.key }}" data-count="{{ row.cases|length }}">
+      <th scope="row">{% if row.term %}{{ term_link(row.term) }}{% else %}{{ row.label }}{% endif %}
+      {% if view.subject and view.type_facet %}<small class="d-block fw-normal">{{ 'Asserted type' if row.asserted_type else 'Superclass' }}</small>{% endif %}</th>
+      <td>{% if not view.subject %}<details><summary>{{ row.cases|length }} {{ 'case' if row.cases|length == 1 else 'cases' }}</summary>{% endif %}
+        {% if row.targets %}<p class="mb-1">Target · {% for target in row.targets %}{{ term_link(target) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+        <ul class="ps-3 mb-1">{% for path in row.paths %}<li>{% for step in path.steps %}{% if step.inverse %}inverse of {% endif %}{{ term_link(step.term) }}{% if not loop.last %} → {% endif %}{% endfor %}
+        {% if not view.subject %} ({{ path.count }} {{ 'case' if path.count == 1 else 'cases' }}){% endif %}</li>{% endfor %}</ul>
+        {% if not view.subject and row.paths|sum(attribute='count') > row.cases|length %}<p class="small mb-1">Some cases match more than one path.</p>{% endif %}
+        {% for mark in row.qualifiers %}<p class="mb-1">{{ mark.label }}{% if not view.subject %} ({{ mark.count }} {{ 'case' if mark.count == 1 else 'cases' }}){% endif %}</p>{% endfor %}
+        {% if not view.subject %}<ul class="ps-3">{% for case in row.cases %}<li><a href="{{ url_for('main.collection_map', key=collection.key, facet=view.facet.key, subject=case.iri, **selection) }}">{{ case.label }}</a></li>{% endfor %}</ul></details>{% endif %}
+      </td></tr>{% endfor %}</tbody>
+</table>
+{% else %}<p>No terms match this selection.</p>{% endif %}
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/term_map_bookmark.js') }}"></script>{% endblock %}

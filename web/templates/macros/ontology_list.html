@@ -1,0 +1,71 @@
+{# Ontology list macros: the source and type labels, the status chips every
+   ontology listing shares, and one row of the flat list (index.html). #}
+
+{# Vocabulary labels, key -> label, shared by the rows and the settings-page selects. #}
+{% set SOURCE_LABELS = {
+    'proethica': 'ProEthica',
+    'external': 'External',
+    'manual': 'Manual',
+} %}
+{% set TYPE_LABELS = {
+    'upper': 'Upper',
+    'core': 'Core',
+    'base': 'Base',
+    'domain': 'Domain',
+    'case': 'Case',
+    'extracted': 'Extracted',
+    'derived': 'Derived',
+} %}
+
+{# Status chips: outline, never filled. #}
+{% macro subset_chip(extra_class='') %}
+    <span class="chip {{ extra_class }}" title="A curated selection of terms, not the full upstream ontology">Subset</span>
+{% endmacro %}
+
+{% macro reasoned_chip(extra_class='') %}
+    <span class="chip {{ extra_class }}">Reasoned</span>
+{% endmacro %}
+
+{# One table row. show_subcategory adds the subcategory to the muted version line. #}
+{% macro ontology_row(ontology, show_subcategory=false) %}
+    <tr>
+        <td>
+            <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name) }}">
+                <strong>{{ ontology.name }}</strong>
+            </a>
+            {% if ontology.meta_data and ontology.meta_data.get('display_name') and ontology.meta_data.get('display_name') != ontology.name %}
+            <br><small>{{ ontology.meta_data.get('display_name') }}</small>
+            {% endif %}
+            {% set version = ontology.current_version %}
+            {% if version or (show_subcategory and ontology.subcategory) %}
+            <br>
+            <small class="text-body-secondary">
+                {% if version %}v{{ version.version_number }}{% endif %}
+                {% if show_subcategory and ontology.subcategory %}{% if version %} &middot; {% endif %}{{ ontology.subcategory }}{% endif %}
+                {% if version and version.version_tag and 'reasoned' in version.version_tag %}{{ reasoned_chip('ms-1') }}{% endif %}
+            </small>
+            {% endif %}
+        </td>
+        <td>{{ SOURCE_LABELS.get(ontology.source_system, ontology.source_system) }}</td>
+        <td>
+            {{ TYPE_LABELS.get(ontology.ontology_type, ontology.ontology_type) }}
+            {% if ontology.meta_data and ontology.meta_data.get('stub') %}{{ subset_chip('ms-1') }}{% endif %}
+        </td>
+        <td>{{ ontology.description[:80] if ontology.description else '-' }}
+            {% if ontology.description and ontology.description|length > 80 %}...{% endif %}
+        </td>
+        <td>{{ ontology.triple_count or '-' }}</td>
+    </tr>
+{% endmacro %}
+
+{% macro table_head() %}
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Source</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Entities</th>
+        </tr>
+    </thead>
+{% endmacro %}

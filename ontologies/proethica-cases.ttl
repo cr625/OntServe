@@ -1,0 +1,452 @@
+@prefix : <http://proethica.org/ontology/cases#> .
+@prefix proeth-cases: <http://proethica.org/ontology/cases#> .
+@prefix proeth: <http://proethica.org/ontology/intermediate#> .
+@prefix proeth-core: <http://proethica.org/ontology/core#> .
+@prefix iao: <http://purl.obolibrary.org/obo/IAO_> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# Ontology Declaration
+
+<http://proethica.org/ontology/cases> a owl:Ontology ;
+    rdfs:label "ProEthica Cases Ontology"@en ;
+    dc:creator "ProEthica AI"@en ;
+    dc:date "2026-07-10"^^xsd:date ;
+    rdfs:comment "Case-analysis ontology: the typing vocabulary for the Step-4 analysis layer of committed ProEthica case ontologies. Eight pairwise-disjoint classes of analysis record (ethical questions and conclusions, decision points, question emergence rationales, resolution patterns, causal normative links, code provision references, and precedent case references), each an IAO information content entity about the case analysis and thereby outside the nine disjoint core categories of participants in the professional situation. Also carries the relationship properties of the analysis layer (the Q&C pair answersQuestion and extendsQuestion; explainsQuestion, describesResolutionOf, referencesProvision, appliesTo; and the DecisionPoint family decidesQuestion, addressesQuestion, alignsWithConclusion, involvesObligation, involvesAction, involvesConstraint, decidedByAgent) and its controlled vocabularies (citation treatment, precedent relationship, board outcome, question type)."@en ;
+    owl:versionInfo "3.8.0"^^xsd:string ;
+    skos:changeNote "v3.8.0 (2026-07-12): DeliberativeBody added (subclass of proeth-core:Agent). Board-of-Ethical-Review agent nodes were typed plain Agent, indistinguishable from case participants, although the graphs attach only deliberation-record edges (citedByAgent, invokedBy) to them; the committed corpus was retyped with the subclass and a clarifying definition. Subclassing keeps every citedByAgent/invokedBy domain satisfied."@en ;
+    skos:changeNote "v3.7.0 (2026-07-11): appliesTo added (CodeProvisionReference to any committed case individual, open range by design), completing the DecisionPoint and CodeProvisionReference enrichment: provision-application records were previously absent from committed graphs. The companion DecisionPoint datatype literals (Toulmin slots, boardResolution, ranking scores, boardChosenOption) and the CodeProvisionReference relevantExcerpt are declared in proethica-intermediate. Existing case ontologies were updated with the new records."@en ;
+    owl:imports <http://proethica.org/ontology/intermediate> ;
+    skos:changeNote "v3.0.0 (2026-07-04): slimmed to the load-bearing surface, removing unused early vocabulary (case type hierarchy, decision options, argumentation structures, section templates, scoring properties; roughly 30 classes and all 38 properties, none instantiated in any committed case). Kept EthicalQuestion, EthicalConclusion, DecisionPoint. Added QuestionEmergence, ResolutionPattern, CausalNormativeLink, CodeProvisionReference, PrecedentCaseReference so the Step-4 analysis individuals are typed rather than committed as bare owl:NamedIndividual. The removed vocabulary is recoverable from version 2.0.0 in the version history."@en ;
+    skos:changeNote "v3.1.0 (2026-07-09): added the citation-treatment vocabulary: the citationType datatype property on PrecedentCaseReference plus a SKOS concept scheme defining the four treatment terms (supporting, distinguishing, analogizing, overruling), each with its correspondence to the treatment-signal convention of legal citator services."@en ;
+    skos:changeNote "v3.2.0 (2026-07-09): header cleanup (the version-removal narrative moved into the v3.0.0 change note) and an AllDisjointClasses axiom over the eight analysis-record classes, making cross-category typing errors in the analysis layer reasoner-visible instead of silently absorbed. The EthicalQuestion definition no longer calls a question a decision point: DecisionPoint is a sibling disjoint class."@en ;
+    skos:changeNote "v3.3.0 (2026-07-09): added the PrecedentRelationshipScheme, the second controlled vocabulary of the precedent layer. The CitationTreatmentScheme classifies board-authored citations by their treatment of the cited case; the PrecedentRelationshipScheme classifies similarity-discovered case relationships (supporting, distinguishing, analogous, contrasting). Corresponding concepts across the two schemes are linked with skos:closeMatch; contrasting has no citation counterpart (a board does not cite a case in order to reach the opposite outcome on comparable facts)."@en ;
+    skos:changeNote "v3.4.0 (2026-07-09): added the BoardOutcomeScheme, the outcome-polarity vocabulary of the case-similarity layer (ethical, unethical, mixed, unclear)."@en ;
+    skos:changeNote "v3.5.0 (2026-07-10): the question-and-conclusion relationship layer becomes SPARQL-traversable. Two object properties: answersQuestion (EthicalConclusion to the EthicalQuestion it resolves; previously an integer-as-string literal) and extendsQuestion (an analytical EthicalQuestion to the board EthicalQuestion it was generated from; previously an integer literal that never reached a committed graph). Both are edge-only in committed data; existing case ontologies were converted from the literals. Also added the QuestionTypeScheme, the question-type vocabulary (board_explicit, implicit, principle_tension, theoretical, counterfactual)."@en ;
+    skos:changeNote "v3.6.0 (2026-07-10): the remaining analysis-record relationships become SPARQL-traversable object properties: explainsQuestion (QuestionEmergence), describesResolutionOf (ResolutionPattern), referencesProvision (CodeProvisionReference to the canonical nspe: CodeProvision), and the DecisionPoint family (decidesQuestion, addressesQuestion, alignsWithConclusion, involvesObligation, involvesAction, involvesConstraint, decidedByAgent); existing case ontologies were updated with the same edges. Same version: citation verification over the dcterms:source annotations of this ontology. The DecisionPoint source resolved to a Risk Analysis article on BSE risk perception unrelated to the class, and its definition attributed a scenario-directed decision analysis matching no locatable work; both removed. The EthicalQuestion and EthicalConclusion source resolved to an explainable-AI special-issue editorial, decorative for these definitions; removed. All definitional text is retained as design language."@en .
+
+###############################################################
+# Analysis-layer classes
+###############################################################
+
+# Ethical Question and Conclusion entities
+proeth-cases:EthicalQuestion a owl:Class ;
+    rdfs:subClassOf iao:0000030 ;  # IAO:information content entity
+    rdfs:label "Ethical Question"@en ;
+    rdfs:comment "Specific ethical question posed in a case requiring professional resolution"@en ;
+    skos:definition "An information content entity representing a specific ethical question or dilemma posed in a professional ethics case that requires systematic analysis and resolution through professional judgment"@en ;
+    skos:changeNote "v3.2.0 (2026-07-09): 'or decision point' removed from the definition; DecisionPoint is a sibling class and the two are now asserted disjoint."@en ;
+    skos:changeNote "v3.6.0 (2026-07-10): dcterms:source removed. The DOI resolved to the Artificial Intelligence 307 XAI special-issue editorial (Miller, Hoffman, Amir and Holzinger 2022), which does not ground this definition (verify-or-drop)."@en .
+
+proeth-cases:EthicalConclusion a owl:Class ;
+    rdfs:subClassOf iao:0000030 ;  # IAO:information content entity
+    rdfs:label "Ethical Conclusion"@en ;
+    rdfs:comment "Resolution or answer to an ethical question in a case"@en ;
+    skos:definition "An information content entity representing the resolution, answer, or professional decision made in response to an ethical question, grounded in professional principles and precedential reasoning"@en ;
+    skos:changeNote "v3.6.0 (2026-07-10): dcterms:source removed. The DOI resolved to the Artificial Intelligence 307 XAI special-issue editorial (Miller, Hoffman, Amir and Holzinger 2022), which does not ground this definition (verify-or-drop)."@en .
+
+# Decision Point: Critical juncture requiring ethical choice
+proeth-cases:DecisionPoint a owl:Class ;
+    rdfs:subClassOf iao:0000030 ;  # IAO:information content entity
+    rdfs:label "Decision Point"@en ;
+    rdfs:comment "A point in an ethics case where a professional actor must make a choice between ethically significant alternatives."@en ;
+    skos:definition "Decision points mark critical junctures in ethics cases where actors face choices between alternatives with ethical implications. These points structure the ethical problem space of the case and support the analysis of options, constraints, and outcomes."@en ;
+    skos:changeNote "v3.6.0 (2026-07-10): citation verification. The dcterms:source DOI resolved to Setbon, Raude, Fischler and Flahault, 'Risk Perception of the Mad Cow Disease in France' (Risk Analysis 25(4), 2005), unrelated to this class, and the definition's 'Per Hobbs and Moore (2005) scenario-directed decision analysis' attribution matches no locatable work. Both removed; the definitional content is retained as design language per the two-register rule."@en ;
+    skos:changeNote "v2.4.2: Added to cases namespace. 845 case instances reference proeth-cases:DecisionPoint but the class was previously only defined in intermediate namespace (intermediate#DecisionPoint)."@en ;
+    skos:changeNote "v3.0.1 (2026-07-04): re-anchored from proeth-core:Event to IAO information content entity. The committed individuals are composed Step-4 analysis records (identifier, decision question, options, role) with no temporal participation, and the core Event definition (v2.10) restricts Event to NON-volitional occurrences, which a choice juncture is definitionally not. The juncture's temporal reality is carried by the Step-3 Action/Event timeline; the DecisionPoint record is the analytic artifact marking it, uniform with the rest of the analysis layer."@en .
+
+# Supporting analysis artifacts (added v3.0.0). Each is an information content
+# entity ABOUT the case analysis, deliberately outside the nine disjoint core
+# categories: an emergence rationale or a citation node is a statement about
+# the analysis, not a participant in the professional situation.
+
+proeth-cases:QuestionEmergence a owl:Class ;
+    rdfs:subClassOf iao:0000030 ;  # IAO:information content entity
+    rdfs:label "Question Emergence"@en ;
+    rdfs:comment "The grounding rationale for an ethical question: which case facts, states, and tensions give rise to it."@en ;
+    skos:definition "An information content entity recording why a specific ethical question arises in a case: the configuration of facts, obligations, and states from which the question emerges. Pairs one-to-one with an EthicalQuestion and preserves the analytic chain from case content to posed question."@en ;
+    skos:changeNote "v3.0.0 (2026-07-04): added; these individuals were previously committed untyped."@en .
+
+proeth-cases:ResolutionPattern a owl:Class ;
+    rdfs:subClassOf iao:0000030 ;  # IAO:information content entity
+    rdfs:label "Resolution Pattern"@en ;
+    rdfs:comment "The recurring pattern by which a case's ethical tension is resolved."@en ;
+    skos:definition "An information content entity describing the pattern through which an ethical tension or question is resolved in a case: which consideration prevailed, under what contextual conditions, and in what recurring form. Resolution patterns are the case-level record that cross-case precedent comparison draws on."@en ;
+    skos:changeNote "v3.0.0 (2026-07-04): added; these individuals were previously committed untyped."@en .
+
+proeth-cases:CausalNormativeLink a owl:Class ;
+    rdfs:subClassOf iao:0000030 ;  # IAO:information content entity
+    rdfs:label "Causal Normative Link"@en ;
+    rdfs:comment "An analytic statement connecting a causal step in the case narrative to its normative significance."@en ;
+    skos:definition "An information content entity linking a causal element of the case narrative (an action or event and its consequences) to the principles or obligations it engages, recording why that causal step matters normatively."@en ;
+    skos:changeNote "v3.0.0 (2026-07-04): added; these individuals were previously committed untyped."@en .
+
+proeth-cases:DeliberativeBody a owl:Class ;
+    rdfs:subClassOf proeth-core:Agent ;
+    rdfs:label "Deliberative Body"@en ;
+    rdfs:comment "The adjudicative body whose deliberation the case's analysis records capture (for NSPE cases, the Board of Ethical Review). Its agency is meta-level authorship of the analysis -- citing precedents, invoking principles -- not action in the case events."@en ;
+    skos:definition "An agent that authors the recorded deliberation over a case rather than participating in the case events. Deliberation-record edges (citedByAgent, invokedBy) attach to it; case-world participant edges ordinarily do not, though a body may carry both when a case concerns the body's own conduct."@en ;
+    skos:changeNote "v3.8.0 (2026-07-12): added; see the ontology-level change note."@en .
+
+proeth-cases:CodeProvisionReference a owl:Class ;
+    rdfs:subClassOf iao:0000030 ;  # IAO:information content entity
+    rdfs:label "Code Provision Reference"@en ;
+    rdfs:comment "A citation node for a professional code provision cited in the case analysis."@en ;
+    skos:definition "An information content entity referencing a specific provision of a professional code of ethics as cited in a case analysis, carrying the provision designation and text as cited."@en ;
+    skos:changeNote "v3.0.0 (2026-07-04): added; provision stub individuals were previously committed untyped."@en .
+
+proeth-cases:PrecedentCaseReference a owl:Class ;
+    rdfs:subClassOf iao:0000030 ;  # IAO:information content entity
+    rdfs:label "Precedent Case Reference"@en ;
+    rdfs:comment "A citation node for a prior board case cited in the case analysis."@en ;
+    skos:definition "An information content entity referencing a prior review-board case cited as precedent in a case analysis, carrying the cited case designation."@en ;
+    skos:changeNote "v3.0.0 (2026-07-04): added; precedent citation individuals were previously committed inconsistently typed."@en ;
+    skos:changeNote "v3.1.0 (2026-07-09): citationType now carries the citation-treatment term; see the CitationTreatmentScheme concepts for the term definitions."@en .
+
+# The eight analysis-record kinds are pairwise disjoint: a question is not a
+# conclusion, an emergence rationale is not a resolution pattern, a citation
+# node is not a decision point. Verified against all 15 gold-corpus case
+# ontologies (zero dual-typed individuals) before assertion; the axiom makes
+# a commit-bridge typing error a Pellet inconsistency rather than a silent
+# merge. All eight remain subclasses of IAO information content entity, so
+# the disjointness is internal to the analysis layer and does not interact
+# with the nine-way core category disjointness.
+[] a owl:AllDisjointClasses ;
+    owl:members (
+        proeth-cases:EthicalQuestion
+        proeth-cases:EthicalConclusion
+        proeth-cases:DecisionPoint
+        proeth-cases:QuestionEmergence
+        proeth-cases:ResolutionPattern
+        proeth-cases:CausalNormativeLink
+        proeth-cases:CodeProvisionReference
+        proeth-cases:PrecedentCaseReference
+    ) .
+
+###############################################################
+# Q&C relationship edges (v3.5.0)
+#
+# The load-bearing relationships of the question-and-conclusion layer as
+# object properties, following the R->P->O and defeasibility materialization
+# lesson: relations are edges, never only literals. Both endpoints are
+# same-graph individuals with deterministic URIs (case#Question_<n>,
+# case#Conclusion_<n>), minted by the commit bridge in the same pass. The
+# declared domain and range make an endpoint typing error a Pellet
+# inconsistency under the eight-way analysis-layer disjointness.
+###############################################################
+
+proeth-cases:answersQuestion a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:EthicalConclusion ;
+    rdfs:range proeth-cases:EthicalQuestion ;
+    rdfs:label "answers question"@en ;
+    rdfs:comment "Links an ethical conclusion to an ethical question it resolves or responds to. A conclusion may answer several questions."@en ;
+    skos:definition "An object property linking an ethical conclusion to an ethical question that the conclusion resolves or responds to: a board conclusion answers the board question it rules on, and an analytical conclusion answers the analytical questions it addresses."@en ;
+    skos:changeNote "v3.5.0 (2026-07-10): added; replaces the proeth:answersQuestion integer-as-string literal. The question numbers stored by extraction resolve deterministically to the same-commit Question_<n> individuals."@en .
+
+proeth-cases:extendsQuestion a owl:ObjectProperty ,
+        owl:AsymmetricProperty ,
+        owl:IrreflexiveProperty ;
+    rdfs:domain proeth-cases:EthicalQuestion ;
+    rdfs:range proeth-cases:EthicalQuestion ;
+    rdfs:label "extends question"@en ;
+    rdfs:comment "Links an analytical question to the board question it was generated from. The committed question numbering encodes only the category (offsets 101/201/301/401); this edge is the sole parent linkage."@en ;
+    skos:definition "An object property linking a generated analytical question to the board question whose inquiry it extends, recording the source-question linkage assigned at generation. Not every analytical question extends a board question; the edge is present only when a source question was assigned."@en ;
+    skos:changeNote "v3.5.0 (2026-07-10): added; replaces the proeth:sourceQuestion integer literal, which never reached a committed graph. Asymmetric and irreflexive after the prevailsOver precedent: a question extending itself, or a mutual extension pair, is a data error the reasoner should surface."@en .
+
+###############################################################
+# Analysis-record relationship edges (v3.6.0)
+#
+# The remaining analysis-layer relationships as object properties, completing
+# the edge-primary conversion the v3.5.0 Q&C pass began: emergence rationales,
+# resolution patterns, provision references, and decision points previously
+# committed as record islands whose relationships existed only in the Step-4
+# synthesis store. All edges are emitted by the deterministic analysis-record
+# applier in the ProEthica edge-materialization registry: targets are resolved
+# positionally from the synthesis store, verified against carried target text
+# where the store provides it, and always checked for existence and typing in
+# the committed graph (never fabricate an endpoint).
+###############################################################
+
+proeth-cases:explainsQuestion a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:QuestionEmergence ;
+    rdfs:range proeth-cases:EthicalQuestion ;
+    rdfs:label "explains question"@en ;
+    rdfs:comment "Links an emergence rationale to the ethical question whose arising it explains. Pairs one-to-one per the QuestionEmergence definition."@en ;
+    skos:definition "An object property linking a question emergence record to the ethical question it accounts for, closing the analytic chain from case content to posed question in the committed graph."@en ;
+    skos:changeNote "v3.6.0 (2026-07-10): added; the linkage previously existed only in extraction storage."@en .
+
+proeth-cases:describesResolutionOf a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:ResolutionPattern ;
+    rdfs:range proeth-cases:EthicalConclusion ;
+    rdfs:label "describes resolution of"@en ;
+    rdfs:comment "Links a resolution pattern to the ethical conclusion whose resolution it characterizes. The pattern's question linkage is derivable through the conclusion's answersQuestion edges."@en ;
+    skos:definition "An object property linking a resolution pattern record to the ethical conclusion it describes: the recurring form by which that conclusion resolves the case's tension."@en ;
+    skos:changeNote "v3.6.0 (2026-07-10): added; the linkage previously existed only in extraction storage."@en .
+
+proeth-cases:referencesProvision a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:CodeProvisionReference ;
+    rdfs:range proeth-core:CodeProvision ;
+    rdfs:label "references provision"@en ;
+    rdfs:comment "Links a code provision reference record to the canonical provision individual in the NSPE Code of Ethics ontology (nspe: namespace)."@en ;
+    skos:definition "An object property linking a case's code provision reference record to the canonical CodeProvision individual it cites, resolved through the shared provision-code normalization that also grounds conclusion-level citesProvision edges."@en ;
+    skos:changeNote "v3.6.0 (2026-07-10): added; the reference records previously carried the provision only as a code literal."@en .
+
+proeth-cases:appliesTo a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:CodeProvisionReference ;
+    rdfs:label "applies to"@en ;
+    rdfs:comment "Links a code provision reference record to a committed case individual the provision applies to. The range is deliberately open: the extraction attributes provisions across all nine core categories (roles, obligations, resources, actions, and the rest), so any committed case individual is a valid target. The per-application reasoning rides the edge's provenance derivation (prov:value)."@en ;
+    skos:definition "An object property linking a case's code provision reference record to a case individual to which the cited provision applies, resolved by category-scoped label match against the committed graph (never fabricated: unresolvable applications are reported as misses, not emitted)."@en ;
+    skos:changeNote "v3.7.0 (2026-07-11): added; the provision applications previously persisted only in extraction storage and were absent from committed graphs."@en .
+
+proeth-cases:decidesQuestion a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:DecisionPoint ;
+    rdfs:range proeth-cases:EthicalQuestion ;
+    rdfs:label "decides question"@en ;
+    rdfs:comment "Links a decision point to the ethical question its choice primarily decides (the aligned question of the Step-4 synthesis)."@en ;
+    skos:definition "An object property linking a decision point to the single ethical question whose answer the decision most directly determines."@en ;
+    skos:changeNote "v3.6.0 (2026-07-10): added, with addressesQuestion, alignsWithConclusion, involvesObligation, involvesAction, involvesConstraint and decidedByAgent, from the decision-point alignment fields of extraction storage."@en .
+
+proeth-cases:addressesQuestion a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:DecisionPoint ;
+    rdfs:range proeth-cases:EthicalQuestion ;
+    rdfs:label "addresses question"@en ;
+    rdfs:comment "Links a decision point to an ethical question its choice bears on. Broader than decidesQuestion; repeated per question."@en ;
+    skos:definition "An object property linking a decision point to an ethical question that the decision's alternatives engage, without the primacy decidesQuestion asserts."@en .
+
+proeth-cases:alignsWithConclusion a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:DecisionPoint ;
+    rdfs:range proeth-cases:EthicalConclusion ;
+    rdfs:label "aligns with conclusion"@en ;
+    rdfs:comment "Links a decision point to the ethical conclusion that records how the board's reasoning resolves the decision."@en ;
+    skos:definition "An object property linking a decision point to the ethical conclusion aligned with it in the Step-4 synthesis: the conclusion that settles the decision's question."@en .
+
+proeth-cases:involvesObligation a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:DecisionPoint ;
+    rdfs:range proeth-core:Obligation ;
+    rdfs:label "involves obligation"@en ;
+    rdfs:comment "Links a decision point to the case obligation most at stake in the choice."@en ;
+    skos:definition "An object property linking a decision point to the professional obligation that the decision's alternatives most directly engage."@en .
+
+proeth-cases:involvesAction a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:DecisionPoint ;
+    rdfs:range proeth-core:Action ;
+    rdfs:label "involves action"@en ;
+    rdfs:comment "Links a decision point to a committed Action individual realized by one of its alternatives. Repeated per action."@en ;
+    skos:definition "An object property linking a decision point to an action of the case timeline that one of the decision's alternatives comprises or forecloses."@en .
+
+proeth-cases:involvesConstraint a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:DecisionPoint ;
+    rdfs:range proeth-core:Constraint ;
+    rdfs:label "involves constraint"@en ;
+    rdfs:comment "Links a decision point to a constraint bounding its alternatives. Sparse: emitted only when the synthesis identified one. Distinct from the reserved core enrichment family on Actions."@en ;
+    skos:definition "An object property linking a decision point to a constraint of the case that bounds which of the decision's alternatives are available."@en .
+
+proeth-cases:decidedByAgent a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:DecisionPoint ;
+    rdfs:range proeth-core:Agent ;
+    rdfs:label "decided by agent"@en ;
+    rdfs:comment "Links a decision point to the case agent who faces the choice. The roleLabel literal names the professional capacity; this edge grounds the actor."@en ;
+    skos:definition "An object property linking a decision point to the agent individual who must make the decision."@en .
+
+###############################################################
+# Citation treatment vocabulary (v3.1.0)
+#
+# How the board USES a cited case, following the treatment-signal
+# convention of legal citator services (Shepard's Citations): a citing
+# reference is classified by its effect on the cited authority. The terms
+# are ProEthica's own; each concept records its nearest Shepard's signal
+# in an editorial note. The extraction prompt vocabulary block in
+# proethica/app/routes/scenario_pipeline/step4/precedents.py
+# (CITATION_TREATMENTS) must match these skos:definition strings verbatim;
+# tests/unit/test_precedent_vocabulary.py enforces the correspondence.
+###############################################################
+
+proeth-cases:citationType a owl:DatatypeProperty ;
+    rdfs:domain proeth-cases:PrecedentCaseReference ;
+    rdfs:range xsd:string ;
+    rdfs:label "citation type"@en ;
+    rdfs:comment "The citation-treatment term for a precedent case reference: how the board's analysis uses the cited case. Values are the skos:notation literals of the CitationTreatmentScheme concepts (supporting, distinguishing, analogizing, overruling)."@en ;
+    skos:changeNote "v3.1.0 (2026-07-09): added; the treatment term previously existed only in extraction storage and never reached the committed graph."@en .
+
+proeth-cases:CitationTreatmentScheme a skos:ConceptScheme ;
+    rdfs:label "Citation Treatment Scheme"@en ;
+    skos:definition "The controlled vocabulary of citation-treatment terms for precedent case references, classifying a citation by the use the citing analysis makes of the cited case, after the treatment-signal convention of legal citator services."@en .
+
+proeth-cases:SupportingCitation a skos:Concept ;
+    skos:inScheme proeth-cases:CitationTreatmentScheme ;
+    skos:notation "supporting" ;
+    skos:prefLabel "supporting"@en ;
+    skos:definition "The Board cites the prior case as authority for the position taken in the present analysis, applying its principle to reach the same result."@en ;
+    skos:editorialNote "Nearest Shepard's signal: Followed (the citing opinion relies on the cited case as controlling or persuasive precedent)."@en .
+
+proeth-cases:DistinguishingCitation a skos:Concept ;
+    skos:inScheme proeth-cases:CitationTreatmentScheme ;
+    skos:notation "distinguishing" ;
+    skos:prefLabel "distinguishing"@en ;
+    skos:definition "The Board cites the prior case to show that its facts or principle do not govern the present case, explaining the material difference."@en ;
+    skos:editorialNote "Nearest Shepard's signal: Distinguished (the citing opinion differentiates the cited case on its facts or law)."@en .
+
+proeth-cases:AnalogizingCitation a skos:Concept ;
+    skos:inScheme proeth-cases:CitationTreatmentScheme ;
+    skos:notation "analogizing" ;
+    skos:prefLabel "analogizing"@en ;
+    skos:definition "The Board cites the prior case as a parallel fact situation and reasons from the similarity, without treating it as controlling authority."@en ;
+    skos:editorialNote "Nearest Shepard's signals: Explained / Harmonized (the citing opinion reasons from the cited case without adopting it as controlling). This is the characteristic mode of case-based ethics reasoning (McLaren 2003: analogizing or distinguishing a precedent against critical facts)."@en .
+
+proeth-cases:OverrulingCitation a skos:Concept ;
+    skos:inScheme proeth-cases:CitationTreatmentScheme ;
+    skos:notation "overruling" ;
+    skos:prefLabel "overruling"@en ;
+    skos:definition "The Board cites the prior case as superseded: its holding is disapproved, limited, or no longer reflects the Code as applied."@en ;
+    skos:editorialNote "Nearest Shepard's signals: Overruled / Limited / Questioned (the citing opinion negatively affects the cited case's authority)."@en .
+
+###############################################################
+# Precedent relationship vocabulary (v3.3.0)
+#
+# The second controlled vocabulary of the precedent layer: how a
+# SIMILARITY-DISCOVERED case relates to the source case, as classified by
+# the precedent discovery service (live similarity panel; not committed to
+# case graphs). Distinct from the CitationTreatmentScheme, which classifies
+# board-authored citations. RELATIONSHIP_TYPES in
+# proethica/app/services/precedent/precedent_discovery_service.py must
+# match these skos:definition strings verbatim;
+# tests/unit/test_precedent_vocabulary.py enforces the correspondence.
+###############################################################
+
+proeth-cases:PrecedentRelationshipScheme a skos:ConceptScheme ;
+    rdfs:label "Precedent Relationship Scheme"@en ;
+    skos:definition "The controlled vocabulary of relationship terms for similarity-discovered precedent candidates, classifying how a discovered case bears on the analysis of the source case. Assigned by the precedent discovery service from outcome agreement and similarity structure, in contrast to the CitationTreatmentScheme terms, which record the board's own use of a citation."@en .
+
+proeth-cases:SupportingRelationship a skos:Concept ;
+    skos:inScheme proeth-cases:PrecedentRelationshipScheme ;
+    skos:notation "supporting" ;
+    skos:prefLabel "supporting"@en ;
+    skos:definition "The discovered case reaches the same outcome on comparable facts, reinforcing the analysis of the source case."@en ;
+    skos:closeMatch proeth-cases:SupportingCitation .
+
+proeth-cases:DistinguishingRelationship a skos:Concept ;
+    skos:inScheme proeth-cases:PrecedentRelationshipScheme ;
+    skos:notation "distinguishing" ;
+    skos:prefLabel "distinguishing"@en ;
+    skos:definition "The discovered case is comparable in subject but differs in a material fact or principle, so its holding does not transfer to the source case."@en ;
+    skos:closeMatch proeth-cases:DistinguishingCitation .
+
+proeth-cases:AnalogousRelationship a skos:Concept ;
+    skos:inScheme proeth-cases:PrecedentRelationshipScheme ;
+    skos:notation "analogous" ;
+    skos:prefLabel "analogous"@en ;
+    skos:definition "The discovered case presents a parallel fact situation useful for reasoning by analogy, without outcome agreement being established."@en ;
+    skos:closeMatch proeth-cases:AnalogizingCitation .
+
+proeth-cases:ContrastingRelationship a skos:Concept ;
+    skos:inScheme proeth-cases:PrecedentRelationshipScheme ;
+    skos:notation "contrasting" ;
+    skos:prefLabel "contrasting"@en ;
+    skos:definition "The discovered case reaches a different outcome on comparable facts, marking a boundary of the principle at work in the source case."@en ;
+    skos:editorialNote "No citation-treatment counterpart: a board does not cite a case in order to reach the opposite outcome on comparable facts; outcome divergence is a product of similarity discovery."@en .
+
+###############################################################
+# Board outcome vocabulary (v3.4.0)
+#
+# The outcome-polarity classification of a case's board conclusion,
+# extracted at ingestion (case_feature_extractor.extract_outcome) and used
+# by the similarity system's outcome-alignment feature. 'Same outcome'
+# (the outcome_match indicator on similar-case displays) means the two
+# cases carry the SAME POLARITY classification from this scheme; it does
+# not assert that the specific holdings agree. Outcome alignment scores
+# 1.0 for an identical classification, 0.0 for the ethical/unethical
+# opposition, and 0.5 for any pairing involving mixed or unclear (the
+# ternary indicator of the ICCBR 2026 evaluation). OUTCOME_TYPES in
+# proethica/app/services/precedent/case_feature_extractor.py must match
+# these skos:definition strings verbatim;
+# tests/unit/test_precedent_vocabulary.py enforces the correspondence.
+###############################################################
+
+proeth-cases:BoardOutcomeScheme a skos:ConceptScheme ;
+    rdfs:label "Board Outcome Scheme"@en ;
+    skos:definition "The controlled vocabulary of outcome-polarity classifications for a review-board conclusion, characterizing whether the board held the conduct at issue ethical, unethical, both in part, or left the polarity unclassifiable. The classification summarizes the polarity of the holding over the case as a whole and is the basis of the similarity system's outcome-alignment feature."@en .
+
+proeth-cases:EthicalOutcome a skos:Concept ;
+    skos:inScheme proeth-cases:BoardOutcomeScheme ;
+    skos:notation "ethical" ;
+    skos:prefLabel "ethical"@en ;
+    skos:definition "The board concluded the conduct at issue was ethical: the conclusion affirms conformance with the code, or the absence of a violation, and records no violation finding."@en .
+
+proeth-cases:UnethicalOutcome a skos:Concept ;
+    skos:inScheme proeth-cases:BoardOutcomeScheme ;
+    skos:notation "unethical" ;
+    skos:prefLabel "unethical"@en ;
+    skos:definition "The board concluded the conduct at issue was unethical: the conclusion records a violation of the code, or a finding of improper conduct, and no affirmation of conformance."@en .
+
+proeth-cases:MixedOutcome a skos:Concept ;
+    skos:inScheme proeth-cases:BoardOutcomeScheme ;
+    skos:notation "mixed" ;
+    skos:prefLabel "mixed"@en ;
+    skos:definition "The conclusion carries both a conformance finding and a violation finding, typically across distinct questions or aspects of the conduct."@en .
+
+proeth-cases:UnclearOutcome a skos:Concept ;
+    skos:inScheme proeth-cases:BoardOutcomeScheme ;
+    skos:notation "unclear" ;
+    skos:prefLabel "unclear"@en ;
+    skos:definition "The conclusion text yields no clear conformance or violation finding; the outcome polarity is not classified."@en ;
+    skos:editorialNote "Two unclear cases currently score 1.0 outcome alignment (identical classification), although agreement between two unclassified outcomes is vacuous; registered as a calibration item, corpus impact minimal (1 of 119 cases)."@en .
+
+###############################################################
+# Question type vocabulary (v3.5.0)
+#
+# The question-type classification of an EthicalQuestion, carried on the
+# committed individual as the proeth:questionType literal. One term for the
+# Board's own questions, four for the generated analytical categories. The
+# committed question number encodes the category by offset (board questions
+# numbered from 1, implicit from 101, principle_tension from 201, theoretical
+# from 301, counterfactual from 401); the offsets are category codes, NOT
+# parent references, and the parent linkage of an analytical question is the
+# extendsQuestion edge. QUESTION_TYPES in
+# proethica/app/services/step4_synthesis/question_analyzer.py must match
+# these skos:definition strings verbatim;
+# tests/unit/test_precedent_vocabulary.py enforces the correspondence.
+###############################################################
+
+proeth-cases:QuestionTypeScheme a skos:ConceptScheme ;
+    rdfs:label "Question Type Scheme"@en ;
+    skos:definition "The controlled vocabulary of question-type terms for ethical questions, distinguishing the questions the Board of Ethical Review itself posed from the four categories of analytical question generated to extend the board's inquiry."@en .
+
+proeth-cases:BoardExplicitQuestionType a skos:Concept ;
+    skos:inScheme proeth-cases:QuestionTypeScheme ;
+    skos:notation "board_explicit" ;
+    skos:prefLabel "board explicit"@en ;
+    skos:definition "A question the Board of Ethical Review itself posed in the case record, taken from the Questions section of the case (parsed directly when possible, otherwise extracted)."@en ;
+    skos:editorialNote "Committed question numbering: board questions are numbered from 1 in case order."@en .
+
+proeth-cases:ImplicitQuestionType a skos:Concept ;
+    skos:inScheme proeth-cases:QuestionTypeScheme ;
+    skos:notation "implicit" ;
+    skos:prefLabel "implicit"@en ;
+    skos:definition "An analytical question the case raises but the Board did not explicitly ask, surfaced from the case facts and extracted entities."@en ;
+    skos:editorialNote "Committed question numbering: implicit questions are numbered from 101. The offset is a category code, not a parent reference."@en .
+
+proeth-cases:PrincipleTensionQuestionType a skos:Concept ;
+    skos:inScheme proeth-cases:QuestionTypeScheme ;
+    skos:notation "principle_tension" ;
+    skos:prefLabel "principle tension"@en ;
+    skos:definition "An analytical question identifying a conflict between extracted principles or asking how such a conflict is to be balanced in the case."@en ;
+    skos:editorialNote "Committed question numbering: principle-tension questions are numbered from 201. The offset is a category code, not a parent reference."@en .
+
+proeth-cases:TheoreticalQuestionType a skos:Concept ;
+    skos:inScheme proeth-cases:QuestionTypeScheme ;
+    skos:notation "theoretical" ;
+    skos:prefLabel "theoretical"@en ;
+    skos:definition "An analytical question reframing the case in the terms of an ethical theory (deontological, consequentialist, or virtue-ethical), carrying its framework designation."@en ;
+    skos:editorialNote "Committed question numbering: theoretical questions are numbered from 301. The offset is a category code, not a parent reference. The framework designation rides the proeth:ethicalFramework literal."@en .
+
+proeth-cases:CounterfactualQuestionType a skos:Concept ;
+    skos:inScheme proeth-cases:QuestionTypeScheme ;
+    skos:notation "counterfactual" ;
+    skos:prefLabel "counterfactual"@en ;
+    skos:definition "An analytical question whose antecedent negates or alters a fact the case asserts, testing whether a specific board conclusion would still hold under the altered fact."@en ;
+    skos:editorialNote "Committed question numbering: counterfactual questions are numbered from 401. The offset is a category code, not a parent reference."@en .

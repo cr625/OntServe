@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{# The graph page of a collection that declares categories
+   (web/main_routes.collection_graph, web/collection_graph.graph_view): the
+   classes of some modules as cards in the columns of their categories, with a
+   line from a row to the card of the class that the row names. The view gives
+   the position of every card, row and line, and this template writes the SVG.
+   The styles are in css/collection_graph.css, whose text sizes the positions
+   assume, and js/collection_graph.js marks the lines of the card that has the
+   pointer or the focus. #}
+{% from "macros/page_header.html" import collection_trail with context %}
+{% from "macros/level_items.html" import component_letter %}
+
+{% macro sentence_list(items) -%}
+{% for item in items %}{{ item }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}
+{%- endmacro %}
+
+{% macro ontology_url(name) -%}{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=name) }}{%- endmacro %}
+
+{% set heading = chosen.title if chosen else 'Classes of ' ~ sentence_list(view.modules|map(attribute='label')|list) %}
+
+{% block title %}{{ heading }} - {{ collection.title }} - OntServe{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/collection_graph.css') }}">{% endblock %}
+
+{% block content %}
+{{ collection_trail(collection, [('Graph', none)]) }}
+<div class="mb-3">
+    <h1 class="mb-1">{{ heading }}</h1>
+    <p class="small text-body-secondary mb-0">
+        {% for module in view.modules %}<a href="{{ ontology_url(module.name) }}">{{ module.label }}</a>{% if module.version %} {{ module.version }}{% endif %}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %},
+        {% if view.categories|length == choices.categories|length %}in every category{% else %}in the {{ 'category' if view.categories|length == 1 else 'categories' }} {{ sentence_list(view.categories|map(attribute='label')|list) }}{% endif %}
+    </p>
+</div>
+
+{% if views and (views|length > 1 or not chosen) %}
+<nav class="mb-3" aria-label="Views">
+    <ul class="list-inline mb-0">
+        {% for other in views %}
+        <li class="list-inline-item mb-1"><a href="{{ url_for('main.collection_graph', key=collection.key, view=other.key) }}" class="chip{{ ' active' if chosen and other.key == chosen.key }}"{% if chosen and other.key == chosen.key %} aria-current="page"{% endif %}>{{ other.title }}</a></li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+
+<details class="mb-4 cg-choice"{% if not chosen %} open{% endif %}>
+    <summary class="small">Modules and categories of the view</summary>
+    <form method="get" action="{{ url_for('main.collection_graph', key=collection.key) }}" class="mt-2">
+        <fieldset class="mb-2">
+            <legend class="small fw-semibold mb-1">Modules</legend>
+            {% for module in choices.modules %}
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="modules" value="{{ module.name }}" id="choice-module-{{ module.name }}"{% if module.drawn %} checked{% endif %}>
+                <label class="form-check-label small" for="choice-module-{{ module.name }}">{{ module.label }}</label>
+            </div>
+            {% endfor %}
+        </fieldset>
+        <fieldset class="mb-2">
+            <legend class="small fw-semibold mb-1">Categories</legend>
+            {% for category in choices.categories %}
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="categories" value="{{ category.letter }}" id="choice-category-{{ loop.index }}"{% if category.drawn %} checked{% endif %}>
+                <label class="form-check-label small" for="choice-category-{{ loop.index }}">{{ component_letter(category.letter, 'component-letter-sm', category.meta) }} {{ category.label }}</label>
+            </div>
+            {% endfor %}
+        </fieldset>
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="compare" value="previous" id="choice-compare"{% if compare %} checked{% endif %}>
+            <label class="form-check-label small" for="choice-compare">Mark each term that the current version of a module declares and the version before does not</label>
+        </div>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Draw</button>
+    </form>
+</details>
+
+{% if view.cards %}
+<ul class="cg-legend">
+    <li><span class="cg-key"><span class="cg-dot"></span></span><span>A restriction. Each instance of the class has the relation to some instance of the class that the row names.</span></li>
+    <li><span class="cg-key"><span class="cg-dot cg-open"></span></span><span>A relation or a data property that a module of the view defines with the class in its domain.</span></li>
+    <li><span class="cg-key"><span class="cg-word">subclass of</span></span><span>An asserted parent. A subclass is indented below its parent where both are in one band.</span></li>
+    <li><span class="cg-key"><svg width="44" height="12" viewBox="0 0 44 12" aria-hidden="true"><circle class="cg-sample" cx="3" cy="6" r="2.2"/><path class="cg-sample-line" d="M3 6 H37"/><path class="cg-sample" d="M36 2.6 L43 6 L36 9.4 Z"/></svg></span><span>A line from a row to the card of the class that the row names.</span></li>
+    <li><span class="cg-key"><span class="cg-dash"></span></span><span>A class of another ontology that a row names, with the name of that ontology. No module of the view defines the class.</span></li>
+    {% if view.tags %}
+    <li><span class="cg-key"><span class="cg-pill">{{ view.tags[0] }}</span></span><span>{% if source_tags|length == 1 %}The word {{ source_tags[0] }}{% else %}One of the words {{ sentence_list(source_tags) }}{% endif %}, where the definition source of the class contains it.</span></li>
+    {% endif %}
+    {% if compare %}
+    <li><span class="cg-key"><span class="cg-pill cg-new">new</span></span><span>{% if compared %}{% for module in compared %}A term that {{ module.label }} {{ module.version }} declares and {{ 'version ' ~ module.earlier if module.earlier else 'the version before' }} does not. {% endfor %}{% if collection.iri_map %}A term that the version before declares under an earlier IRI has no mark.{% endif %}{% else %}No module of the view has a stored version before its current one, so no term is marked.{% endif %}</span></li>
+    {% endif %}
+</ul>
+
+<figure class="cg-figure mb-4">
+    <div class="cg-scroller">
+        <svg class="cg-graph" viewBox="0 0 {{ view.width }} {{ view.height }}" width="{{ view.width }}" height="{{ view.height }}" role="group" aria-labelledby="graph-caption">
+            <defs>
+                {% for kind in ('', 'new', 'on') %}
+                <marker id="cg-head{{ '-' ~ kind if kind }}" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="cg-head{{ ' cg-' ~ kind if kind }}" d="M0.6 1 L7.4 4 L0.6 7 Z"/></marker>
+                {% endfor %}
+            </defs>
+            {% for y in view.bands %}
+            <line class="cg-band" x1="0" y1="{{ y }}" x2="{{ view.width }}" y2="{{ y }}"/>
+            {% endfor %}
+            {% for column in view.columns %}
+            <text class="cg-formulation" x="{{ column.x }}" y="15">{{ column.formulation }}</text>
+            <text class="cg-category" x="{{ column.x }}" y="35">{{ column.label }}</text>
+            {% endfor %}
+            <g class="cg-lines">
+                {% for line in view.lines %}
+                <g class="cg-line{{ ' cg-new' if line.new }}" data-source="{{ line.source }}" data-target="{{ line.target }}"><polyline points="{{ line.points }}" marker-end="url(#cg-head{{ '-new' if line.new }})"/><circle cx="{{ line.path[0][0] }}" cy="{{ line.path[0][1] }}" r="2.2"/></g>
+                {% endfor %}
+            </g>
+            {% for card in view.cards %}
+            <a class="cg-card{{ ' cg-foreign' if card.foreign }}{{ ' cg-new' if card.new }}" data-card="{{ card.key }}"{% if card.ontology and card.fragment %} href="{{ url_for('ontology.entity_detail', ontology_name=card.ontology, fragment=card.fragment) }}"{% elif card.external %} href="{{ card.external }}"{% endif %}>
+                <title>{{ card.label }}{% if card.summary %}: {{ card.summary }}{% endif %}</title>
+                <rect class="cg-box" x="{{ card.x }}" y="{{ card.y }}" width="{{ card.w }}" height="{{ card.h }}" rx="6"/>
+                {% if not card.foreign %}
+                <rect class="cg-badge" x="{{ card.badge_x }}" y="{{ card.mark_y }}" width="{{ card.badge_w }}" height="14" rx="3"{% if card.meta.color %} style="fill: {{ card.meta.color }}"{% endif %}/>
+                <text class="cg-letter" x="{{ card.letter_x }}" y="{{ card.letter_y }}" text-anchor="middle"{% if card.meta.color %} style="fill: {{ card.meta.text_color }}"{% endif %}>{{ card.letter }}</text>
+                {% endif %}
+                <text class="cg-title" x="{{ card.title_x }}" y="{{ card.title_y }}">{{ card.label }}</text>
+                {% if card.foreign %}<text class="cg-home" x="{{ card.home_x }}" y="{{ card.home_y }}" text-anchor="end">{{ card.home }}</text>{% endif %}
+                {% for tag in card.tags %}
+                <rect class="cg-tag{{ ' cg-new' if tag.new }}" x="{{ tag.x }}" y="{{ card.mark_y }}" width="{{ tag.w }}" height="14" rx="7"/>
+                <text class="cg-tagtext{{ ' cg-new' if tag.new }}" x="{{ tag.mid }}" y="{{ card.tag_text_y }}" text-anchor="middle">{{ tag.text }}</text>
+                {% endfor %}
+                {% if card.rows %}<line class="cg-rule" x1="{{ card.x }}" y1="{{ card.rule_y }}" x2="{{ card.right }}" y2="{{ card.rule_y }}"/>{% endif %}
+                {% for row in card.rows %}
+                {% if row.kind != 'parent' %}<circle class="cg-mark cg-{{ 'axiom' if row.kind == 'axiom' else 'relation' }}{{ ' cg-new' if row.new }}" cx="{{ card.dot_x }}" cy="{{ row.y }}" r="2.6"/>{% endif %}
+                <text class="cg-row" x="{{ card.row_x }}" y="{{ row.text_y }}">{% if row.prop %}{{ row.prop }} {% endif %}<tspan class="cg-link">{{ row.link }}</tspan> {{ row.name }}{% if row.home %} <tspan class="cg-link">({{ row.home }})</tspan>{% endif %}</text>
+                {% if row.new %}
+                <rect class="cg-tag cg-new" x="{{ card.new_x }}" y="{{ row.tag_y }}" width="{{ card.new_w }}" height="14" rx="7"/>
+                <text class="cg-tagtext cg-new" x="{{ card.new_mid }}" y="{{ row.tag_text_y }}" text-anchor="middle">new</text>
+                {% endif %}
+                {% endfor %}
+            </a>
+            {% endfor %}
+        </svg>
+    </div>
+    <figcaption id="graph-caption" class="small text-body-secondary mt-2">
+        The bands are the classes of the category {{ view.lead }} that have no parent with a card in that category, a whole before its parts.
+        {% if view.columns|length > 1 %}A class of another category is in the band of the class that one of its restrictions names, with its subclasses below it.{% endif %}
+        {% if view.foreign_band %}The classes of other ontologies are in one band{% if view.columns|length > 1 %}, with each class of the view that names one of them and no class of a band above{% endif %}.{% endif %}
+        {% if view.last_band %}The last band has the classes that name no class with a card.{% endif %}
+    </figcaption>
+</figure>
+{% else %}
+<p class="mb-4">{{ 'The module defines' if view.modules|length == 1 else 'The modules define' }} no class in {{ 'this category' if view.categories|length == 1 else 'these categories' }}.</p>
+{% endif %}
+
+<section class="mb-5" id="outside" aria-labelledby="outside-heading">
+    <h2 id="outside-heading" class="h4 mb-2">Outside the drawing</h2>
+    <p class="small mb-3">
+        The page draws what the stored ontologies assert, and no statement that a reasoner infers.
+        A restriction is a row where it has the form of a property with some named class.
+        {% if view.other_axioms %}The classes of the view have {{ '{:,}'.format(view.other_axioms) }} superclass {{ 'expression' if view.other_axioms == 1 else 'expressions' }} of another form, which the page does not draw.{% elif view.cards %}Each restriction of the classes of the view has this form.{% endif %}
+    </p>
+    {% if view.undrawn %}
+    <h3 class="h6 mb-1">Relations without a row</h3>
+    <p class="small text-body-secondary mb-2">A relation is a row of the card of a class in its domain. Each of these relations has no such card, or no named class in its range.</p>
+    <div class="table-responsive mb-3">
+        <table class="table table-sm small cg-table">
+            <thead><tr><th scope="col">Relation</th><th scope="col">Domain</th><th scope="col">Range</th><th scope="col">Module</th></tr></thead>
+            <tbody>
+                {% for relation in view.undrawn %}
+                <tr><td>{{ relation.label }}</td><td>{{ relation.domain }}</td><td>{{ relation.range }}</td><td><a href="{{ ontology_url(relation.module) }}" class="font-monospace">{{ relation.module }}</a></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    {% if view.left_out %}
+    <h3 class="h6 mb-1">Classes in other categories</h3>
+    <p class="small text-body-secondary mb-2">{{ 'The module defines' if view.modules|length == 1 else 'The modules define' }} these classes, which the view does not draw.</p>
+    <div class="table-responsive">
+        <table class="table table-sm small cg-table">
+            <thead><tr><th scope="col">Category</th><th scope="col" class="text-end">Classes</th><th scope="col">Labels</th></tr></thead>
+            <tbody>
+                {% for entry in view.left_out %}
+                <tr><td>{{ entry.label }}</td><td class="text-end">{{ entry.classes|length }}</td><td>{{ entry.classes|join(', ') }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{{ url_for('static', filename='js/collection_graph.js') }}"></script>{% endblock %}

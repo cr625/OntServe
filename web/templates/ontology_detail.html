@@ -1,0 +1,903 @@
+{% extends "base.html" %}
+{% from "macros/ontology_list.html" import subset_chip, reasoned_chip %}
+{% from "macros/entity_display.html" import render_entity_properties, render_entity_properties_compact %}
+{% from "macros/reasoning_panel.html" import render_reasoning_panel %}
+{% from "macros/page_header.html" import level_header, collection_trail with context %}
+{% from "macros/level_items.html" import component_letter %}
+{% from "macros/credit_panel.html" import credit_panel %}
+
+{# A page of a collection other than ProEthica is titled with the display name #}
+{% block title %}{{ level.label if level else ((ontology.meta_data or {}).get('display_name') if page_collection else none) or ontology.name }} - OntServe{% endblock %}
+
+{% block extra_css %}
+<style>
+    .entity-list {
+        /* Full list displays; the page scrolls. The tab counts promise a number
+           and the pane delivers all of it (previously a 400px inner scrollbox
+           showed ~7 items against a count of 58). */
+    }
+
+    .ttl-content {
+        max-height: 500px;
+        overflow-y: auto;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9em;
+    }
+
+    .definition-card {
+        font-size: 0.9em;
+        line-height: 1.4;
+    }
+
+    .definition-card .text-muted {
+        font-size: inherit;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        {% if level %}
+        {{ level_header(ontology, level) }}
+        {% else %}
+        <!-- Ontology header -->
+        {% set version = ontology.current_version %}
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div class="page-heading">
+                {% if schema_of %}<p class="small text-body-secondary mb-1">Schema view</p>{% endif %}{% if page_collection %}{{ collection_trail(page_collection, [((ontology.meta_data or {}).get('display_name') or ontology.name, none)]) }}{% endif %}
+                <h1 class="mb-1">
+                    {{ ontology.meta_data.display_name if ontology.meta_data and ontology.meta_data.display_name else
+                    ontology.name }}
+                    {% if version and version.version_tag and 'reasoned' in version.version_tag %}{{ reasoned_chip('ms-1') }}{% endif %}
+                    {% if ontology.meta_data and ontology.meta_data.get('stub') %}{{ subset_chip('ms-1') }}{% endif %}
+                </h1>
+                {% if ontology.meta_data and ontology.meta_data.original_name and ontology.meta_data.original_name !=
+                ontology.name %}
+                <p class="small text-body-secondary mb-1">URI-safe name: <code>{{ ontology.name }}</code> (original:
+                    "{{ ontology.meta_data.original_name }}")</p>
+                {% endif %}
+                <p class="small text-body-secondary mb-0">
+                    <code class="text-body-secondary">{{ ontology.base_uri }}</code>
+                    {% if ontology.source_url %}&middot; <a href="{{ ontology.source_url }}" target="_blank">Source URL</a>{% endif %}
+                    {% if version %}&middot; version {{ version.version_number }}{% if version.version_tag %} ({{ version.version_tag }}){% endif %}{% if version.created_at %}, {{ version.created_at.strftime('%Y-%m-%d') }}{% endif %}{% endif %}
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 page-actions">
+                <a href="{{ url_for('ontology.ontology_content', ontology_name=ontology.name) }}"
+                    class="btn btn-sm btn-outline-secondary" target="_blank">View TTL</a>
+                {% if shacl is defined and shacl.has_shapes %}
+                <a href="#shacl" class="btn btn-sm btn-outline-secondary">SHACL</a>
+                <a href="{{ url_for('ontology.ontology_shacl_source', ontology_name=ontology.name) }}"
+                    class="btn btn-sm btn-outline-secondary">Raw SHACL</a>
+                {% endif %}
+                {% if schema_of %}
+                <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name) }}"
+                    class="btn btn-sm btn-outline-secondary">{{ schema_of }} view</a>
+                {% endif %}
+                <a href="{{ url_for('ontology_editor.visualize_ontology', ontology_name=ontology.name) }}"
+                    class="btn btn-sm btn-outline-secondary">Visualize</a>
+                {% if current_user.is_authenticated and current_user.can_perform_action('edit') %}
+                <a href="{{ url_for('ontology.ontology_settings', ontology_name=ontology.name) }}"
+                    class="btn btn-sm btn-outline-secondary">Settings</a>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal"
+                    data-bs-target="#tagVersionModal">Tag Version</button>
+                <a href="{{ url_for('ontology.edit_ontology', ontology_name=ontology.name) }}"
+                    class="btn btn-sm btn-outline-secondary">Edit TTL</a>
+                {% endif %}
+                {% if current_user.is_authenticated and current_user.can_perform_action('delete') %}
+                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                    data-bs-target="#deleteOntologyModal">Delete</button>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Description -->
+        {% if case_base %}
+        {% if case_base.description %}<p class="mb-3">{{ case_base.description }}</p>{% endif %}
+        {% elif ontology.description and not level %}
+        <p class="mb-3">{{ ontology.description }}</p>
+        {% endif %}
+        {% if case_base %}{% include 'partials/physical_case_base.html' %}{% endif %}
+        {#- Source and credit: only rows with credit data (services.ontology_credit),
+            so the ProEthica pages render as before #}
+        {%- if credit %}
+        {{ credit_panel(credit, collapsed=shacl is defined and shacl.observed_ranges) }}
+        {%- endif %}
+
+        {% if shacl is defined and shacl.observed_ranges %}
+        {% with observed_ranges=shacl.observed_ranges %}{% include 'partials/observed_command_ranges.html' %}{% endwith %}
+        {% endif %}
+
+        <!-- Reasoned version note -->
+        {% if ontology.current_version and ontology.current_version.meta_data and
+        ontology.current_version.meta_data.reasoning %}
+        {% set reasoning = ontology.current_version.meta_data.reasoning %}
+        <p class="small text-body-secondary mb-3">
+            {{ reasoned_chip() }}
+            {{ reasoning.reasoner_type }} reasoning applied on {{ ontology.current_version.created_at.strftime('%Y-%m-%d %H:%M')
+            if ontology.current_version.created_at else 'an unknown date' }}; inferred
+            {{ reasoning.classes_after - reasoning.classes_before }} new classes,
+            {{ reasoning.properties_after - reasoning.properties_before }} new properties and
+            {{ reasoning.inferred_relationships|length if reasoning.inferred_relationships else 0 }} new relationships.
+        </p>
+        {% endif %}
+
+        {% set axiom_count = stats.axioms.subclass|length + stats.axioms.property_constraints|length + stats.axioms.equivalent|length + stats.axioms.disjoint|length + stats.axioms.all_disjoint|length %}
+        {% set has_schema = (stats.class_count + stats.property_count) > 0 %}
+        {% set domain_individuals = (stats.ttl_individuals if stats.from_ttl and stats.ttl_individuals else entities.individuals) %}
+        {% set paged = paged_individuals and domain_individuals|length > 48 %}
+        {% set page_count = ((domain_individuals|length + 47) // 48) if paged else 1 %}
+        {% set page = [[request.args.get('individuals_page', 1)|int(default=1), 1]|max, page_count]|min %}
+        {% set default_tab = 'individuals' if (paged and 'individuals_page' in request.args) else ('schema' if has_schema else ('individuals' if stats.individual_count > 0 else 'schema')) %}
+
+        {% if stats.framework %}
+        <!-- Core: the nine components above the schema tabs -->
+        <section class="mb-4" id="components" aria-labelledby="components-heading">
+            <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-2">
+                <h2 id="components-heading" class="h4 mb-0">Nine components</h2>
+                <code class="small text-body-secondary">D = ( R &middot; P &middot; O &middot; S &middot; Rs &middot; A &middot; E &middot; Ca &middot; Cs )</code>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+                {% for c in stats.framework %}
+                <div class="col">
+                    <div class="card h-100 component-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                {{ component_letter(c.letter) }}
+                                <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=c.fragment) }}" class="fw-semibold text-decoration-none">{{ c.name }}</a>
+                            </div>
+                            {% if c.grounding_frag %}
+                            <div class="small text-body-secondary mb-1">Grounded in
+                                <a href="{{ url_for('ontology.entity_detail', ontology_name=('iao' if c.grounding_frag.startswith('IAO_') else 'bfo'), fragment=c.grounding_frag) }}">{{ c.grounding_label }}</a></div>
+                            {% endif %}
+                            {% if c.gloss %}<div class="small">{{ c.gloss }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="small text-body-secondary mt-3 mb-0">
+                Dependency: Role &rarr; adheres to Principle &rarr; derives Obligation. Defeasibility: competesWith,
+                prevailsOver, defeasibleUnder.
+            </p>
+        </section>
+        {% endif %}
+        {% if level %}
+        <h2 class="h4 mt-4 mb-2" id="schema-heading">Schema</h2>
+        {% endif %}
+
+        {% if shacl is defined and shacl.has_shapes %}
+        {% include 'partials/shacl_shapes.html' %}
+        {% endif %}
+
+        <!-- Tabs for different views -->
+        <ul class="nav nav-tabs" id="ontologyTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {{ 'active' if default_tab == 'schema' }}" id="schema-tab" data-bs-toggle="tab" data-bs-target="#schema"
+                    type="button" title="Class definitions (TBox)">
+                    <i class="bi bi-box"></i> Classes
+                    <span class="tab-count">{{ stats.class_count }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="properties-tab" data-bs-toggle="tab" data-bs-target="#properties-pane"
+                    type="button" title="Property definitions (TBox)">
+                    <i class="bi bi-arrow-left-right"></i> Properties
+                    <span class="tab-count">{{ stats.property_count }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {{ 'active' if default_tab == 'individuals' }}" id="individuals-tab" data-bs-toggle="tab" data-bs-target="#individuals"
+                    type="button" title="Named individuals/instances (ABox in description logic)">
+                    <i class="bi bi-collection"></i> Individuals
+                    <span class="tab-count">{{ stats.individual_count }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="axioms-tab" data-bs-toggle="tab" data-bs-target="#axioms"
+                    type="button" title="Logical axioms: subsumption hierarchy and property constraints">
+                    <i class="bi bi-arrow-left-right"></i> Axioms
+                    <span class="tab-count">{{ axiom_count }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="versions-tab" data-bs-toggle="tab" data-bs-target="#versions"
+                    type="button">
+                    <i class="bi bi-clock-history"></i> Versions
+                    <span class="tab-count">{{ versions|length }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="metadata-tab" data-bs-toggle="tab" data-bs-target="#metadata"
+                    type="button">
+                    <i class="bi bi-info-circle"></i> Metadata
+                </button>
+            </li>
+        </ul>
+
+        {% if case_filter %}
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded px-3 py-2 mb-3" role="status">
+            <span>Filtered to entities discovered in <strong>Case {{ case_filter }}</strong> ({{ entities.classes|length }} classes, {{ entities.individuals|length }} individuals)</span>
+            <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name, view='standard') }}" class="btn btn-sm btn-outline-secondary">Clear filter</a>
+        </div>
+        {% endif %}
+
+        <div class="tab-content mt-3" id="ontologyTabContent">
+            <!-- Classes Tab -->
+            <div class="tab-pane fade {{ 'show active' if default_tab == 'schema' }}" id="schema" role="tabpanel">
+                <div class="row">
+                    <!-- Classes Section -->
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-box"></i> Classes</h5>
+                                <span class="text-body-secondary">{{ stats.class_count }}</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="entity-list list-group list-group-flush">
+                                    {% if stats.from_ttl and stats.ttl_classes %}
+                                    {# Group the D-tuple framework components (dtupleComponent marker)
+                                       ahead of supporting classes, in the canonical component order #}
+                                    {% set dtuple_order = ['R', 'P', 'O', 'S', 'Rs', 'A', 'E', 'Ca', 'Cs'] %}
+                                    {% set framework_sorted = [] %}
+                                    {% for key in dtuple_order %}{% for cls in stats.ttl_classes %}{% if cls.dtuple == key %}{% set _ = framework_sorted.append(cls) %}{% endif %}{% endfor %}{% endfor %}
+                                    {% set supporting = stats.ttl_classes | rejectattr('dtuple') | list %}
+                                    {% if framework_sorted %}
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Framework Components ({{ framework_sorted|length }})</small>
+                                    </div>
+                                    {% endif %}
+                                    {% for cls in framework_sorted %}
+                                    <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=cls.uri|extract_name) }}"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>{{ cls.label }}</strong> {{ component_letter(cls.dtuple) }}
+                                        {% if cls.comment %}
+                                        <p class="text-muted small mb-1 mt-1">{{ cls.comment }}</p>
+                                        {% endif %}
+                                        <code class="small text-muted">{{ cls.uri }}</code>
+                                    </a>
+                                    {% endfor %}
+                                    {% if framework_sorted and supporting %}
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Supporting Classes ({{ supporting|length }})</small>
+                                    </div>
+                                    {% endif %}
+                                    {% for cls in supporting %}
+                                    <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=cls.uri|extract_name) }}"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>{{ cls.label }}</strong>
+                                        {% if cls.comment %}
+                                        <p class="text-muted small mb-1 mt-1">{{ cls.comment }}</p>
+                                        {% endif %}
+                                        <code class="small text-muted">{{ cls.uri }}</code>
+                                    </a>
+                                    {% endfor %}
+                                    {% elif entities.classes %}
+                                    {# Same framework-first grouping for the entity-rows path #}
+                                    {% set dtuple_order = ['R', 'P', 'O', 'S', 'Rs', 'A', 'E', 'Ca', 'Cs'] %}
+                                    {% set fw_rows = [] %}
+                                    {% for key in dtuple_order %}{% for entity in entities.classes %}{% if entity.properties and entity.properties.get('dtupleComponent') == key %}{% set _ = fw_rows.append(entity) %}{% endif %}{% endfor %}{% endfor %}
+                                    {% set support_rows = [] %}
+                                    {% for entity in entities.classes %}{% if entity not in fw_rows %}{% set _ = support_rows.append(entity) %}{% endif %}{% endfor %}
+                                    {% if fw_rows %}
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Framework Components ({{ fw_rows|length }})</small>
+                                    </div>
+                                    {% endif %}
+                                    {% for entity in fw_rows %}
+                                    <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=entity.uri|extract_name) }}"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>{{ entity.label or entity.uri|extract_name }}</strong> {{ component_letter(entity.properties.get('dtupleComponent')) }}
+                                        {% if entity.comment %}
+                                        <p class="text-muted small mb-1 mt-1">{{ entity.comment }}</p>
+                                        {% endif %}
+                                        <code class="small text-muted">{{ entity.uri }}</code>
+                                    </a>
+                                    {% endfor %}
+                                    {% if fw_rows and support_rows %}
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Supporting Classes ({{ support_rows|length }})</small>
+                                    </div>
+                                    {% endif %}
+                                    {% for entity in support_rows %}
+                                    <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=entity.uri|extract_name) }}"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>{{ entity.label or entity.uri|extract_name }}</strong>
+                                        {% if entity.comment %}
+                                        <p class="text-muted small mb-1 mt-1">{{ entity.comment }}</p>
+                                        {% endif %}
+                                        <code class="small text-muted">{{ entity.uri }}</code>
+                                    </a>
+                                    {% endfor %}
+                                    {% else %}
+                                    <div class="text-muted text-center py-4">
+                                        <i class="bi bi-info-circle"></i> No classes found
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Properties Tab -->
+            <div class="tab-pane fade" id="properties-pane" role="tabpanel">
+                <div class="row">
+                    <!-- Properties Section -->
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Properties</h5>
+                                <span class="text-body-secondary">{{ stats.property_count }}</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="entity-list list-group list-group-flush">
+                                    {% if stats.from_ttl %}
+                                    <!-- Object Properties -->
+                                    {% if stats.ttl_object_properties %}
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Object Properties ({{ stats.ttl_object_properties|length }})</small>
+                                    </div>
+                                    {% for prop in stats.ttl_object_properties %}
+                                    <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=prop.uri|extract_name) }}"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>{{ prop.label }}</strong>
+                                        {% if prop.domain or prop.range %}
+                                        <div class="mt-1">
+                                            {% if prop.domain %}
+                                            <span class="small text-body-secondary me-2">Domain: {{ prop.domain|extract_name }}</span>
+                                            {% endif %}
+                                            {% if prop.range %}
+                                            <span class="small text-body-secondary">Range: {{ prop.range|extract_name }}</span>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                        <code class="small text-muted">{{ prop.uri }}</code>
+                                    </a>
+                                    {% endfor %}
+                                    {% endif %}
+                                    <!-- Datatype Properties -->
+                                    {% if stats.ttl_datatype_properties %}
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">Datatype Properties ({{ stats.ttl_datatype_properties|length }})</small>
+                                    </div>
+                                    {% for prop in stats.ttl_datatype_properties %}
+                                    <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=prop.uri|extract_name) }}"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>{{ prop.label }}</strong>
+                                        <code class="small text-muted">{{ prop.uri }}</code>
+                                    </a>
+                                    {% endfor %}
+                                    {% endif %}
+                                    {% elif entities.properties %}
+                                    {# Grouped by OWL property kind (properties JSON 'kind', written by the
+                                       canonical extractor). Rows from ontologies not yet re-extracted have no
+                                       kind and fall into the trailing ungrouped section. #}
+                                    {% for kind, heading, note in [
+                                        ('object', 'Object Properties', none),
+                                        ('datatype', 'Datatype Properties', none),
+                                        ('annotation', 'Annotation Properties',
+                                         'Annotation properties carry no domain or range by design (OWL reasoners do not apply them).'),
+                                        (none, 'Other Properties', none),
+                                    ] %}
+                                    {% set group = [] %}
+                                    {% for entity in entities.properties %}
+                                        {% if (entity.properties or {}).get('kind') == kind %}
+                                            {% set _ = group.append(entity) %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% if group %}
+                                    <div class="list-group-item bg-light border-0">
+                                        <small class="text-muted fw-bold">{{ heading }} ({{ group|length }})</small>
+                                        {% if note %}
+                                        <br><small class="text-muted fst-italic">{{ note }}</small>
+                                        {% endif %}
+                                    </div>
+                                    {% for entity in group %}
+                                    {% set meta = entity.properties or {} %}
+                                    <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=entity.uri|extract_name) }}"
+                                       class="list-group-item list-group-item-action border-0 border-bottom">
+                                        <strong>{{ entity.label or entity.uri|extract_name }}</strong>
+                                        {% for characteristic in meta.get('characteristics', []) %}
+                                        <span class="chip ms-1">{{ characteristic }}</span>
+                                        {% endfor %}
+                                        {% if entity.domain or entity.range %}
+                                        <div class="mt-1">
+                                            {% if entity.domain %}
+                                            <span class="small text-body-secondary me-2">Domain{{ ' (soft)' if meta.get('soft_typing') }}: {{ entity.domain|extract_name }}</span>
+                                            {% endif %}
+                                            {% if entity.range %}
+                                            <span class="small text-body-secondary">Range{{ ' (soft)' if meta.get('soft_typing') }}: {{ entity.range|extract_name }}</span>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                        <code class="small text-muted">{{ entity.uri }}</code>
+                                    </a>
+                                    {% endfor %}
+                                    {% endif %}
+                                    {% endfor %}
+                                    {% else %}
+                                    <div class="text-muted text-center py-4">
+                                        <i class="bi bi-info-circle"></i> No properties found
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Individuals Tab (Named Instances) -->
+            <div class="tab-pane fade {{ 'show active' if default_tab == 'individuals' }}" id="individuals" role="tabpanel">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-collection"></i> Named Individuals</h5>
+                                <span class="text-body-secondary">{{ stats.individual_count }}</span>
+                            </div>
+                            <div class="card-body">
+                                {% if paged %}<nav class="small mb-2" aria-label="Named individual pages">
+                                  {% set view_arg = 'view=standard&' if schema_of else '' %}
+                                  {% if page > 1 %}<a href="?{{ view_arg }}individuals_page={{ page-1 }}#individuals">Previous</a> · {% endif %}Page {{ page }} of {{ page_count }}{% if page < page_count %} · <a href="?{{ view_arg }}individuals_page={{ page+1 }}#individuals">Next</a>{% endif %}
+                                </nav>{% endif %}
+                                {% if stats.from_ttl and stats.ttl_individuals %}
+                                <div class="row">
+                                    {% for ind in (domain_individuals[(page-1)*48:page*48] if paged else stats.ttl_individuals) %}
+                                    <div class="col-md-4 mb-3">
+                                        <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=ind.uri|extract_name) }}"
+                                           class="card h-100 text-decoration-none">
+                                            <div class="card-body">
+                                                <h6>{{ ind.label }}</h6>
+                                                {% if ind.comment %}
+                                                <p class="text-muted small">{{ ind.comment }}</p>
+                                                {% endif %}
+                                                <code class="small">{{ ind.uri }}</code>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% elif entities.individuals %}
+                                <div class="row">
+                                    {% for entity in (domain_individuals[(page-1)*48:page*48] if paged else entities.individuals) %}
+                                    <div class="col-md-4 mb-3">
+                                        <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=entity.uri|extract_name) }}"
+                                           class="card h-100 text-decoration-none">
+                                            <div class="card-body">
+                                                <h6>{{ entity.label or entity.uri|extract_name }}</h6>
+                                                {% if entity.comment %}
+                                                <p class="text-muted small">{{ entity.comment }}</p>
+                                                {% endif %}
+                                                <code class="small">{{ entity.uri }}</code>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <div class="text-body-secondary mb-0">
+                                    No named individuals (instances) found in this ontology.
+                                    <p class="mb-0 mt-2 small text-muted">
+                                        The ABox contains assertions about specific instances. This ontology primarily defines the TBox (classes and properties).
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Axioms Tab -->
+            <div class="tab-pane fade" id="axioms" role="tabpanel">
+                <div class="row">
+                    <!-- SubClassOf Axioms -->
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="bi bi-diagram-3"></i> Subsumption Hierarchy</h6>
+                                <span class="text-body-secondary">{{ stats.axioms.subclass|length }}</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div style="max-height: 350px; overflow-y: auto;">
+                                    {% if stats.axioms.subclass %}
+                                    <table class="table table-sm table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Subclass</th>
+                                                <th></th>
+                                                <th>Superclass</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {# One row per SUBCLASS: a dual-parented class (e.g.
+                                               Guideline under both iao:document and Resource) shows
+                                               once with its parents joined, not as duplicate rows #}
+                                            {% for subject, axioms in stats.axioms.subclass|groupby('subject') %}
+                                            <tr>
+                                                <td><code class="small">{{ subject }}</code></td>
+                                                <td class="text-center text-muted">rdfs:subClassOf</td>
+                                                <td>{% for axiom in axioms %}<code class="small">{{ axiom.object }}</code>{% if not loop.last %}<span class="text-muted"> , </span>{% endif %}{% endfor %}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                    {% else %}
+                                    <div class="text-muted text-center py-4">
+                                        <i class="bi bi-info-circle"></i> No subclass axioms found
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Constraints -->
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="bi bi-arrow-left-right"></i> Property Constraints</h6>
+                                <span class="text-body-secondary">{{ stats.axioms.property_constraints|length }}</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div style="max-height: 350px; overflow-y: auto;">
+                                    {% if stats.axioms.property_constraints %}
+                                    <table class="table table-sm table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Property</th>
+                                                <th>Domain</th>
+                                                <th>Range</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for constraint in stats.axioms.property_constraints %}
+                                            <tr>
+                                                <td><code class="small">{{ constraint.property }}</code></td>
+                                                <td>
+                                                    {% if constraint.domain %}
+                                                    <code class="small">{{ constraint.domain }}</code>
+                                                    {% else %}
+                                                    <span class="text-muted">-</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if constraint.range %}
+                                                    <code class="small">{{ constraint.range }}</code>
+                                                    {% else %}
+                                                    <span class="text-muted">-</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                    {% else %}
+                                    <div class="text-muted text-center py-4">
+                                        <i class="bi bi-info-circle"></i> No property constraints found
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Equivalent and Disjoint Classes -->
+                    {% if stats.axioms.equivalent or stats.axioms.disjoint or stats.axioms.all_disjoint %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="bi bi-intersect"></i> Class Equivalence & Disjointness</h6>
+                            </div>
+                            <div class="card-body">
+                                {% if stats.axioms.equivalent %}
+                                <h6 class="small text-muted">Equivalent Classes</h6>
+                                <ul class="list-unstyled">
+                                    {% for eq in stats.axioms.equivalent %}
+                                    <li class="mb-1">
+                                        <code class="small">{{ eq.class1 }}</code>
+                                        <span class="text-muted mx-1">owl:equivalentClass</span>
+                                        <code class="small">{{ eq.class2 }}</code>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                                {% endif %}
+                                {% if stats.axioms.all_disjoint %}
+                                <h6 class="small text-muted">Mutually Disjoint Sets (owl:AllDisjointClasses)</h6>
+                                <ul class="list-unstyled">
+                                    {% for ads in stats.axioms.all_disjoint %}
+                                    <li class="mb-2">
+                                        <span class="text-body-secondary me-1">{{ ads.members|length }}-way:</span>
+                                        {% for m in ads.members %}<code class="small">{{ m }}</code>{% if not loop.last %}<span class="text-muted"> | </span>{% endif %}{% endfor %}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                                {% endif %}
+                                {% if stats.axioms.disjoint %}
+                                <h6 class="small text-muted mt-3">Pairwise Disjoint Classes</h6>
+                                <ul class="list-unstyled">
+                                    {% for dj in stats.axioms.disjoint %}
+                                    <li class="mb-2">
+                                        <code class="small">{{ dj.class1 }}</code>
+                                        <span class="text-muted mx-1">owl:disjointWith</span>
+                                        {% for partner in dj.partners %}<code class="small">{{ partner }}</code>{% if not loop.last %}<span class="text-muted"> | </span>{% endif %}{% endfor %}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Versions Tab -->
+            <div class="tab-pane fade" id="versions" role="tabpanel">
+                <!-- Tagged Releases Section -->
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0"><i class="bi bi-tags"></i> Tagged Releases</h6>
+                        <div id="currentDivergence"></div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="taggedReleasesTable">
+                            <div class="text-center text-muted py-3">
+                                <small>Loading tagged releases...</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Full Version History -->
+                <h6 class="text-muted mt-4 mb-2"><i class="bi bi-clock-history"></i> Full Version History</h6>
+                {% if versions %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm">
+                        <thead>
+                            <tr>
+                                <th>Version</th>
+                                <th>Tag</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Created By</th>
+                                <th>Summary</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for version in versions %}
+                            <tr>
+                                <td>
+                                    <strong>v{{ version.version_number }}</strong>
+                                    {% if version.is_current %}
+                                    <span class="chip ms-1">Current</span>
+                                    {% endif %}
+                                    {% if version.is_tagged_release %}
+                                    <span class="chip ms-1">Tagged</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if version.version_tag %}
+                                    <code>{{ version.version_tag }}</code>
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if version.is_draft %}
+                                    <span class="chip">Draft</span>
+                                    {% else %}
+                                    Published
+                                    {% endif %}
+                                </td>
+                                <td>{{ version.created_at.strftime('%Y-%m-%d %H:%M') if version.created_at else '-' }}
+                                </td>
+                                <td>{{ version.created_by or '-' }}</td>
+                                {# Change summaries are internal engineering rationale (2026-07-06
+                                   decision: change notes are not displayed publicly); editors see them. #}
+                                <td>
+                                    {% if version.change_summary and current_user.is_authenticated %}
+                                    <small>{{ version.change_summary[:100] }}{% if version.change_summary|length > 100
+                                        %}...{% endif %}</small>
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button class="btn btn-outline-primary" onclick="viewVersion({{ version.id }})"
+                                            title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        {% if not version.is_current %}
+                                        <button class="btn btn-outline-success"
+                                            onclick="makeVersionCurrent({{ version.id }})" title="Make Current">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-body-secondary">No version history available</p>
+                {% endif %}
+            </div>
+
+            <!-- Metadata Tab -->
+            <div class="tab-pane fade" id="metadata" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Basic Information</h5>
+                        <dl class="row">
+                            <dt class="col-sm-4">ID:</dt>
+                            <dd class="col-sm-8"><code>{{ ontology.base_uri }}</code></dd>
+
+                            <dt class="col-sm-4">Format:</dt>
+                            <dd class="col-sm-8">{{ ontology.format or 'turtle' }}</dd>
+
+                            <dt class="col-sm-4">Created:</dt>
+                            <dd class="col-sm-8">{{ ontology.created_at.strftime('%Y-%m-%d %H:%M:%S') if
+                                ontology.created_at else '-' }}</dd>
+
+                            <dt class="col-sm-4">Updated:</dt>
+                            <dd class="col-sm-8">{{ ontology.updated_at.strftime('%Y-%m-%d %H:%M:%S') if
+                                ontology.updated_at else '-' }}</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Statistics</h5>
+                        <dl class="row">
+                            <dt class="col-sm-4">Triples:</dt>
+                            <dd class="col-sm-8">{{ ontology.triple_count or 0 }}</dd>
+
+                            <dt class="col-sm-4">Classes:</dt>
+                            <dd class="col-sm-8">{{ ontology.class_count or 0 }}</dd>
+
+                            <dt class="col-sm-4">Properties:</dt>
+                            <dd class="col-sm-8">{{ ontology.property_count or 0 }}</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                {% if ontology.meta_data %}
+                <h5 class="mt-3">Additional Metadata</h5>
+                <pre class="bg-light p-3"><code>{{ ontology.meta_data|tojson(indent=2) }}</code></pre>
+                {% endif %}
+            </div>
+        </div>
+
+        {# Only for the proethica stack: the harness reasons over the merged
+           proethica graph, which is meaningless on external ontology pages
+           (BFO, IAO, RO, PROV-O) and on the ontologies of other collections
+           (proethica_reasoning, from services.collections.policy_for).
+           Width-matched to the col-md-8 entity column. #}
+        {% if proethica_reasoning and (ontology.name.startswith('proethica') or ontology.name.startswith('engineering')) %}
+        <div class="row">
+            <div class="col-md-8">
+                {{ render_reasoning_panel(ontology.name) }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{# Delete Ontology Modal: the generic page only; a level page links to it as its Schema view #}
+{% if not level and current_user.is_authenticated and current_user.can_perform_action('delete') %}
+<div class="modal fade" id="deleteOntologyModal" tabindex="-1" aria-labelledby="deleteOntologyModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteOntologyModalLabel">
+                    <i class="bi bi-exclamation-triangle"></i> Delete Ontology
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Warning:</strong> This action cannot be undone!
+                </div>
+
+                <p>You are about to permanently delete the following ontology:</p>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title"><strong>{{ ontology.name }}</strong></h6>
+                        <p class="card-text">
+                            <code>{{ ontology.base_uri }}</code>
+                        </p>
+                        <ul class="list-unstyled mb-0">
+                            <li><i class="bi bi-diagram-2"></i> <strong>{{ entities.classes|length }}</strong> classes
+                            </li>
+                            <li><i class="bi bi-arrow-left-right"></i> <strong>{{ entities.properties|length }}</strong>
+                                properties</li>
+                            <li><i class="bi bi-node-plus"></i> <strong>{{ entities.individuals|length }}</strong>
+                                individuals</li>
+                            <li><i class="bi bi-clock-history"></i> <strong>{{ versions|length }}</strong> version(s)
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <p class="mt-3">This will permanently delete:</p>
+                <ul>
+                    <li>All ontology content and metadata</li>
+                    <li>All version history ({{ versions|length }} versions)</li>
+                    <li>All extracted entities ({{ entities.classes|length + entities.properties|length +
+                        entities.individuals|length }} total)</li>
+                    <li>All relationships and reasoning data</li>
+                </ul>
+
+                <p><strong>Type the ontology name to confirm deletion:</strong></p>
+                <input type="text" class="form-control" id="deleteConfirmInput"
+                    placeholder="Enter '{{ ontology.name }}' to confirm">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn" disabled onclick="deleteOntology()">
+                    <i class="bi bi-trash"></i> Delete Permanently
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{# Tag Version Modal: the generic page only, as the Delete dialog #}
+{% if not level and current_user.is_authenticated and current_user.can_perform_action('edit') %}
+<div class="modal fade" id="tagVersionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-tag"></i> Tag Version Release</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="tagDivergenceWarning" class="d-none"></div>
+                <p class="text-muted">
+                    Create a named snapshot of the current ontology state. This tags the current
+                    version content as a release point for version tracking.
+                </p>
+                <div class="mb-3">
+                    <label for="versionTagInput" class="form-label">Version Tag</label>
+                    <input type="text" class="form-control" id="versionTagInput"
+                        placeholder="e.g. v1.0.0, 2026-03-release">
+                    <div class="form-text">A short identifier for this release.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="changeSummaryInput" class="form-label">Change Summary</label>
+                    <textarea class="form-control" id="changeSummaryInput" rows="3"
+                        placeholder="Describe what changed since the last tagged release..."></textarea>
+                </div>
+                <div id="tagVersionError" class="alert alert-danger d-none"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning" id="confirmTagBtn" onclick="tagVersion()">
+                    <i class="bi bi-tag"></i> Create Tag
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    window.ONTOLOGY_DETAIL = { ontologyName: '{{ ontology.name }}' };
+</script>
+<script src="{{ url_for('static', filename='js/ontology_detail.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reasoning-panel.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% from "macros/case_display.html" import render_section %}
+{% from "macros/reasoning_panel.html" import render_reasoning_panel %}
+{% from "macros/case_panels.html" import render_competition, render_citations, render_conclusions %}
+
+{% set md = ontology.meta_data or {} %}
+{% set display_title = md.get('display_name') %}
+
+{% block title %}{{ display_title or ontology.name }} - Case - OntServe{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ontology_case.css') }}">
+{% endblock %}
+
+{% block content %}
+{# One ordered list of blocks drives the sidebar and the body
+   (case_display.build_ordered_blocks), grouped into the three parts. #}
+{% set parts = group_case_blocks(page_blocks) %}
+{% set summary = case_summary(stats or {}, page_blocks) %}
+{% set sub = ontology.subcategory %}
+
+<header class="mb-3">
+    <nav class="small mb-2" aria-label="Case trail">
+        <a href="{{ url_for('main.index', category=CASES_CATEGORY) }}">ProEthica cases</a>
+        {% if sub %}<span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+        <a href="{{ url_for('main.index', category=CASES_CATEGORY, subcategory=sub) }}">{{ sub }}</a>{% endif %}
+        <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+        <span aria-current="page">{% if case_id %}Case {{ case_id }}{% else %}{{ ontology.name }}{% endif %}</span>
+    </nav>
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="page-heading">
+            <h1 class="mb-1">{{ display_title or ontology.name }}</h1>
+            {# base_uri holds the owl:Ontology IRI declared in the TTL (set at sync,
+               backfilled for older rows by tools/backfill_base_uri.py). #}
+            <p class="small text-body-secondary mb-0">
+                {% if md.get('case_number') %}<span title="NSPE Board of Ethical Review case number">NSPE {{ md.get('case_number') }}</span> &middot; {% endif %}
+                <span class="font-monospace">{{ ontology.name }}</span>
+                {% if ontology.current_version %}&middot; version {{ ontology.current_version.version_number }}{% endif %}
+                {% if ontology.base_uri %}&middot; <code class="text-body-secondary">{{ ontology.base_uri }}</code>{% endif %}
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 page-actions">
+            {% if proethica_case_url %}
+            <a href="{{ proethica_case_url }}" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener"
+               title="Open this case in ProEthica, where the analysis behind this ontology lives">Open in ProEthica</a>
+            {% endif %}
+            <a href="{{ url_for('ontology.ontology_content', ontology_name=ontology.name) }}" class="btn btn-sm btn-outline-secondary" target="_blank">View TTL</a>
+            <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name, view='standard') }}" class="btn btn-sm btn-outline-secondary">Schema view</a>
+            <a href="{{ url_for('ontology_editor.visualize_ontology', ontology_name=ontology.name) }}" class="btn btn-sm btn-outline-secondary">Visualize</a>
+        </div>
+    </div>
+    {% if case_vocabulary %}
+    <p class="small mt-2 mb-0">
+        Individuals are typed with
+        <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=case_vocabulary.intermediate) }}">{{ case_vocabulary.intermediate }}</a>
+        and <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=case_vocabulary.extended, case=case_id) }}" title="The classes minted from this case">its extension</a>,
+        and analysis records with
+        <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=case_vocabulary.cases) }}">{{ case_vocabulary.cases }}</a>.
+        Conclusions cite the
+        <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=case_vocabulary.code) }}">{{ case_vocabulary.code }}</a>.
+    </p>
+    {% endif %}
+    {% if ontology.description and not ontology.description.startswith('Auto-imported') %}
+    <p class="mt-2 mb-0">{{ ontology.description }}</p>
+    {% endif %}
+</header>
+
+{% if summary %}
+<p class="case-summary">
+    {% for item in summary %}<a href="#{{ item.anchor }}">{{ item.count }} {{ item.label }}</a>{% if not loop.last %} <span class="text-body-secondary" aria-hidden="true">&middot;</span> {% endif %}{% endfor %}
+</p>
+{% endif %}
+
+<div class="row">
+    <!-- Sidebar: the parts and their sections -->
+    <div class="col-lg-3 order-lg-2">
+        <nav class="case-nav" aria-label="Case sections">
+            {% for part in parts %}
+            <div class="case-nav-part"><a href="#part-{{ part.key }}">{{ part.title }}</a></div>
+            <ul class="list-unstyled">
+                {% for block in part.blocks %}
+                <li><a class="nav-link" href="#section-{{ block.id }}">{{ block.title }} <span class="nav-count">{{ block.count }}</span></a></li>
+                {% endfor %}
+            </ul>
+            {% endfor %}
+            <div class="case-nav-part"><a href="#part-reasoning">Reasoning</a></div>
+        </nav>
+    </div>
+
+    <!-- Body -->
+    <div class="col-lg-9 order-lg-1">
+        {% for part in parts %}
+        <section class="case-part" id="part-{{ part.key }}" aria-labelledby="part-{{ part.key }}-title">
+            <h2 class="case-part-title" id="part-{{ part.key }}-title">{{ part.title }}</h2>
+            {% for block in part.blocks %}
+            {% if block.kind == 'section' %}
+            {% if block.deferred %}
+            {{ render_section(block.section, ontology_name=ontology.name, type_labels=type_labels|default(none),
+                              deferred_url=url_for('ontology.case_section', ontology_name=ontology.name, section_id=block.id),
+                              type_counts=section_type_counts(block.section, type_labels|default(none))) }}
+            {% else %}
+            {{ render_section(block.section, ontology_name=ontology.name, type_labels=type_labels|default(none)) }}
+            {% endif %}
+            {% elif block.id == 'competition' %}
+            {{ render_competition(competition) }}
+            {% elif block.id == 'citations' %}
+            {{ render_citations(citations) }}
+            {% elif block.id == 'conclusions' %}
+            {{ render_conclusions(conclusions, ontology_name=ontology.name) }}
+            {% endif %}
+            {% endfor %}
+        </section>
+        {% endfor %}
+
+        <section class="case-part" id="part-reasoning" aria-labelledby="part-reasoning-title">
+            <h2 class="case-part-title" id="part-reasoning-title">Reasoning</h2>
+            {{ render_reasoning_panel(ontology.name) }}
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/ontology_case.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reasoning-panel.js') }}"></script>
+{% endblock %}

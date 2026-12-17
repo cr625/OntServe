@@ -1,0 +1,227 @@
+# Case Ontology Display Configuration
+# Defines how case ontologies are rendered in OntServe web interface
+#
+# Structure:
+#   domains:
+#     domain_name:
+#       sections: ordered list of sections to display
+#       section_configs: per-section display settings
+#
+# Section definition:
+#   - id: unique section identifier
+#     title: display title
+#     description: optional section description
+#     entity_types: list of parent_uri patterns to match
+#     icon: bootstrap icon class (optional)
+#     collapsed: on the case page, show a summary and load the body on demand (default: false)
+#     max_preview: max items to show before "show more" (default: 10)
+#
+# Nine-concept subsections carry the colour of their component letter (the
+# palette of the ProEthica docs page concepts/color-scheme.md) and, on the two
+# light hues, text_color for the letter (default white).
+#
+# Routing (web/case_display.py organize_entities_for_case): an individual's
+# materialized core category (rdf:type proeth-core:<Category>) or actor type
+# (proeth-core:Agent, proeth-cases:DeliberativeBody) selects its section first,
+# then the parent type name. PROV-O and OWL-Time nodes and property declarations
+# go to 'support'. A class row that only redeclares a shared class (rdf:type
+# owl:Class + rdfs:subClassOf, no definition) is listed in the matched section's
+# "types used" chip row instead of as a card.
+
+# Default case display (used when domain not specified)
+default:
+  sections:
+    - id: agents
+      title: Agents
+      description: The actors of the case (the persons, firms and bodies that bear the roles below) and the deliberative body whose conclusions the case records
+      entity_types:
+        - Agent
+        - DeliberativeBody
+      icon: bi-people
+      collapsed: false
+      max_preview: 10
+
+    - id: nine_concepts
+      title: Nine components
+      description: Named individuals of the case, grouped by the nine components of D = (R, P, O, S, Rs, A, E, Ca, Cs)
+      subsections:
+        - id: roles
+          title: Roles
+          abbrev: R
+          entity_types: [Role]
+          icon: bi-person-badge
+          color: '#0d6efd'
+        - id: principles
+          title: Principles
+          abbrev: P
+          entity_types: [Principle]
+          icon: bi-compass
+          color: '#fd7e14'
+        - id: obligations
+          title: Obligations
+          abbrev: O
+          entity_types: [Obligation]
+          icon: bi-clipboard-check
+          color: '#dc3545'
+        - id: states
+          title: States
+          abbrev: S
+          entity_types: [State]
+          icon: bi-flag
+          color: '#6f42c1'
+        - id: resources
+          title: Resources
+          abbrev: Rs
+          entity_types: [Resource]
+          icon: bi-box
+          color: '#20c997'
+        - id: actions
+          title: Actions
+          abbrev: A
+          entity_types: [Action]
+          icon: bi-lightning
+          color: '#198754'
+        - id: events
+          title: Events
+          abbrev: E
+          entity_types: [Event]
+          icon: bi-calendar-event
+          color: '#ffc107'
+          text_color: '#212529'
+        - id: capabilities
+          title: Capabilities
+          abbrev: Ca
+          entity_types: [Capability]
+          icon: bi-gear
+          color: '#0dcaf0'
+          text_color: '#212529'
+        - id: constraints
+          title: Constraints
+          abbrev: Cs
+          entity_types: [Constraint]
+          icon: bi-lock
+          color: '#6c757d'
+      icon: bi-grid-3x3
+      collapsed: false
+      max_preview: 30
+
+    - id: case_documents
+      title: Case documents
+      description: The reports, data, drawings and photographs that the participants produce, hold or consult within the case events, as distinct from the Resources above, the professional knowledge sources the case draws on
+      entity_types: [CaseDocument]
+      icon: bi-file-earmark-text
+      collapsed: false
+      max_preview: 10
+
+    - id: decision_points
+      title: Decision points
+      description: Key decision moments in the case
+      entity_types:
+        - DecisionPoint
+      icon: bi-signpost-split
+      collapsed: false
+      max_preview: 5
+
+    - id: arguments
+      title: Arguments
+      description: PRO and CON arguments for each decision point
+      entity_types:
+        - Argument
+      icon: bi-chat-quote
+      collapsed: false
+      max_preview: 20
+
+    - id: questions
+      title: Ethical questions
+      description: Questions that emerge from the case analysis
+      entity_types:
+        - EthicalQuestion
+      icon: bi-question-circle
+      collapsed: false
+      max_preview: 15
+
+    - id: conclusions
+      title: Conclusions
+      description: Synthesized ethical conclusions
+      entity_types:
+        - EthicalConclusion
+      icon: bi-lightbulb
+      collapsed: false
+      max_preview: 10
+
+    - id: validation
+      title: Argument validation
+      description: Validation results for arguments
+      entity_types:
+        - ArgumentValidation
+      icon: bi-check-circle
+      collapsed: true
+      max_preview: 20
+
+    - id: analysis
+      title: Analysis elements
+      description: Causal links, resolution patterns, and other analysis
+      entity_types:
+        - CausalNormativeLink
+        - ResolutionPattern
+        - QuestionEmergence
+        - CodeProvisionReference
+        - PrecedentCaseReference
+        - CausalChain
+        - TemporalRelation
+      icon: bi-diagram-2
+      collapsed: true
+      max_preview: 20
+
+    - id: other
+      title: Other individuals
+      description: Named individuals not categorized above
+      entity_types: []  # Catch-all for unmatched entities
+      icon: bi-collection
+      collapsed: true
+      max_preview: 50
+
+    - id: support
+      title: Support nodes
+      description: Edge provenance (PROV-O derivations), OWL-Time instants and intervals, and property declarations behind the case graph
+      entity_types: []  # Routed by code (prov/time namespaces + property rows), not by type matching
+      icon: bi-gear
+      collapsed: true
+      max_preview: 20
+
+# Domain-specific overrides
+domains:
+  # Engineering ethics (ProEthica default domain)
+  engineering:
+    inherit: default
+    # Can override sections or add domain-specific ones
+    section_overrides:
+      nine_concepts:
+        collapsed: false  # Show 9-concepts expanded for engineering
+
+  # Medical ethics (future domain)
+  medical:
+    inherit: default
+    section_overrides:
+      nine_concepts:
+        title: Clinical Elements
+        description: Patient roles, medical obligations, and clinical constraints
+
+  # Legal ethics (future domain)
+  legal:
+    inherit: default
+    section_overrides:
+      nine_concepts:
+        title: Legal Elements
+        description: Party roles, legal duties, and procedural constraints
+
+# Pattern for detecting case ontologies
+case_detection:
+  # Ontology name patterns that indicate a case ontology
+  name_patterns:
+    - "proethica-case-*"
+    - "*-case-*"
+  # Or check if ontology has specific entity types
+  required_entity_types:
+    - Argument
+    - DecisionPoint

@@ -1,0 +1,100 @@
+# Python standard ignores
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.log
+*.pot
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.db
+
+# Virtual Environment
+venv/
+venv-*/
+.venv/
+ENV/
+env/
+
+# Environment variables
+*.env
+!config/*.env
+!config/*.env.template
+# API keys file contains secrets -- never track
+config/api_keys.env
+
+# IDE
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local working files
+.claude/
+CLAUDE.md
+docs-internal/
+
+# Documentation directories (development/internal only)
+*/docs/
+
+# Development artifacts
+scratch/
+*/scratch/
+pending_delete/
+*/pending_delete/
+
+# Generated archival deposit (large derivative dataset; published to Zenodo/tagged release, not the repo)
+deposit/
+
+# Cache
+cache/
+storage/cache/
+
+# Storage runtime data
+storage/metadata/
+storage/versions/
+/storage/ontologies/
+
+# Production server local config
+/web/config.py
+
+# Backups
+*.bak
+*.tmp
+*.local
+*.backup
+backups/
+
+# Archive
+archive/
+
+# Temporary ontology extraction files (runtime data, not schemas)
+ontologies/proethica-intermediate-extended.ttl
+ontologies/proethica-case-*.ttl
+ontologies/proethica-case-*.ttl.bak-*
+ontologies/*_subclasses_to_add.ttl
+
+# Test artifacts
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+*.cover
+.hypothesis/
+tests/test_log.txt
+.tox/
+.pids/
+
+# Texts of the ontologies of other projects, written by tools/import_external_collection.py
+/ontologies/external/foundation/
+/ontologies/external/robotics-and-automation/
+# The Physical Systems collection, a clone of a private repository (README.md)
+/ontologies/external/physical-systems/

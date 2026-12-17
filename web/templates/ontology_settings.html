@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% from "macros/ontology_list.html" import SOURCE_LABELS, TYPE_LABELS %}
+{% from "macros/page_header.html" import collection_trail with context %}
+
+{% block title %}Settings - {{ ontology.name }} - OntServe{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        {% if page_collection %}
+        {# A page of a collection other than ProEthica has the trail of that collection #}
+        {{ collection_trail(page_collection, [
+            ((ontology.meta_data or {}).get('display_name') or ontology.name,
+             url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name)),
+            ('Settings', none)]) }}
+        {% else %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a
+                        href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name) }}">{{
+                        ontology.name }}</a></li>
+                <li class="breadcrumb-item active">Settings</li>
+            </ol>
+        </nav>
+        {% endif %}
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-gear"></i> Ontology Settings</h1>
+            <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name) }}"
+                class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Ontology
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Basic Settings Form -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="bi bi-info-circle"></i> Basic Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="ontologySettingsForm" data-ontology-name="{{ ontology.name }}">
+                            <div class="mb-3">
+                                <label for="ontologyName" class="form-label">Name *</label>
+                                <input type="text" class="form-control" id="ontologyName" name="name"
+                                    value="{{ ontology.name }}" required>
+                                <div class="form-text">
+                                    URI-safe identifier for the ontology. Used in URLs and imports.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="ontologyBaseUri" class="form-label">Base URI *</label>
+                                <input type="url" class="form-control" id="ontologyBaseUri" name="base_uri"
+                                    value="{{ ontology.base_uri }}" required>
+                                <div class="form-text">
+                                    The canonical URI namespace for this ontology.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="ontologyDescription" class="form-label">Description</label>
+                                <textarea class="form-control" id="ontologyDescription" name="description"
+                                    rows="3">{{ ontology.description or '' }}</textarea>
+                                <div class="form-text">
+                                    Human-readable description of the ontology's purpose and scope.
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="ontologyType" class="form-label">Type</label>
+                                        <select class="form-select" id="ontologyType" name="ontology_type">
+                                            {% for key, label in TYPE_LABELS.items() %}
+                                            <option value="{{ key }}" {{ 'selected' if ontology.ontology_type == key else '' }}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="sourceSystem" class="form-label">Source</label>
+                                        <select class="form-select" id="sourceSystem" name="source_system">
+                                            {% for key, label in SOURCE_LABELS.items() %}
+                                            <option value="{{ key }}" {{ 'selected' if ontology.source_system == key else '' }}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="isEditable"
+                                                name="is_editable" {{ 'checked' if ontology.is_editable else '' }}>
+                                            <label class="form-check-label" for="isEditable">
+                                                Editable
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="isBase" name="is_base"
+                                                {{ 'checked' if ontology.is_base else '' }}>
+                                            <label class="form-check-label" for="isBase">
+                                                Base Ontology
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="isStub" name="is_stub"
+                                                {{ 'checked' if ontology.meta_data and ontology.meta_data.get('stub') else '' }}>
+                                            <label class="form-check-label" for="isStub">
+                                                Subset
+                                            </label>
+                                            <div class="form-text">A curated selection of terms, not the full upstream ontology.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="ontologyCategory" class="form-label">Category</label>
+                                        <input type="text" class="form-control" id="ontologyCategory" name="category"
+                                            list="categoryOptions" value="{{ explicit_category or '' }}"
+                                            placeholder="default: {{ default_category }}">
+                                        <datalist id="categoryOptions">
+                                            {% for key in category_options %}<option value="{{ key }}"></option>{% endfor %}
+                                        </datalist>
+                                        <div class="form-text">
+                                            Groups the ontology on the repository index. Leave blank to use the
+                                            default derived from Type and Source ({{ default_category }}).
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="ontologySubcategory" class="form-label">Subcategory</label>
+                                        <input type="text" class="form-control" id="ontologySubcategory" name="subcategory"
+                                            list="subcategoryOptions" value="{{ explicit_subcategory or '' }}">
+                                        <datalist id="subcategoryOptions">
+                                            {% for key in subcategory_options %}<option value="{{ key }}"></option>{% endfor %}
+                                        </datalist>
+                                        <div class="form-text">
+                                            Optional finer grouping within the category (for example the decade of a case).
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="ontologyCollection" class="form-label">Collection</label>
+                                        <select class="form-select" id="ontologyCollection" name="collection">
+                                            <option value="">Default: {{ default_collection.title if default_collection else 'no collection' }}</option>
+                                            {% for c in collection_options %}<option value="{{ c.key }}"{% if c.key == explicit_collection %} selected{% endif %}>{{ c.title }}</option>{% endfor %}
+                                        </select>
+                                        <div class="form-text">
+                                            The collection whose landing page lists the ontology and whose policy applies to it.
+                                            The default follows from the name, the type and the category.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> Save Changes
+                                </button>
+                                <button type="reset" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-clockwise"></i> Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                {% if current_user.is_authenticated and current_user.can_perform_action('delete') %}
+                <div class="card border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h5><i class="bi bi-exclamation-triangle"></i> Danger Zone</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>Delete Ontology</h6>
+                        <p class="text-muted">
+                            Permanently delete this ontology and all its versions. This action cannot be undone.
+                        </p>
+                        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
+                            data-bs-target="#deleteOntologyModal">
+                            <i class="bi bi-trash"></i> Delete Ontology
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <!-- Current Status -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="bi bi-bar-chart"></i> Current Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row">
+                            <dt class="col-6">Classes:</dt>
+                            <dd class="col-6">{{ ontology.class_count or 0 }}</dd>
+
+                            <dt class="col-6">Properties:</dt>
+                            <dd class="col-6">{{ ontology.property_count or 0 }}</dd>
+
+                            <dt class="col-6">Triples:</dt>
+                            <dd class="col-6">{{ ontology.triple_count or 0 }}</dd>
+
+                            <dt class="col-6">Versions:</dt>
+                            <dd class="col-6">{{ ontology.version_count or 0 }}</dd>
+
+                            <dt class="col-6">Created:</dt>
+                            <dd class="col-6">{{ ontology.created_at.strftime('%Y-%m-%d') if ontology.created_at else
+                                '-' }}</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-lightning"></i> Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('ontology.edit_ontology', ontology_name=ontology.name) }}"
+                                class="btn btn-outline-primary">
+                                <i class="bi bi-pencil-square"></i> Edit TTL Content
+                            </a>
+                            <a href="{{ url_for('ontology_editor.visualize_ontology', ontology_name=ontology.name) }}"
+                                class="btn btn-outline-success">
+                                <i class="bi bi-diagram-3"></i> Visualize
+                            </a>
+                            <a href="{{ url_for('ontology.ontology_content', ontology_name=ontology.name) }}"
+                                class="btn btn-outline-secondary" target="_blank">
+                                <i class="bi bi-file-code"></i> View Raw TTL
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+{% if current_user.is_authenticated and current_user.can_perform_action('delete') %}
+<div class="modal fade" id="deleteOntologyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle"></i> Delete Ontology</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <strong>Warning:</strong> This will permanently delete the ontology and all its data.
+                </div>
+                <p>Type <strong>{{ ontology.name }}</strong> to confirm deletion:</p>
+                <input type="text" class="form-control" id="deleteConfirmInput" placeholder="Enter ontology name">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn" disabled>
+                    Delete Permanently
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/ontology_settings.js') }}"></script>
+{% endblock %}

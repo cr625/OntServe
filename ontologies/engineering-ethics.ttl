@@ -1,0 +1,443 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ns1: <http://proethica.org/ontology/intermediate#> .
+@prefix proeth-core: <http://proethica.org/ontology/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix proethica: <http://proethica.org/ontology/> .
+@prefix proeth-cases: <http://proethica.org/ontology/cases#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+proethica:engineering-ethics a owl:Ontology ;
+    proethica:extractedAt "2025-08-27T23:26:28.900647"^^xsd:dateTime ;
+    rdfs:comment "NSPE engineering ethics ontology with proper OWL class structure and case structure extensions" ;
+    owl:imports proethica:proeth-core ;
+    owl:imports <http://proethica.org/ontology/cases> ;
+    skos:changeNote "2026-07-06: all 14 external-standard individuals resolved against their official catalogs. Every individual gains dcterms:publisher and a dcterms:source catalog IRI; stale designations updated (ANSI/ASSP Z359.1-2024 for the 2007 ASSE form, ANSI B11.0-2023 base, ISO/IEC 27001:2022 for 2013, ISO 14001:2026 for the withdrawn 2015 edition); the withdrawn IEC 60950-1 individual replaced by IEC 62368-1:2023 with a succession note; the IEC 62304 gloss names life cycle processes per the official title; the B11 and Z359 entries described as the series they are; the WCAG entry records the 2.2 Recommendation and the WCAG 2.0 AA incorporation of the Section 508 rule. The seven derivedFromResource pairings on the four obligation classes were checked against the official scope statements."@en ;
+    owl:versionInfo "3.1-standards-vetted" .
+
+proethica:engineering_standards a owl:Ontology ;
+    rdfs:label "Engineering Technical Standards Ontology" ;
+    dcterms:created "2025-08-28"^^xsd:date ;
+    dcterms:description "Comprehensive ontology of technical standards, codes, and regulations governing engineering practice across multiple domains" ;
+    dcterms:source <https://www.ansi.org>,
+        <https://www.iec.ch>,
+        <https://www.iso.org> ;
+    dcterms:title "Technical Standards for Engineering Practice" ;
+    owl:imports proethica:intermediate .
+
+
+<http://proethica.org/ontology/engineering_standards#ANSIB11> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "ANSI B11 Machine Safety" ;
+    ns1:applicableDomains "industrial_engineering",
+        "manufacturing_engineering",
+        "mechanical_engineering" ;
+    ns1:standardType "machine_safety" ;
+    dcterms:identifier "ANSI B11 series (base standard ANSI B11.0-2023)" ;
+    dcterms:publisher "B11 Standards, Inc. (ANSI accredited)" ;
+    dcterms:source <https://www.b11standards.org/> ;
+    rdfs:comment "Machinery safety standards series (nearly three dozen documents) for manufacturing and industrial applications" ;
+    skos:definition "American national standard providing safety requirements for machine tools and related machinery",
+        "Machinery safety standards series (nearly three dozen documents) for manufacturing and industrial applications" .
+
+<http://proethica.org/ontology/engineering_standards#ANSIZ359> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "ANSI Z359 Fall Protection" ;
+    ns1:applicableDomains "civil_engineering",
+        "construction_engineering",
+        "industrial_engineering" ;
+    ns1:standardType "fall_protection" ;
+    dcterms:identifier "ANSI/ASSP Z359 series (code: ANSI/ASSP Z359.1-2024)" ;
+    dcterms:publisher "American Society of Safety Professionals (ANSI accredited)" ;
+    dcterms:source <https://www.assp.org/standards/standards-topics/fall-protection-and-fall-restraint-z359> ;
+    rdfs:comment "Fall protection code and standards series for construction and industrial engineering" ;
+    skos:definition "American national standard establishing minimum requirements for personal fall arrest systems, positioning systems, and travel restraint systems",
+        "Fall protection code and standards series for construction and industrial engineering" .
+
+<http://proethica.org/ontology/engineering_standards#CertificationRequired> a owl:Class ;
+    rdfs:subClassOf proeth-core:State ;
+    rdfs:label "Certification Required State" ;
+    ns1:appliesToDomain "regulated_engineering",
+        "safety_critical_engineering" ;
+    ns1:hasUrgency "before_deployment" ;
+    rdfs:comment "Checkpoint state requiring formal validation processes" ;
+    skos:definition "Checkpoint state requiring formal validation processes",
+        "Project state where formal certification or compliance verification is required before deployment" .
+
+<http://proethica.org/ontology/engineering_standards#ConductDesignReview> a owl:Class ;
+    rdfs:subClassOf proeth-core:Action ;
+    rdfs:label "Conduct Standards-Based Design Review" ;
+    ns1:appliesToDomain "all_engineering" ;
+    ns1:hasUrgency "design_phase" ;
+    ns1:supportsPrinciple ns1:ProfessionalCompetence ;
+    rdfs:comment "Quality assurance process to ensure standards compliance" ;
+    skos:definition "Quality assurance process to ensure standards compliance",
+        "The systematic review of engineering designs against applicable standards and regulations" .
+
+<http://proethica.org/ontology/engineering_standards#CybersecurityRequirements> a owl:Class ;
+    rdfs:subClassOf proeth-core:Obligation ;  # retyped from Constraint 2026-07-01: a positive compliance duty ('must implement'), not a prohibition/boundary; matches the sibling EnsureAccessibility
+    rdfs:label "Cybersecurity Standards Compliance" ;
+    ns1:appliesToDomain "computer_engineering",
+        "software_engineering",
+        "systems_engineering" ;
+    rdfs:comment "Mandatory security measures for connected and critical systems" ;
+    skos:definition "Mandatory security measures for connected and critical systems",
+        "Technical and legal requirements to implement appropriate cybersecurity controls and protections" .
+
+<http://proethica.org/ontology/engineering_standards#EnsureAccessibility> a owl:Class ;
+    rdfs:subClassOf proeth-core:Obligation ;
+    rdfs:label "Ensure Accessibility Compliance" ;
+    ns1:appliesToDomain "product_engineering",
+        "software_engineering",
+        "web_engineering" ;
+    ns1:derivedFromResource <http://proethica.org/ontology/engineering_standards#Section508>,
+        <http://proethica.org/ontology/engineering_standards#WCAG21> ;
+    ns1:hasUrgency "design_phase" ;
+    rdfs:comment "Legal and ethical obligation for inclusive design" ;
+    skos:definition "Engineers must design systems that meet applicable accessibility standards and provide equitable access",
+        "Legal and ethical obligation for inclusive design" .
+
+# 2026-07-06 (standards vetting): the IEC60950 individual was replaced. IEC 60950-1
+# was withdrawn 2020-12-20 and superseded by IEC 62368-1 for audio/video and ICT
+# equipment safety; the palette offers current standards to extraction matching.
+<http://proethica.org/ontology/engineering_standards#IEC62368_1> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "IEC 62368-1 Audio/Video and ICT Equipment Safety" ;
+    ns1:applicableDomains "computer_engineering",
+        "electrical_engineering",
+        "electronics_engineering" ;
+    ns1:standardType "electrical_safety" ;
+    dcterms:identifier "IEC 62368-1:2023" ;
+    dcterms:publisher "International Electrotechnical Commission" ;
+    dcterms:source <https://webstore.iec.ch/en/publication/69308> ;
+    rdfs:comment "Safety standard for audio/video, information and communication technology equipment; supersedes IEC 60950-1 (withdrawn 2020)" ;
+    skos:definition "Safety standard for audio/video, information and communication technology equipment; supersedes IEC 60950-1 (withdrawn 2020)" .
+
+<http://proethica.org/ontology/engineering_standards#IEC62304> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "IEC 62304 Medical Device Software" ;
+    ns1:applicableDomains "biomedical_engineering",
+        "software_engineering" ;
+    ns1:standardType "medical_software_safety" ;
+    dcterms:identifier "IEC 62304:2006+AMD1:2015" ;
+    dcterms:publisher "International Electrotechnical Commission" ;
+    dcterms:source <https://webstore.iec.ch/en/publication/22794> ;
+    rdfs:comment "Standard for medical device software life cycle processes" ;
+    skos:definition "Standard for medical device software life cycle processes",
+        "International standard defining life cycle requirements for medical device software, including risk-based approach to software development" .
+
+<http://proethica.org/ontology/engineering_standards#IEEESTD603> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "IEEE Std 603 Nuclear Safety Systems" ;
+    ns1:applicableDomains "electrical_engineering",
+        "nuclear_engineering" ;
+    ns1:standardType "nuclear_safety" ;
+    dcterms:identifier "IEEE Std 603-2018" ;
+    dcterms:publisher "Institute of Electrical and Electronics Engineers" ;
+    dcterms:source <https://standards.ieee.org/ieee/603/4557/> ;
+    rdfs:comment "Fundamental safety standard for nuclear engineering applications" ;
+    skos:definition "Fundamental safety standard for nuclear engineering applications",
+        "IEEE standard providing criteria for safety systems in nuclear power generating stations" .
+
+<http://proethica.org/ontology/engineering_standards#ISO14001> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "ISO 14001 Environmental Management Systems" ;
+    ns1:applicableDomains "all_engineering" ;
+    ns1:standardType "environmental_management" ;
+    dcterms:identifier "ISO 14001:2026" ;
+    dcterms:publisher "International Organization for Standardization" ;
+    dcterms:source <https://www.iso.org/standard/14001> ;
+    rdfs:comment "Environmental management standard with significant ethical implications for engineering projects. Current edition ISO 14001:2026; the 2015 edition was withdrawn in April 2026." ;
+    skos:definition "Environmental management standard with significant ethical implications for engineering projects",
+        "International standard specifying requirements for environmental management systems that organizations can use to enhance their environmental performance" .
+
+<http://proethica.org/ontology/engineering_standards#ISO27001> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "ISO/IEC 27001 Information Security Management" ;
+    ns1:applicableDomains "computer_engineering",
+        "software_engineering",
+        "systems_engineering" ;
+    ns1:standardType "information_security" ;
+    dcterms:identifier "ISO/IEC 27001:2022" ;
+    dcterms:publisher "International Organization for Standardization / International Electrotechnical Commission" ;
+    dcterms:source <https://www.iso.org/standard/27001> ;
+    rdfs:comment "Critical cybersecurity standard for protecting information assets in engineering systems" ;
+    skos:definition "Critical cybersecurity standard for protecting information assets in engineering systems",
+        "International standard specifying requirements for establishing, implementing, maintaining and continually improving information security management systems" .
+
+<http://proethica.org/ontology/engineering_standards#ImplementSecurityControls> a owl:Class ;
+    rdfs:subClassOf proeth-core:Action ;
+    rdfs:label "Implement Security Controls" ;
+    ns1:appliesToDomain "computer_engineering",
+        "software_engineering" ;
+    ns1:hasUrgency "implementation_phase" ;
+    ns1:supportsPrinciple ns1:PublicSafety ;
+    rdfs:comment "Required security implementation for connected systems" ;
+    skos:definition "Required security implementation for connected systems",
+        "The implementation of appropriate cybersecurity controls based on applicable standards and threat assessment" .
+
+<http://proethica.org/ontology/engineering_standards#NIST80053> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "NIST SP 800-53 Security Controls" ;
+    ns1:applicableDomains "computer_engineering",
+        "software_engineering",
+        "systems_engineering" ;
+    ns1:standardType "cybersecurity_controls" ;
+    dcterms:identifier "NIST Special Publication 800-53 Rev. 5" ;
+    dcterms:publisher "National Institute of Standards and Technology" ;
+    dcterms:source <https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final> ;
+    rdfs:comment "Comprehensive cybersecurity framework for critical infrastructure" ;
+    skos:definition "Comprehensive cybersecurity framework for critical infrastructure",
+        "NIST publication providing catalog of security and privacy controls for federal information systems and organizations" .
+
+<http://proethica.org/ontology/engineering_standards#NonCompliantState> a owl:Class ;
+    rdfs:subClassOf proeth-core:State ;
+    rdfs:label "Non-Compliant State" ;
+    ns1:appliesToDomain "all_engineering" ;
+    ns1:hasUrgency "immediate_correction" ;
+    rdfs:comment "Problematic state requiring immediate corrective action" ;
+    skos:definition "Problematic state requiring immediate corrective action",
+        "System or process state where applicable technical standards are not being met" .
+
+<http://proethica.org/ontology/engineering_standards#PerformHazardAnalysis> a owl:Class ;
+    rdfs:subClassOf proeth-core:Action ;
+    rdfs:label "Perform Hazard Analysis" ;
+    ns1:appliesToDomain "all_engineering" ;
+    ns1:hasUrgency "design_phase" ;
+    ns1:supportsPrinciple ns1:PublicSafety ;
+    rdfs:comment "Required safety analysis process for risk identification" ;
+    skos:definition "Required safety analysis process for risk identification",
+        "The systematic identification and analysis of potential hazards according to applicable safety standards" .
+
+# QualityEngineerRole moved to proethica-intermediate (role-home consolidation, 2026-06-26).
+
+<http://proethica.org/ontology/engineering_standards#RegulatoryCompliance> a owl:Class ;
+    rdfs:subClassOf proeth-core:Obligation ;  # retyped from Constraint 2026-07-01: a positive compliance duty ('must comply'), not a prohibition; matches the sibling EnsureAccessibility
+    rdfs:label "Regulatory Standards Compliance" ;
+    ns1:appliesToDomain "all_engineering" ;
+    rdfs:comment "Binding legal obligation with potential civil and criminal liability for non-compliance" ;
+    skos:definition "Binding legal obligation with potential civil and criminal liability for non-compliance",
+        "Legal requirement to comply with applicable technical standards as mandated by regulatory authorities" .
+
+# SafetyEngineerRole moved to proethica-intermediate (role-home consolidation, 2026-06-26).
+
+<http://proethica.org/ontology/engineering_standards#SafetyIntegrityLevels> a owl:Class ;
+    rdfs:subClassOf proeth-core:Obligation ;  # retyped from Constraint 2026-07-01: a positive duty to achieve a specified SIL/ASIL, not a prohibition; matches the sibling EnsureAccessibility
+    rdfs:label "Safety Integrity Level Requirements" ;
+    ns1:appliesToDomain "automotive_engineering",
+        "electrical_engineering",
+        "industrial_automation" ;
+    rdfs:comment "Quantitative safety requirements with verification obligations" ;
+    skos:definition "Quantitative safety requirements with verification obligations",
+        "Technical requirement to achieve specified Safety Integrity Levels (SIL/ASIL) based on risk assessment" .
+
+# StandardsEngineerRole moved to proethica-intermediate (role-home consolidation, 2026-06-26).
+
+<http://proethica.org/ontology/engineering_standards#StandardsUpdate> a owl:Class ;
+    rdfs:subClassOf proeth-core:Event ;
+    rdfs:label "Standards Update Event" ;
+    ns1:appliesToDomain "all_engineering" ;
+    ns1:hasUrgency "evaluation_required" ;
+    rdfs:comment "Trigger for reassessing compliance and updating practices" ;
+    skos:definition "Event when new versions of technical standards are published, requiring review and potential compliance updates",
+        "Trigger for reassessing compliance and updating practices" .
+
+<http://proethica.org/ontology/engineering_standards#ValidateAccessibility> a owl:Class ;
+    rdfs:subClassOf proeth-core:Action ;
+    rdfs:label "Validate Accessibility Compliance" ;
+    ns1:appliesToDomain "product_engineering",
+        "software_engineering" ;
+    ns1:hasUrgency "testing_phase" ;
+    ns1:supportsPrinciple ns1:SocialResponsibility ;
+    rdfs:comment "Required validation for inclusive design compliance" ;
+    skos:definition "Required validation for inclusive design compliance",
+        "The testing and validation of system accessibility against applicable accessibility standards" .
+
+<http://proethica.org/ontology/engineering_standards#ConductRiskAssessment> a owl:Class ;
+    rdfs:subClassOf proeth-core:Obligation ;
+    rdfs:label "Conduct Risk Assessment per Standards" ;
+    ns1:appliesToDomain "all_engineering" ;
+    ns1:derivedFromResource <http://proethica.org/ontology/engineering_standards#IEC61508>,
+        <http://proethica.org/ontology/engineering_standards#ISO26262> ;
+    ns1:hasUrgency "planning_phase" ;
+    rdfs:comment "Required risk analysis using established methodologies" ;
+    skos:definition "Engineers must perform systematic risk assessment following applicable standards and document safety considerations",
+        "Required risk analysis using established methodologies" .
+
+<http://proethica.org/ontology/engineering_standards#ISO26262> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "ISO 26262 Automotive Functional Safety" ;
+    ns1:applicableDomains "automotive_engineering",
+        "electrical_engineering",
+        "software_engineering" ;
+    ns1:standardType "automotive_safety" ;
+    dcterms:identifier "ISO 26262:2018 (parts 1-12, edition 2)" ;
+    dcterms:publisher "International Organization for Standardization" ;
+    dcterms:source <https://www.iso.org/standard/68383.html> ;
+    rdfs:comment "Critical standard for automotive safety systems and autonomous vehicles" ;
+    skos:definition "Critical standard for automotive safety systems and autonomous vehicles",
+        "International standard defining functional safety for automotive electrical and electronic systems, establishing Automotive Safety Integrity Levels (ASIL)" .
+
+<http://proethica.org/ontology/engineering_standards#ISO45001> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "ISO 45001 Occupational Health and Safety" ;
+    ns1:applicableDomains "all_engineering" ;
+    ns1:standardType "safety_management" ;
+    dcterms:identifier "ISO 45001:2018" ;
+    dcterms:publisher "International Organization for Standardization" ;
+    dcterms:source <https://www.iso.org/standard/63787.html> ;
+    rdfs:comment "Critical safety standard for protecting workers and the public" ;
+    skos:definition "Critical safety standard for protecting workers and the public",
+        "International standard specifying requirements for occupational health and safety management systems to provide safe and healthy workplaces" .
+
+<http://proethica.org/ontology/engineering_standards#ISO9001> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "ISO 9001 Quality Management Systems" ;
+    ns1:applicableDomains "all_engineering" ;
+    ns1:standardType "quality_management" ;
+    dcterms:identifier "ISO 9001:2015" ;
+    dcterms:publisher "International Organization for Standardization" ;
+    dcterms:source <https://www.iso.org/standard/62085.html> ;
+    rdfs:comment "Fundamental quality management standard applicable to all engineering disciplines" ;
+    skos:definition "Fundamental quality management standard applicable to all engineering disciplines",
+        "International standard specifying requirements for quality management systems where organizations need to demonstrate their ability to consistently provide products and services that meet customer and applicable statutory and regulatory requirements" .
+
+<http://proethica.org/ontology/engineering_standards#Section508> a owl:NamedIndividual, ns1:LegalResource ;
+    rdfs:label "Section 508 Accessibility Standards" ;
+    ns1:applicableDomains "computer_engineering",
+        "software_engineering",
+        "web_engineering" ;
+    ns1:standardType "accessibility" ;
+    dcterms:identifier "Section 508 (29 U.S.C. § 794d)" ;
+    dcterms:publisher "United States Access Board" ;
+    dcterms:source <https://www.section508.gov/> ;
+    rdfs:comment "Legal requirement ensuring equitable access to technology systems" ;
+    skos:definition "Legal requirement ensuring equitable access to technology systems",
+        "U.S. federal law requiring electronic and information technology to be accessible to people with disabilities" .
+
+<http://proethica.org/ontology/engineering_standards#WCAG21> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "WCAG 2.1 Web Content Accessibility" ;
+    ns1:applicableDomains "software_engineering",
+        "user_experience_engineering",
+        "web_engineering" ;
+    ns1:standardType "web_accessibility" ;
+    dcterms:identifier "WCAG 2.1 (W3C Recommendation, 2018; Level AA conformance)" ;
+    dcterms:publisher "World Wide Web Consortium (W3C)" ;
+    dcterms:source <https://www.w3.org/TR/WCAG21/> ;
+    rdfs:comment "International standard for web accessibility and inclusive design. WCAG 2.2 (2023) is the latest Recommendation; the revised US Section 508 rule incorporates WCAG 2.0 Level AA." ;
+    skos:definition "International standard for web accessibility and inclusive design",
+        "Web Content Accessibility Guidelines providing recommendations for making web content more accessible to people with disabilities" .
+
+<http://proethica.org/ontology/engineering_standards#ComplyWithSafetyStandards> a owl:Class ;
+    rdfs:subClassOf proeth-core:Obligation ;
+    rdfs:label "Comply with Applicable Safety Standards" ;
+    ns1:appliesToDomain "all_engineering" ;
+    ns1:derivedFromResource <http://proethica.org/ontology/engineering_standards#IEC61508>,
+        <http://proethica.org/ontology/engineering_standards#ISO45001> ;
+    ns1:hasUrgency "immediate" ;
+    rdfs:comment "Fundamental obligation to follow established safety protocols" ;
+    skos:definition "Engineers must identify and comply with all applicable safety standards relevant to their work domain and geographic jurisdiction",
+        "Fundamental obligation to follow established safety protocols" .
+
+<http://proethica.org/ontology/engineering_standards#IEC61508> a owl:NamedIndividual, ns1:TechnicalStandard ;
+    rdfs:label "IEC 61508 Functional Safety" ;
+    ns1:applicableDomains "automation_engineering",
+        "electrical_engineering",
+        "electronics_engineering" ;
+    ns1:standardType "functional_safety" ;
+    dcterms:identifier "IEC 61508:2010 (parts 1-7, edition 2)" ;
+    dcterms:publisher "International Electrotechnical Commission" ;
+    dcterms:source <https://webstore.iec.ch/en/publication/5515> ;
+    rdfs:comment "Foundation standard for safety-critical electrical and electronic systems" ;
+    skos:definition "Foundation standard for safety-critical electrical and electronic systems",
+        "International standard for functional safety of electrical/electronic/programmable electronic safety-related systems, establishing Safety Integrity Levels (SIL)" .
+
+<http://proethica.org/ontology/engineering_standards#MaintainQualityDocumentation> a owl:Class ;
+    rdfs:subClassOf proeth-core:Obligation ;
+    rdfs:label "Maintain Quality Documentation" ;
+    ns1:appliesToDomain "all_engineering" ;
+    ns1:derivedFromResource <http://proethica.org/ontology/engineering_standards#ISO9001> ;
+    ns1:hasUrgency "ongoing" ;
+    rdfs:comment "Documentation requirements for traceability and accountability" ;
+    skos:definition "Documentation requirements for traceability and accountability",
+        "Engineers must create and maintain documentation that meets applicable quality management standards" .
+
+###############################################################
+# NSPE-Specific Case Section Types
+###############################################################
+
+# Code Reference Section: NSPE-specific section type
+proeth-cases:CodeReferenceSection a owl:Class ;
+    rdfs:subClassOf proeth-cases:SectionType ;
+    rdfs:label "Code Reference Section"@en ;
+    rdfs:comment "Section type for professional code citations that provide extensional definition through accumulated precedents rather than abstract theoretical principles."@en ;
+    skos:definition "Section providing specific references to NSPE Code of Ethics provisions and their interpretations through Board of Ethical Review precedents. Enables extensional definition of abstract principles like 'hold paramount public safety' through accumulated case applications rather than intensional logical specification. Essential for professional engineering analysis grounded in established standards."@en ;
+    dcterms:source <https://www.nspe.org/resources/ethics/code-ethics>, <https://doi.org/10.1016/S0004-3702(03)00135-8> ;
+    proeth-cases:hasExtractionTarget "code_provisions, precedent_interpretations, principle_applications, board_determinations" ;
+    proeth-cases:analysisPriority 4 .
+
+# Dissenting Section: NSPE-specific section type  
+proeth-cases:DissentingSection a owl:Class ;
+    rdfs:subClassOf proeth-cases:SectionType ;
+    rdfs:label "Dissenting Section"@en ;
+    rdfs:comment "Section type for minority professional opinions that reveal complexity in applying professional codes to specific contextual factors."@en ;
+    skos:definition "Section presenting dissenting opinions and alternative professional viewpoints that demonstrate how identical principles may lead to different concrete obligations when contextual factors modify their application. Reflects collegial review processes essential for professional ethical reasoning and reveals tensions between competing professional obligations."@en ;
+    dcterms:source <https://www.nspe.org/resources/ethics/ethics-resources>, <https://doi.org/10.1016/S0004-3702(03)00135-8> ;
+    proeth-cases:hasExtractionTarget "minority_positions, alternative_reasoning, contextual_modifications, obligation_conflicts" ;
+    proeth-cases:analysisPriority 6 .
+
+###############################################################
+# NSPE Case Structure Template
+###############################################################
+
+# NSPE Case Structure: Complete template for NSPE ethics cases
+proeth-cases:NSPECaseStructure a proeth-cases:CaseStructureTemplate ;
+    rdfs:label "NSPE Ethics Case Structure"@en ;
+    rdfs:comment "Complete structural template for National Society of Professional Engineers ethics cases."@en ;
+    skos:definition "A comprehensive case structure template that defines the standard organizational pattern for NSPE professional engineering ethics cases, including all six standard sections in their prescribed order."@en ;
+    dcterms:source <https://www.nspe.org/resources/ethics> ;
+    proeth-cases:isDomainSpecific true ;
+    proeth-cases:targetDomain "engineering_ethics" ;
+    proeth-cases:hasSection proeth-cases:NSPEFacts,
+                            proeth-cases:NSPEQuestions,
+                            proeth-cases:NSPEDiscussion,
+                            proeth-cases:NSPECodeReferences,
+                            proeth-cases:NSPEConclusion,
+                            proeth-cases:NSPEDissentingOpinion .
+
+###############################################################
+# NSPE Case Section Instances
+###############################################################
+
+# Facts Section for NSPE Cases
+proeth-cases:NSPEFacts a proeth-cases:CaseSection ;
+    rdfs:label "Facts"@en ;
+    proeth-cases:hasSectionType proeth-cases:FactualSection ;
+    proeth-cases:sectionOrder 1 ;
+    proeth-cases:sectionLabel "Facts" .
+
+# Questions Section for NSPE Cases  
+proeth-cases:NSPEQuestions a proeth-cases:CaseSection ;
+    rdfs:label "Question(s)"@en ;
+    proeth-cases:hasSectionType proeth-cases:EthicalQuestionSection ;
+    proeth-cases:sectionOrder 2 ;
+    proeth-cases:sectionLabel "Question(s)" .
+
+# Discussion Section for NSPE Cases
+proeth-cases:NSPEDiscussion a proeth-cases:CaseSection ;
+    rdfs:label "Discussion"@en ;
+    proeth-cases:hasSectionType proeth-cases:AnalysisSection ;
+    proeth-cases:sectionOrder 3 ;
+    proeth-cases:sectionLabel "Discussion" .
+
+# NSPE Code References Section
+proeth-cases:NSPECodeReferences a proeth-cases:CaseSection ;
+    rdfs:label "NSPE Code of Ethics References"@en ;
+    proeth-cases:hasSectionType proeth-cases:CodeReferenceSection ;
+    proeth-cases:sectionOrder 4 ;
+    proeth-cases:sectionLabel "NSPE Code of Ethics References" .
+
+# Conclusion Section for NSPE Cases
+proeth-cases:NSPEConclusion a proeth-cases:CaseSection ;
+    rdfs:label "Conclusion"@en ;
+    proeth-cases:hasSectionType proeth-cases:ConclusionSection ;
+    proeth-cases:sectionOrder 5 ;
+    proeth-cases:sectionLabel "Conclusion" .
+
+# Dissenting Opinion Section for NSPE Cases
+proeth-cases:NSPEDissentingOpinion a proeth-cases:CaseSection ;
+    rdfs:label "Dissenting Opinion"@en ;
+    proeth-cases:hasSectionType proeth-cases:DissentingSection ;
+    proeth-cases:sectionOrder 6 ;
+    proeth-cases:sectionLabel "Dissenting Opinion" .
+

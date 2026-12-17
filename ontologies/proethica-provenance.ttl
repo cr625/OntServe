@@ -1,0 +1,135 @@
+@prefix : <http://proethica.org/provenance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix proeth-core: <http://proethica.org/ontology/core#> .
+@base <http://proethica.org/provenance#> .
+
+<http://proethica.org/provenance#> rdf:type owl:Ontology ;
+    rdfs:label "ProEthica Provenance Ontology" ;
+    rdfs:comment "Provenance tracking for entities extracted from NSPE Board of Ethical Review cases. Tracks discovery context including case ID, pipeline step, section type, and source text." ;
+    owl:versionInfo "1.1.0" ;
+    owl:imports <http://www.w3.org/ns/prov#> ;
+    owl:imports <http://proethica.org/ontology/core#> .
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://proethica.org/provenance#firstDiscoveredInCase
+:firstDiscoveredInCase rdf:type owl:DatatypeProperty ,
+                                 owl:FunctionalProperty ;
+                       rdfs:domain owl:Class ;
+                       rdfs:range xsd:integer ;
+                       rdfs:label "first discovered in case" ;
+                       rdfs:comment "The case ID where this entity was first discovered. This is the original case that introduced this concept into the ontology." ;
+                       rdfs:subPropertyOf prov:wasAttributedTo .
+
+###  http://proethica.org/provenance#firstDiscoveredAt
+:firstDiscoveredAt rdf:type owl:DatatypeProperty ,
+                            owl:FunctionalProperty ;
+                   rdfs:domain owl:Class ;
+                   rdfs:range xsd:dateTime ;
+                   rdfs:label "first discovered at" ;
+                   rdfs:comment "The timestamp when this entity was first extracted and committed to the ontology." ;
+                   rdfs:subPropertyOf prov:generatedAtTime .
+
+###  http://proethica.org/provenance#discoveredInCase
+:discoveredInCase rdf:type owl:DatatypeProperty ;
+                  rdfs:domain owl:Class ;
+                  rdfs:range xsd:integer ;
+                  rdfs:label "discovered in case" ;
+                  rdfs:comment "A case ID where this entity was discovered. An entity may be discovered in multiple cases, so this property can have multiple values. Use firstDiscoveredInCase to identify the original source." ;
+                  rdfs:subPropertyOf prov:wasAttributedTo .
+
+###  http://proethica.org/provenance#discoveredInSection
+:discoveredInSection rdf:type owl:DatatypeProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain owl:Class ;
+                     rdfs:range xsd:string ;
+                     rdfs:label "discovered in section" ;
+                     rdfs:comment "The section of the case document where this entity was first discovered. Valid values: 'facts', 'discussion', 'questions', 'conclusions'." ;
+                     rdfs:subPropertyOf prov:hadPrimarySource .
+
+###  http://proethica.org/provenance#discoveredInStep
+:discoveredInStep rdf:type owl:DatatypeProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain owl:Class ;
+                  rdfs:range xsd:integer ;
+                  rdfs:label "discovered in step" ;
+                  rdfs:comment "The pipeline step that discovered this entity. Valid values: 1 (Contextual Framework), 2 (Normative Requirements), 3 (Temporal Dynamics)." ;
+                  rdfs:subPropertyOf prov:hadPrimarySource ;
+                  skos:changeNote "2026-07-11: renamed from discoveredInPass. The recorded value has always been the step grouping; 'pass' names the facts/discussion split within a step, so the old name misdescribed the literal. Committed case graphs were converted to the new predicate." .
+
+###  http://proethica.org/provenance#sourceText
+:sourceText rdf:type owl:DatatypeProperty ;
+            rdfs:domain owl:Thing ;
+            rdfs:range xsd:string ;
+            rdfs:label "source text" ;
+            rdfs:comment "The exact text snippet from the case document that led to the extraction of this entity. Maximum recommended length: 200 characters." ;
+            rdfs:subPropertyOf prov:hadPrimarySource .
+
+###  http://proethica.org/provenance#extractedBy
+:extractedBy rdf:type owl:DatatypeProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain owl:Thing ;
+             rdfs:range xsd:string ;
+             rdfs:label "extracted by" ;
+             rdfs:comment "The name and version of the extraction service or model that created this entity. Example: 'claude-opus-4-1-20250805'." ;
+             rdfs:subPropertyOf prov:wasAttributedTo .
+
+###  http://proethica.org/provenance#extractionSessionId
+:extractionSessionId rdf:type owl:DatatypeProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain owl:Thing ;
+                     rdfs:range xsd:string ;
+                     rdfs:label "extraction session ID" ;
+                     rdfs:comment "A UUID identifying the specific extraction session that created this entity. Used for tracing and debugging." ;
+                     rdfs:subPropertyOf prov:wasGeneratedBy .
+
+#################################################################
+#    Annotation properties (XAI: extraction-matcher decision provenance)
+#################################################################
+# Record WHY each entity received its rdf:type (which existing class the matcher
+# judged it to correspond to, how confident, and the natural-language rationale).
+# Declared owl:AnnotationProperty so they document the decision without entering
+# OWL-DL reasoning. The Pellet harness loads only core+intermediate+case, so the
+# commit serializer also emits these declarations inline into each generated graph;
+# this file is the canonical documentation home.
+
+###  http://proethica.org/provenance#matchedOntologyClass
+:matchedOntologyClass rdf:type owl:AnnotationProperty ;
+                      rdfs:label "matched ontology class" ;
+                      rdfs:comment "The canonical ontology class IRI the extraction matcher judged this entity to correspond to, and the basis of its rdf:type." .
+
+###  http://proethica.org/provenance#matchedOntologyLabel
+:matchedOntologyLabel rdf:type owl:AnnotationProperty ;
+                      rdfs:label "matched ontology label" ;
+                      rdfs:comment "Human-readable label of the matched ontology class (see matchedOntologyClass)." .
+
+###  http://proethica.org/provenance#matchConfidence
+:matchConfidence rdf:type owl:AnnotationProperty ;
+                 rdfs:label "match confidence" ;
+                 rdfs:comment "The matcher confidence (0.0 to 1.0) that this entity corresponds to the matched ontology class." .
+
+###  http://proethica.org/provenance#matchesExisting
+:matchesExisting rdf:type owl:AnnotationProperty ;
+                 rdfs:label "matches existing" ;
+                 rdfs:comment "True if the matcher reused an existing ontology class; false if it minted a new class for this entity." .
+
+###  http://proethica.org/provenance#matchReasoning
+:matchReasoning rdf:type owl:AnnotationProperty ;
+                rdfs:label "match reasoning" ;
+                rdfs:comment "Natural-language rationale the matcher gave for the type/match decision. Explainability (XAI) provenance for the rdf:type assertion." .
+
+#################################################################
+#    Annotations
+#################################################################
+
+<http://proethica.org/provenance#> rdfs:seeAlso <http://www.w3.org/ns/prov#> ;
+                                    rdfs:seeAlso <http://proethica.org/ontology/core#> ;
+                                    rdfs:isDefinedBy <http://proethica.org/provenance#> .

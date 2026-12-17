@@ -1,0 +1,28 @@
+<section class="card mb-3" id="class-sources" aria-labelledby="class-sources-heading" style="scroll-margin-top:5rem;overflow-wrap:anywhere">
+    <div class="card-header"><h2 class="h6 mb-0" id="class-sources-heading">Sources and relationships</h2></div>
+    <dl class="card-body mb-0">
+        {% if definition_tags %}
+        <dt>Definition source</dt>
+        <dd>{% for tag in definition_tags %}<span class="chip">{{ tag }}</span> {% endfor %}</dd>
+        {% endif %}
+        {% for group in class_sources %}
+        <dt>{{ group.label }}</dt>
+        <dd><ul class="list-unstyled mb-0">
+        {% for target in group.targets %}
+            <li>{% if target.ontology %}<a title="{{ target.iri }}" href="{{ url_for('ontology.entity_detail', ontology_name=target.ontology, fragment=target.fragment) }}">{{ target.source_name }}</a>{% elif target.external %}<a href="{{ target.external }}">{{ target.source_name }}</a>{% else %}{{ target.source_name }}{% endif %}</li>
+        {% endfor %}
+        </ul></dd>
+        {% endfor %}
+        {% if bridge_superclasses %}
+        <dt>Bridge superclass</dt>
+        <dd class="mb-0"><ul class="list-unstyled mb-0">
+        {% for row in bridge_superclasses %}
+            {% for target in row.targets %}
+            <li>{{ ref_link(target) }}{% if target.ontology %} <span class="small text-body-secondary">({{ target.ontology }})</span>{% endif %}
+                · <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=row.bridge.name) }}#{{ target.anchor }}">{{ row.bridge.name }}</a></li>
+            {% endfor %}
+        {% endfor %}
+        </ul></dd>
+        {% endif %}
+    </dl>
+</section>

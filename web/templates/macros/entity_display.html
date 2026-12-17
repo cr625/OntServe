@@ -1,0 +1,157 @@
+{# Entity Display Macros - Simple property rendering for all RDF data #}
+{# Uses format_key filter from app.py for camelCase to Title Case #}
+
+{# Metadata property keys to hide from card display (case-insensitive match).
+   These are extraction provenance / internal tracking, not semantic content.
+   Full details remain available on the entity detail page. #}
+{% set HIDDEN_PROPERTY_KEYS = [
+    'generatedattime', 'wasgeneratedby', 'wasattributedto',
+    'conceptcategory', 'content_hash',
+    'discoveredincase', 'discoveredinpass', 'discoveredinsection',
+    'firstdiscoveredat', 'firstdiscoveredincase',
+    'textreferences', 'sourcetext',
+    'importance', 'confidence',
+    'attributes', 'relationships',
+    'scopenote',
+    'matchconfidence', 'matchreasoning', 'matchedontologylabel',
+    'matchesexisting', 'synthesisliteral',
+    'rdf_types', 'rdftypes', 'named_individual',
+    'changenote'
+] %}
+
+{# Crosswalk predicate keys surfaced by the Mappings & provenance card
+   (helpers._SEMANTIC_LINK_PREDS). IRI-valued occurrences are suppressed from the
+   generic Relationships list below so a dcterms:source DOI renders once, in the
+   provenance card, not twice. Literal-valued 'source' (the Constraint provision
+   string) is unaffected: it takes the attribute branch. #}
+{% set CROSSWALK_KEYS = ['exactmatch', 'closematch', 'broadmatch', 'relatedmatch', 'seealso', 'source'] %}
+
+{# Format a value for display - handles URIs, lists, etc #}
+{% macro format_value(value) %}
+{%- if value is string -%}
+    {%- if value.startswith('http://') or value.startswith('https://') -%}
+        {%- set short = value.split('#')[-1].split('/')[-1] -%}
+        <code class="text-primary" title="{{ value }}">{{ short | split_pascal }}</code>
+    {%- else -%}
+        {{ value }}
+    {%- endif -%}
+{%- elif value is iterable and value is not string -%}
+    {%- for v in value -%}
+        {{ format_value(v) }}{% if not loop.last %}, {% endif %}
+    {%- endfor -%}
+{%- else -%}
+    {{ value }}
+{%- endif -%}
+{% endmacro %}
+
+{# Render one IRI value as a link to the target individual's entity page
+   (falls back to a code span when no ontology context is available). #}
+{% macro render_iri_target(iri, ontology_name, code_style=false, label=none, href=none) %}
+{%- set frag = iri.split('#')[-1].split('/')[-1] -%}
+{# DISPLAY STANDARD (uniform across the entity pages): the fragment's first letter encodes the kind, per
+   the ontology naming convention. PascalCase (uppercase first = a class or individual) is split into Title
+   Case words ("CivilEngineerRole" -> "Civil Engineer Role"); camelCase (lowercase first = a property) is
+   shown bare ("retainedBy", "distinguishingFeatures"). So a given IRI renders identically everywhere.
+   code_style wraps the label in <code> so a resolved sh:path renders in the code colour (matching the
+   "(sh:path)" header) while staying a link; an unresolved sh:path already falls back to plain <code>, so
+   the whole column reads as one pink family with the declared terms clickable. #}
+{%- set frag_label = (frag.replace('_', ' ') | split_pascal) if (frag and frag[0]|upper == frag[0] and frag[0]|lower != frag[0]) else frag -%}
+{# An OBO-numeric fragment is opaque; when the caller resolved its DB label, render
+   "process (BFO 0000015)" so the technical identifier stays visible but readable. #}
+{%- set frag_label = label ~ ' (' ~ frag_label ~ ')' if label else frag_label -%}
+{%- if ontology_name -%}
+<a href="{{ href or url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=frag) }}" class="rel-target-link{% if code_style %} sh-path-link{% endif %}" title="{{ iri }}">{% if code_style %}<code>{{ frag_label }}</code>{% else %}{{ frag_label }}{% endif %}</a>
+{%- else -%}
+<code title="{{ iri }}">{{ frag_label }}</code>
+{%- endif -%}
+{% endmacro %}
+
+{# Main macro to render entity properties (filtered). Literal-valued triples are
+   shown as attributes (humanised "Label: value"); IRI-valued triples are object
+   properties, shown under a Relationships divider with the bare camelCase
+   predicate and the target rendered as a clickable link. #}
+{% macro render_entity_properties(entity, ontology_name=none) %}
+{% if entity.properties %}
+{% set props = entity.properties if entity.properties is mapping else {} %}
+{% if props|length > 0 %}
+{% set ns = namespace(attrs=[], rels=[]) %}
+{% for key, value in props.items() %}
+    {# Hide provenance/internal keys, the <concept>class key (restates the
+       class shown as the "instance of" link), and any literal identical to
+       the card's Definition text (the commit routes one descriptor field
+       into rdfs:comment AND keeps the field literal, e.g. caseInvolvement,
+       concreteExpression -- printing both repeats the same paragraph). #}
+    {% if value is not none and value != '' and key|lower not in HIDDEN_PROPERTY_KEYS and not (key|lower).endswith('class')
+        and value != entity.comment %}
+    {% set is_iri = (value.startswith('http://') or value.startswith('https://')) if value is string
+        else ((value[0] is string and (value[0].startswith('http://') or value[0].startswith('https://'))) if (value is iterable and value is not string and value|length > 0) else false) %}
+    {% if is_iri %}{% if key|lower not in CROSSWALK_KEYS %}{% set _ = ns.rels.append((key, value)) %}{% endif %}{% else %}{% set _ = ns.attrs.append((key, value)) %}{% endif %}
+    {% endif %}
+{% endfor %}
+
+{% if ns.attrs %}
+<div class="entity-properties mt-2">
+    {% for key, value in ns.attrs %}
+    <div class="property-row">
+        <span class="property-key">{{ key|pretty_key }}:</span>
+        <span class="property-value">{{ format_value(value) }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if ns.rels %}
+<div class="entity-relationships mt-2">
+    <div class="relationships-label">Relationships</div>
+    {% for key, value in ns.rels %}
+    <div class="relationship-row">
+        <i class="bi bi-arrow-right-short"></i><span class="rel-predicate" title="{{ key|qualify_pred }}">{{ key }}</span>
+        <span class="rel-targets">
+            {%- if value is string -%}
+            {{ render_iri_target(value, ontology_name) }}
+            {%- else -%}
+            {%- for v in value -%}{{ render_iri_target(v, ontology_name) }}{% if not loop.last %}, {% endif %}{%- endfor -%}
+            {%- endif -%}
+        </span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{# Full properties (no filtering) for entity detail page #}
+{% macro render_entity_properties_full(entity) %}
+{% if entity.properties %}
+{% set props = entity.properties if entity.properties is mapping else {} %}
+{% if props|length > 0 %}
+<div class="entity-properties mt-2">
+    {% for key, value in props.items() %}
+    {% if value is not none and value != '' %}
+    <div class="property-row">
+        <span class="property-key">{{ key|format_key }}:</span>
+        <span class="property-value">{{ format_value(value) }}</span>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{# Compact version for list views - just first property #}
+{% macro render_entity_properties_compact(entity) %}
+{% if entity.properties %}
+{% set props = entity.properties if entity.properties is mapping else {} %}
+{% if props|length > 0 %}
+<div class="mt-1 small text-muted">
+    {% for key, value in props.items() %}
+    {% if loop.first and value is not none %}
+    {{ format_value(value)|truncate(100) }}
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{% endmacro %}

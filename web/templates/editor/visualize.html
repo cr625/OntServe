@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} - OntServe</title>
+    <link href="{{ BOOTSTRAP_CSS_URL }}" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Cytoscape core -->
+    <script src="https://unpkg.com/cytoscape@3.21.0/dist/cytoscape.min.js"></script>
+
+    <!-- Only load dagre for hierarchical layout -->
+    <script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js"></script>
+    <script src="https://unpkg.com/cytoscape-dagre@2.4.0/cytoscape-dagre.js"></script>
+    <style>
+        .visualization-container {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            min-height: 600px;
+        }
+
+        .entity-details-card {
+            position: sticky;
+            top: 20px;
+        }
+
+        /* Cytoscape container styles */
+        #cy {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: #fafafa;
+        }
+
+        .cy-node-selected {
+            border-width: 3px !important;
+            border-color: #ff6b6b !important;
+        }
+
+        .cy-edge-selected {
+            line-color: #ff6b6b !important;
+            target-arrow-color: #ff6b6b !important;
+            width: 4px !important;
+        }
+
+        /* Layout control styles */
+        .layout-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .layout-btn {
+            margin: 2px;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .layout-btn.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+        /* Minimap styles */
+        .cy-navigator {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 200px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        /* Entity type specific colors */
+        .entity-class {
+            color: #4A90E2;
+        }
+
+        .entity-property {
+            color: #F5A623;
+        }
+
+        .entity-individual {
+            color: #7ED321;
+        }
+
+        .entity-role {
+            color: #9013FE;
+        }
+
+        .entity-condition {
+            color: #FF6B6B;
+        }
+
+        .entity-resource {
+            color: #4ECDC4;
+        }
+
+        .entity-action {
+            color: #FFD93D;
+        }
+
+        .entity-event {
+            color: #FF9500;
+        }
+
+        .entity-capability {
+            color: #00C9FF;
+        }
+
+        .entity-header {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .entity-uri {
+            font-size: 0.8em;
+            color: #6c757d;
+            font-family: monospace;
+            word-break: break-all;
+            margin-bottom: 1rem;
+        }
+
+        .entity-property {
+            margin-bottom: 0.75rem;
+        }
+
+        .entity-property-name {
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .entity-property-value {
+            margin-top: 0.25rem;
+            color: #6c757d;
+        }
+
+        .toolbar {
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            padding: 1rem 0;
+        }
+
+        .controls-panel {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .semantic-search-results {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .search-result-item {
+            border: 1px solid #e9ecef;
+            border-radius: 0.25rem;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .search-result-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .similarity-score {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        /* Fullscreen visualization styles */
+        .visualization-fullscreen .col-md-3 {
+            display: none !important;
+        }
+
+        .visualization-fullscreen .visualization-column {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
+
+        .visualization-fullscreen .visualization-container {
+            height: 80vh !important;
+        }
+
+        /* Additional Cytoscape styling for highlighting */
+        .tooltip {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px;
+            border-radius: 4px;
+            pointer-events: none;
+            max-width: 300px;
+            z-index: 100;
+            font-size: 13px;
+            display: none;
+        }
+
+        /* Highlighting styles */
+        .cy-node.highlighted {
+            border-width: 4px !important;
+            border-color: #ff6b6b !important;
+        }
+
+        .cy-node.connected {
+            border-width: 3px !important;
+            border-color: #4CAF50 !important;
+        }
+
+        .cy-node.dimmed {
+            opacity: 0.3 !important;
+        }
+
+        .cy-edge.highlighted {
+            line-color: #ff6b6b !important;
+            target-arrow-color: #ff6b6b !important;
+            width: 4px !important;
+        }
+
+        .cy-edge.dimmed {
+            opacity: 0.2 !important;
+        }
+
+        .cy-node.search-match {
+            border-width: 4px !important;
+            border-color: #FFD700 !important;
+            background-color: #FFEB3B !important;
+        }
+
+        .cy-node.search-highlight {
+            border-width: 5px !important;
+            border-color: #FF5722 !important;
+            background-color: #FF8A65 !important;
+        }
+
+        .cy-node.highlight-restrictions {
+            border-color: #F5A623 !important;
+            border-width: 4px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/editor">
+                <i class="fas fa-project-diagram me-2"></i>
+                OntServe Editor
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/editor">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Editor
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="toolbar">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-project-diagram me-2"></i>
+                        {{ ontology.name }}
+                        {% if ontology.current_version %}
+                        <span class="badge bg-secondary ms-2">v{{ ontology.current_version.version_number }}</span>
+                        {% if ontology.current_version.version_tag and 'reasoned' in
+                        ontology.current_version.version_tag %}
+                        <span class="badge bg-info ms-1">
+                            <i class="fas fa-brain"></i> Inferred
+                        </span>
+                        {% endif %}
+                        {% endif %}
+                    </h1>
+                    <small class="text-muted">
+                        Ontology Visualization with Semantic Search
+                        {% if ontology.current_version %}
+                        <span class="mx-2">•</span>
+                        Version {{ ontology.current_version.version_number }}
+                        {% if ontology.current_version.version_tag %}
+                        ({{ ontology.current_version.version_tag }})
+                        {% endif %}
+                        {% if ontology.current_version.created_at %}
+                        - {{ ontology.current_version.created_at.strftime('%Y-%m-%d') }}
+                        {% endif %}
+                        {% endif %}
+                    </small>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="toggleFullscreen()" id="fullscreenBtn">
+                            <i class="fas fa-expand-arrows-alt me-1"></i>Expand to Full Width
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="fitToScreen()">
+                            <i class="fas fa-compress-arrows-alt me-1"></i>Fit Screen
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="resetZoom()">
+                            <i class="fas fa-search-minus me-1"></i>Reset Zoom
+                        </button>
+                        <button class="btn btn-outline-success btn-sm" onclick="exportVisualization()">
+                            <i class="fas fa-download me-1"></i>Export PNG
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Version Info Banner for Inferred Versions -->
+    {% if ontology.current_version and ontology.current_version.meta_data and
+    ontology.current_version.meta_data.reasoning %}
+    <div class="container-fluid">
+        <div class="alert alert-info alert-dismissible fade show mb-2" role="alert" style="margin-top: 0.5rem;">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Viewing inferred version:</strong>
+            This visualization includes {{ ontology.current_version.meta_data.reasoning.inferred_relationships|length if
+            ontology.current_version.meta_data.reasoning.inferred_relationships else 0 }} additional relationships
+            discovered by {{ ontology.current_version.meta_data.reasoning.reasoner_type }} reasoning
+            on {{ ontology.current_version.created_at.strftime('%Y-%m-%d') if ontology.current_version.created_at else
+            'unknown date' }}.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <!-- Controls Panel -->
+            <div class="col-md-3">
+                <div class="controls-panel">
+                    <h6><i class="fas fa-filter me-2"></i>Visualization Controls</h6>
+
+                    <div class="mb-3">
+                        <label class="form-label">Layout Algorithm</label>
+                        <select class="form-select form-select-sm" id="layoutSelector">
+                            <option value="dagre" selected>Hierarchical (Dagre)</option>
+                            <option value="breadthfirst">Breadth First</option>
+                            <option value="cose">Force Directed (COSE)</option>
+                            <option value="circle">Circular</option>
+                            <option value="grid">Grid</option>
+                            <option value="concentric">Concentric</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm mt-2 w-100" onclick="applyLayout()">
+                            <i class="fas fa-project-diagram me-1"></i>Apply Layout
+                        </button>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Entity Type Filter</label>
+                        <select class="form-select form-select-sm" id="filterType">
+                            <option value="all" selected>All Types</option>
+                            <option value="class">Classes Only</option>
+                            <option value="individual">Individuals Only</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Search Entities</label>
+                        <input type="text" class="form-control form-control-sm" id="searchBox"
+                            placeholder="Enter search term...">
+                        <button class="btn btn-primary btn-sm mt-2 w-100" onclick="performSemanticSearch()">
+                            <i class="fas fa-search me-1"></i>Search & Highlight
+                        </button>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="showInferred" checked>
+                        <label class="form-check-label" for="showInferred">
+                            Show Inferred Relations
+                        </label>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="showRestrictions">
+                        <label class="form-check-label" for="showRestrictions">
+                            Show Restrictions
+                        </label>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="hideUnconnected">
+                        <label class="form-check-label" for="hideUnconnected">
+                            Hide unconnected nodes
+                        </label>
+                    </div>
+
+
+                    <button class="btn btn-outline-success btn-sm w-100 mt-2" onclick="runInference()"
+                        id="inferenceBtn">
+                        <i class="fas fa-brain me-1"></i><span id="inferenceButtonText">Check Consistency &amp; Entailments</span>
+                    </button>
+
+                    <div class="form-text small mt-1">
+                        Runs Pellet over the merged proethica graph and overlays
+                        inferred relations. Nothing is saved.
+                    </div>
+
+                    <button class="btn btn-outline-secondary btn-sm w-100 mt-2" onclick="loadOntologyData()"
+                        id="refreshBtn">
+                        <i class="fas fa-sync me-1"></i>Refresh View
+                    </button>
+                </div>
+
+                <!-- Semantic Search Results -->
+                <div class="controls-panel" id="searchResultsPanel" style="display: none;">
+                    <h6><i class="fas fa-search me-2"></i>Search Results</h6>
+                    <div id="searchResults" class="semantic-search-results">
+                        <!-- Search results will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Statistics Panel -->
+                <div class="controls-panel">
+                    <h6><i class="fas fa-chart-bar me-2"></i>Statistics</h6>
+                    <div id="hierarchyStats">
+                        <div class="d-flex justify-content-between">
+                            <small>Total Nodes:</small>
+                            <strong id="totalNodes">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <small>Total Edges:</small>
+                            <strong id="totalEdges">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <small>Classes:</small>
+                            <strong id="classCount">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <small>Properties:</small>
+                            <strong id="propertyCount">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <small>Inferred:</small>
+                            <strong id="inferredCount">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <small>Consistent:</small>
+                            <strong id="consistencyStatus">-</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualization Area -->
+            <div class="col-md-6 visualization-column">
+                <div class="visualization-container" style="position: relative;">
+                    <div id="loadingIndicator" class="d-flex justify-content-center align-items-center h-100">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <div class="mt-2">Loading ontology visualization...</div>
+                        </div>
+                    </div>
+                    <div id="cy" style="display: none;"></div>
+
+                    <!-- Layout Controls Overlay -->
+                    <div class="layout-controls">
+                        <div class="btn-group-vertical">
+                            <button class="btn btn-sm btn-outline-secondary layout-btn" onclick="zoomIn()">
+                                <i class="fas fa-search-plus"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary layout-btn" onclick="zoomOut()">
+                                <i class="fas fa-search-minus"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary layout-btn" onclick="fitToScreen()">
+                                <i class="fas fa-expand-arrows-alt"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary layout-btn" onclick="centerGraph()">
+                                <i class="fas fa-crosshairs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entity Details Panel -->
+            <div class="col-md-3">
+                <div class="card entity-details-card" id="entityDetailsCard" style="display: none;">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-info-circle me-2"></i>Entity Details
+                        </h6>
+                    </div>
+                    <div class="card-body" id="entityDetails">
+                        <!-- Entity details will be populated here -->
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-sm btn-outline-primary w-100" id="findSimilarBtn"
+                            onclick="findSimilarEntities()" style="display: none;">
+                            <i class="fas fa-search me-1"></i>Find Similar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ BOOTSTRAP_JS_URL }}"></script>
+    <script>
+    window.VISUALIZE = { ontologyId: "{{ ontology_name }}" };
+</script>
+<script src="{{ url_for('static', filename='js/editor/visualize.js') }}"></script>
+
+    <!-- Inference Results Modal -->
+    <div class="modal fade" id="inferenceResultsModal" tabindex="-1" aria-labelledby="inferenceResultsModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="inferenceResultsModalLabel">
+                        <i class="fas fa-brain text-primary me-2"></i>Consistency &amp; Entailments
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="inferenceResultsContent">
+                    <!-- Content will be populated by JavaScript -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Close
+                    </button>
+                    <button type="button" class="btn btn-primary" id="loadVersionBtn" style="display: none;">
+                        <i class="fas fa-code-branch me-1"></i>Load New Version
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

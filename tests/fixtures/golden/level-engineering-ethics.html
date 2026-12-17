@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering ethics - OntServe</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='3' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='3' cy='12' r='2.2' fill='%230d6efd'/%3E%3Ccircle cx='13' cy='12' r='2.2' fill='%230d6efd'/%3E%3Cpath d='M8 5v3M8 8L4 10.5M8 8l4 2.5' stroke='%230d6efd' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="df11828a-8c48-40a0-a9b6-763a142b9ab7"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-diagram-3"></i> OntServe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/">Collections</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-core">Core</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate">Intermediate</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/ontology/proethica-intermediate-extended">Extended</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page"
+                           href="/ontology/engineering-ethics">Engineering ethics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/?category=Cases">Cases</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="/search">Search</a>
+                    </li>
+                </ul>
+                <!-- User authentication -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/auth/login">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                </ul>
+                <!-- Environment Indicator (Development Only) -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item">
+                        <span class="navbar-text">
+                        </span>
+                    </li>
+                </ul>
+                <!-- Search bar -->
+                <form class="d-flex" action="/search" method="get">
+                    <input class="form-control me-2" type="search" name="q" placeholder="Search ontologies..."
+                        value="">
+                    <button class="btn btn-outline-light" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- Flash messages -->
+    <!-- Main content -->
+    <main class="container my-4">
+<header class="mb-4">
+<nav class="small mb-2" aria-label="ProEthica stack">
+    <span class="text-body-secondary">ProEthica stack:</span>
+    <a href="/ontology/proethica-core">Core</a>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <a href="/ontology/proethica-intermediate">Intermediate</a>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <a href="/ontology/proethica-intermediate-extended">Intermediate-extended</a>
+    <span class="text-body-secondary" aria-hidden="true">&rsaquo;</span>
+    <strong aria-current="page">Engineering ethics</strong>
+</nav>
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="page-heading">
+            <h1 class="mb-1">Engineering ethics</h1>
+            <p class="mb-1">Named technical standards cited in engineering cases, with a short vocabulary for standards compliance.</p>
+<p class="small text-body-secondary mb-0">
+    <span class="font-monospace">engineering-ethics</span>
+    &middot; <code class="text-body-secondary">http://proethica.org/ontology/engineering-ethics</code>
+    &middot; version 2, DATE
+</p>
+        </div>
+<div class="d-flex flex-wrap gap-2 page-actions">
+    <a href="/ontology/engineering-ethics/content" class="btn btn-sm btn-outline-secondary" target="_blank">View TTL</a>
+    <a href="/ontology/engineering-ethics?view=standard" class="btn btn-sm btn-outline-secondary">Schema view</a>
+    <a href="/editor/ontology/engineering-ethics/visualize" class="btn btn-sm btn-outline-secondary">Visualize</a>
+</div>
+    </div>
+</header>
+<section class="mb-5" id="standards">
+    <h2 class="h4 d-flex align-items-baseline gap-2 mb-2">Standards <span class="fs-6 fw-normal text-body-secondary">14</span></h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle standards-table">
+            <thead>
+                <tr>
+                    <th>Standard</th>
+                    <th>Identifier</th>
+                    <th>Publisher</th>
+                    <th>Source</th>
+                    <th>Applicable domains</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/ANSIB11" class="">ANSI B11 Machine Safety</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">ANSI B11 series (base standard ANSI B11.0-2023)</td>
+                    <td class="small">B11 Standards, Inc. (ANSI accredited)</td>
+                    <td class="small"><a href="https://www.b11standards.org/" target="_blank" rel="noopener">b11standards.org</a></td>
+                    <td class="small">industrial engineering, manufacturing engineering, mechanical engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/ANSIZ359" class="">ANSI Z359 Fall Protection</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">ANSI/ASSP Z359 series (code: ANSI/ASSP Z359.1-2024)</td>
+                    <td class="small">American Society of Safety Professionals (ANSI accredited)</td>
+                    <td class="small"><a href="https://www.assp.org/standards/standards-topics/fall-protection-and-fall-restraint-z359" target="_blank" rel="noopener">assp.org</a></td>
+                    <td class="small">civil engineering, construction engineering, industrial engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/IEC61508" class="">IEC 61508 Functional Safety</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">IEC 61508:2010 (parts 1-7, edition 2)</td>
+                    <td class="small">International Electrotechnical Commission</td>
+                    <td class="small"><a href="https://webstore.iec.ch/en/publication/5515" target="_blank" rel="noopener">webstore.iec.ch</a></td>
+                    <td class="small">automation engineering, electrical engineering, electronics engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/IEC62304" class="">IEC 62304 Medical Device Software</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">IEC 62304:2006+AMD1:2015</td>
+                    <td class="small">International Electrotechnical Commission</td>
+                    <td class="small"><a href="https://webstore.iec.ch/en/publication/22794" target="_blank" rel="noopener">webstore.iec.ch</a></td>
+                    <td class="small">biomedical engineering, software engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/IEC62368_1" class="">IEC 62368-1 Audio/Video and ICT Equipment Safety</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">IEC 62368-1:2023</td>
+                    <td class="small">International Electrotechnical Commission</td>
+                    <td class="small"><a href="https://webstore.iec.ch/en/publication/69308" target="_blank" rel="noopener">webstore.iec.ch</a></td>
+                    <td class="small">computer engineering, electrical engineering, electronics engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/IEEESTD603" class="">IEEE Std 603 Nuclear Safety Systems</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">IEEE Std 603-2018</td>
+                    <td class="small">Institute of Electrical and Electronics Engineers</td>
+                    <td class="small"><a href="https://standards.ieee.org/ieee/603/4557/" target="_blank" rel="noopener">standards.ieee.org</a></td>
+                    <td class="small">electrical engineering, nuclear engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/ISO14001" class="">ISO 14001 Environmental Management Systems</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">ISO 14001:2026</td>
+                    <td class="small">International Organization for Standardization</td>
+                    <td class="small"><a href="https://www.iso.org/standard/14001" target="_blank" rel="noopener">iso.org</a></td>
+                    <td class="small">all engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/ISO26262" class="">ISO 26262 Automotive Functional Safety</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">ISO 26262:2018 (parts 1-12, edition 2)</td>
+                    <td class="small">International Organization for Standardization</td>
+                    <td class="small"><a href="https://www.iso.org/standard/68383.html" target="_blank" rel="noopener">iso.org</a></td>
+                    <td class="small">automotive engineering, electrical engineering, software engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/ISO45001" class="">ISO 45001 Occupational Health and Safety</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">ISO 45001:2018</td>
+                    <td class="small">International Organization for Standardization</td>
+                    <td class="small"><a href="https://www.iso.org/standard/63787.html" target="_blank" rel="noopener">iso.org</a></td>
+                    <td class="small">all engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/ISO9001" class="">ISO 9001 Quality Management Systems</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">ISO 9001:2015</td>
+                    <td class="small">International Organization for Standardization</td>
+                    <td class="small"><a href="https://www.iso.org/standard/62085.html" target="_blank" rel="noopener">iso.org</a></td>
+                    <td class="small">all engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/ISO27001" class="">ISO/IEC 27001 Information Security Management</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">ISO/IEC 27001:2022</td>
+                    <td class="small">International Organization for Standardization / International Electrotechnical Commission</td>
+                    <td class="small"><a href="https://www.iso.org/standard/27001" target="_blank" rel="noopener">iso.org</a></td>
+                    <td class="small">computer engineering, software engineering, systems engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/NIST80053" class="">NIST SP 800-53 Security Controls</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">NIST Special Publication 800-53 Rev. 5</td>
+                    <td class="small">National Institute of Standards and Technology</td>
+                    <td class="small"><a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" target="_blank" rel="noopener">csrc.nist.gov</a></td>
+                    <td class="small">computer engineering, software engineering, systems engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/Section508" class="">Section 508 Accessibility Standards</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/LegalResource">Legal Resource</a></div>
+                    </td>
+                    <td class="small">Section 508 (29 U.S.C. § 794d)</td>
+                    <td class="small">United States Access Board</td>
+                    <td class="small"><a href="https://www.section508.gov/" target="_blank" rel="noopener">section508.gov</a></td>
+                    <td class="small">computer engineering, software engineering, web engineering</td>
+                </tr>
+                <tr>
+                    <td>
+<a href="/entity/engineering-ethics/WCAG21" class="">WCAG 2.1 Web Content Accessibility</a>
+                        <div class="small text-body-secondary"><a href="/entity/proethica-intermediate/TechnicalStandard">Technical Standard</a></div>
+                    </td>
+                    <td class="small">WCAG 2.1 (W3C Recommendation, 2018; Level AA conformance)</td>
+                    <td class="small">World Wide Web Consortium (W3C)</td>
+                    <td class="small"><a href="https://www.w3.org/TR/WCAG21/" target="_blank" rel="noopener">w3.org</a></td>
+                    <td class="small">software engineering, user experience engineering, web engineering</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+<section class="mb-5" id="vocabulary">
+    <h2 class="h4 d-flex align-items-baseline gap-2 mb-1">Standards-compliance vocabulary <span class="fs-6 fw-normal text-body-secondary">14</span></h2>
+    <p class="small text-body-secondary">Classes for complying with the standards, grouped by the core component they specialize.</p>
+    <div class="mb-3 level-group">
+<h3 class="h6 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Obligation" style="background: #dc3545; border-color: #dc3545; color: #ffffff;">O</span><span>Obligations</span>
+    <span class="fs-6 fw-normal text-body-secondary">7</span>
+</h3>
+        <ul class="list-unstyled mb-0 vocabulary-list">
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/ComplyWithSafetyStandards" class="fw-semibold">Comply with Applicable Safety Standards</a>
+                <div class="small text-body-secondary line-clamp-2">Fundamental obligation to follow established safety protocols</div>
+            </li>
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/ConductRiskAssessment" class="fw-semibold">Conduct Risk Assessment per Standards</a>
+                <div class="small text-body-secondary line-clamp-2">Required risk analysis using established methodologies</div>
+            </li>
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/CybersecurityRequirements" class="fw-semibold">Cybersecurity Standards Compliance</a>
+                <div class="small text-body-secondary line-clamp-2">Mandatory security measures for connected and critical systems</div>
+            </li>
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/EnsureAccessibility" class="fw-semibold">Ensure Accessibility Compliance</a>
+                <div class="small text-body-secondary line-clamp-2">Legal and ethical obligation for inclusive design</div>
+            </li>
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/MaintainQualityDocumentation" class="fw-semibold">Maintain Quality Documentation</a>
+                <div class="small text-body-secondary line-clamp-2">Documentation requirements for traceability and accountability</div>
+            </li>
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/RegulatoryCompliance" class="fw-semibold">Regulatory Standards Compliance</a>
+                <div class="small text-body-secondary line-clamp-2">Binding legal obligation with potential civil and criminal liability for non-compliance</div>
+            </li>
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/SafetyIntegrityLevels" class="fw-semibold">Safety Integrity Level Requirements</a>
+                <div class="small text-body-secondary line-clamp-2">Quantitative safety requirements with verification obligations</div>
+            </li>
+        </ul>
+    </div>
+    <div class="mb-3 level-group">
+<h3 class="h6 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="State" style="background: #6f42c1; border-color: #6f42c1; color: #ffffff;">S</span><span>States</span>
+    <span class="fs-6 fw-normal text-body-secondary">2</span>
+</h3>
+        <ul class="list-unstyled mb-0 vocabulary-list">
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/CertificationRequired" class="fw-semibold">Certification Required State</a>
+                <div class="small text-body-secondary line-clamp-2">Checkpoint state requiring formal validation processes</div>
+            </li>
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/NonCompliantState" class="fw-semibold">Non-Compliant State</a>
+                <div class="small text-body-secondary line-clamp-2">Problematic state requiring immediate corrective action</div>
+            </li>
+        </ul>
+    </div>
+    <div class="mb-3 level-group">
+<h3 class="h6 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Action" style="background: #198754; border-color: #198754; color: #ffffff;">A</span><span>Actions</span>
+    <span class="fs-6 fw-normal text-body-secondary">4</span>
+</h3>
+        <ul class="list-unstyled mb-0 vocabulary-list">
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/ConductDesignReview" class="fw-semibold">Conduct Standards-Based Design Review</a>
+                <div class="small text-body-secondary line-clamp-2">Quality assurance process to ensure standards compliance</div>
+            </li>
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/ImplementSecurityControls" class="fw-semibold">Implement Security Controls</a>
+                <div class="small text-body-secondary line-clamp-2">Required security implementation for connected systems</div>
+            </li>
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/PerformHazardAnalysis" class="fw-semibold">Perform Hazard Analysis</a>
+                <div class="small text-body-secondary line-clamp-2">Required safety analysis process for risk identification</div>
+            </li>
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/ValidateAccessibility" class="fw-semibold">Validate Accessibility Compliance</a>
+                <div class="small text-body-secondary line-clamp-2">Required validation for inclusive design compliance</div>
+            </li>
+        </ul>
+    </div>
+    <div class="mb-3 level-group">
+<h3 class="h6 d-flex align-items-baseline gap-2 mb-2">
+    <span class="component-letter" title="Event" style="background: #ffc107; border-color: #ffc107; color: #212529;">E</span><span>Events</span>
+    <span class="fs-6 fw-normal text-body-secondary">1</span>
+</h3>
+        <ul class="list-unstyled mb-0 vocabulary-list">
+            <li class="mb-2">
+<a href="/entity/engineering-ethics/StandardsUpdate" class="fw-semibold">Standards Update Event</a>
+                <div class="small text-body-secondary line-clamp-2">Trigger for reassessing compliance and updating practices</div>
+            </li>
+        </ul>
+    </div>
+</section>
+<section class="mb-5" id="case-structure">
+    <h2 class="h4 mb-1">Case structure template</h2>
+    <p class="small text-body-secondary">The sections of an NSPE case, typed with the proethica-cases vocabulary.</p>
+    <h3 class="h6">Section types</h3>
+    <ul class="list-unstyled">
+        <li class="mb-1">
+<a href="/entity/engineering-ethics/CodeReferenceSection" class="">Code Reference Section</a> <span class="small text-body-secondary">SectionType</span></li>
+        <li class="mb-1">
+<a href="/entity/engineering-ethics/DissentingSection" class="">Dissenting Section</a> <span class="small text-body-secondary">SectionType</span></li>
+    </ul>
+    <h3 class="h6">Sections</h3>
+    <ul class="list-unstyled mb-0">
+        <li class="mb-1">
+<a href="/entity/engineering-ethics/NSPEConclusion" class="">Conclusion</a> <span class="small text-body-secondary">CaseSection</span></li>
+        <li class="mb-1">
+<a href="/entity/engineering-ethics/NSPEDiscussion" class="">Discussion</a> <span class="small text-body-secondary">CaseSection</span></li>
+        <li class="mb-1">
+<a href="/entity/engineering-ethics/NSPEDissentingOpinion" class="">Dissenting Opinion</a> <span class="small text-body-secondary">CaseSection</span></li>
+        <li class="mb-1">
+<a href="/entity/engineering-ethics/NSPEFacts" class="">Facts</a> <span class="small text-body-secondary">CaseSection</span></li>
+        <li class="mb-1">
+<a href="/entity/engineering-ethics/NSPECodeReferences" class="">NSPE Code of Ethics References</a> <span class="small text-body-secondary">CaseSection</span></li>
+        <li class="mb-1">
+<a href="/entity/engineering-ethics/NSPECaseStructure" class="">NSPE Ethics Case Structure</a> <span class="small text-body-secondary">CaseStructureTemplate</span></li>
+        <li class="mb-1">
+<a href="/entity/engineering-ethics/NSPEQuestions" class="">Question(s)</a> <span class="small text-body-secondary">CaseSection</span></li>
+    </ul>
+</section>
+<div class="row mt-5">
+    <div class="col-lg-8">
+<div class="card mb-4" id="reasoning-panel">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-semibold">
+            <i class="bi bi-cpu me-1"></i> OWL-DL Reasoning (Pellet)
+            <a tabindex="0" class="ms-1 text-muted" role="button" id="reasoningInfoIcon"
+               data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-placement="bottom"
+               data-bs-title="Why few derived statements is expected"
+               data-bs-content="The extraction pipeline asserts at commit time most of what the reasoner licenses: explicit types, subclass chains to the nine components, materialized dependency and defeasibility edges. The reasoner's role is therefore verification, and the consistency verdict is the primary output. The constraints verified on a run (the disjointness axioms present, the property characteristics with the pairs examined, the domain and range constraints the ontology uses) are listed with its result under Checks applied. Statements listed below are the remainder: derivable from the axioms but asserted nowhere.">
+                <i class="bi bi-info-circle"></i>
+            </a>
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="reasoningRunBtn"
+                data-ontology="engineering-ethics">
+            <i class="bi bi-play-fill me-1"></i>Check Consistency &amp; Entailments
+        </button>
+    </div>
+    <div class="card-body" id="reasoningPanelBody">
+        <p class="text-muted small mb-0">
+            Runs the Pellet reasoner over the merged graph (foundation + core +
+            intermediate + this ontology): verifies that this ontology is logically
+            consistent against the base, then lists the statements the reasoner
+            derives about this ontology's own entities, each with the axiom set
+            that justifies it. Read-only; nothing is saved.
+        </p>
+    </div>
+</div>
+    </div>
+</div>
+<script src="/static/js/reasoning-panel.js"></script>
+    </main>
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="text-center p-3 bg-body-secondary">
+            OntServe, ontology server for ProEthica
+        </div>
+    </footer>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

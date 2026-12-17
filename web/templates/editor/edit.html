@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} - OntServe</title>
+    <link href="{{ BOOTSTRAP_CSS_URL }}" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <!-- ACE Editor - Same as ProEthica -->
+    <script src="https://cdn.jsdelivr.net/npm/ace-builds@1.22.0/src-min-noconflict/ace.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ace-builds@1.22.0/src-min-noconflict/ext-language_tools.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ace-builds@1.22.0/src-min-noconflict/mode-turtle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ace-builds@1.22.0/src-min-noconflict/theme-monokai.js"></script>
+
+    <style>
+        .editor-container {
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+        }
+
+        .toolbar {
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            padding: 1rem 0;
+        }
+
+        .validation-panel {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .version-item {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .version-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .version-item.active {
+            background-color: #e7f3ff;
+            border-left: 4px solid #0d6efd;
+        }
+
+        .commit-message {
+            font-size: 0.9em;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .entity-count {
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+
+        .ace-monokai {
+            font-size: 14px !important;
+        }
+    </style>
+</head>
+
+<body data-ontology-id="{{ ontology.ontology_id }}">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/editor">
+                <i class="fas fa-project-diagram me-2"></i>
+                OntServe Editor
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/editor">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Editor
+                </a>
+                <a class="nav-link" href="/editor/ontology/{{ ontology.ontology_id }}/visualize">
+                    <i class="fas fa-project-diagram me-1"></i>Visualize
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="toolbar">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        {{ ontology.name }}
+                    </h1>
+                    <small class="text-muted">TTL Ontology Editor with Syntax Highlighting</small>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <button class="btn btn-outline-info btn-sm" id="validateBtn">
+                            <i class="fas fa-check-circle me-1"></i>Validate
+                        </button>
+                        <button class="btn btn-success btn-sm" id="saveBtn">
+                            <i class="fas fa-save me-1"></i>Save
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" id="downloadBtn">
+                            <i class="fas fa-download me-1"></i>Download TTL
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <!-- Sidebar with Versions -->
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-history me-2"></i>Version History
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="versionList" style="max-height: 400px; overflow-y: auto;">
+                            {% if ontology.versions %}
+                            {% for version in ontology.versions %}
+                            <div class="version-item p-3 border-bottom {% if loop.first %}active{% endif %}"
+                                data-version="{{ version.version }}" onclick="loadVersion('{{ version.version }}')">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong>{{ version.version }}</strong>
+                                        <div class="small text-muted">{{ version.created_at }}</div>
+                                        {% if version.commit_message %}
+                                        <div class="commit-message mt-1">{{ version.commit_message }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <span class="badge bg-secondary">
+                                        {% if version.triple_count %}{{ version.triple_count }} triples{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="p-3 text-center text-muted">
+                                No versions yet
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ontology Stats -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>Statistics
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col">
+                                <strong id="classCount">{{ ontology.class_count or 0 }}</strong><br>
+                                <small>Classes</small>
+                            </div>
+                            <div class="col">
+                                <strong id="propertyCount">{{ ontology.property_count or 0 }}</strong><br>
+                                <small>Properties</small>
+                            </div>
+                            <div class="col">
+                                <strong id="tripleCount">{{ ontology.triple_count or 0 }}</strong><br>
+                                <small>Triples</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-tools me-2"></i>Quick Actions
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-outline-secondary btn-sm w-100 mb-2" onclick="extractEntities()" title="Re-parse TTL and update entities (auto-synced on startup)">
+                            <i class="fas fa-sync me-1"></i>Force Re-sync
+                        </button>
+                        <button class="btn btn-outline-success btn-sm w-100 mb-2" onclick="formatTTL()">
+                            <i class="fas fa-magic me-1"></i>Format TTL
+                        </button>
+                        <button class="btn btn-outline-info btn-sm w-100" onclick="showKeyboardShortcuts()">
+                            <i class="fas fa-keyboard me-1"></i>Shortcuts
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Editor -->
+            <div class="col-md-9">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-code me-2"></i>TTL Content
+                        </h6>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-secondary" onclick="findReplace()">
+                                <i class="fas fa-search me-1"></i>Find & Replace
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="toggleWordWrap()">
+                                <i class="fas fa-align-left me-1"></i>Word Wrap
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="toggleTheme()">
+                                <i class="fas fa-moon me-1"></i>Theme
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="editor-container">
+                            <div id="aceEditor" style="height: 600px; width: 100%;">{{ content }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Validation Results Panel -->
+                <div class="card mt-3" id="validationCard" style="display: none;">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-check-circle me-2"></i>Validation Results
+                        </h6>
+                        <button type="button" class="btn-close btn-close-white" onclick="hideValidation()"></button>
+                    </div>
+                    <div class="card-body validation-panel" id="validationResults">
+                        <!-- Validation results will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Version Modal -->
+    <div class="modal fade" id="saveVersionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Save New Version</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="saveVersionForm">
+                        <div class="mb-3">
+                            <label for="commitMessage" class="form-label">Commit Message</label>
+                            <textarea class="form-control" id="commitMessage" rows="3"
+                                placeholder="Describe the changes made in this version" required></textarea>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="extractEntitiesCheck" checked>
+                            <label class="form-check-label" for="extractEntitiesCheck">
+                                Re-sync entities after saving
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmSaveBtn">Save Version</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal fade" id="shortcutsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Keyboard Shortcuts</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Editor</h6>
+                            <ul class="list-unstyled">
+                                <li><kbd>Ctrl+S</kbd> Save</li>
+                                <li><kbd>Ctrl+F</kbd> Find</li>
+                                <li><kbd>Ctrl+H</kbd> Replace</li>
+                                <li><kbd>Ctrl+/</kbd> Toggle Comment</li>
+                                <li><kbd>Ctrl+D</kbd> Duplicate Line</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Navigation</h6>
+                            <ul class="list-unstyled">
+                                <li><kbd>Ctrl+G</kbd> Go to Line</li>
+                                <li><kbd>Ctrl+L</kbd> Select Line</li>
+                                <li><kbd>Ctrl+A</kbd> Select All</li>
+                                <li><kbd>Tab</kbd> Indent</li>
+                                <li><kbd>Shift+Tab</kbd> Unindent</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ BOOTSTRAP_JS_URL }}"></script>
+    <script>
+    window.EDIT_BOOTSTRAP = { ontologyId: "{{ ontology.ontology_id }}", currentVersion: "{{ ontology.latest_version or 'latest' }}" };
+</script>
+<script src="{{ url_for('static', filename='js/editor/edit.js') }}"></script>
+</body>
+
+</html>

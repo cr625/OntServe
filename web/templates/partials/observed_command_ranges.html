@@ -1,0 +1,32 @@
+{% macro local(item) -%}
+  {% if item and item.fragment %}<a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=item.fragment) }}">{{ item.text }}</a>{% elif item %}{{ item.text }}{% endif %}
+{%- endmacro %}
+<section id="observed-ranges" class="my-4" aria-labelledby="observed-ranges-heading" style="scroll-margin-top:5rem">
+  <h2 id="observed-ranges-heading" class="h4">Observed command ranges</h2>
+  {% for scope, rows in observed_ranges|groupby('scope') %}
+    {% set first = rows|first %}
+    <div class="small mb-2" style="overflow-wrap:anywhere">
+      {% if first.profile %}<p class="mb-1">Setup · {{ local(first.profile) }}</p>{% endif %}
+      {% for source in first.sources %}
+        <p class="mb-1">Dataset · {% if source.url %}<a href="{{ source.url }}">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}
+        {% if source.version %} · revision <code>{{ source.version }}</code>{% endif %}
+        {% if source.record.fragment %} · <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=source.record.fragment) }}">Source record</a>{% endif %}</p>
+      {% endfor %}
+    </div>
+    <ul class="list-unstyled mb-3">
+      {% for row in rows %}
+      <li class="border-top py-2">
+        <div class="row g-1 align-items-baseline">
+          <div class="col-12 col-lg-4">{{ local(row.range) }}{% if row.scale %}<div class="small">{{ local(row.scale) }}</div>{% endif %}</div>
+          <div class="col-12 col-lg-5 small">
+            {% if row.minimum %}Minimum <code>{{ row.minimum.text }}</code>{% endif %}
+            {% if row.maximum %} · Maximum <code>{{ row.maximum.text }}</code>{% endif %}
+            <span class="text-body-secondary">(inclusive)</span>
+          </div>
+          <div class="col-12 col-lg-3">{{ local(row.shape) }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  {% endfor %}
+</section>

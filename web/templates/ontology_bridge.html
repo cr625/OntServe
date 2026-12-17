@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{# The page of a bridge of a collection (web/collection_taxonomy.bridge_view):
+   the header of the bridge, the ontologies that it names as its source and as
+   its targets, the relations that it states and the relations that it records
+   as considered and does not state. Each relation has the rationale and the
+   sources that the bridge gives for it, and an identifier that the page of a
+   term links to. The generic page remains the Schema view. #}
+{% from "macros/page_header.html" import collection_trail, quiet_actions with context %}
+{% from "macros/level_items.html" import item_link %}
+{% from "macros/credit_panel.html" import credit_panel %}
+
+{% block title %}{{ view.label }} - OntServe{% endblock %}
+
+{% macro counted(n, one, many) -%}{{ '{:,}'.format(n) }} {{ one if n == 1 else many }}{%- endmacro %}
+
+{# An ontology or another source that the bridge names by its IRI: the page of
+   the ontology where OntServe hosts it, else the IRI. An IRI beside the one
+   of the bridge that no hosted ontology has would lead to no page, so its
+   name stands without a link. #}
+{% macro named(doc) -%}
+{% if doc.name %}<a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=doc.name) }}" class="font-monospace" title="{{ doc.label }}">{{ doc.name }}</a>{% elif doc.absent %}<span class="font-monospace" title="{{ doc.iri }}">{{ doc.label }}</span> (not hosted){% else %}<a href="{{ doc.iri }}" rel="noopener">{{ doc.label }}</a>{% endif %}
+{%- endmacro %}
+
+{# A term with the name of the ontology that hosts its page. #}
+{% macro term(ref) -%}
+{{ item_link(ref, 'fw-semibold') }}{% if ref.ontology %} <span class="small font-monospace text-body-secondary">{{ ref.ontology }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro statements(rows) %}
+<ul class="taxonomy-tree taxonomy-root bridge-statements">
+    {% for row in rows %}
+    <li id="{{ row.anchor }}" style="scroll-margin-top:5rem">
+        <div class="tree-row">
+            {{ term(row.subject) }}
+            <span class="text-body-secondary">{{ 'no relation stated to' if row.relation == 'considered' else row.relation }}</span>
+            {{ term(row.target) }}
+            {% if row.rationale %}<div class="small">{{ row.rationale }}</div>{% endif %}
+            {% if row.sources %}
+            <div class="small text-body-secondary">Sources: {% for doc in row.sources %}{{ named(doc) }}{% if not loop.last %}, {% endif %}{% endfor %}</div>
+            {% endif %}
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% endmacro %}
+
+{% block content %}
+{% set version = ontology.current_version %}
+<header class="mb-4">
+    {{ collection_trail(page_collection, [(view.label, none)]) }}
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="page-heading">
+            <h1 class="mb-1">{{ view.label }}{% if view.draft %} <span class="chip ms-1">Draft</span>{% endif %}</h1>
+            {% if view.summary %}<p class="mb-1">{{ view.summary }}</p>{% endif %}
+            {% if view.comment|length > view.summary|length %}
+            <details class="small mb-1">
+                <summary class="text-body-secondary">Description</summary>
+                <p class="mt-1 mb-0">{{ view.comment }}</p>
+            </details>
+            {% endif %}
+            <p class="small text-body-secondary mb-0">
+                <span class="font-monospace">{{ ontology.name }}</span>
+                &middot; <code class="text-body-secondary">{{ ontology.base_uri }}</code>
+                {% if view.version %}&middot; version {{ view.version }}{% endif %}
+                {% if version and version.created_at %}&middot; stored {{ version.created_at.strftime('%Y-%m-%d') }}{% endif %}
+            </p>
+        </div>
+        {{ quiet_actions(ontology) }}
+    </div>
+    {% if view.sources %}
+    <p class="small mt-2 mb-0">
+        <span class="text-body-secondary">Relates terms of:</span>
+        {% for doc in view.sources %}{{ named(doc) }}{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+    {% if view.targets %}
+    <p class="small {{ 'mb-0' if view.sources else 'mt-2 mb-0' }}">
+        <span class="text-body-secondary">To terms of:</span>
+        {% for doc in view.targets %}{{ named(doc) }}{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+</header>
+
+<p class="text-body-secondary">
+    No ontology of the collection imports this bridge. The page of a class shows the parents that its module states in its hierarchy, and it names what the bridge states of the class on a line of its own.
+</p>
+
+{% if view.stated and view.considered %}
+<nav class="component-index mb-4" aria-label="Relations">
+    <ul class="list-inline mb-0">
+        <li class="list-inline-item mb-1"><a href="#stated" class="chip">Stated relations <span class="chip-count">{{ view.stated|length }}</span></a></li>
+        <li class="list-inline-item mb-1"><a href="#considered" class="chip">Considered and not stated <span class="chip-count">{{ view.considered|length }}</span></a></li>
+    </ul>
+</nav>
+{% endif %}
+
+{% if view.stated %}
+<section class="mb-5 level-group" id="stated" aria-labelledby="stated-heading" style="scroll-margin-top:5rem">
+    <h2 class="h4 mb-3" id="stated-heading">Stated relations <span class="fs-6 fw-normal text-body-secondary">{{ view.stated|length }}</span></h2>
+    {{ statements(view.stated) }}
+</section>
+{% endif %}
+
+{% if view.considered %}
+<section class="mb-5 level-group" id="considered" aria-labelledby="considered-heading" style="scroll-margin-top:5rem">
+    <h2 class="h4 mb-1" id="considered-heading">Considered and not stated <span class="fs-6 fw-normal text-body-secondary">{{ view.considered|length }}</span></h2>
+    <p class="small text-body-secondary mb-3">The bridge records each of these relations as considered and states none of them. The text of a row gives the reason.</p>
+    {{ statements(view.considered) }}
+</section>
+{% endif %}
+
+{% if not view.stated and not view.considered %}
+<p class="text-body-secondary">This bridge states no relation and records none as considered.</p>
+{% endif %}
+
+{% if credit %}
+{{ credit_panel(credit, collapsed=true) }}
+{% endif %}
+{% endblock %}

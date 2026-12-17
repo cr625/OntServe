@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Import Ontology - OntServe{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h1 class="mb-4">
+            <i class="bi bi-cloud-upload"></i> Import Ontology
+        </h1>
+
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('ontology.import_ontology') }}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="source_type" class="form-label">Source Type</label>
+                        <select class="form-select" id="source_type" name="source_type" onchange="toggleSourceInput()">
+                            <option value="url">URL</option>
+                            <option value="upload">File Upload</option>
+                        </select>
+                    </div>
+
+                    <!-- URL Input -->
+                    <div class="mb-3" id="url_input">
+                        <label for="source_url" class="form-label">Ontology URL</label>
+                        <input type="url" class="form-control" id="source_url" name="source_url"
+                            placeholder="https://www.w3.org/ns/prov.ttl">
+                        <div class="form-text">
+                            Enter the URL to fetch the ontology (Turtle, RDF/XML, N-Triples, N3, JSON-LD, OWL functional syntax or OWL/XML). The stored version is Turtle.
+                        </div>
+                    </div>
+
+                    <!-- File Upload Input -->
+                    <div class="mb-3" id="file_input" style="display: none;">
+                        <label for="ontology_file" class="form-label">Upload Ontology File</label>
+                        <input type="file" class="form-control" id="ontology_file" name="ontology_file"
+                            accept=".ttl,.rdf,.owl,.n3,.nt,.jsonld,.json,.xml,.ofn,.owx">
+                        <div class="form-text">
+                            Upload an ontology file (Turtle, RDF/XML, N-Triples, N3, JSON-LD, OWL functional syntax or OWL/XML). The stored version is Turtle.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="format" class="form-label">Format (Auto-detect if not specified)</label>
+                        <select class="form-select" id="format" name="format">
+                            <option value="">Auto-detect</option>
+                            <option value="turtle">Turtle (.ttl)</option>
+                            <option value="xml">RDF/XML (.rdf, .xml)</option>
+                            <option value="n3">Notation3 (.n3)</option>
+                            <option value="json-ld">JSON-LD (.jsonld)</option>
+                            <option value="nt">N-Triples (.nt)</option>
+                            <option value="ofn">OWL functional syntax (.ofn, .owl)</option>
+                            <option value="owx">OWL/XML (.owx, .owl)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="My Ontology"
+                            required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                            placeholder="Brief description of the ontology..."></textarea>
+                    </div>
+
+                    <!-- Advanced Options -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6 class="mb-0">Advanced Options</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="use_reasoning" name="use_reasoning">
+                                <label class="form-check-label" for="use_reasoning">
+                                    Apply Automated Reasoning
+                                </label>
+                                <div class="form-text">
+                                    Use OWL reasoner (Pellet/HermiT) to infer additional relationships.
+                                    This may take longer but provides more complete ontology analysis.
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <label for="reasoner_type" class="form-label">Reasoner Type</label>
+                                <select class="form-select" id="reasoner_type" name="reasoner_type" disabled>
+                                    <option value="pellet">Pellet (Recommended)</option>
+                                    <option value="hermit">HermiT</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-cloud-upload"></i> Import Ontology
+                        </button>
+                        <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quick import suggestions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Import Suggestions</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="#" class="list-group-item list-group-item-action"
+                        onclick="fillForm('https://www.w3.org/ns/prov.ttl', 'W3C PROV-O', 'The PROV Ontology provides classes, properties, and restrictions for representing provenance information', 'url')">
+                        <h6 class="mb-1">PROV-O (W3C Provenance Ontology)</h6>
+                        <small>Standard for representing provenance information</small>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action"
+                        onclick="fillForm('http://purl.obolibrary.org/obo/bfo.owl', 'Basic Formal Ontology', 'BFO is a top-level ontology designed for use in supporting information retrieval, analysis and integration in scientific and other domains', 'url')">
+                        <h6 class="mb-1">BFO (Basic Formal Ontology)</h6>
+                        <small>Top-level ontology for scientific domains</small>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action"
+                        onclick="fillForm('http://xmlns.com/foaf/spec/index.rdf', 'FOAF', 'Friend of a Friend vocabulary for describing people and their relationships', 'url')">
+                        <h6 class="mb-1">FOAF (Friend of a Friend)</h6>
+                        <small>Vocabulary for describing people and relationships</small>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action"
+                        onclick="fillForm('https://www.dublincore.org/schemas/rdfs/', 'Dublin Core', 'Metadata vocabulary for describing digital resources', 'url')">
+                        <h6 class="mb-1">Dublin Core Terms</h6>
+                        <small>Metadata vocabulary for describing resources</small>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action"
+                        onclick="fillForm('https://www.w3.org/2009/08/skos-reference/skos.rdf', 'SKOS', 'Simple Knowledge Organization System for thesauri, taxonomies, and classification schemes', 'url')">
+                        <h6 class="mb-1">SKOS (Simple Knowledge Organization System)</h6>
+                        <small>For knowledge organization systems</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/import.js') }}"></script>
+{% endblock %}

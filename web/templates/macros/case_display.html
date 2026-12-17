@@ -1,0 +1,222 @@
+{# Case Display Macros - Rendering for case ontology entities.
+
+   The nine concept colours mark the component letters (macros/level_items.html,
+   component_letter) and the thin left border of each component group; the
+   component index above the groups serves as their legend. Cards are neutral. #}
+{% from "macros/entity_display.html" import render_entity_properties %}
+{% from "macros/level_items.html" import component_letter %}
+
+{# Render an individual entity card, labelled as an instance of its class
+   (clickable), never repeating the class in the body.
+   type_labels: the route's {class IRI: {label, ontology}} index, so class
+   names render from rdfs:label (type_label) rather than the split fragment. #}
+{% macro render_entity_card(entity, color=none, ontology_name=none, type_labels=none) %}
+{% set is_class = entity.entity_type == 'class' %}
+<div class="entity-card individual-card">
+    <div class="individual-head">
+        {% if is_class %}
+        <span class="chip" title="A class this case's individuals are typed with, redeclared in the case ontology; not a case individual">class</span>
+        {% endif %}
+        <span class="entity-label">
+            {% if ontology_name %}
+            <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=entity.uri|extract_name) }}"
+               class="entity-link">
+                {{ entity.label or entity.uri.split('#')[-1].split('/')[-1] | split_pascal }}
+            </a>
+            {% else %}
+            {{ entity.label or entity.uri.split('#')[-1].split('/')[-1] | split_pascal }}
+            {% endif %}
+        </span>
+    </div>
+
+    {% if entity.parent_uri %}
+    {% set raw_type = entity.parent_uri.split('#')[-1].split('/')[-1] %}
+    <div class="instance-of">
+        <span class="instance-of-label">{{ 'subclass of' if is_class else 'instance of' }}</span>
+        <i class="bi bi-chevron-right"></i>
+        {% if ontology_name %}
+        <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=raw_type) }}"
+           class="instance-of-link" title="{{ entity.parent_uri }}">{{ type_label(entity.parent_uri, type_labels) }}</a>
+        {% else %}
+        <span class="instance-of-link">{{ type_label(entity.parent_uri, type_labels) }}</span>
+        {% endif %}
+        {# Secondary classifications: the individual's other non-core rdf:types
+           (e.g. the Kong relational archetypes materialized from actor edges,
+           R1 edge-primary). One facet, several orthogonal classifications --
+           shown as chips so they are not lost behind the headlined
+           (occupational) type. core:* and the headlined type are omitted. #}
+        {% set all_types = entity.properties.get('rdf_types') if (entity.properties is mapping) else none %}
+        {% if all_types %}
+        {% for t in all_types %}
+        {% set t_frag = t.split('#')[-1].split('/')[-1] %}
+        {% if t != entity.parent_uri and 'ontology/core#' not in t %}
+        {% if ontology_name %}
+        <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=t_frag) }}"
+           class="chip ms-1" title="Also classified as ({{ t }})">{{ type_label(t, type_labels) }}</a>
+        {% else %}
+        <span class="chip ms-1">{{ type_label(t, type_labels) }}</span>
+        {% endif %}
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {# Inherited / contextual definitions (skos:scopeNote). Each note carries a
+       leading [source] tag written at commit time (e.g. "[proethica-intermediate]
+       ...") so the primary definition (skos:definition, shown above) and the
+       inherited one are not confused when stacked. Mirrors the ProEthica review UI. #}
+    {% set scope_notes = entity.properties.get('scopeNote') if (entity.properties is mapping) else none %}
+    {% if scope_notes and scope_notes is string %}{% set scope_notes = [scope_notes] %}{% endif %}
+
+    {% if entity.comment %}
+    {% if scope_notes %}<div class="card-kicker">Definition</div>{% endif %}
+    {% if entity.comment|length > 240 %}
+    <div class="entity-comment text-clamp">{{ entity.comment }}</div>
+    <button type="button" class="clamp-toggle btn btn-link btn-sm p-0">Show more</button>
+    {% else %}
+    <p class="entity-comment">{{ entity.comment }}</p>
+    {% endif %}
+    {% endif %}
+
+    {% if scope_notes %}
+    {% for note in scope_notes %}
+    {% set has_tag = note.startswith('[') and ']' in note %}
+    <div class="inherited-note">
+        <div class="card-kicker">
+            Inherited{% if has_tag %} from {{ note.split(']')[0][1:] }}{% endif %}
+        </div>
+        <div class="entity-comment small fst-italic">{{ note.split(']', 1)[1].strip() if has_tag else note }}</div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {{ render_entity_properties(entity, ontology_name) }}
+</div>
+{% endmacro %}
+
+{# "Types used" chip row: the shared classes a section's individuals are typed
+   with, which the case ontology redeclares without a definition (rdf:type
+   owl:Class + rdfs:subClassOf only; case_display.is_bare_class_declaration).
+   Listed as links to the class pages instead of rendered as cards, so a
+   section's size reflects its individuals. Each chip links to the ontology
+   holding the labelled (definitional) copy when the label index knows it,
+   else to this ontology's copy. #}
+{% macro render_types_used(types, ontology_name=none, type_labels=none) %}
+{% if types %}
+<div class="types-used">
+    <span class="types-used-label" title="Classes the individuals above are typed with. This case ontology redeclares each as a subclass of its core component without a definition, so they are listed here rather than as cards. The definition is on the class page.">Types used</span>
+    {% for t in types %}
+    {% set frag = t.uri.split('#')[-1].split('/')[-1] %}
+    {% set home = type_labels.get(t.uri) if type_labels else none %}
+    {% set link_ontology = (home.ontology if (home is mapping and home.ontology) else ontology_name) %}
+    {% if link_ontology %}
+    <a href="{{ url_for('ontology.entity_detail', ontology_name=link_ontology, fragment=frag) }}"
+       class="chip" title="{{ t.uri }}">{{ type_label(t.uri, type_labels) }}</a>
+    {% else %}
+    <span class="chip" title="{{ t.uri }}">{{ type_label(t.uri, type_labels) }}</span>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{# The cards of one list, the first max_preview shown and the rest behind a
+   Show more button (toggleMore in static/js/ontology_case.js). #}
+{% macro render_entity_list(entities, list_id, max_preview, ontology_name=none, type_labels=none) %}
+<div class="entity-list" id="list-{{ list_id }}">
+    {% for entity in entities[:max_preview] %}
+    {{ render_entity_card(entity, ontology_name=ontology_name, type_labels=type_labels) }}
+    {% endfor %}
+</div>
+{% if entities|length > max_preview %}
+<div class="hidden-entities" id="hidden-{{ list_id }}" style="display: none;">
+    {% for entity in entities[max_preview:] %}
+    {{ render_entity_card(entity, ontology_name=ontology_name, type_labels=type_labels) }}
+    {% endfor %}
+</div>
+<button class="btn btn-outline-secondary btn-sm show-more-btn" onclick="toggleMore('{{ list_id }}', this)">
+    Show {{ entities|length - max_preview }} more
+</button>
+{% endif %}
+{% endmacro %}
+
+{# The content of a section: its component groups or its card list, and the
+   types used. Also the body of the on-demand fragment (case_section_fragment.html). #}
+{% macro render_section_body(section, ontology_name=none, type_labels=none) %}
+{% set max_preview = section.max_preview|default(10) %}
+{% if section.subsections %}
+{% for subsection in section.subsections %}
+{% if subsection.entities|length > 0 %}
+<div class="subsection" id="subsection-{{ subsection.id }}"{% if subsection.color %} style="--subsection-color: {{ subsection.color }};"{% endif %}>
+    <div class="subsection-header">
+        {{ component_letter(subsection.abbrev or subsection.id[:2]|upper) }}
+        <span class="subsection-title">{{ subsection.title }}</span>
+        <span class="subsection-count">{{ subsection.entities|length }}</span>
+    </div>
+    {{ render_entity_list(subsection.entities, section.id ~ '-' ~ subsection.id, max_preview, ontology_name, type_labels) }}
+    {{ render_types_used(subsection.types_used, ontology_name, type_labels) }}
+</div>
+{% endif %}
+{% endfor %}
+{% else %}
+{{ render_entity_list(section.entities, section.id, max_preview, ontology_name, type_labels) }}
+{{ render_types_used(section.types_used, ontology_name, type_labels) }}
+{% endif %}
+{% endmacro %}
+
+{# The component index above the nine component groups: each entry carries
+   its letter in the concept colour, the legend for the group borders below. #}
+{% macro render_component_index(section) %}
+<nav class="component-legend" aria-label="Components">
+    {% for sub in section.subsections %}
+    <a href="#subsection-{{ sub.id }}" class="legend-item{% if not sub.entities %} empty{% endif %}">
+        {{ component_letter(sub.abbrev or sub.id[:2]|upper, 'component-letter-sm') }}
+        <span>{{ sub.title }}</span>
+        <span class="legend-count">{{ sub.entities|length }}</span>
+    </a>
+    {% endfor %}
+</nav>
+{% endmacro %}
+
+{# A section of the case page. deferred_url set: the section shows its type
+   counts and loads its body from that URL on demand (a plain nofollow link
+   without JavaScript); otherwise the body renders in place. #}
+{% macro render_section(section, ontology_name=none, type_labels=none, deferred_url=none, type_counts=none) %}
+{% set ns = namespace(count=section.entities|length) %}
+{% if section.subsections %}
+{% set ns.count = 0 %}
+{% for sub in section.subsections %}
+{% set ns.count = ns.count + sub.entities|length %}
+{% endfor %}
+{% endif %}
+{% set section_count = ns.count %}
+
+{% if section_count > 0 %}
+<div class="case-section" id="section-{{ section.id }}">
+    <h3 class="case-section-title">
+        {{ section.title }} <span class="section-count">{{ section_count }}</span>
+    </h3>
+    {% if section.description %}
+    <p class="section-description">{{ section.description }}</p>
+    {% endif %}
+
+    {% if deferred_url %}
+    {% if type_counts %}
+    <p class="small text-body-secondary mb-2">
+        {% for t in type_counts %}{{ t.label or 'other types' }} {{ t.count }}{% if not loop.last %} &middot; {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+    <div class="deferred-body" id="content-{{ section.id }}">
+        <a href="{{ deferred_url }}" rel="nofollow" class="btn btn-sm btn-outline-secondary deferred-load"
+           data-fragment="{{ deferred_url }}?fragment=1">Show the {{ section_count }} entries</a>
+    </div>
+    {% else %}
+    {% if section.subsections %}{{ render_component_index(section) }}{% endif %}
+    <div id="content-{{ section.id }}">
+        {{ render_section_body(section, ontology_name, type_labels) }}
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endmacro %}
