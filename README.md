@@ -203,7 +203,10 @@ reload that graph after an update.
 The live deployment is managed by the systemd units in
 [`deploy/systemd/`](deploy/systemd/). The web interface and MCP server
 run as separate services behind a reverse proxy at
-https://ontserve.ontorealm.net. The web app initializes the SPARQL
+https://ontserve.ontorealm.net, and both read their settings from
+`/opt/ontserve/.env`. The web interface runs under gunicorn as one worker
+process with four threads and `--preload`, so the ontologies are held in
+memory once while a slow page does not hold up other requests. The web app initializes the SPARQL
 service on startup against the PostgreSQL ``ontology_versions`` table,
 so `/sparql` and `/sparql/status` on the public domain serve the graph of
 the public collections without needing the MCP port; the MCP server, which

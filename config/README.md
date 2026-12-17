@@ -59,7 +59,7 @@ The root `.env` file and `config/development.env` are loaded automatically on st
 1. Copy `production.env.template` to `/opt/ontserve/.env`
 2. Set a strong `SECRET_KEY`
 3. Configure production database URL
-4. Deploy using systemd services (see DEPLOYMENT.md)
+4. Deploy using the systemd units in `deploy/systemd/` (see Production Deployment in the main README)
 
 ### Testing
 
