@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for, current_app, abort, make_response
 from flask_login import login_required, current_user
 from sqlalchemy import select, func
+from sqlalchemy.orm import selectinload
 import rdflib
 
 from web.models import db, Ontology, OntologyEntity, OntologyVersion
@@ -670,8 +671,10 @@ def register_detail_routes(bp):
         # which carries the provenance) and in each case ontology that uses it. Prefer the
         # definitional copy so the page lands on the one holding firstDiscoveredInCase etc.
         if not entity:
+            # The ontologies of the candidates in one query, not one per candidate
             candidates = db.session.execute(
-                select(OntologyEntity).where(uri_ends_with_fragment(fragment))
+                select(OntologyEntity).options(selectinload(OntologyEntity.ontology))
+                .where(uri_ends_with_fragment(fragment))
             ).scalars().all()
             if candidates:
                 entity = next(

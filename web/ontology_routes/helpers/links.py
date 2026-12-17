@@ -5,6 +5,7 @@ import re as _re
 import rdflib
 from flask import url_for
 from sqlalchemy import select, or_
+from sqlalchemy.orm import joinedload
 
 from web.models import db, Ontology, OntologyEntity, OntologyVersion
 from web.collection_access import hidden_ids
@@ -191,7 +192,10 @@ def definitional_entity_for_uri(uri):
 
     For an anonymous request the rows of the ontologies of a private
     collection do not answer (web.collection_access)."""
-    stmt = select(OntologyEntity).where(OntologyEntity.uri == uri)
+    # The ontology of each row is read below and by the callers: one query
+    # with the join instead of one lazy load per row.
+    stmt = select(OntologyEntity).options(joinedload(OntologyEntity.ontology)).where(
+        OntologyEntity.uri == uri)
     hidden = hidden_ids()
     if hidden:
         stmt = stmt.where(OntologyEntity.ontology_id.not_in(hidden))
