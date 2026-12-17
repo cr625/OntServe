@@ -205,5 +205,13 @@ The live deployment is managed by the systemd units in
 run as separate services behind a reverse proxy at
 https://ontserve.ontorealm.net. The web app initializes the SPARQL
 service on startup against the PostgreSQL ``ontology_versions`` table,
-so `/sparql` and `/sparql/status` on the public domain serve the full
-graph without needing the MCP port.
+so `/sparql` and `/sparql/status` on the public domain serve the graph of
+the public collections without needing the MCP port; the MCP server, which
+listens on localhost only, loads every ontology.
+
+An environment with a fastmcp release older than 3.4 needs one extra step
+when it is upgraded. From 3.4 the module is shipped in the package
+`fastmcp-slim`, and `pip install -r requirements.txt` deletes most of its
+files when it removes the older `fastmcp`. Uninstall `fastmcp` before the
+upgrade (`pip uninstall -y fastmcp`), or reinstall the module afterwards
+with `pip install --force-reinstall --no-deps fastmcp-slim`.
