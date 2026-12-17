@@ -482,22 +482,22 @@ class ConceptManager:
     
     def _insert_candidate_metadata(self, concept_id: int, concept_data: Dict[str, Any], 
                                   submitted_by: str):
-        """Insert candidate metadata."""
+        """Insert the candidate metadata row: the source text, the model
+        confidence and the extraction metadata. The extraction method and the
+        reasoning of the model are columns of the concept row, not of
+        candidate_metadata."""
         try:
             query = """
                 INSERT INTO candidate_metadata (
-                    concept_id, extraction_method, llm_confidence,
-                    source_text, llm_reasoning, metadata
+                    concept_id, llm_confidence, source_text, metadata
                 )
-                VALUES (%s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s)
             """
-            
+
             params = (
                 concept_id,
-                concept_data.get('extraction_method'),
                 concept_data.get('llm_confidence'),
                 concept_data.get('source_text'),
-                concept_data.get('llm_reasoning'),
                 Json(concept_data.get('extraction_metadata', {}))
             )
             
