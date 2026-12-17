@@ -299,6 +299,10 @@ class OntologyEntity(db.Model):
         Index('idx_entity_type', 'entity_type'),
         Index('idx_entity_label', 'label'),
         Index('idx_ontology_entity', 'ontology_id', 'entity_type'),
+        # The pages and /resolve look entity rows up by IRI, and the class pages
+        # read the case individuals typed to a class by parent_uri.
+        Index('idx_entity_uri', 'uri'),
+        Index('idx_entity_parent_uri', 'parent_uri'),
         # Vector similarity index will be created separately
     )
     
@@ -401,7 +405,17 @@ def init_db(app):
     with app.app_context():
         # Create all tables
         db.create_all()
-        
+
+        # create_all adds no index to a table that exists already.
+        for name, column in (('idx_entity_uri', 'uri'), ('idx_entity_parent_uri', 'parent_uri')):
+            try:
+                db.session.execute(text(
+                    f"CREATE INDEX IF NOT EXISTS {name} ON ontology_entities ({column})"))
+                db.session.commit()
+            except Exception as e:
+                app.logger.warning(f"Could not create index {name}: {e}")
+                db.session.rollback()
+
         # Create vector similarity index if it doesn't exist
         try:
             db.session.execute(text("""
