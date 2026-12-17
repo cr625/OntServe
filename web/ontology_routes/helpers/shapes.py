@@ -338,6 +338,24 @@ def class_property_schema(entity, *, focus=None):
     return {"groups": groups}
 
 
+# (path, mtime) and the parsed graph, replaced as one tuple so a thread never reads the
+# key of one parse with the graph of another.
+_CORE_SHAPES_GRAPH = [(None, None)]
+
+
+def _core_shapes_graph(shapes_path):
+    """The parsed core-shapes.ttl, kept per process and parsed again when the file changes
+    (path and mtime). The graph is shared between requests and threads: read it only."""
+    key = (str(shapes_path), shapes_path.stat().st_mtime)
+    cached_key, graph = _CORE_SHAPES_GRAPH[0]
+    if cached_key == key:
+        return graph
+    graph = rdflib.Graph()
+    graph.parse(str(shapes_path), format="turtle")
+    _CORE_SHAPES_GRAPH[0] = (key, graph)
+    return graph
+
+
 def _class_target_shapes_graph(entity):
     """rdflib.Graph of the descriptive SHACL shapes (validation/shapes/core-shapes.ttl) whose
     sh:targetClass is this class or an ancestor -- the shape node plus its sh:property blank-node
@@ -352,8 +370,7 @@ def _class_target_shapes_graph(entity):
         shapes_path = Path(__file__).resolve().parents[2] / "validation" / "shapes" / "core-shapes.ttl"
         anc = set(_class_ancestor_uris_all(entity))
         SH = rdflib.Namespace("http://www.w3.org/ns/shacl#")
-        sg = rdflib.Graph()
-        sg.parse(str(shapes_path), format="turtle")
+        sg = _core_shapes_graph(shapes_path)
         for prefix, ns in sg.namespaces():
             out.bind(prefix, ns)
         for shape in sg.subjects(rdflib.RDF.type, SH.NodeShape):
