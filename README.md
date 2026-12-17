@@ -214,4 +214,6 @@ when it is upgraded. From 3.4 the module is shipped in the package
 `fastmcp-slim`, and `pip install -r requirements.txt` deletes most of its
 files when it removes the older `fastmcp`. Uninstall `fastmcp` before the
 upgrade (`pip uninstall -y fastmcp`), or reinstall the module afterwards
-with `pip install --force-reinstall --no-deps fastmcp-slim`.
+with `pip install --force-reinstall --no-deps fastmcp-slim`. The command
+`venv/bin/python -c 'from fastmcp import FastMCP'` confirms the module before
+the MCP service is restarted.
