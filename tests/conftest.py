@@ -11,6 +11,7 @@ import asyncio
 from pathlib import Path
 from typing import Generator
 from datetime import datetime
+from urllib.parse import urlparse
 
 project_root = Path(__file__).parent.parent
 
@@ -24,6 +25,10 @@ from config.config_loader import load_ontserve_config
 
 # Load test configuration
 load_ontserve_config('test')
+
+# Some tests write to the database of ONTSERVE_DB_URL, and the root .env of a
+# checkout names the development database: pytest_configure refuses these.
+PROTECTED_DATABASES = {'ontserve', 'ontserve_external_preview'}
 
 
 # =============================================================================
@@ -366,7 +371,11 @@ def authenticated_client(client, db_session):
 # =============================================================================
 
 def pytest_configure(config):
-    """Configure pytest with custom markers."""
+    """Refuse a protected database, then register the custom markers."""
+    for variable in ('ONTSERVE_DB_URL', 'ONTSERVE_TEST_DB_URL'):
+        database = urlparse(os.environ.get(variable, '')).path.lstrip('/')
+        if database in PROTECTED_DATABASES:
+            pytest.exit(f'{variable} names the database {database}; set it to a scratch database.', returncode=2)
     config.addinivalue_line(
         "markers", "slow: marks tests as slow (deselect with '-m \"not slow\"')"
     )

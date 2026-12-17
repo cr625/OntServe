@@ -100,10 +100,12 @@ class ConfigLoader:
             self.loaded_files.append(str(api_keys_file))
             logger.info(f"Loaded API keys from: {api_keys_file}")
 
-        # 3. Load .env from project root (if exists)
+        # 3. Load .env from project root (if exists). It overrides the
+        # environment, except under tests: there the environment names the
+        # scratch database, and the root .env names the development one.
         root_env = self.project_root / ".env"
         if root_env.exists():
-            load_dotenv(root_env, override=True)  # Override with project-specific settings
+            load_dotenv(root_env, override=environment != 'test')
             self.loaded_files.append(str(root_env))
             logger.info(f"Loaded root .env file: {root_env}")
 
