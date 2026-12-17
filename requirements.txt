@@ -20,6 +20,8 @@ Flask-Login>=0.6.3
 Flask-CORS>=5.0.0
 bootstrap-flask>=2.4.1
 WTForms>=3.2.1
+# The web unit (deploy/systemd/ontserve-web.service) runs the app under gunicorn
+gunicorn>=23.0.0
 
 
 # ===== Database =====
