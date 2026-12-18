@@ -1,8 +1,9 @@
 """The adaptation page of a case of a collection and the links that lead to
 it, end to end on the test app (web/main_routes.collection_adaptation,
 web/main_routes.collection_adaptation_draft, web/collection_adaptation.py,
-collection_adaptation.html, and the links of collection_case.html and
-collection_map.html).
+collection_adaptation.html, and the links of collection_case.html). The map
+of the collection physical-systems is the Ontology Facet Map
+(collection_term_map.html), which has no finder of cases.
 
 The collection is that of test_collection_map_page with a scheme of the
 adaptation and a seventh case, Zeta note, which has no component. Its case
@@ -215,9 +216,10 @@ class TestAdaptationPage:
         link = _element(header, 'id="adaptation-case-link"', '</a>')
         assert (_tag(link, 'id="adaptation-case-link"')['href'], _text(link)) == ('/entity/adapt-bank/omega',
                                                                                  'Case page')
+        # The map of Physical Systems is the Ontology Facet Map, focused on the case
         link = _element(header, 'id="adaptation-map-link"', '</a>')
-        assert (_tag(link, 'id="adaptation-map-link"')['href'], _text(link)) == (f'{MAP}#case={bank("omega")}',
-                                                                                'Show on the map')
+        assert _address(_tag(link, 'id="adaptation-map-link"')['href']) == (MAP, {'subject': B + 'omega'}, '')
+        assert _text(link) == 'Ontology Facet Map'
         # The jump line names the parts of the page with their numbers
         line = _element(main, '<p class="case-summary">', '</p>')
         assert re.findall(r'<a href="(#\w+)">([^<]+)</a>', line) == [
@@ -557,18 +559,12 @@ class TestLinksToTheAdaptationPage:
         # The generic page of the term has no such link
         assert 'id="case-adaptation-link"' not in _main(logged_in_client, '/entity/adapt-bank/beta?view=standard')
 
-    def test_a_case_of_the_finder_links_the_adaptation_page(self, logged_in_client, collection):
+    def test_the_map_of_physical_systems_has_no_finder(self, logged_in_client, collection):
+        # The map of Physical Systems is the Ontology Facet Map (web.collection_term_map), which has
+        # no finder of cases; a case leads to the adaptation page from its case page
         main = _main(logged_in_client, MAP + f'?design=Arm&task={bank("task-20")}')
-        result = _element(main, 'id="finder-result"', '</section>')
-        item = _element(result, 'data-finder-case=', '</li>')
-        link = _element(item, f'data-adapt="{bank("omega")}"', '</a>')
-        assert _address(_tag(link, 'data-adapt=')['href']) == (PAGE, {'case': bank('omega')}, '')
-        assert _text(item) == ('Omega task Unit cases 3 Reviewed runs 1 Show on the map Adapt this case '
-                               'The whole task.')
-        # A case of the nearest cases has the link as well
-        near = _element(_main(logged_in_client, MAP + f'?design=Arm&task={bank("task-2")}'), 'id="finder-result"',
-                        '</section>')
-        assert re.findall(r'data-adapt="([^"]+)"', near) == [bank('omega')]
+        assert '<h1>Ontology Facet Map</h1>' in main
+        assert 'id="finder-result"' not in main and 'data-adapt=' not in main
 
     def test_a_collection_without_an_adaptation_has_no_link_and_no_page(self, logged_in_client, collection,
                                                                         monkeypatch):

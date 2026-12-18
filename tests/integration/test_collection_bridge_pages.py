@@ -1,7 +1,7 @@
-"""The pages of a collection with a bridge, end to end on the test app: the
-line of a class page and the row of a relation page that name what the bridge
-states, the page of the bridge, and its card on the page of the collection
-(services/bridge_documents.py, web/collection_taxonomy.py).
+"""The pages of a collection with a bridge, end to end on the test app: what
+a class page and a relation page show of the relations that the bridge states
+or considered, the page of the bridge, and its card on the page of the
+collection (services/bridge_documents.py, web/collection_taxonomy.py).
 
 A small collection is imported through services.external_collection. Its
 collection ontology has the IRI that config/collections.yaml names for the
@@ -193,16 +193,20 @@ class TestTermPages:
 
     def test_a_class_page_names_what_the_bridge_states(self, logged_in_client, collection):
         main = _main(logged_in_client, '/entity/brg-core/Arm')
+        # A class of Physical Systems lists the superclasses that a bridge states in the card of
+        # its sources (web.ontology_routes.detail_routes), each with the row of its statement
+        sources = _section(main, 'id="class-sources"', '</section>')
+        assert _text(_section(sources, '<dl', '</dl>')) == (
+            'Bridge superclass Manipulator (brg-robots) · brg-bridge parts:Device · brg-bridge')
+        assert '<a href="/ontology/brg-bridge#statement-Arm-rob-Manipulator">brg-bridge</a>' in sources
+        assert '<a href="/ontology/brg-bridge#statement-Arm-parts-Device">brg-bridge</a>' in sources
+        # The card of the hierarchy keeps the relation that the bridge considered and does not state
         card = _section(main, 'id="class-hierarchy"', '<details')
-        stated, considered = _bridge_lines(card)
-        assert _text(stated) == ('Subclass of Manipulator (brg-robots) , parts:Device , '
-                                 'stated by the bridge brg-bridge')
+        considered, = _bridge_lines(card)
         assert _text(considered) == 'Considered by the bridge brg-bridge and not stated: Robot (brg-robots)'
-        # The name of the bridge leads to the row of the first relation of the line
-        assert ('<a href="/ontology/brg-bridge#statement-Arm-rob-Manipulator" '
-                'title="Bridge to the robot ontologies">brg-bridge</a>') in stated
-        assert '<a href="/ontology/brg-bridge#statement-Arm-rob-Robot"' in considered
-        assert '<li class="class-bridge text-muted">' in card and '<li class="class-bridge">' in card
+        assert ('<a href="/ontology/brg-bridge#statement-Arm-rob-Robot" '
+                'title="Bridge to the robot ontologies">brg-bridge</a>') in considered
+        assert '<li class="class-bridge text-muted">' in card and '<li class="class-bridge">' not in card
 
     def test_the_path_of_the_class_keeps_the_parent_of_its_module(self, logged_in_client, collection):
         main = _main(logged_in_client, '/entity/brg-core/Arm')
