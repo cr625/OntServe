@@ -43,6 +43,7 @@ TEST_ROWS = [
                        'credit': _credit('Adas', ['Lihua Zhao'], license_id='CC-BY-NC-SA-4.0')}),
     ('ext-nosub-test', {'collection': 'robotics', 'category': ROBOTICS}),
     ('ext-ps-test', {'collection': 'physical-systems'}),
+    ('ext-shared-test', {'collection': 'shared'}),
     ('ext-mystery-test', {}),
 ]
 
@@ -150,10 +151,11 @@ class TestLanding:
         assert positions == sorted(positions)
         assert '<title>OntServe, ontology server for ProEthica</title>' in html
         assert 'rel="canonical"' not in html and '<footer' not in html
-        for name, _ in TEST_ROWS[:-1]:
+        for name, _ in TEST_ROWS[:-2]:
             assert f'href="/ontology/{name}"' not in main, name
-        # A row of no collection stays in the ProEthica scope
-        assert 'href="/ontology/ext-mystery-test"' in main
+        # A row of no collection stays in the ProEthica scope, and so does a row of the shared collection,
+        # which the ProEthica collection uses
+        assert 'href="/ontology/ext-mystery-test"' in main and 'href="/ontology/ext-shared-test"' in main
 
     def test_robotics_landing_lists_members_with_credit(self, client, rows):
         r, html = _get(client, '/collections/robotics')
@@ -175,8 +177,11 @@ class TestLanding:
         assert 'href="/ontology/ext-ps-test"' not in main and 'href="/ontology/bfo"' not in main
 
     def test_shared_landing_groups_by_category(self, client, rows):
+        # bfo (Foundation) and ext-shared-test (External Vocabularies) give the page two groups, each with
+        # its heading; a page of one group has none, and earlier tests may have emptied the table of ontologies
         main = _main(_get(client, '/collections/shared')[1])
         assert '<h2 class="h4 mb-3">Foundation</h2>' in main and 'href="/ontology/bfo"' in main
+        assert '<h2 class="h4 mb-3">External Vocabularies</h2>' in main and 'href="/ontology/ext-shared-test"' in main
 
     def test_private_and_unknown_collections(self, client, rows):
         response = client.get('/collections/physical-systems')
