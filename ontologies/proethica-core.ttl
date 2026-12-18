@@ -19,7 +19,8 @@
     dc:creator "ProEthica AI"@en ;
     dc:date "2026-02-19"^^xsd:date ;
     rdfs:comment "Core ontology defining the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs) with CodeProvision extension for ethics code integration."@en ;
-    owl:versionInfo "2.10.24"^^xsd:string ;
+    owl:versionInfo "2.10.25"^^xsd:string ;
+    skos:changeNote "v2.10.25: the defeasibility relations are tightened after the precision review of December 2026. prevailsOver is a subproperty of competesWith, so every resolved pair competes, and competesWith is irreflexive. The definitions state that two competing obligations bind the same agent, and that defeasibleUnder links the defeated obligation to the State under which it yields to the obligation that prevails over it; the same-agent and defeated-subject conditions, which OWL 2 DL cannot state, are SHACL shapes in validation/shapes/core-shapes.ttl."@en ;
     skos:changeNote "v2.10.24: proeth-core:sourceExcerpt declared for verbatim, page-cited excerpts from the definition sources of a class, first used on proeth:ProfessionalRole for Dennis et al. (2016). No logical axioms changed."@en ;
     skos:changeNote "v2.10.23: annotation editorial revision. Displayed annotations (rdfs:comment, iao:0000115, iao:0000116, skos:scopeNote) restated as descriptions of the current vocabulary, and the change-note history restated as vocabulary evolution. No logical axioms changed."@en ;
     skos:changeNote "v2.10.22: documentation revisions on the Ca and Cs components. usesResource, constrainedBy, and realizesCapability are documented as reserved rather than deprecated. The Dennis et al. (2016) specification claim is restated in the terms of the paper (specification into precise context-dependent constraints, not complete specification). The Capability editor note states the competence-kind mechanism (the kind rides the class label through the match decision) and the CompetenceGapState route for lacked competences; hasCapability records that committed data assert the possessedBy direction. The capability kind count is corrected to nineteen."@en ;
@@ -459,30 +460,35 @@ proeth-core:constrainedBy a owl:ObjectProperty ;
 # (OWL-DL cannot); they make the competing-obligation structure queryable
 # via SPARQL and available to external non-monotonic engines.
 #
-# Usage guidance:
-#   O1  proeth-core:competesWith     O2   (symmetric; two obligations in tension)
-#   O2  proeth-core:prevailsOver     O1   (directed; winner under defeat conditions)
-#   O1  proeth-core:defeasibleUnder  S    (obligation yields when state S obtains)
+# Usage guidance (v2.10.25):
+#   O1  proeth-core:competesWith     O2   (symmetric, irreflexive; two obligations
+#                                          of the same agent in tension)
+#   O2  proeth-core:prevailsOver     O1   (directed; winner of a resolved competition;
+#                                          a subproperty of competesWith)
+#   O1  proeth-core:defeasibleUnder  S    (the defeated O1 yields to O2 when S obtains)
 ###############################################################
 
-proeth-core:competesWith a owl:ObjectProperty, owl:SymmetricProperty ;
+proeth-core:competesWith a owl:ObjectProperty, owl:SymmetricProperty, owl:IrreflexiveProperty ;
     rdfs:domain proeth-core:Obligation ;
     rdfs:range proeth-core:Obligation ;
     rdfs:label "competes with"@en ;
-    rdfs:comment "Relates an obligation to another obligation with which it stands in normative tension within a case. Symmetric: if O1 competes with O2 then O2 competes with O1. Does not itself specify which obligation prevails; use prevailsOver for the directed resolution."@en ;
-    skos:definition "Links two Obligations that are in direct normative competition within a case scenario."@en ;
+    rdfs:comment "Relates an obligation to another obligation of the same agent with which it stands in normative tension within a case: the two prescribe incompatible responses to one decision of that agent. Symmetric: if O1 competes with O2 then O2 competes with O1. Irreflexive: no obligation competes with itself. Does not itself specify which obligation prevails; prevailsOver, a subproperty, records the directed resolution."@en ;
+    skos:definition "Links two Obligations of the same agent that are in direct normative competition within a case scenario."@en ;
+    skos:changeNote "2026-12 (v2.10.25): owl:IrreflexiveProperty asserted, and the definition states that both obligations bind the same agent, the obligatedParty of each. OWL 2 DL cannot state the same-agent condition; the SHACL shape CompetingObligationsSameAgentShape checks it."@en ;
     skos:scopeNote "Typical pattern: an obligation derived from one Principle competes with an obligation derived from another Principle of the same professional code, or with an obligation that inherits from a role-level constraint. The competition structure follows the prima facie duty account: several duties can bear on one situation, each binding unless overridden by another in the circumstances (Ross and Stratton-Lake 2007); Anderson and Anderson (2011) formalize prima facie duties computationally."@en ;
     iao:0000119 "Ross and Stratton-Lake (2007). The Right and the Good. Clarendon Press." ,
                 "Anderson and Anderson (2011). A Prima Facie Duty Approach to Machine Ethics: Machine Learning of Features of Ethical Dilemmas, Prima Facie Duties, and Decision Principles through a Dialogue with Ethicists. In Machine Ethics. Cambridge University Press: 476-492 (doi:10.1017/CBO9780511978036.032)." ;
     dcterms:source <https://doi.org/10.1017/CBO9780511978036.032> . # Anderson and Anderson 2011
 
 proeth-core:prevailsOver a owl:ObjectProperty, owl:AsymmetricProperty, owl:IrreflexiveProperty ;
+    rdfs:subPropertyOf proeth-core:competesWith ;
     rdfs:domain proeth-core:Obligation ;
     rdfs:range proeth-core:Obligation ;
     rdfs:label "prevails over"@en ;
     rdfs:comment "Relates an obligation to another obligation that it defeats under the conditions of the case. The prevailing obligation retains its force; the defeated obligation is subordinated to it. Use together with defeasibleUnder to record the State that licenses the resolution."@en ;
     skos:definition "Links a prevailing Obligation to a defeated Obligation within a specific case resolution."@en ;
     skos:scopeNote "prevailsOver is not a logical override relation in OWL-DL. It records a case-specific resolution of an obligation competition; generalizing across cases is the job of an external non-monotonic engine. The directed resolution mirrors the prima facie account: the more stringent duty becomes the duty proper in the circumstances (Ross and Stratton-Lake 2007), and Anderson and Anderson (2011) learn decision principles that select the overriding duty."@en ;
+    skos:changeNote "2026-12 (v2.10.25): asserted as a subproperty of competesWith, so the reasoner infers the competition from every resolution. prevailsOver remains a simple property (no transitivity, no property chain), which its asymmetry and irreflexivity require in OWL 2 DL."@en ;
     skos:changeNote "2026-05-23: owl:AsymmetricProperty and owl:IrreflexiveProperty asserted so the reasoner checks the edge layer, not only the type layer (a bidirectional-edge artifact in committed data motivated the hardening). The properties themselves date to v2.5.0."@en ;
     iao:0000119 "Ross and Stratton-Lake (2007). The Right and the Good. Clarendon Press." ,
                 "Anderson and Anderson (2011). A Prima Facie Duty Approach to Machine Ethics: Machine Learning of Features of Ethical Dilemmas, Prima Facie Duties, and Decision Principles through a Dialogue with Ethicists. In Machine Ethics. Cambridge University Press: 476-492 (doi:10.1017/CBO9780511978036.032)." ;
@@ -492,9 +498,10 @@ proeth-core:defeasibleUnder a owl:ObjectProperty ;
     rdfs:domain proeth-core:Obligation ;
     rdfs:range proeth-core:State ;
     rdfs:label "defeasible under"@en ;
-    rdfs:comment "Relates an obligation to a State whose obtaining renders the obligation defeasible, that is, subject to override by a competing obligation with stronger normative support. The State specifies the context in which the obligation yields."@en ;
-    skos:definition "Links an Obligation to a State whose obtaining activates the obligation's defeasibility."@en ;
-    skos:scopeNote "Typical pattern: an obligation that normally holds becomes defeasible when a State representing risk or unrealizability obtains. The circumstance-dependence follows the prima facie duty account: whether a prima facie duty becomes the duty proper depends on the circumstances that obtain (Ross and Stratton-Lake 2007). The unrealizability arm adapts Kant's ought-implies-can principle, whose computational analogue Stenseke (2024) develops: an obligation lapses when the agent lacks the capacity to discharge it. As a design extension, an Obligation is also defeasible when fulfilling it would cause a harm the role exists to prevent."@en ;
+    rdfs:comment "Relates a defeated obligation to the State whose obtaining makes it yield to the obligation that prevails over it in the case. The State names the circumstance that licenses the resolution, such as a hazard that has become fact, an illegality, or a refusal by a client; a State that only restates the conflict between the two obligations does not name such a circumstance. The subject is the object of a prevailsOver edge in the same case."@en ;
+    skos:definition "Links an Obligation to a State under which the Obligation yields to a competing Obligation that prevails over it."@en ;
+    skos:scopeNote "Typical pattern: an obligation that normally holds yields when a State representing risk, illegality, or a refusal obtains. The circumstance-dependence follows the prima facie duty account: whether a prima facie duty becomes the duty proper depends on the circumstances that obtain (Ross and Stratton-Lake 2007). As a design extension, an Obligation also yields when fulfilling it would cause a harm the role exists to prevent. An obligation that lapses because the agent lacks the capacity to discharge it (Kant's ought-implies-can principle, whose computational analogue Stenseke (2024) develops) does not yield to a competing obligation and is outside this property; CompetenceGapState records such a lack."@en ;
+    skos:changeNote "2026-12 (v2.10.25): definition restated. The earlier wording ('a State whose obtaining activates the obligation's defeasibility') did not name the obligation to which the subject yields; the subject is now the defeated obligation of a prevailsOver edge, which the SHACL shape DefeasibleSubjectIsDefeatedShape checks. The incapacity arm of the earlier scope note moves outside the property: no committed edge used it, since the extraction has kept a defeasibleUnder edge only for an obligation with a named competitor since 2026-07-08."@en ;
     iao:0000119 "Ross and Stratton-Lake (2007). The Right and the Good. Clarendon Press." .
 
 ###############################################################

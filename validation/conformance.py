@@ -180,6 +180,23 @@ SHAPE_GLOSS: Dict[str, str] = {
         "Entity is unsatisfiable (inferred owl:Nothing). Resolve the underlying disjointness "
         "or cardinality clash before committing."
     ),
+    # The defeasibility rules (proethica-core v2.10.25). No Tier-0 repair: each needs a reading
+    # of the case text, so a violation stays a residual for review.
+    "CompetingObligationsSameAgentShape": (
+        "Two obligations of different agents compete (competesWith or prevailsOver). Remove the "
+        "edge, or state the competition between obligations of the same agent."
+    ),
+    "PrevailsOverAcyclicShape": (
+        "The prevailsOver edges of the case form a cycle. Remove or reverse an edge of the cycle "
+        "so that the resolution ranks the obligations without cycles."
+    ),
+    "DefeasibleSubjectIsDefeatedShape": (
+        "An obligation is defeasibleUnder a State but no obligation prevails over it. Add the "
+        "prevailsOver edge the case supports, or remove the defeasibleUnder edge."
+    ),
+    "NoSelfCompetitionShape": (
+        "An obligation competes with itself. Remove the reflexive competesWith edge."
+    ),
 }
 
 

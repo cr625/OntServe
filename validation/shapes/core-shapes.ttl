@@ -21,7 +21,7 @@
 pcsh: a owl:Ontology ;
     rdfs:label "ProEthica core conformance shapes"@en ;
     dcterms:title "ProEthica SHACL Shapes"@en ;
-    rdfs:comment "The descriptive SHACL schema contract for the nine ProEthica core components: per-component definition shapes (type-level fields such as principleCategory or extensionalCases) and per-case property shapes (individual bearer fields such as license, specialty, employer), plus the two validation rules the conformance tool enforces. The Property Structure sections of the component class pages, the schema blocks of the extraction prompts, and the conformance MCP tools all derive from these shapes. SHACL node shapes are individuals, so on the ontology page the shapes appear under Individuals, not Classes. Single source: validation/shapes/core-shapes.ttl, registered in OntServe as proethica-shapes via symlink."@en ;
+    rdfs:comment "The descriptive SHACL schema contract for the nine ProEthica core components: per-component definition shapes (type-level fields such as principleCategory or extensionalCases) and per-case property shapes (individual bearer fields such as license, specialty, employer), plus the validation rules the conformance tool enforces (the single-category and owl:Nothing rules, and since December 2026 four rules on the defeasibility relations). The Property Structure sections of the component class pages, the schema blocks of the extraction prompts, and the conformance MCP tools all derive from these shapes. SHACL node shapes are individuals, so on the ontology page the shapes appear under Individuals, not Classes. Single source: validation/shapes/core-shapes.ttl, registered in OntServe as proethica-shapes via symlink."@en ;
     sh:declare [ sh:prefix "core" ; sh:namespace "http://proethica.org/ontology/core#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "owl"  ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "rdf"  ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] .
@@ -102,6 +102,84 @@ pcsh:NoOwlNothingShape
         sh:select """
             SELECT $this
             WHERE { $this rdf:type owl:Nothing . }
+        """ ;
+    ] .
+
+# RULES 3 to 6: the defeasibility relations (proethica-core v2.10.25). OWL 2 DL states the
+# symmetry, asymmetry, irreflexivity and subproperty axioms of the trio, and Pellet checks
+# them; these shapes state the conditions it cannot: the same-agent condition of
+# competesWith, the absence of prevailsOver cycles longer than two, and that the subject of
+# defeasibleUnder is a defeated obligation. RULE 6 repeats the irreflexivity of competesWith
+# for the OWL-RL path, which does not report it. Under the OWL-RL closure every prevailsOver
+# edge also carries its competesWith edges (rdfs:subPropertyOf), so RULE 3 covers both.
+pcsh:CompetingObligationsSameAgentShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf core:competesWith ;
+    rdfs:label "Competing obligations bind the same agent"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Obligation competes with {?other}, but the two share no obligatedParty. competesWith and its subproperty prevailsOver link two obligations of the same agent: remove the edge, or state the competition between obligations of one agent." ;
+        sh:severity sh:Violation ;
+        sh:prefixes pcsh: ;
+        sh:select """
+            SELECT $this ?other
+            WHERE {
+                $this core:competesWith ?other .
+                $this core:obligatedParty ?p1 .
+                ?other core:obligatedParty ?p2 .
+                FILTER NOT EXISTS {
+                    $this core:obligatedParty ?p .
+                    ?other core:obligatedParty ?p .
+                }
+            }
+        """ ;
+    ] .
+
+pcsh:PrevailsOverAcyclicShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf core:prevailsOver ;
+    rdfs:label "No prevailsOver cycle"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Obligation prevails over itself through a chain of prevailsOver edges. A case resolution ranks its obligations without cycles: remove or reverse an edge of the cycle." ;
+        sh:severity sh:Violation ;
+        sh:prefixes pcsh: ;
+        sh:select """
+            SELECT $this
+            WHERE { $this core:prevailsOver+ $this . }
+        """ ;
+    ] .
+
+pcsh:DefeasibleSubjectIsDefeatedShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf core:defeasibleUnder ;
+    rdfs:label "The subject of defeasibleUnder is a defeated obligation"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Obligation is defeasibleUnder {?state}, but no obligation prevails over it. defeasibleUnder links the defeated obligation of a prevailsOver edge to the State under which it yields: add the prevailsOver edge the case supports, or remove the defeasibleUnder edge." ;
+        sh:severity sh:Violation ;
+        sh:prefixes pcsh: ;
+        sh:select """
+            SELECT $this ?state
+            WHERE {
+                $this core:defeasibleUnder ?state .
+                FILTER NOT EXISTS { ?winner core:prevailsOver $this . }
+            }
+        """ ;
+    ] .
+
+pcsh:NoSelfCompetitionShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf core:competesWith ;
+    rdfs:label "No obligation competes with itself"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Obligation competes with itself; competesWith is irreflexive. Remove the edge." ;
+        sh:severity sh:Violation ;
+        sh:prefixes pcsh: ;
+        sh:select """
+            SELECT $this
+            WHERE { $this core:competesWith $this . }
         """ ;
     ] .
 
