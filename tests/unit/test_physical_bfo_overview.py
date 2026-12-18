@@ -58,8 +58,8 @@ def test_overview_follows_hosted_subclasses_and_opens_both_hardware_paths():
     vocabulary = [{'name': name} for name in schema_names]
     sections = module_sections(vocabulary)
     schema = bfo_overview(index, vocabulary, sections)
-    assert schema['coverage']['classes'] == 86 and schema['coverage']['individuals'] == 0
-    assert root['coverage']['classes'] == 106
+    assert schema['coverage']['classes'] == 87 and schema['coverage']['individuals'] == 0
+    assert root['coverage']['classes'] == 107
     moves = {
         ('joint-range', 'physical-mechanics'): (
             'CommandProfile', 'JointPositionRange', 'JointCommandRange', 'ObservedCommandRange'),
@@ -126,12 +126,14 @@ def test_overview_follows_hosted_subclasses_and_opens_both_hardware_paths():
     coverage = root['coverage']
     assert coverage['unplaced_sources'] == coverage['unplaced_classes'] == []
     assert coverage['unplaced_count'] == 0
-    assert coverage['placed_shape_count'] == 6
-    assert coverage['validation_count'] == 22
+    assert coverage['placed_shape_count'] == 9
+    assert coverage['validation_count'] == 25
     unique = set().union(*(index.doc_members[name] for name in names))
     assert coverage['individuals'] + coverage['validation_count'] == len(unique)
-    assert {term['fragment'] for term in coverage['validation_classes']} == {
-        'Grasp', 'GripperClosure', 'PickAndPlaceEpisode', 'CommandedJointPosition'}
+    validated = {term['fragment'] for term in coverage['validation_classes']}
+    assert len(validated) == 11 and {
+        'Grasp', 'GripperClosure', 'PickAndPlaceEpisode', 'CommandedJointPosition',
+        'VisualCarriageObservation', 'VisualReleaseObservation'} <= validated
     grasp = class_validation(index, PHYS.Grasp)['targets']
     assert [(row['term']['fragment'], row['inherited'] and row['inherited']['fragment']) for row in grasp] == [
         ('HoldingEvidenceShape', None), ('ApproachBeforeClosure', 'GripperClosure')]
@@ -152,5 +154,5 @@ def test_overview_follows_hosted_subclasses_and_opens_both_hardware_paths():
     index.types[orphan].add(URIRef('urn:test:unplaced-type'))
     index.derived.clear()
     changed = bfo_overview(index, modules, module_sections(modules))['coverage']
-    assert changed['validation_count'] == 22 and changed['unplaced_count'] == 1
+    assert changed['validation_count'] == 25 and changed['unplaced_count'] == 1
     assert changed['unplaced_sources'][0]['name'] == 'joint-range'
