@@ -142,3 +142,54 @@ def test_role_archetype_shape_passes_archetyped_role():
            if v.source_shape == "RoleArchetypeShape"
            and ("EngineerADesignEngineer" in v.focus_node or "Agent_EngineerA" in v.focus_node)]
     assert not bad, [(v.severity, v.focus_node) for v in bad]
+
+
+# --- Obligation links of a resolution without defeat (proethica-cases v3.9.0) ---------------
+
+def _resolution_violations(patterns: str) -> set:
+    content = _HDR + """
+    @prefix cases: <http://proethica.org/ontology/cases#> .
+    case:AgentA a owl:NamedIndividual, core:Agent .
+    case:AgentB a owl:NamedIndividual, core:Agent .
+    case:O1 a owl:NamedIndividual, core:Obligation ; core:obligatedParty case:AgentA .
+    case:O2 a owl:NamedIndividual, core:Obligation ; core:obligatedParty case:AgentA .
+    case:O3 a owl:NamedIndividual, core:Obligation ; core:obligatedParty case:AgentB .
+    """ + patterns
+    r = validate_conformance_content("synthetic-resolution-links", content)
+    assert r.error is None, r.error
+    return {(v.source_shape, v.focus_node.rsplit("#", 1)[-1]) for v in r.violations
+            if v.source_shape.startswith("Resolution")}
+
+
+def test_resolution_links_of_one_agent_conform():
+    """A specification limiting one of two obligations of one agent, a dissolution of
+    two such obligations, and a resolution without kind or links raise nothing."""
+    assert _resolution_violations("""
+    case:RP1 a owl:NamedIndividual, cases:ResolutionPattern ; int:resolutionKind "specification" ;
+        cases:concernsObligation case:O1, case:O2 ; cases:limitsScopeOf case:O1 .
+    case:RP2 a owl:NamedIndividual, cases:ResolutionPattern ; int:resolutionKind "dissolution" ;
+        cases:concernsObligation case:O1, case:O2 .
+    case:RP3 a owl:NamedIndividual, cases:ResolutionPattern .
+    """) == set()
+
+
+@pytest.mark.parametrize("pattern, shape", [
+    # The two obligations bind different agents.
+    ('int:resolutionKind "dissolution" ; cases:concernsObligation case:O1, case:O3',
+     "ResolutionSameAgentShape"),
+    # A kind with one obligation (limitsScopeOf entails concernsObligation).
+    ('int:resolutionKind "specification" ; cases:limitsScopeOf case:O1',
+     "ResolutionTwoObligationsShape"),
+    # Obligations without a kind.
+    ("cases:concernsObligation case:O1, case:O2", "ResolutionTwoObligationsShape"),
+    # A specification that limits neither obligation.
+    ('int:resolutionKind "specification" ; cases:concernsObligation case:O1, case:O2',
+     "ResolutionScopeLimitShape"),
+    # A dissolution that limits one.
+    ('int:resolutionKind "dissolution" ; cases:concernsObligation case:O1, case:O2 ; '
+     "cases:limitsScopeOf case:O2", "ResolutionScopeLimitShape"),
+])
+def test_resolution_link_rules(pattern, shape):
+    found = _resolution_violations(
+        f"case:RP a owl:NamedIndividual, cases:ResolutionPattern ; {pattern} .")
+    assert found == {(shape, "RP")}, found

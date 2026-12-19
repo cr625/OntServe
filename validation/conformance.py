@@ -197,6 +197,20 @@ SHAPE_GLOSS: Dict[str, str] = {
     "NoSelfCompetitionShape": (
         "An obligation competes with itself. Remove the reflexive competesWith edge."
     ),
+    # The obligation links of a resolution without defeat (proethica-cases v3.9.0). No Tier-0
+    # repair: the pair is read from the Board text.
+    "ResolutionSameAgentShape": (
+        "A resolution without defeat concerns two obligations of different agents. Link the two "
+        "obligations of the same agent whose conflict the Board settles, or remove the links."
+    ),
+    "ResolutionTwoObligationsShape": (
+        "A specification or dissolution does not concern exactly two obligations, or a resolution "
+        "without a kind concerns obligations. Link the pair the Board settles, or remove the kind."
+    ),
+    "ResolutionScopeLimitShape": (
+        "A specification does not limit exactly one obligation, or a dissolution limits one. "
+        "Correct limitsScopeOf to the obligation whose scope the Board limits, or the kind."
+    ),
 }
 
 

@@ -17,8 +17,9 @@
     rdfs:label "ProEthica Cases Ontology"@en ;
     dc:creator "ProEthica AI"@en ;
     dc:date "2026-07-10"^^xsd:date ;
-    rdfs:comment "Case-analysis ontology: the typing vocabulary for the Step-4 analysis layer of committed ProEthica case ontologies. Eight pairwise-disjoint classes of analysis record (ethical questions and conclusions, decision points, question emergence rationales, resolution patterns, causal normative links, code provision references, and precedent case references), each an IAO information content entity about the case analysis and thereby outside the nine disjoint core categories of participants in the professional situation. Also carries the relationship properties of the analysis layer (the Q&C pair answersQuestion and extendsQuestion; explainsQuestion, describesResolutionOf, referencesProvision, appliesTo; and the DecisionPoint family decidesQuestion, addressesQuestion, alignsWithConclusion, involvesObligation, involvesAction, involvesConstraint, decidedByAgent) and its controlled vocabularies (citation treatment, precedent relationship, board outcome, question type)."@en ;
-    owl:versionInfo "3.8.0"^^xsd:string ;
+    rdfs:comment "Case-analysis ontology: the typing vocabulary for the Step-4 analysis layer of committed ProEthica case ontologies. Eight pairwise-disjoint classes of analysis record (ethical questions and conclusions, decision points, question emergence rationales, resolution patterns, causal normative links, code provision references, and precedent case references), each an IAO information content entity about the case analysis and thereby outside the nine disjoint core categories of participants in the professional situation. Also carries the relationship properties of the analysis layer (the Q&C pair answersQuestion and extendsQuestion; explainsQuestion, describesResolutionOf, referencesProvision, appliesTo; the obligation links of a resolution without defeat, concernsObligation and limitsScopeOf; and the DecisionPoint family decidesQuestion, addressesQuestion, alignsWithConclusion, involvesObligation, involvesAction, involvesConstraint, decidedByAgent) and its controlled vocabularies (citation treatment, precedent relationship, board outcome, question type)."@en ;
+    owl:versionInfo "3.9.0"^^xsd:string ;
+    skos:changeNote "v3.9.0 (2026-12-19): concernsObligation and its subproperty limitsScopeOf added. A resolution pattern of kind specification or dissolution (proeth:resolutionKind) concerns the two obligations of the same agent whose apparent conflict the Board settles without defeat; a specification also names, through limitsScopeOf, the obligation whose scope the Board limits. Resolutions without defeat can thereby be compared across cases by the types of their two obligations, as resolved conflicts are compared by the endpoints of prevailsOver. Three SHACL rules in validation/shapes/core-shapes.ttl check the links: the two obligations bind the same agent, a kind comes with exactly two obligations, and limitsScopeOf occurs once on a specification and never on a dissolution."@en ;
     skos:changeNote "v3.8.0 (2026-07-12): DeliberativeBody added (subclass of proeth-core:Agent). Board-of-Ethical-Review agent nodes were typed plain Agent, indistinguishable from case participants, although the graphs attach only deliberation-record edges (citedByAgent, invokedBy) to them; the committed corpus was retyped with the subclass and a clarifying definition. Subclassing keeps every citedByAgent/invokedBy domain satisfied."@en ;
     skos:changeNote "v3.7.0 (2026-07-11): appliesTo added (CodeProvisionReference to any committed case individual, open range by design), completing the DecisionPoint and CodeProvisionReference enrichment: provision-application records were previously absent from committed graphs. The companion DecisionPoint datatype literals (Toulmin slots, boardResolution, ranking scores, boardChosenOption) and the CodeProvisionReference relevantExcerpt are declared in proethica-intermediate. Existing case ontologies were updated with the new records."@en ;
     owl:imports <http://proethica.org/ontology/intermediate> ;
@@ -202,6 +203,34 @@ proeth-cases:appliesTo a owl:ObjectProperty ;
     rdfs:comment "Links a code provision reference record to a committed case individual the provision applies to. The range is deliberately open: the extraction attributes provisions across all nine core categories (roles, obligations, resources, actions, and the rest), so any committed case individual is a valid target. The per-application reasoning rides the edge's provenance derivation (prov:value)."@en ;
     skos:definition "An object property linking a case's code provision reference record to a case individual to which the cited provision applies, resolved by category-scoped label match against the committed graph (never fabricated: unresolvable applications are reported as misses, not emitted)."@en ;
     skos:changeNote "v3.7.0 (2026-07-11): added; the provision applications previously persisted only in extraction storage and were absent from committed graphs."@en .
+
+###############################################################
+# Obligation links of a resolution without defeat (v3.9.0)
+#
+# A resolution pattern of kind specification or dissolution settles an
+# apparent conflict between two obligations of the same agent without
+# either prevailing. concernsObligation names both obligations;
+# limitsScopeOf names the one whose scope a specification limits. The
+# same-agent condition is beyond OWL 2 DL and is checked by SHACL
+# (core-shapes.ttl), as for competesWith.
+###############################################################
+
+proeth-cases:concernsObligation a owl:ObjectProperty ;
+    rdfs:domain proeth-cases:ResolutionPattern ;
+    rdfs:range proeth-core:Obligation ;
+    rdfs:label "concerns obligation"@en ;
+    rdfs:comment "Links a resolution pattern of kind specification or dissolution to each of the two obligations whose apparent conflict the Board settles without defeat. Both obligations bind the same agent; the SHACL shape ResolutionSameAgentShape checks it."@en ;
+    skos:definition "An object property linking a resolution pattern to one of the two obligations of the same agent whose apparent conflict the resolution settles, either by limiting the scope of one of them (specification) or by finding the two jointly satisfiable on the facts (dissolution)."@en ;
+    skos:changeNote "v3.9.0 (2026-12-19): added; the review of the resolutions without defeat of December 2026 linked each resolution of kind specification or dissolution in the committed corpus to its two obligations."@en .
+
+proeth-cases:limitsScopeOf a owl:ObjectProperty ;
+    rdfs:subPropertyOf proeth-cases:concernsObligation ;
+    rdfs:domain proeth-cases:ResolutionPattern ;
+    rdfs:range proeth-core:Obligation ;
+    rdfs:label "limits scope of"@en ;
+    rdfs:comment "Links a resolution pattern of kind specification to the obligation whose scope the Board limits, so that the other obligation the resolution concerns applies on the facts. Asserted once on a specification and never on a dissolution; the limited obligation is also asserted with concernsObligation."@en ;
+    skos:definition "An object property linking a specification resolution to the obligation whose scope the Board limits so that only the other obligation of the pair applies on the facts of the case."@en ;
+    skos:changeNote "v3.9.0 (2026-12-19): added with concernsObligation."@en .
 
 proeth-cases:decidesQuestion a owl:ObjectProperty ;
     rdfs:domain proeth-cases:DecisionPoint ;
