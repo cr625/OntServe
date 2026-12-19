@@ -23,6 +23,7 @@
     rdfs:comment "A mid-level ontology bridging BFO to domain-specific ethical frameworks"@en ;
     dc:creator "ProEthica AI"@en ;
     dc:date "2025-05-31"^^xsd:date ;
+    skos:changeNote "2026-12-19: the value dissolution removed from the vocabulary of proeth:resolutionKind. A finding that two duties do not collide on the facts settles no conflict, so a resolution pattern that records one takes no kind; the vocabulary is override and specification. The committed cases that carried the value were corrected the same day."@en ;
     skos:changeNote "2026-10-23: :CaseDocument declared (an IAO information content entity, disjoint with proeth-core:Resource) with :heldBy and :usesDocument, for the reports, data, drawings, and photographs that participants produce, hold, or consult within the case events. The extraction had typed such documents as Resources, against the Resource definition."@en ;
     skos:changeNote "2026-10-22: :ProfessionalRole gains Dennis et al. (2016) as a definition source for code governance, with a page-cited proeth-core:sourceExcerpt beside the citation."@en ;
     skos:changeNote "2026-07-25: proeth:resolutionKind declared for the mode by which an apparent obligation tension is resolved (override, specification, dissolution). Emitted as override on prevailsOver derivation records by the defeasibility applier, and assigned to ResolutionPattern individuals where the analysis records boundary specification or dissolution rather than defeat."@en ;
@@ -2385,7 +2386,7 @@ proeth:boardConclusionType a owl:DatatypeProperty ;
 proeth:resolutionKind a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:label "resolution kind"@en ;
-    rdfs:comment "The mode by which an apparent obligation tension is resolved. Value vocabulary: override (one duty prevails over a named competitor), specification (a duty boundary is defined so that only one duty applies on the facts), dissolution (the apparent conflict is found not to exist). Borne by the reified prov:Derivation records of defeasibility edges (override) and by proeth-cases:ResolutionPattern individuals (specification, dissolution); absent when the pattern records no two-duty tension."@en .
+    rdfs:comment "The mode by which an apparent obligation tension is resolved. Value vocabulary: override (one duty prevails over a named competitor) and specification (a duty boundary is defined so that only one duty applies on the facts). Borne by the reified prov:Derivation records of defeasibility edges (override) and by proeth-cases:ResolutionPattern individuals (specification); absent when the pattern records no two-duty tension, as when the Board finds that two duties do not collide on the facts."@en .
 
 proeth:intensityScore a owl:DatatypeProperty ;
     rdfs:range xsd:decimal ;

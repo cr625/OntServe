@@ -162,21 +162,19 @@ def _resolution_violations(patterns: str) -> set:
 
 
 def test_resolution_links_of_one_agent_conform():
-    """A specification limiting one of two obligations of one agent, a dissolution of
-    two such obligations, and a resolution without kind or links raise nothing."""
+    """A specification limiting one of two obligations of one agent and a resolution
+    without kind or links raise nothing."""
     assert _resolution_violations("""
     case:RP1 a owl:NamedIndividual, cases:ResolutionPattern ; int:resolutionKind "specification" ;
         cases:concernsObligation case:O1, case:O2 ; cases:limitsScopeOf case:O1 .
-    case:RP2 a owl:NamedIndividual, cases:ResolutionPattern ; int:resolutionKind "dissolution" ;
-        cases:concernsObligation case:O1, case:O2 .
-    case:RP3 a owl:NamedIndividual, cases:ResolutionPattern .
+    case:RP2 a owl:NamedIndividual, cases:ResolutionPattern .
     """) == set()
 
 
 @pytest.mark.parametrize("pattern, shape", [
     # The two obligations bind different agents.
-    ('int:resolutionKind "dissolution" ; cases:concernsObligation case:O1, case:O3',
-     "ResolutionSameAgentShape"),
+    ('int:resolutionKind "specification" ; cases:concernsObligation case:O1, case:O3 ; '
+     "cases:limitsScopeOf case:O3", "ResolutionSameAgentShape"),
     # A kind with one obligation (limitsScopeOf entails concernsObligation).
     ('int:resolutionKind "specification" ; cases:limitsScopeOf case:O1',
      "ResolutionTwoObligationsShape"),
@@ -185,9 +183,9 @@ def test_resolution_links_of_one_agent_conform():
     # A specification that limits neither obligation.
     ('int:resolutionKind "specification" ; cases:concernsObligation case:O1, case:O2',
      "ResolutionScopeLimitShape"),
-    # A dissolution that limits one.
-    ('int:resolutionKind "dissolution" ; cases:concernsObligation case:O1, case:O2 ; '
-     "cases:limitsScopeOf case:O2", "ResolutionScopeLimitShape"),
+    # A specification that limits both.
+    ('int:resolutionKind "specification" ; cases:concernsObligation case:O1, case:O2 ; '
+     "cases:limitsScopeOf case:O1, case:O2", "ResolutionScopeLimitShape"),
 ])
 def test_resolution_link_rules(pattern, shape):
     found = _resolution_violations(

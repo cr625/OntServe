@@ -186,16 +186,16 @@ pcsh:NoSelfCompetitionShape
     ] .
 
 # The obligation links of a resolution without defeat (proethica-cases v3.9.0). A
-# ResolutionPattern of kind specification or dissolution concerns the two obligations of
-# one agent whose apparent conflict the Board settles; a specification names the limited
-# one with limitsScopeOf, a subproperty of concernsObligation.
+# ResolutionPattern of kind specification concerns the two obligations of one agent whose
+# apparent conflict the Board settles and names the limited one with limitsScopeOf, a
+# subproperty of concernsObligation.
 pcsh:ResolutionSameAgentShape
     a sh:NodeShape ;
     sh:targetSubjectsOf proeth-cases:concernsObligation ;
     rdfs:label "The obligations of a resolution bind the same agent"@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Resolution concerns {?o1} and {?o2}, which share no obligatedParty. A specification or dissolution settles a conflict between two obligations of the same agent: link the two obligations the Board settles, or remove the links." ;
+        sh:message "Resolution concerns {?o1} and {?o2}, which share no obligatedParty. A specification settles a conflict between two obligations of the same agent: link the two obligations the Board settles, or remove the links." ;
         sh:severity sh:Violation ;
         sh:prefixes pcsh: ;
         sh:select """
@@ -219,14 +219,14 @@ pcsh:ResolutionTwoObligationsShape
     rdfs:label "A resolution without defeat concerns two obligations"@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Resolution of kind {?kind} concerns {?n} obligations. A specification or dissolution settles the apparent conflict between exactly two obligations: link both, or remove the kind." ;
+        sh:message "Resolution of kind {?kind} concerns {?n} obligations. A specification settles the apparent conflict between exactly two obligations: link both, or remove the kind." ;
         sh:severity sh:Violation ;
         sh:prefixes pcsh: ;
         sh:select """
             SELECT $this ?kind (COUNT(DISTINCT ?o) AS ?n)
             WHERE {
                 $this proeth:resolutionKind ?kind .
-                FILTER (STR(?kind) IN ("specification", "dissolution"))
+                FILTER (STR(?kind) = "specification")
                 OPTIONAL { $this cases:concernsObligation ?o . }
             }
             GROUP BY $this ?kind
@@ -235,7 +235,7 @@ pcsh:ResolutionTwoObligationsShape
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Resolution concerns {?o} but has no kind. Only a specification or dissolution concerns obligations: add the kind the Board text supports, or remove the link." ;
+        sh:message "Resolution concerns {?o} but has no kind. Only a specification concerns obligations: add the kind the Board text supports, or remove the link." ;
         sh:severity sh:Violation ;
         sh:prefixes pcsh: ;
         sh:select """
@@ -244,7 +244,7 @@ pcsh:ResolutionTwoObligationsShape
                 $this cases:concernsObligation ?o .
                 FILTER NOT EXISTS {
                     $this proeth:resolutionKind ?k .
-                    FILTER (STR(?k) IN ("specification", "dissolution"))
+                    FILTER (STR(?k) = "specification")
                 }
             }
         """ ;
@@ -256,19 +256,18 @@ pcsh:ResolutionScopeLimitShape
     rdfs:label "A specification limits the scope of one obligation"@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Resolution of kind {?kind} limits the scope of {?n} obligations. A specification limits exactly one of its two obligations and a dissolution none: correct limitsScopeOf or the kind." ;
+        sh:message "Resolution of kind {?kind} limits the scope of {?n} obligations. A specification limits exactly one of its two obligations: correct limitsScopeOf or the kind." ;
         sh:severity sh:Violation ;
         sh:prefixes pcsh: ;
         sh:select """
             SELECT $this ?kind (COUNT(DISTINCT ?l) AS ?n)
             WHERE {
                 $this proeth:resolutionKind ?kind .
-                FILTER (STR(?kind) IN ("specification", "dissolution"))
+                FILTER (STR(?kind) = "specification")
                 OPTIONAL { $this cases:limitsScopeOf ?l . }
             }
             GROUP BY $this ?kind
-            HAVING ((STR(?kind) = "specification" && COUNT(DISTINCT ?l) != 1)
-                    || (STR(?kind) = "dissolution" && COUNT(DISTINCT ?l) > 0))
+            HAVING (COUNT(DISTINCT ?l) != 1)
         """ ;
     ] .
 

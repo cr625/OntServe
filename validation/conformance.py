@@ -204,12 +204,12 @@ SHAPE_GLOSS: Dict[str, str] = {
         "obligations of the same agent whose conflict the Board settles, or remove the links."
     ),
     "ResolutionTwoObligationsShape": (
-        "A specification or dissolution does not concern exactly two obligations, or a resolution "
-        "without a kind concerns obligations. Link the pair the Board settles, or remove the kind."
+        "A specification does not concern exactly two obligations, or a resolution without a kind "
+        "concerns obligations. Link the pair the Board settles, or remove the kind."
     ),
     "ResolutionScopeLimitShape": (
-        "A specification does not limit exactly one obligation, or a dissolution limits one. "
-        "Correct limitsScopeOf to the obligation whose scope the Board limits, or the kind."
+        "A specification does not limit exactly one obligation. Correct limitsScopeOf to the "
+        "obligation whose scope the Board limits, or the kind."
     ),
 }
 
