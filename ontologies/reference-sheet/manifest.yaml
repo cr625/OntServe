@@ -8,6 +8,7 @@
 # the per-component sheets into concepts.
 #
 # POLICY APPLIED (facet-retention rules) -- CONFIRMED by user 2026-06-24.
+# The constraint rule was restated on 2026-12-20.
 # Loader contract: the per-component <component>.yaml files hold canonical/alt_labels/do_not_mint; THIS
 # manifest is the cross-component authority -- entries in `constraint_fold` (and the dropped Capability
 # shadows in `concepts[].drop_shadows`) are EXCLUDED from the injected canonical set and instead act as
@@ -19,10 +20,13 @@ policy:
   action_event: keep the act / occurrence.
   capability: keep ONLY a genuinely distinct competence; DROP restatements of the duty/value
               (e.g. "Disclosure Capability", "Professional Accountability Capability").
-  constraint: keep ONLY a HARD prohibition / inviolable limit that is NOT merely the negation of an
-              existing Obligation. Defeasible competition ("safety overrides confidentiality") is
-              expressed with prevailsOver / defeasibleUnder edges on the Obligations, NOT a duplicate
-              Constraint class.
+  constraint: keep a prohibition or a limit in the form the operative text gives it. A requirement
+              stated as a duty only is one Obligation and no Constraint negates it; a requirement
+              stated as a prohibition only is one Constraint and no Obligation restates it. Where the
+              text states both forms, both are kept and linked (prohibitionFormOf). A limit of a duty
+              is a Constraint linked to the obligation it bounds (boundsObligation). Defeasible
+              competition ("safety overrides confidentiality") is expressed with prevailsOver /
+              defeasibleUnder edges on the Obligations.
   idioms: proper-noun terms of art kept canonical regardless (decision 5).
 
 # ===========================================================================
@@ -144,17 +148,15 @@ concepts:
     facets:
       principle: LoyaltyPrinciple
       obligation: FaithfulAgentObligation
-    drop_shadows:
-      - {component: constraint, label: Faithful Agent Limit Constraint, fold_into: ConfidentialityOverrideSafetyObligation, via: "SafetyObligation prevailsOver ConfidentialityObligation"}
-    note: ConfidentialityOverrideSafety is a COMPETITION rule -> materialize as prevailsOver/defeasibleUnder, not a class. (curate)
+      constraint: FaithfulAgentLimitConstraint       # the limit of the duty; boundsObligation the faithful-agent obligation
+    note: the override of confidentiality by safety is the Obligation ConfidentialityOverrideSafetyObligation; its competition with the confidentiality duty is materialized as prevailsOver/defeasibleUnder.
 
   - concept: Public Safety Paramount  (idiom; kept)
     facets:
       principle: PublicWelfarePrinciple
       obligation: PublicSafetyParamountObligation
-    drop_shadows:
-      - {component: constraint, label: Public Safety Paramount Constraint, fold_into: PublicSafetyParamountObligation, via: "prevailsOver every competing obligation"}
-    note: paramount = prevailsOver edges, not a duplicate Constraint class.
+      constraint: PublicSafetyParamountConstraint    # the prohibition form of the duty; prohibitionFormOf the obligation
+    note: paramount = prevailsOver edges on the Obligations; the Constraint is kept where the text states the prohibition.
 
   - concept: Self-Certification Prohibition
     facets:
@@ -206,12 +208,15 @@ constraint_keep:        # genuine bright-line / inviolable limits
   - Expertise Domain Reporting Constraint    # no distinct obligation to fold into -> genuine reporting limit
   - Whistleblower Scope Constraint           # no distinct obligation -> genuine scope limit
   - Client Override Escalation Constraint     # no distinct obligation -> genuine escalation limit
+  - Faithful Agent Limit Constraint           # the limit of the faithful-agent duty, linked by boundsObligation
+  - Public Safety Paramount Constraint        # the prohibition form of the paramount duty, linked by prohibitionFormOf
+  - Environmental Protection Regulatory Constraint  # a prohibition set by environmental regulation; no obligation restates it
 constraint_keep_curate_RESOLVED: # 2026-06-24 user decision: KEEP all 4 as distinct prohibitions
   - Conflict of Interest Avoidance Constraint
   - Adversarial Bias Prohibition Constraint
   - Covert Review Prohibition Constraint
   - Prevailing Practice Conformance Constraint
-# Constraint result: 10 + 4 = 14 kept (down from 42).
+# Constraint result: 19 effective (down from 42).
 constraint_fold:        # drop; content lives in the named Obligation (+ defeasibility edges)
   - {label: AI Tool Disclosure Constraint, into: AIToolDisclosureObligation}
   - {label: Constructability Disclosure Constraint, into: DisclosureObligation}
@@ -222,27 +227,22 @@ constraint_fold:        # drop; content lives in the named Obligation (+ defeasi
   - {label: Speculative Finding Reporting Constraint, into: ObjectivityObligation}
   - {label: Responsible Charge Supervision Constraint, into: DelegatedWorkReviewObligation}
   - {label: Detailed Review Sufficiency Constraint, into: DelegatedWorkReviewObligation}
-  - {label: Faithful Agent Limit Constraint, into: ConfidentialityOverrideSafetyObligation}
-  - {label: Public Safety Paramount Constraint, into: PublicSafetyParamountObligation}
   - {label: Confidentiality Safety Override Constraint, into: ConfidentialityOverrideSafetyObligation}
   - {label: Risk Disclosure Timing Constraint, into: ProactiveRiskDisclosureObligation}
   - {label: Unquantified Risk Communication Constraint, into: ProactiveRiskDisclosureObligation}
   - {label: Complete Options Advisory Constraint, into: ObjectivityObligation}
   - {label: Environmental Violation Reporting Constraint, into: EnvironmentalViolationDisclosureObligation}
-  - {label: Environmental Protection Regulatory Constraint, into: EnvironmentalProtectionObligation}
   - {label: Client Confrontation Prior Reporting Constraint, into: ClientConfrontationBeforeReportingObligation}
   - {label: Corrective Action Monitoring Constraint, into: CorrectiveActionMonitoringObligation}
   - {label: Peer Review Cooperation Constraint, into: PeerReviewCooperationObligation}
   - {label: Non-Engineering Expert Scope Constraint, into: NonEngineeringExpertScopeLimitationObligation}
   - {label: Design Error Accountability Constraint, into: ProfessionalAccountabilityObligation}
   - {label: Dual Capacity Constraint, into: ObjectivityObligation}
-# result: Constraint 42 -> 10 kept + 4 curate = ~14 (down from 42).
+# result: Constraint 42 -> 19 effective (20 folded, 3 dropped as restatement shadows).
 
 # ===========================================================================
 # CONSOLIDATED CURATE QUESTIONS (your sign-off)
 # ===========================================================================
 curate:
-  - "POLICY: confirm the facet-retention rules above (esp. Constraint = hard-limit-only; competition via prevailsOver, not duplicate classes)."
   - "Peer Review: keep 'Secret Review Refusal Obligation' as a distinct prohibition facet, or merge into PeerReviewCooperationObligation?"
-  - "Faithful Agent / Public Safety: confirm the override rules become prevailsOver/defeasibleUnder edges (not Constraint classes)."
   - "The 4 borderline constraints (constraint_keep_curate): keep as prohibitions or fold to their Objectivity/Conformance obligations?"

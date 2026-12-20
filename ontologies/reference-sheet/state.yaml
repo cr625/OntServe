@@ -91,8 +91,9 @@ canonical:
     label: Dual Capacity State
     parent: ConflictState
     definition: >-
-      A condition in which a professional serves in two distinct functional capacities at once
-      (such as designing work and reviewing or approving that same work), creating self-review risk.
+      A condition in which a professional serves in two distinct functional capacities at once (such
+      as designing work and reviewing or approving that same work, or acting for one party while
+      judging between that party and another), creating a risk of self-review or of divided loyalty.
     alt_labels:
       - Dual Role Service State                 # public+private dual service -> the same dual-capacity condition
       - Single Client Dual Capacity State       # "single client" is occurrence detail -> literal
@@ -143,8 +144,9 @@ canonical:
     label: Peer Review Consent State
     parent: RelationshipState
     definition: >-
-      A condition in which a party has consented to (or contracted for) peer review of work, activating
-      cooperation obligations.
+      A condition defined by the standing of consent to a peer review of work: a party has consented
+      to (or contracted for) the review, which activates cooperation obligations, or that consent
+      has not been obtained or has been refused.
     alt_labels:
       - Contractual Peer Review Consent State    # "contractual" is the consent instrument -> literal
       - Mandatory Cooperation State              # consented review makes cooperation mandatory
@@ -193,8 +195,8 @@ canonical:
     label: Selective Reporting State
     parent: InformationState
     definition: >-
-      A condition of transient case conduct in which a professional withholds or selectively presents
-      material information, options, or attribution.
+      A condition in which a professional withholds or selectively presents material information,
+      options, or attribution.
     alt_labels:
       - AI Tool Disclosure Omission State        # omitting AI-tool disclosure (tool=AI -> literal)
       - Attribution Omission State               # omitting attribution
@@ -209,8 +211,7 @@ canonical:
     label: Incomplete Submission State
     parent: InformationState
     definition: >-
-      A condition of transient case conduct in which a professional submits or delivers incomplete or
-      deficient work product.
+      A condition in which a professional submits or delivers incomplete or deficient work product.
     alt_labels:
       - Deficient Design Delivery State          # deficient delivery = incomplete submission
       - Incomplete Investigation State           # incomplete investigation work product
@@ -312,8 +313,10 @@ canonical:
     label: Regulatory Violation State
     parent: RegulatoryState
     definition: >-
-      A condition in which a regulatory or permit requirement is being violated, activating reporting
-      and corrective-action obligations.
+      A condition in which a regulatory or permit requirement, or another requirement in force for
+      the situation such as a statute, a licensing rule, a procurement rule or a provision of the
+      professional code, is being violated or has been violated, activating reporting and
+      corrective-action obligations.
     alt_labels:
       - Confirmed Environmental Violation State    # a confirmed environmental violation
       - Unpermitted Environmental Violation State  # an unpermitted environmental violation
@@ -338,8 +341,9 @@ canonical:
     label: Evolving Standard State
     parent: RegulatoryState
     definition: >-
-      A condition in which the applicable professional standard of care is changing or unsettled,
-      bearing on what conduct satisfies the duty of care.
+      A condition in which the applicable professional standard of care, or a regulation or
+      guideline that governs a professional practice, is changing or unsettled, bearing on what
+      conduct satisfies the duty of care or the rule concerned.
     alt_labels:
       - Evolving Professional Standard State
     status: canonical

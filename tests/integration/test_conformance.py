@@ -191,3 +191,69 @@ def test_resolution_link_rules(pattern, shape):
     found = _resolution_violations(
         f"case:RP a owl:NamedIndividual, cases:ResolutionPattern ; {pattern} .")
     assert found == {(shape, "RP")}, found
+
+
+# --- Relations between a Constraint and an Obligation (proethica-core v2.11.0) -------------
+
+def _constraint_link_violations(links: str) -> set:
+    content = _HDR + """
+    case:AgentA a owl:NamedIndividual, core:Agent .
+    case:AgentB a owl:NamedIndividual, core:Agent .
+    case:O1 a owl:NamedIndividual, core:Obligation ; core:obligatedParty case:AgentA .
+    case:O2 a owl:NamedIndividual, core:Obligation ; core:obligatedParty case:AgentB .
+    case:O3 a owl:NamedIndividual, core:Obligation .
+    case:C1 a owl:NamedIndividual, core:Constraint ; core:constrainedEntity case:AgentA .
+    case:C2 a owl:NamedIndividual, core:Constraint ; core:constrainedEntity case:AgentA, case:AgentB .
+    """ + links
+    r = validate_conformance_content("synthetic-constraint-links", content)
+    assert r.error is None, r.error
+    return {(v.source_shape, v.focus_node.rsplit("#", 1)[-1]) for v in r.violations}
+
+
+def test_constraint_links_of_one_agent_conform():
+    """Both relations conform when the two ends share an agent, also when the constraint
+    binds a second agent or the obligation names none."""
+    assert _constraint_link_violations("""
+    case:C1 core:prohibitionFormOf case:O1 ; core:boundsObligation case:O3 .
+    case:C2 core:boundsObligation case:O1 ; core:prohibitionFormOf case:O2 .
+    """) == set()
+
+
+@pytest.mark.parametrize("prop", ["prohibitionFormOf", "boundsObligation"])
+def test_constraint_link_to_another_agent_is_reported(prop):
+    found = _constraint_link_violations(f"case:C1 core:{prop} case:O2 .")
+    assert found == {("ConstraintObligationSameAgentShape", "C1")}, found
+
+
+def test_constraint_link_from_an_obligation_is_reported():
+    """The domain of both relations is Constraint, so the closure types the subject as a
+    Constraint and the disjointness of the core categories reports the obligation."""
+    found = _constraint_link_violations("case:O1 core:boundsObligation case:O3 .")
+    assert ("DisjointCoreCategoryShape", "O1") in found, found
+
+
+# --- A statement field belongs to its component ---------------------------------------------
+
+def _statement_violations(body: str) -> set:
+    r = validate_conformance_content("synthetic-statement-fields", _HDR + body)
+    assert r.error is None, r.error
+    return {(v.source_shape, v.focus_node.rsplit("#", 1)[-1]) for v in r.violations}
+
+
+def test_statement_fields_on_their_component_conform():
+    assert _statement_violations("""
+    int:DutyX a owl:Class ; rdfs:subClassOf core:Obligation .
+    case:O1 a owl:NamedIndividual, int:DutyX ; int:obligationStatement "The engineer must report." .
+    case:C1 a owl:NamedIndividual, core:Constraint ; int:constraintStatement "No report without review." .
+    """) == set()
+
+
+@pytest.mark.parametrize("body, node", [
+    # A duty statement on an individual typed as a constraint.
+    ('case:X a owl:NamedIndividual, core:Constraint ; int:obligationStatement "The engineer must report." .', "X"),
+    # A prohibition statement on an individual typed as an obligation through its class.
+    ("int:DutyX a owl:Class ; rdfs:subClassOf core:Obligation . "
+     'case:Y a owl:NamedIndividual, int:DutyX ; int:constraintStatement "No report without review." .', "Y"),
+])
+def test_statement_field_of_another_component_is_reported(body, node):
+    assert _statement_violations(body) == {("StatementMatchesComponentShape", node)}

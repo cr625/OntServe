@@ -211,6 +211,18 @@ SHAPE_GLOSS: Dict[str, str] = {
         "A specification does not limit exactly one obligation. Correct limitsScopeOf to the "
         "obligation whose scope the Board limits, or the kind."
     ),
+    # The relations between a Constraint and an Obligation (proethica-core v2.11.0). No Tier-0
+    # repair: the pair is read from the case text.
+    "ConstraintObligationSameAgentShape": (
+        "A constraint is linked by prohibitionFormOf or boundsObligation to an obligation of "
+        "another agent. Remove the link, or link the obligation of the agent the constraint binds."
+    ),
+    # No Tier-0 repair: the component follows from a reading of the statement.
+    "StatementMatchesComponentShape": (
+        "An entity carries the statement field of another component (an obligationStatement "
+        "outside Obligation, or a constraintStatement outside Constraint). Re-type it to the "
+        "component its statement supports."
+    ),
 }
 
 

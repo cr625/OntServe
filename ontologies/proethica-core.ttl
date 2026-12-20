@@ -19,7 +19,8 @@
     dc:creator "ProEthica AI"@en ;
     dc:date "2026-02-19"^^xsd:date ;
     rdfs:comment "Core ontology defining the formal specification D=(R,P,O,S,Rs,A,E,Ca,Cs) with CodeProvision extension for ethics code integration."@en ;
-    owl:versionInfo "2.10.25"^^xsd:string ;
+    owl:versionInfo "2.11.0"^^xsd:string ;
+    skos:changeNote "v2.11.0: two object properties relate a Constraint to an Obligation of the same agent. prohibitionFormOf holds where the obligation requires that the conduct the constraint prohibits not occur, so that one requirement is recorded in both forms; boundsObligation holds where the constraint states the scope, the time, the trigger or the manner of the obligation. The same-agent condition is a SHACL shape in validation/shapes/core-shapes.ttl, as is the rule that an obligation statement belongs to an Obligation and a constraint statement to a Constraint. No existing definition changed."@en ;
     skos:changeNote "v2.10.25: the defeasibility relations are tightened after the precision review of December 2026. prevailsOver is a subproperty of competesWith, so every resolved pair competes, and competesWith is irreflexive. The definitions state that two competing obligations bind the same agent, and that defeasibleUnder links the defeated obligation to the State under which it yields to the obligation that prevails over it; the same-agent and defeated-subject conditions, which OWL 2 DL cannot state, are SHACL shapes in validation/shapes/core-shapes.ttl."@en ;
     skos:changeNote "v2.10.24: proeth-core:sourceExcerpt declared for verbatim, page-cited excerpts from the definition sources of a class, first used on proeth:ProfessionalRole for Dennis et al. (2016). No logical axioms changed."@en ;
     skos:changeNote "v2.10.23: annotation editorial revision. Displayed annotations (rdfs:comment, iao:0000115, iao:0000116, skos:scopeNote) restated as descriptions of the current vocabulary, and the change-note history restated as vocabulary evolution. No logical axioms changed."@en ;
@@ -503,6 +504,43 @@ proeth-core:defeasibleUnder a owl:ObjectProperty ;
     skos:scopeNote "Typical pattern: an obligation that normally holds yields when a State representing risk, illegality, or a refusal obtains. The circumstance-dependence follows the prima facie duty account: whether a prima facie duty becomes the duty proper depends on the circumstances that obtain (Ross and Stratton-Lake 2007). As a design extension, an Obligation also yields when fulfilling it would cause a harm the role exists to prevent. An obligation that lapses because the agent lacks the capacity to discharge it (Kant's ought-implies-can principle, whose computational analogue Stenseke (2024) develops) does not yield to a competing obligation and is outside this property; CompetenceGapState records such a lack."@en ;
     skos:changeNote "2026-12 (v2.10.25): definition restated. The earlier wording ('a State whose obtaining activates the obligation's defeasibility') did not name the obligation to which the subject yields; the subject is now the defeated obligation of a prevailsOver edge, which the SHACL shape DefeasibleSubjectIsDefeatedShape checks. The incapacity arm of the earlier scope note moves outside the property: no committed edge used it, since the extraction has kept a defeasibleUnder edge only for an obligation with a named competitor since 2026-07-08."@en ;
     iao:0000119 "Ross and Stratton-Lake (2007). The Right and the Good. Clarendon Press." .
+
+###############################################################
+# Constraint-Obligation Relations (v2.11.0)
+#
+# A case text can state one requirement as a duty and as a prohibition, and it
+# can state a duty in one place and its limit in another. The extraction then
+# holds an Obligation and a Constraint of the same agent that belong together.
+# These two properties relate them, each from the Constraint to the Obligation:
+#   Cs  proeth-core:prohibitionFormOf  O   (the obligation requires that the
+#                                           conduct the constraint prohibits not
+#                                           occur)
+#   Cs  proeth-core:boundsObligation   O   (the constraint states the scope, the
+#                                           time, the trigger or the manner of
+#                                           the obligation)
+# The names follow the scope note of Constraint, which defines a constraint type
+# by the prohibition or boundary it states.
+###############################################################
+
+proeth-core:prohibitionFormOf a owl:ObjectProperty ;
+    rdfs:domain proeth-core:Constraint ;
+    rdfs:range proeth-core:Obligation ;
+    rdfs:label "prohibition form of"@en ;
+    rdfs:comment "Relates a Constraint to an Obligation of the same agent that states the same requirement as a duty: the obligation requires that the conduct the constraint prohibits not occur. Either statement may add a ground, a condition or a further clause. Asserted from the Constraint to the Obligation only; a constraint may be the prohibition form of more than one obligation where several obligations record the requirement."@en ;
+    skos:definition "Links a Constraint to an Obligation of the same agent that states the same requirement as a duty: the Obligation requires that the conduct the Constraint prohibits not occur."@en ;
+    skos:scopeNote "The relation rests on the traditional scheme of deontic logic, in which a conduct is impermissible if and only if its negation is obligatory, so the prohibition of a conduct and the obligation that the conduct not occur are one norm in two forms. The property records that a case holds both forms; it does not merge them, since the conflict relations (competesWith, prevailsOver, defeasibleUnder) take obligations only. OWL 2 DL cannot state the same-agent condition; the SHACL shape ConstraintObligationSameAgentShape checks it."@en ;
+    iao:0000119 "McNamara and Van De Putte (2026). Deontic Logic. The Stanford Encyclopedia of Philosophy, Section 1.2 (first published 2006, substantive revision of November 2026)." ;
+    dcterms:source <https://plato.stanford.edu/entries/logic-deontic/> . # McNamara and Van De Putte
+
+proeth-core:boundsObligation a owl:ObjectProperty ;
+    rdfs:domain proeth-core:Constraint ;
+    rdfs:range proeth-core:Obligation ;
+    rdfs:label "bounds obligation"@en ;
+    rdfs:comment "Relates a Constraint to an Obligation of the same agent whose duty it bounds: the constraint states the scope, the time, the trigger or the manner of the duty and does not restate the duty. The property does not state why the duty ends there. Where another obligation prevails, prevailsOver and defeasibleUnder record the defeat; where the scope of the duty is limited without a second duty, the analysis layer records the limit."@en ;
+    skos:definition "Links a Constraint to an Obligation of the same agent of which the Constraint states the scope, the time, the trigger or the manner."@en ;
+    skos:scopeNote "The relation corresponds to the constraint of a rule in the ODRL Information Model, where a Constraint declares the conditions applicable to a Rule and a Duty is one kind of Rule. A constraint that restates the whole duty as a prohibition is related by prohibitionFormOf instead; one constraint may hold each relation to a different obligation. OWL 2 DL cannot state the same-agent condition; the SHACL shape ConstraintObligationSameAgentShape checks it."@en ;
+    iao:0000119 "Iannella and Villata, eds. (2018). ODRL Information Model 2.2. W3C Recommendation, 15 February 2018, Section 2.5, Constraints." ;
+    dcterms:source <https://www.w3.org/TR/odrl-model/> . # ODRL Information Model 2.2
 
 ###############################################################
 # State-anchored structural properties (2026-05-30)

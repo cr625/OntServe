@@ -271,6 +271,70 @@ pcsh:ResolutionScopeLimitShape
         """ ;
     ] .
 
+# The relations between a Constraint and an Obligation (proethica-core v2.11.0).
+# prohibitionFormOf and boundsObligation link a constraint to an obligation of the same
+# agent, a condition OWL 2 DL cannot state. The agent of a constraint is its
+# constrainedEntity, the agent of an obligation its obligatedParty.
+pcsh:ConstraintObligationSameAgentShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf core:prohibitionFormOf, core:boundsObligation ;
+    rdfs:label "A constraint and the obligation it restates or bounds bind the same agent"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Constraint is linked to {?obligation}, but its constrainedEntity and the obligatedParty of that obligation share no agent. prohibitionFormOf and boundsObligation link a constraint to an obligation of the same agent: remove the link, or link the obligation of the agent the constraint binds." ;
+        sh:severity sh:Violation ;
+        sh:prefixes pcsh: ;
+        sh:select """
+            SELECT DISTINCT $this ?obligation
+            WHERE {
+                { $this core:prohibitionFormOf ?obligation . }
+                UNION
+                { $this core:boundsObligation ?obligation . }
+                $this core:constrainedEntity ?p1 .
+                ?obligation core:obligatedParty ?p2 .
+                FILTER NOT EXISTS {
+                    $this core:constrainedEntity ?p .
+                    ?obligation core:obligatedParty ?p .
+                }
+            }
+        """ ;
+    ] .
+
+# A statement field belongs to its component. The extraction writes obligationStatement on
+# an obligation and constraintStatement on a constraint. Both are datatype properties
+# without a domain, so the OWL-RL closure infers no type from them, and an individual that
+# carries the field of one component under the type of the other passes RULE 1.
+pcsh:StatementMatchesComponentShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf proeth:obligationStatement, proeth:constraintStatement ;
+    rdfs:label "A statement field matches the component of its subject"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Entity carries an obligationStatement but is not typed core:Obligation. The statement of a duty belongs to an Obligation: re-type the entity to the component its statement supports." ;
+        sh:severity sh:Violation ;
+        sh:prefixes pcsh: ;
+        sh:select """
+            SELECT DISTINCT $this
+            WHERE {
+                $this proeth:obligationStatement ?statement .
+                FILTER NOT EXISTS { $this a core:Obligation . }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Entity carries a constraintStatement but is not typed core:Constraint. The statement of a prohibition or boundary belongs to a Constraint: re-type the entity to the component its statement supports." ;
+        sh:severity sh:Violation ;
+        sh:prefixes pcsh: ;
+        sh:select """
+            SELECT DISTINCT $this
+            WHERE {
+                $this proeth:constraintStatement ?statement .
+                FILTER NOT EXISTS { $this a core:Constraint . }
+            }
+        """ ;
+    ] .
+
 # RoleDefinitionShape: the UNIVERSAL definitional schema of any role TYPE (the R component's
 # class-level attributes that every role has, professional or not). Trimmed 2026-06-26: the
 # professional-role-specific definitional attrs (scope, qualifications, virtues) moved to

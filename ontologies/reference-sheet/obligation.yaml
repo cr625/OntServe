@@ -265,7 +265,8 @@ canonical:
     parent: EthicalObligation
     definition: >-
       A duty to provide objective, unbiased professional advice and analysis, free of self-interest,
-      cost, or partisan pressure.
+      cost, or partisan pressure. It includes being objective and truthful in professional reports,
+      statements, and testimony and including in them all relevant and pertinent information.
     alt_labels:
       - Advisory Objectivity Obligation
       - Adversarial Context Objectivity Obligation
@@ -312,10 +313,9 @@ canonical:
     cross_component_family: Faithful Agent
     source_cases: [8, 86]
     note: >-
-      This is a competition rule, not a standalone duty: it is realized as SafetyObligation
-      prevailsOver ConfidentialityObligation, defeasibleUnder a public-safety-hazard State. Kept as a
-      canonical entry because it is a recurring named tension, but the lead should materialize it as
-      a prevailsOver edge rather than a third obligation in committed TTLs.
+      The duty competes with the confidentiality obligation of the same agent and prevails over it:
+      an individual of the class carries prevailsOver, and the confidentiality obligation carries
+      defeasibleUnder a public-safety-hazard State. The class is kept.
 
   - iri: RegulatoryComplianceVerificationObligation
     label: Regulatory Compliance Verification Obligation
@@ -332,7 +332,8 @@ canonical:
     parent: ReportingObligation
     definition: >-
       A duty to monitor that a required corrective or remedial action is actually carried out and to
-      report failure to do so.
+      report failure to do so. It includes pressing the responsible party to take the action where
+      it has not been taken and advising that party on what the action must satisfy.
     alt_labels:
       - Remediation Compliance Advisory Obligation
     status: canonical
@@ -419,7 +420,9 @@ canonical:
     parent: CollegialObligation
     definition: >-
       A duty to cooperate with a legitimate peer review, including participating in and not
-      obstructing it.
+      obstructing it. For the reviewing engineer it includes reviewing the work of another engineer
+      only with the knowledge of that engineer, unless the connection of that engineer with the work
+      has ended.
     alt_labels:
       - Peer Review Participation Obligation
       - Confidential Peer Review Cooperation Obligation
@@ -555,14 +558,6 @@ do_not_mint:
 # 3. CURATE -- genuine ambiguities requiring lead sign-off.
 # ---------------------------------------------------------------------------
 curate:
-
-  - label: Confidentiality Override Safety Obligation
-    iri: ConfidentialityOverrideSafetyObligation
-    question: >-
-      Keep as a canonical obligation class, or materialize ONLY as a prevailsOver edge
-      (SafetyObligation prevailsOver ConfidentialityObligation, defeasibleUnder a hazard State) and
-      drop the standalone class? Recommended: drop the class, emit the edge; listed canonical above
-      so the judge does not flag the existing instances mid-run.
 
   - label: Remediation Monitoring Obligation State
     question: >-

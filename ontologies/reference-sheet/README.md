@@ -31,8 +31,9 @@ and treat each folded/dropped label as an ALIAS that REDIRECTS to its `into:` / 
 physically pruned; the manifest is the single reconciliation authority. This keeps per-component
 curation and cross-component linking in one place each.
 
-Example: `constraint.yaml` lists 42 `canonical`, but `manifest.constraint_fold` folds 23 into their
-Obligations, so the effective canonical Constraint set is ~19. Total effective canonical across all
+Example: `constraint.yaml` lists 42 `canonical`, but `manifest.constraint_fold` folds 20 into their
+Obligations and three more are dropped as restatement shadows, so the effective canonical Constraint
+set is 19. Total effective canonical across all
 components is ~162 (down from the 429-class accumulator).
 
 ## The three uses
@@ -48,4 +49,5 @@ components is ~162 (down from the 429-class accumulator).
 
 State attaches via `core#affects` (State->Agent), no core change; a State is created only when it does
 normative work; reuse is alias-tier-only; idioms kept canonical; facet-retention keeps linked genuine
-facets and folds restatement shadows (Constraint = hard-limit-only; competition via prevailsOver edges).
+facets and folds restatement shadows (a Constraint keeps a prohibition or a limit in the form the
+operative text gives it; competition via prevailsOver edges).

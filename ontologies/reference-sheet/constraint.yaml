@@ -45,7 +45,10 @@ canonical:
     parent: EthicalConstraint
     definition: >-
       A prohibition on a professional allowing a personal, financial, or relational interest to
-      influence professional judgment rendered on behalf of a client or the public.
+      influence professional judgment rendered on behalf of a client or the public. It extends to
+      taking part in a matter or holding an engagement or second role in which such an interest
+      conflicts with the duty owed to a client or an employer, and to using a position or
+      affiliation, or the knowledge and contacts gained in it, for private advantage.
     alt_labels:
       - Personal Interest Influence Constraint
       - Advisory Self-Promotion Constraint
@@ -109,8 +112,8 @@ canonical:
     label: AI Contribution Attribution Constraint
     parent: DefeasibleConstraint
     definition: >-
-      A requirement that a professional who uses AI tools to shape a work product include
-      appropriate attribution and citation of technical authority sources.
+      A prohibition on issuing a work product shaped with AI tools without appropriate attribution
+      and citation of technical authority sources.
     alt_labels:
       - Attribution Accuracy Constraint
     status: canonical
@@ -230,8 +233,8 @@ canonical:
     label: Scope of Practice Competence Constraint
     parent: CompetenceConstraint
     definition: >-
-      A requirement that a professional who lacks the education, training, or experience for
-      requested services either decline the engagement or retain qualified specialists.
+      A prohibition on undertaking or performing professional services, or exercising professional
+      judgment, in an area for which the professional lacks the education, training, or experience.
     alt_labels:
       - Competence Referral Constraint
       - Profit Motive Competence Constraint
@@ -321,8 +324,9 @@ canonical:
     label: Public Safety Paramount Constraint
     parent: EthicalConstraint
     definition: >-
-      A requirement that a professional hold the safety, health, and welfare of the public above
-      all other professional duties.
+      A prohibition on professional conduct or work product that endangers the public safety,
+      health, or welfare or subordinates it to another duty or interest. It includes work product
+      that breaches applicable safety requirements.
     status: canonical                      # allow-listed idiom (decision 5; "Public Safety Paramount")
     cross_component_family: Public Safety Paramount
     source_cases: [8]
@@ -405,8 +409,8 @@ canonical:
     label: Environmental Protection Regulatory Constraint
     parent: RegulatoryConstraint
     definition: >-
-      A binding requirement arising from environmental regulation that engineers incorporate
-      protective measures into designs to prevent harm to public environmental resources.
+      A prohibition, set by environmental law or regulation, on conduct or work product that would
+      violate an established environmental standard or a permit requirement.
     status: canonical
     source_cases: [8]
 
