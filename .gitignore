@@ -76,6 +76,9 @@ backups/
 # Published Physical AI snapshots and release manifests are private.
 /data/physical-case-browser/
 
+# Local display references derived from the ProEthica case reviews.
+/data/proethica-case-evidence/
+
 # Archive
 archive/
 

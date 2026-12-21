@@ -1,0 +1,38 @@
+{% for use in individual.uses %}
+{% set a = use.analysis %}
+<div class="card mb-3">
+    <div class="card-header d-flex flex-wrap gap-2 align-items-baseline justify-content-between">
+        <h2 class="h6 mb-0">
+            ProEthica analysis of <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=a.answer, view='case') }}">Board conclusion {{ a.number }}</a>
+        </h2>
+        <a class="small" href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name, _anchor='conclusion-' ~ a.answer) }}">View in Case</a>
+    </div>
+    <div class="card-body">
+        {% if use.principle %}
+        <p class="mb-2">{{ a.narrative }}</p>
+        {% endif %}
+        {% for f in use.facts %}
+        <section id="{{ f.anchor }}" class="case-fact p-2 mb-2">
+            <h3 class="h6">{{ f.text }}</h3>
+            <blockquote class="evidence-quote">{{ f.quote }}</blockquote>
+            {% if a.source %}<a class="small" href="{{ a.source }}">NSPE opinion{% if a.case_number %} {{ a.case_number }}{% endif %}</a>{% endif %}
+            {% if f.similar %}
+            <details class="mt-2">
+                <summary class="small">Similar facts in other cases</summary>
+                <ul class="small ps-3 my-2">
+                    {% for other in f.similar %}
+                    <li class="mb-1">
+                        <a href="{{ url_for('ontology.entity_detail', ontology_name='proethica-case-' ~ other.case, fragment=other.fragment, view='case', _anchor=other.anchor) }}">BER {{ other.number }} · {{ other.text }}</a>
+                        <span class="text-body-secondary">{{ '%.2f'|format(other.score) }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <p class="small text-body-secondary mb-0">Scores measure cosine similarity between sentences using all-MiniLM-L6-v2. The list shows up to three other cases with scores of at least 0.60.</p>
+            </details>
+            {% endif %}
+        </section>
+        {% endfor %}
+        <a class="small" href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=a.resolution, view='case') }}">View Analysis</a>
+    </div>
+</div>
+{% endfor %}

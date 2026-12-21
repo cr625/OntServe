@@ -395,7 +395,8 @@ def register_detail_routes(bp):
             )
             # Synthesized conclusions (the "cited by" chip targets) -- gives the chips
             # an on-page anchor + readable text instead of an opaque IRI.
-            conclusions = build_conclusions(ontology.current_content)
+            case_id = categories.case_id_from_name(ontology.name)
+            conclusions = build_conclusions(ontology.current_content, case_id=case_id)
 
             # Single ordered block list shared by the sidebar nav and the body so
             # the two render in identical order (and the redundant YAML conclusions
@@ -412,7 +413,6 @@ def register_detail_routes(bp):
 
             # Back-link to the ProEthica case page (the source of this ontology)
             base_url = current_app.config.get('PROETHICA_BASE_URL')
-            case_id = categories.case_id_from_name(ontology.name)
             proethica_case_url = f"{base_url.rstrip('/')}/cases/{case_id}" if base_url and case_id else None
 
             # The ontologies the case is written in and the code its conclusions cite
@@ -659,6 +659,15 @@ def register_detail_routes(bp):
         collection_scope.activate(ontology)
 
         entity = find_entity_by_fragment(ontology, fragment) if ontology else None
+        # An evidence link is scoped to this case. A missing fragment must never
+        # select a similarly named individual from a different case.
+        case_id = categories.case_id_from_name(ontology_name)
+        if case_id and request.args.get('view') == 'case':
+            if not ontology:
+                abort(404)
+            if not entity or entity.uri != f'http://proethica.org/ontology/case/{case_id}#{fragment}':
+                return redirect(url_for('ontology.ontology_detail_or_uri_resolution',
+                                        ontology_name=ontology_name, _anchor='section-conclusions'))
 
         # The page of a term that a revision of its collection renamed or moved
         # answers with a redirect to the page of the term (services.term_redirects)
@@ -756,8 +765,8 @@ def register_detail_routes(bp):
         # is reserved for the case-individual pages that need it).
         incoming_edges = (entity_incoming_edges(entity, ontology)
                           if entity.entity_type in ('individual', 'concept') else [])
-        # Case citations for case-discovered classes (extended store): the
-        # discoveredInCase markers resolved to linked, titled case ontologies.
+        # The same discovery markers identify the source case of an individual
+        # and the cases in which an extended class was discovered.
         case_provenance = entity_case_provenance(entity)
         # SHACL node shapes: their sh:property rows are blank nodes (the raw
         # ids used to leak onto the page); render the parsed field contract
@@ -777,7 +786,18 @@ def register_detail_routes(bp):
             bridged = [row for row in bridged if row not in superclasses]
         observed_ranges = [row for row in shacl['observed_ranges']
                            if entity.uri in (row['range']['iri'], row['shape']['iri'])]
+        individual = classification = None
+        if (case_id and ontology.name == ontology_name and coll.policy_for(ontology).case_view
+                and entity.entity_type == 'individual'):
+            from web.case_display import case_individual_classification
+            classification = case_individual_classification(entity, case_id, hierarchy)
+            if request.args.get('view') != 'standard':
+                from web.case_evidence import individual_view
+                from web.ontology_routes.helpers.graphs import current_graph
+                individual = individual_view(current_graph(ontology), case_id, entity.uri)
         return render_template('entity_detail.html',
+                             individual=individual,
+                             case_classification=classification,
                              ontology=ontology,
                              entity=entity,
                              class_view=class_view,

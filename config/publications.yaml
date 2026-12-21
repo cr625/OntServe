@@ -1,11 +1,45 @@
-# Publications listed at the foot of the OntServe home page, newest first.
-#
-# Fields: authors, title, container (the proceedings or journal), status
-# ("in press" until the DOI exists), and the optional url, which links the
-# title.
+# Publications by collection, newest first. Use the conference year in
+# venue and link the title to the DOI once the paper is published.
 
 publications:
-  - authors: "Rauch, C.B., Conry-Murray, S., McClellan, S., Gerber, C., Veigel, D., Greenberg, J."
+  - collection: proethica
+    venue: "AAAI 2027"
+    authors: "Christopher B. Rauch and Rosina O. Weber"
+    title: "Combining Large Language Models with Ontologies and Case-Based Reasoning in Support of Professional Ethical Decisions"
+    container: "Proceedings of the AAAI Conference on Artificial Intelligence"
+    status: "in press"
+
+  - collection: proethica
+    venue: "ICCBR 2026"
+    authors: "Christopher B. Rauch and Rosina O. Weber"
+    title: "Component-Aware Case Retrieval for Professional Ethics with Ontology-Constrained LLM Extraction"
+    container: "Case-Based Reasoning Research and Development, LNCS 16780, pp. 203–219"
+    url: "https://doi.org/10.1007/978-3-032-33865-5_13"
+
+  - collection: proethica
+    venue: "KI 2026"
+    authors: "Christopher B. Rauch"
+    title: "An Ontology-Grounded Representation for Defeasible Professional Ethics Analysis"
+    container: "KI 2026: Advances in Artificial Intelligence, LNCS 16830, pp. 285–291"
+    url: "https://doi.org/10.1007/978-3-032-32335-4_25"
+
+  - collection: proethica
+    venue: "AAAI 2026"
+    authors: "Christopher B. Rauch and Rosina O. Weber"
+    title: "ProEthica: A Professional Role-Based Ethical Analysis Tool Using LLM-Orchestrated, Ontology-Supported Case-Based Reasoning"
+    container: "Proceedings of the AAAI Conference on Artificial Intelligence, 40(48), pp. 41673–41675"
+    url: "https://doi.org/10.1609/aaai.v40i48.42377"
+
+  - collection: proethica
+    venue: "AIES 2025"
+    authors: "Christopher Rauch"
+    title: "Precedent-Based Professional Role Ethics for AI Decision Analysis"
+    container: "Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society, 8(3), pp. 2921–2923"
+    url: "https://doi.org/10.1609/aies.v8i3.36794"
+
+  - collection: matsci
+    venue: "MTSR 2026"
+    authors: "Rauch, C.B., Conry-Murray, S., McClellan, S., Gerber, C., Veigel, D., Greenberg, J."
     title: "Metadata Terminology Standardization for AI-Assisted Materials Science Research"
     container: "Metadata and Semantic Research (MTSR 2026). Communications in Computer and Information Science. Springer"
     status: "in press"

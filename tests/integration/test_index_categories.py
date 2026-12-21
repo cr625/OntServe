@@ -145,11 +145,16 @@ class TestStackHome:
                     select(Ontology).where(Ontology.name == 'ext-outside-scope')).scalar_one())
                 db.session.commit()
 
-    def test_home_page_lists_the_publications(self, client, case_names):
-        html = client.get(STACK_URL).get_data(as_text=True)
-        assert 'id="publications"' in html
-        assert 'Metadata Terminology Standardization for AI-Assisted Materials Science Research' in html
-        assert '(in press)' in html
+    def test_proethica_papers_close_the_collection_page(self, client, case_names):
+        main = _main(client.get(STACK_URL).get_data(as_text=True))
+        papers = _element(main, 'section', 'publications')
+        assert papers and main.rstrip().endswith(papers)
+        assert 'Materials Science Research' not in main
+        assert 'Combining Large Language Models with Ontologies' in papers and '(in press)' in papers
+        for doi in ('10.1007/978-3-032-33865-5_13', '10.1007/978-3-032-32335-4_25',
+                    '10.1609/aaai.v40i48.42377', '10.1609/aies.v8i3.36794'):
+            assert papers.count(f'href="https://doi.org/{doi}"') == 1
+        assert 'id="publications"' not in client.get('/collections').get_data(as_text=True)
 
 
 @pytest.mark.integration

@@ -1,0 +1,40 @@
+{# Each row uses the same content for preview, copy and download. The page
+   already has the Turtle for this entity in this ontology and version. #}
+{% macro file_row(label, filename, mime, url=none) %}
+<li class="list-group-item d-flex align-items-center justify-content-between gap-2 py-2"
+    data-filename="{{ filename }}" data-mime="{{ mime }}"{% if url %} data-url="{{ url }}"{% endif %}>
+    <button type="button" class="btn btn-link text-decoration-none text-start btn-sm px-0"
+            data-action="download" aria-label="Download {{ label }}" title="{{ filename }}">
+        <i class="bi bi-download me-1" aria-hidden="true"></i> {{ label }}
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="preview"
+            aria-label="Preview {{ label }}" aria-haspopup="dialog">Preview</button>
+</li>
+{% endmacro %}
+
+{% set stem = ontology.name ~ '__' ~ fragment %}
+<div class="card mb-3" id="entityDownloads">
+    <div class="card-header"><h6 class="mb-0">Downloads</h6></div>
+    <ul class="list-group list-group-flush">
+        {{ file_row('Turtle (TTL)', stem ~ '.ttl', 'text/turtle') }}
+        {% if not version_tag %}
+        {{ file_row('JSON', stem ~ '.json', 'application/json', url_for('uri.resolve_uri', uri=entity.uri)) }}
+        {% if embeddings and entity.embedding is defined and entity.embedding is not none %}
+        {{ file_row('Embedding (CSV)', stem ~ '.embedding.csv', 'text/csv', url_for('uri.resolve_embedding', uri=entity.uri)) }}
+        {% endif %}
+        {% if shacl_kind %}
+        {{ file_row('SHACL', ontology.name ~ '.shacl.ttl', 'text/plain', url_for('ontology.ontology_shacl_source', ontology_name=ontology.name)) }}
+        {% endif %}
+        {% endif %}
+    </ul>
+    <div role="alert" class="small text-danger px-3"></div>
+    <template id="entityTurtle">{{ ttl_content }}</template>
+    <dialog id="filePreview" aria-labelledby="filePreviewTitle" class="border-0 rounded shadow p-0">
+        <form method="dialog" class="d-flex align-items-center gap-2 p-3 border-bottom">
+            <h2 id="filePreviewTitle" class="h6 text-break mb-0 me-auto"></h2>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="copyPreview" aria-live="polite">Copy</button>
+            <button class="btn-close" aria-label="Close"></button>
+        </form>
+        <pre class="mb-0 p-3" tabindex="0"></pre>
+    </dialog>
+</div>

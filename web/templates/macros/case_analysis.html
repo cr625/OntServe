@@ -1,0 +1,25 @@
+{% macro render_analysis(a, name, current=none) %}
+<div class="border-start border-3 border-primary-subtle ps-3 my-3">
+    <div class="fw-semibold mb-1">
+        {% if current == a.resolution %}ProEthica analysis
+        {% else %}<a href="{{ url_for('ontology.entity_detail', ontology_name=name, fragment=a.resolution, view='case') }}">ProEthica analysis</a>{% endif %}
+    </div>
+    {% if a.narrative %}<p class="mb-2">{{ a.narrative }}</p>{% endif %}
+    {% if a.facts %}
+    <div class="small fw-semibold">Facts</div>
+    <ul class="small mb-2 ps-3">
+        {% for f in a.facts %}
+        <li class="mb-1"><a href="{{ url_for('ontology.entity_detail', ontology_name=name, fragment=f.fragment, view='case', _anchor=f.anchor) }}" title="{{ f.label }}">{{ f.text }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% if a.principles %}
+    <div class="small fw-semibold">Principles</div>
+    <ul class="small mb-2 ps-3">
+        {% for p in a.principles %}
+        <li class="mb-1"><a href="{{ url_for('ontology.entity_detail', ontology_name=name, fragment=p.fragment, view='case') }}">{{ p.label }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endmacro %}

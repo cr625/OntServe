@@ -1,0 +1,16 @@
+{% from "macros/case_analysis.html" import render_analysis %}
+{% set a = individual.analysis %}
+<div class="card mb-3">
+    <div class="card-header d-flex flex-wrap gap-2 align-items-baseline justify-content-between">
+        <h2 class="h6 mb-0">
+            {% if fragment == a.answer %}{{ (ontology.meta_data or {}).get('display_name') or ontology.name }}{% if a.case_number %} · BER {{ a.case_number }}{% endif %}
+            {% else %}<a href="{{ url_for('ontology.entity_detail', ontology_name=ontology.name, fragment=a.answer, view='case') }}">Board conclusion {{ a.number }}</a>{% endif %}
+        </h2>
+        <a class="small" href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name, _anchor='conclusion-' ~ a.answer) }}">View in Case</a>
+    </div>
+    <div class="card-body">
+        <p class="mb-2">{{ a.text }}</p>
+        {{ render_analysis(a, ontology.name, fragment) }}
+        {% if a.source %}<a class="small" href="{{ a.source }}">NSPE opinion{% if a.case_number %} {{ a.case_number }}{% endif %}</a>{% endif %}
+    </div>
+</div>

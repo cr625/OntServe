@@ -104,8 +104,7 @@ def _remove_rows():
 
 @pytest.fixture(scope='module')
 def collection(app, tmp_path_factory):
-    """The collection imported once for the module, with a class row of the
-    collection shared, whose rows receive embeddings."""
+    """Include shared classes with and without an available embedding."""
     from web.models import db, Ontology, OntologyEntity
     src, stored = tmp_path_factory.mktemp('tax-sources'), tmp_path_factory.mktemp('tax-ontologies')
     iri = coll.get_config().get(KEY).collection_ontology
@@ -122,9 +121,11 @@ def collection(app, tmp_path_factory):
                           source_system='external', meta_data={'collection': 'shared'})
         db.session.add(shared)
         db.session.flush()
-        uri = BASE + 'shared#Thing'
-        db.session.add(OntologyEntity(ontology_id=shared.id, entity_type='class', uri=uri, label='Thing',
-                                      content_hash=OntologyEntity.compute_content_hash(uri, 'Thing', None)))
+        for label, embedding in [('Thing', [0.1] * 384), ('Unembedded', None)]:
+            uri = BASE + 'shared#' + label
+            db.session.add(OntologyEntity(ontology_id=shared.id, entity_type='class', uri=uri, label=label,
+                                         embedding=embedding,
+                                         content_hash=OntologyEntity.compute_content_hash(uri, label, None)))
         db.session.commit()
     yield {result['name']: result for result in results}
     with app.app_context():
@@ -303,6 +304,16 @@ class TestTermPages:
     def test_a_collection_with_embeddings_offers_the_embedding(self, client, collection):
         main = _main(client, '/entity/tax-shared/Thing')
         assert '/resolve/embedding?uri=' in main
+        assert '/resolve/embedding' not in _main(client, '/entity/tax-shared/Unembedded')
+
+    def test_entity_formats_are_together_in_the_sidebar(self, client, collection):
+        main = _main(client, '/entity/tax-shared/Thing')
+        body, sidebar = main.split('id="entityDownloads"', 1)
+        assert 'id="ttlCollapse"' not in main and 'id="ttlCopyBtn"' not in main
+        assert 'data-action="download"' not in body and 'id="entityTurtle"' in sidebar
+        for label in ('Turtle (TTL)', 'JSON', 'Embedding (CSV)'):
+            assert sidebar.count(f'aria-label="Download {label}"') == 1
+            assert sidebar.count(f'aria-label="Preview {label}"') == 1
 
 
 @pytest.mark.integration

@@ -101,27 +101,59 @@
             new bootstrap.Tooltip(el);
         });
 
-        // Copy the TTL block to the clipboard, with success/failure feedback.
-        var ttlCopyBtn = document.getElementById('ttlCopyBtn');
-        if (ttlCopyBtn) {
-            ttlCopyBtn.addEventListener('click', function () {
-                var icon = ttlCopyBtn.querySelector('i');
-                var ttl = document.getElementById('ttlContent').textContent;
-                navigator.clipboard.writeText(ttl).then(function () {
-                    icon.className = 'bi bi-clipboard-check';
-                    ttlCopyBtn.classList.replace('btn-outline-secondary', 'btn-success');
-                    setTimeout(function () {
-                        icon.className = 'bi bi-clipboard';
-                        ttlCopyBtn.classList.replace('btn-success', 'btn-outline-secondary');
-                    }, 1500);
-                }, function () {
-                    icon.className = 'bi bi-clipboard-x';
-                    ttlCopyBtn.classList.replace('btn-outline-secondary', 'btn-danger');
-                    setTimeout(function () {
-                        icon.className = 'bi bi-clipboard';
-                        ttlCopyBtn.classList.replace('btn-danger', 'btn-outline-secondary');
-                    }, 1500);
-                });
-            });
+        const downloads = document.getElementById('entityDownloads');
+        if (!downloads) return;
+        const preview = downloads.querySelector('dialog');
+        const code = preview.querySelector('pre');
+        const copy = preview.querySelector('#copyPreview');
+        const error = downloads.querySelector('[role="alert"]');
+
+        async function readFile(row) {
+            const {url, mime} = row.dataset;
+            if (!url) return downloads.querySelector('#entityTurtle').content.textContent;
+            const response = await fetch(url, {headers: {Accept: mime}});
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            if (mime === 'application/json') return JSON.stringify(await response.json(), null, 2);
+            return response.text();
         }
+
+        downloads.addEventListener('click', async function (event) {
+            const button = event.target.closest('button[data-action]');
+            if (!button || downloads.hasAttribute('aria-busy')) return;
+            const row = button.closest('[data-filename]');
+            const {filename, mime} = row.dataset;
+            downloads.setAttribute('aria-busy', 'true');
+            error.textContent = '';
+            try {
+                const text = await readFile(row);
+                if (button.dataset.action === 'preview') {
+                    preview.querySelector('h2').textContent = row.querySelector('[data-action="download"]').textContent.trim();
+                    code.textContent = text;
+                    copy.textContent = 'Copy';
+                    preview.showModal();
+                    code.scrollTop = 0;
+                } else {
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(new Blob([text], {type: mime + ';charset=utf-8'}));
+                    link.download = filename;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                }
+            } catch (err) {
+                error.textContent = 'Could not load ' + filename + ' (' + err.message + ').';
+            } finally {
+                downloads.removeAttribute('aria-busy');
+            }
+        });
+
+        copy.addEventListener('click', async function () {
+            try {
+                await navigator.clipboard.writeText(code.textContent);
+                copy.textContent = 'Copied';
+            } catch {
+                copy.textContent = 'Copy Failed';
+            }
+        });
     });

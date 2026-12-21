@@ -132,31 +132,39 @@
 </div>
 {% endmacro %}
 
+{% from "macros/case_analysis.html" import render_analysis %}
 {% macro render_conclusions(conclusions, ontology_name=none) %}
 <div class="case-section" id="section-conclusions">
     <h3 class="case-section-title">
-        Conclusions <span class="section-count" title="ProEthica-synthesized ethical conclusions">{{ conclusions.count }}</span>
+        Conclusions <span class="section-count">{{ conclusions.count }}</span>
     </h3>
     <p class="section-description">
-        Ethical conclusions synthesized for this case (analytical extensions of
-        the Board's findings, question responses, and principle syntheses). These
-        are the targets of the "cited by" links under Cited NSPE provisions; the
-        Board's verbatim conclusion is in the case source text.
+        {% if conclusions.conclusions|selectattr('type', 'equalto', 'board_explicit')|list %}
+        The Board’s findings appear first. ProEthica provides the analyses and additional conclusions.
+        {% else %}
+        ProEthica generated the conclusions below.
+        {% endif %}
     </p>
     {% for c in conclusions.conclusions %}
     <div class="panel-item" id="conclusion-{{ c.anchor }}">
         <div class="d-flex justify-content-between align-items-start gap-2">
-            <h4 class="panel-item-title" title="{{ c.iri }}">{{ c.label }}</h4>
-            <span class="chip">{{ c.type_label }}</span>
+            <h4 class="panel-item-title" title="{{ c.iri }}">
+                {% if ontology_name %}<a href="{{ url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=c.anchor, view='case') }}">{{ c.label }}</a>
+                {% else %}{{ c.label }}{% endif %}
+            </h4>
+            {% if c.type != 'board_explicit' %}<span class="chip">{{ c.type_label }}</span>{% endif %}
         </div>
         {% if c.text %}
-        {% if c.text|length > 240 %}
+        {% if c.type == 'board_explicit' %}
+        <p class="mb-2">{{ c.text }}</p>
+        {% elif c.text|length > 240 %}
         <div class="text-clamp small text-body-secondary mb-1">{{ c.text }}</div>
         <button type="button" class="clamp-toggle btn btn-link btn-sm p-0 mb-2">Show more</button>
         {% else %}
         <p class="small text-body-secondary mb-2">{{ c.text }}</p>
         {% endif %}
         {% endif %}
+        {% if c.analysis and ontology_name %}{{ render_analysis(c.analysis, ontology_name) }}{% endif %}
         {% if c.cited_provisions %}
         <div class="small"><strong>cites:</strong>
             {% for code in c.cited_provisions %}<span class="chip">{{ code }}</span> {% endfor %}

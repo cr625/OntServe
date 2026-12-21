@@ -87,10 +87,10 @@
    inherited note; IAO_0000116 is the editor note (extraction framing); IAO_0000119 is the definition
    source (citations), and proeth-core:sourceExcerpt carries a page-cited quote from one of those
    sources. These keys are routed here so they no longer appear as raw rows in Properties. #}
-{% macro definition_card(entity, prop_groups) %}
+{% macro definition_card(entity, prop_groups, heading='Definition') %}
 {% if entity.comment or prop_groups.definition or prop_groups.description or prop_groups.scope_notes or prop_groups.editor_note or prop_groups.definition_source or prop_groups.source_excerpt %}
 <div class="card mb-3">
-    <div class="card-header"><h6 class="mb-0">Definition</h6></div>
+    <div class="card-header"><h6 class="mb-0">{{ heading }}</h6></div>
     <div class="card-body">
         {# Primary: the formal definition. Fall back to the rdfs:comment gloss only if there is none. #}
         {% if prop_groups.definition %}
@@ -441,25 +441,4 @@
     </div>
 </div>
 {% endif %}
-{% endmacro %}
-
-
-{# TTL: the entity's Turtle serialization, collapsed. IDs are referenced by page JS (copy/collapse). #}
-{% macro ttl_card(ttl_content) %}
-<div class="card mb-3">
-    <div class="card-header d-flex align-items-center justify-content-between">
-        <a class="text-reset text-decoration-none d-flex align-items-center collapsed" style="cursor: pointer;" role="button" data-bs-toggle="collapse" data-bs-target="#ttlCollapse" aria-expanded="false" aria-controls="ttlCollapse">
-            <i class="bi bi-chevron-right collapse-caret me-2 small"></i>
-            <h6 class="mb-0"><i class="bi bi-file-code"></i> TTL</h6>
-        </a>
-        <button type="button" id="ttlCopyBtn" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Copy TTL to clipboard">
-            <i class="bi bi-clipboard"></i>
-        </button>
-    </div>
-    <div class="collapse" id="ttlCollapse">
-        <div class="card-body p-0">
-            <div class="ttl-block" id="ttlContent">{{ ttl_content }}</div>
-        </div>
-    </div>
-</div>
 {% endmacro %}

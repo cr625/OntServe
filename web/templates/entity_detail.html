@@ -3,9 +3,13 @@
 {% from "macros/entity_display.html" import render_iri_target %}
 {% from "macros/page_header.html" import collection_trail with context %}
 {% from "macros/level_items.html" import component_letter, ref_link, bridge_statement %}
-{% from "macros/component_sections.html" import property_structure, definition_card, defined_as_card, relationships_block, class_hierarchy_card, mappings_card, source_evidence_card, children_card, used_in_cases_card, ttl_card %}
+{% from "macros/component_sections.html" import property_structure, definition_card, defined_as_card, relationships_block, class_hierarchy_card, mappings_card, source_evidence_card, children_card, used_in_cases_card %}
 
-{% block title %}{{ entity.label or fragment }} - {{ ((ontology.meta_data or {}).get('display_name') if page_collection else none) or ontology.name }} - OntServe{% endblock %}
+{% set display_label = entity.label or fragment %}
+{% if individual and individual.analysis %}
+    {% set display_label = ('Board conclusion ' if fragment == individual.analysis.answer else 'Resolution pattern ') ~ individual.analysis.number %}
+{% endif %}
+{% block title %}{{ display_label }} - {{ ((ontology.meta_data or {}).get('display_name') if page_collection else none) or ontology.name }} - OntServe{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -19,10 +23,6 @@
 
     /* Wider, left-aligned tooltips for the Property structure info icons */
     .desc-tip .tooltip-inner { max-width: 360px; text-align: left; }
-
-    /* TTL card collapse caret (rotates when the section is expanded) */
-    .collapse-caret { transition: transform 0.15s ease; }
-    [data-bs-toggle="collapse"]:not(.collapsed) .collapse-caret { transform: rotate(90deg); }
 
     .property-row {
         display: flex;
@@ -54,6 +54,8 @@
         font-size: 0.9em;
     }
     .evidence-quote:last-child { margin-bottom: 0; }
+    .case-fact { scroll-margin-top: min(23rem, 42vh); }
+    .case-fact:target { background: #edf6ff; box-shadow: inset 3px 0 var(--bs-primary); border-radius: .35rem; }
 
     .dict-table {
         font-size: 0.85em;
@@ -90,17 +92,10 @@
         box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
     }
 
-    .ttl-block {
-        font-family: 'Courier New', monospace;
-        font-size: 0.85em;
-        background: #f8f9fa;
-        border: 1px solid #dee2e6;
-        border-radius: 0.375rem;
-        padding: 1rem;
-        white-space: pre-wrap;
-        max-height: 300px;
-        overflow-y: auto;
-    }
+    #filePreview { width: min(52rem, 94vw); color: var(--bs-body-color); background: var(--bs-body-bg); }
+    #filePreview::backdrop { background: rgba(0, 0, 0, .45); }
+    #filePreview pre { max-height: 65vh; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #entityDownloads [role="alert"]:not(:empty) { padding-block: .5rem; }
 
     #wolframResponse {
         font-size: 0.85em;
@@ -132,7 +127,7 @@
                     {{ ontology.meta_data.display_name if ontology.meta_data and ontology.meta_data.display_name else ontology.name }}
                 </a>
             </li>
-            <li class="breadcrumb-item active">{{ entity.label or fragment }}</li>
+            <li class="breadcrumb-item active">{{ display_label }}</li>
         </ol>
     </nav>
     {% endif %}
@@ -157,11 +152,13 @@
     <!-- Entity Header -->
     {% set cc = materialized_category(entity) %}
     {% set cm = concept_meta(cc) if cc else none %}
-    {% set comp = concept_meta(fragment) if entity.entity_type == 'class' and 'proethica.org/ontology' in (entity.uri or '') else none %}{# the nine components are ProEthica classes: a hosted Role or State (DUL, SOMA) carries no badge #}
+    {% set proethica_class = entity.entity_type == 'class' and (entity.uri or '').startswith('http://proethica.org/ontology/') %}
+    {% set core_ns = 'http://proethica.org/ontology/core#' %}
+    {% set comp = concept_meta(fragment) if proethica_class and entity.uri.startswith(core_ns) else none %}
     <div class="entity-header type-{{ entity.entity_type }} mb-4">
         <div class="d-flex justify-content-between align-items-start">
             <div>
-                <h1 class="mb-1">{{ entity.label or fragment }}</h1>
+                <h1 class="mb-1">{{ display_label }}</h1>
                 <div class="mb-2">
                     {% if entity.entity_type == 'individual' and cm %}
                     <span title="{{ cm.name }} (one of the 9 concepts)">{{ component_letter(cm.abbrev) }} {{ cm.name }}</span>
@@ -172,6 +169,18 @@
                        class="text-decoration-none me-1" title="D-tuple component {{ comp.abbrev }}; click for the framework">
                         {{ component_letter(comp.abbrev) }} D-tuple component
                     </a>
+                    {% elif proethica_class and hierarchy %}
+                    {# A subclass links to the core component in its ancestry. A
+                       hosted class with the same local name carries no badge. #}
+                    {% for node in hierarchy.chain if node.ontology and node.uri.startswith(core_ns) %}
+                    {% set component = concept_meta(node.fragment) %}
+                    {% if component %}
+                    <a href="{{ url_for('ontology.entity_detail', ontology_name=node.ontology, fragment=node.fragment) }}"
+                       class="text-decoration-none me-1">
+                        {{ component_letter(component.abbrev) }} {{ component.name }}
+                    </a>
+                    {% endif %}
+                    {% endfor %}
                     {% endif %}
                     <span class="chip">{{ shacl_kind or entity.entity_type|capitalize }}</span>
                     {% if term_category %}
@@ -222,14 +231,18 @@
                 <!-- Class Hierarchy (data-driven; see macros/component_sections.html) -->
                 {# A relation read from the RDF index of its collection names the
                    relations above it in the Properties card. #}
-                {% if not relation %}{{ class_hierarchy_card(hierarchy, ontology, focus=class_view, bridged=bridge_statements) }}{% endif %}
+                {% if case_classification %}
+                {% include 'partials/case_classification.html' %}
+                {% elif not relation %}
+                {{ class_hierarchy_card(hierarchy, ontology, focus=class_view, bridged=bridge_statements) }}
+                {% endif %}
 
                 {# The hierarchy card walks ONE chain (the headlined type). A
                    multi-typed individual's other classifications -- e.g. the
                    Kong relational archetypes materialized from actor edges --
                    would otherwise be invisible here. #}
                 {% set _all_types = entity.properties.get('rdf_types') if (entity.properties is mapping) else none %}
-                {% if not class_view and entity.entity_type in ('individual', 'concept') and _all_types %}
+                {% if not case_classification and not class_view and entity.entity_type in ('individual', 'concept') and _all_types %}
                 {% set _others = [] %}
                 {% for t in _all_types %}
                 {% if t != entity.parent_uri and 'ontology/core#' not in t %}{% set _ = _others.append(t) %}{% endif %}
@@ -250,7 +263,17 @@
                 {% endif %}
 
                 <!-- Definition (data-driven; see macros/component_sections.html) -->
+                {% if not individual or not individual.analysis or fragment != individual.analysis.resolution %}
+                {% if case_classification %}
+                {% set heading = 'Application in This Case' if cc in ('Principle', 'Obligation', 'Constraint') else 'Description in This Case' %}
+                {{ definition_card(entity, prop_groups, heading=heading) }}
+                {% else %}
                 {{ definition_card(entity, prop_groups) }}
+                {% endif %}
+                {% endif %}
+                {% if individual %}
+                {% include individual.template %}
+                {% endif %}
                 {% if definition_tags or class_sources or bridge_superclasses %}
                 {% include 'partials/class_sources.html' %}
                 {% endif %}
@@ -260,7 +283,6 @@
     <div class="border rounded p-3 mb-3 d-flex flex-wrap align-items-center gap-3">
         <strong>{{ shacl_kind }}</strong>
         <a href="{{ url_for('ontology.ontology_detail_or_uri_resolution', ontology_name=ontology.name) }}#shacl">SHACL constraints</a>
-        <a href="{{ url_for('ontology.ontology_shacl_source', ontology_name=ontology.name) }}">Raw SHACL</a>
     </div>
     {% endif %}
 
@@ -391,17 +413,13 @@
                 </div>
                 {% endif %}
 
-                {# Case citation for a case-discovered class: the extensional
-                   grounding (McLaren) -- which case(s) this class was found in,
-                   linked and titled, styled like a definition source. Curated
-                   classes carry literature citations instead (dcterms:source /
-                   IAO_0000119 in the Definition card); a discovered class's
-                   source IS the case. #}
+                {# On a case individual the markers identify its source case.
+                   Only a class's own markers establish where it was discovered. #}
                 {% if case_provenance %}
                 <div class="card mb-3">
                     <div class="card-header"><h6 class="mb-0">Case Provenance</h6></div>
                     <div class="card-body">
-                        <div class="text-uppercase text-muted mb-1" style="font-size:0.7em; letter-spacing:0.04em;">Discovered in</div>
+                        <div class="text-uppercase text-muted mb-1" style="font-size:0.7em; letter-spacing:0.04em;">{{ 'Recorded in' if case_classification else 'Discovered in' }}</div>
                         <ul class="small mb-0 ps-3">
                             {% for c in case_provenance %}
                             <li>
@@ -410,7 +428,9 @@
                             </li>
                             {% endfor %}
                         </ul>
+                        {% if entity.entity_type == 'class' %}
                         <div class="small text-muted mt-2">This class was discovered during extraction of the case(s) above; the supporting verbatim quotes are in Source Evidence.</div>
+                        {% endif %}
                     </div>
                 </div>
                 {% endif %}
@@ -554,8 +574,6 @@
                 </div>
                 {% endif %}
 
-                <!-- TTL (see macros/component_sections.html) -->
-                {{ ttl_card(ttl_content) }}
             </div>
 
             <!-- Edit mode (hidden by default) -->
@@ -638,30 +656,7 @@
             </div>
             {% endif %}
 
-            <!-- Content negotiation links -->
-            <div class="card mb-3">
-                <div class="card-header"><h6 class="mb-0">Formats</h6></div>
-                <div class="card-body">
-                    {% if shacl_kind %}
-                    <a href="{{ url_for('ontology.ontology_shacl_source', ontology_name=ontology.name) }}" class="btn btn-sm btn-outline-secondary me-1 mb-1">SHACL</a>
-                    {% endif %}
-                    <a href="/resolve?uri={{ entity.uri | urlencode }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary me-1 mb-1">
-                        <i class="bi bi-file-code"></i> TTL
-                    </a>
-                    <a href="/resolve?uri={{ entity.uri | urlencode }}" class="btn btn-sm btn-outline-secondary me-1 mb-1"
-                       onclick="event.preventDefault(); fetch(this.href, {headers:{'Accept':'application/json'}}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{const w=window.open('','_blank');w.document.write('<pre>'+JSON.stringify(d,null,2)+'</pre>');w.document.close()}).catch(e=>alert('Could not load JSON: '+e.message))">
-                        <i class="bi bi-braces"></i> JSON
-                    </a>
-                    {# A collection whose rows receive no embeddings (config/collections.yaml) offers no download of one #}
-                    {% if embeddings is not defined or embeddings %}
-                    <a href="/resolve/embedding?uri={{ entity.uri | urlencode }}" class="btn btn-sm btn-outline-secondary me-1 mb-1"
-                       title="Download the entity's vector embedding as CSV"
-                       onclick="event.preventDefault(); fetch(this.href).then(r=>{if(!r.ok)return r.json().then(d=>{throw new Error(d.error||('HTTP '+r.status))}); return r.blob()}).then(b=>{const u=window.URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='{{ ((entity.label or fragment) | replace(' ', '_')) }}_embedding.csv'; document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(u)}).catch(e=>alert('Could not load embedding: '+e.message))">
-                        <i class="bi bi-grid-3x3"></i> Embedding
-                    </a>
-                    {% endif %}
-                </div>
-            </div>
+            {% include 'partials/entity_downloads.html' %}
 
             {# Wolfram Lookup -- temporarily removed; restore later (the wolframLookup() JS + CSS remain).
             <div class="card mb-3">

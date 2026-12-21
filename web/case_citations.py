@@ -75,7 +75,7 @@ def _conclusion_index(cg: Graph) -> Dict[str, Dict[str, Any]]:
 
     index: Dict[str, Dict[str, Any]] = {}
     for ctype, items in by_type.items():
-        tlabel = _humanize_type(ctype)
+        tlabel = "Board conclusion" if ctype == "board_explicit" else _humanize_type(ctype)
         for ordinal, (s, _, num, text) in enumerate(items, start=1):
             index[str(s)] = {
                 "iri": str(s),
@@ -83,7 +83,7 @@ def _conclusion_index(cg: Graph) -> Dict[str, Dict[str, Any]]:
                 "type": ctype,
                 "type_label": tlabel,
                 "number": num,
-                "label": f"{tlabel} {ordinal}",
+                "label": f"{tlabel} {num if ctype == 'board_explicit' and num else ordinal}",
                 "text": text,
             }
     return index
@@ -183,7 +183,7 @@ def build_citation_chain(
     }
 
 
-def build_conclusions(case_ttl: Optional[str]) -> Dict[str, Any]:
+def build_conclusions(case_ttl: Optional[str], *, case_id=None) -> Dict[str, Any]:
     """View model for the case's EthicalConclusion individuals.
 
     Surfaces the conclusions the 'cited by' chips point at, so they have an
@@ -206,6 +206,8 @@ def build_conclusions(case_ttl: Optional[str]) -> Dict[str, Any]:
         return empty
 
     out: List[Dict[str, Any]] = []
+    from web.case_evidence import board_analyses
+    analyses = board_analyses(cg, case_id)
     for iri, rec in cidx.items():
         s = URIRef(iri)
         cited = sorted({_localname(str(o)).replace("_", ".")
@@ -222,8 +224,8 @@ def build_conclusions(case_ttl: Optional[str]) -> Dict[str, Any]:
                             "anchor": anchor})
         answers.sort(key=lambda a: (len(a["number"]), a["number"]))
         reasoning = cg.value(s, EXTRACTION_REASONING)
-        out.append({**rec, "cited_provisions": cited,
+        out.append({**rec, "cited_provisions": cited, "analysis": analyses.get(iri),
                     "answers_questions": answers,
                     "reasoning": str(reasoning) if reasoning else ""})
-    out.sort(key=lambda c: (c["type_label"], c["number"]))
+    out.sort(key=lambda c: (c["type"] != "board_explicit", c["type_label"], c["number"]))
     return {"has_conclusions": True, "count": len(out), "conclusions": out}

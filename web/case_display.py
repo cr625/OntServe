@@ -936,6 +936,27 @@ def class_label_index(uris) -> Dict[str, Dict[str, Optional[str]]]:
     return build_type_label_index(rows)
 
 
+def case_individual_classification(entity, case_id, hierarchy):
+    """Separate the case individual from the class path selected by class_hierarchy."""
+    if not is_named_individual(entity) or not entity.uri.startswith(f'http://proethica.org/ontology/case/{case_id}#'):
+        return None
+
+    chain = [node for node in hierarchy['chain'] if not node.get('is_individual')]
+    # An additional asserted type can be the materialized parent, while the
+    # hierarchy picks the most specific type. Only show types off that path.
+    path = {node['uri'] for node in chain}
+    others = [uri for uri in dict.fromkeys(_type_candidates(entity)) if uri not in path]
+    # A case may redeclare a shared class without its definition or provenance.
+    # Resolve those links and any additional types together, as on the case page.
+    stubs = {node['uri'] for node in chain if (node.get('ontology') or '').startswith('proethica-case-')}
+    labels = class_label_index(stubs.union(others))
+    classes = [dict(node, **labels[node['uri']]) if node['uri'] in labels else node for node in chain]
+    additional = [dict(uri=uri, label=type_display_label(uri, labels),
+                       ontology=labels.get(uri, {}).get('ontology'), fragment=uri.rsplit('#', 1)[-1].rsplit('/', 1)[-1])
+                  for uri in others]
+    return {'classes': classes, 'additional': additional}
+
+
 def get_section_summary(sections: List[Dict]) -> List[Dict]:
     """
     Get summary information for each section (for sidebar/nav).

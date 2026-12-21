@@ -1,0 +1,27 @@
+{% from "macros/component_sections.html" import hierarchy_nodes %}
+{% set classes = case_classification.classes %}
+{% macro class_link(node) -%}
+    {% if node.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=node.ontology, fragment=node.fragment) }}" title="{{ node.uri }}">{{ node.label }}</a>
+    {% else %}<span title="{{ node.uri }}">{{ node.label }}</span>{% endif %}
+{%- endmacro %}
+{% if classes %}
+<div class="card mb-3" style="overflow-wrap:anywhere">
+    <div class="card-body py-2">
+        <div class="fw-semibold">Instance of {{ class_link(classes[-1]) }}</div>
+        {% if case_classification.additional %}
+        <div class="small mt-1">
+            Also classified as
+            {% for node in case_classification.additional %}{{ class_link(node) }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+        {% if classes|length > 1 %}
+        <details id="class-hierarchy" class="mt-1" style="scroll-margin-top:5rem">
+            <summary class="small">Class Hierarchy</summary>
+            <ul class="list-unstyled mt-2 mb-1" style="font-family:var(--bs-font-monospace);font-size:.85rem;line-height:1.6">
+                {{ hierarchy_nodes(classes) }}
+            </ul>
+        </details>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
