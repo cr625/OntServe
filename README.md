@@ -165,62 +165,60 @@ python tools/verify_paper_claims.py --base-url http://localhost:5003
 
 Exit code is zero iff every claim resolves on the target deployment.
 
-## Update one Physical Systems ontology
+## Publish Physical Systems ontologies
 
-The Physical Systems collection is private. Its hosted Turtle files, import manifests and
-table of renamed terms are kept in a private repository, cloned into
-`ontologies/external/physical-systems/`, a folder that this repository does not track.
-Without the clone the collection has no files, and the tests that read them are skipped.
+Edit the case browser and all Physical Systems ontologies in the private
+`physical-ai-case-browser` repository. Its `publication/registry.json` maps each
+ontology to its source file. The Turtle files, manifests and term map under
+`ontologies/external/physical-systems/` are generated output. OntServe ignores
+that directory. Do not edit or commit its files here.
 
-Commit the changed file in that clone. Production is restored from the development
-database, so the new version is registered there first and reaches production with the
-next deploy. For example, to publish a change to Physical Systems Mechanics, run
+Follow `docs/paired-publication.md` in the case browser repository, even for a
+single ontology change. Build and verify the collection and reader snapshot
+from the same commit. Rehearse the update, verify it in development, then
+apply the same package in production. The installer adds versions and rebuilds
+indexes only for new or changed Physical Systems ontologies. It leaves
+ProEthica and other collections alone.
 
-```bash
-ONTSERVE_DB_URL=postgresql://postgres:PASS@localhost:5432/ontserve \
-  python tools/update_ontology.py physical-mechanics
-```
-
-The command reads the database from `ONTSERVE_DB_URL`, or from the file named by
-`--env-file`, and refuses a database other than `--database` (default `ontserve`).
-It checks the ontology IRI and file against the Git history of the clone, preserves the registration and version
-history, and commits the new version and its entity index together. If the stored Turtle
-differs from the file's Git history, it stops so the independent edits can be reconciled.
-Existing ontology names are read from the checkout and database.
-
-Success includes a SHA-256 match with the `/ontology/<name>.ttl` export of the server at
-`--base-url` (default `http://localhost:5003`). A private collection answers anonymous
-requests with 404, so the check needs a server that opens the collection with
-`ONTSERVE_PUBLIC_COLLECTIONS=physical-systems`, as a local development server may;
-`--no-verify` skips it. If the database update succeeds and the HTTP check fails, the command
-exits with status 2 and reports the stored version. Rerunning the same command repeats the
-check and skips creating a version when the database already has the committed file. If the
-deployment also serves queries from the in-memory SPARQL graph, restart `ontserve-web` to
-reload that graph after an update.
+Do not use the single-file importer, restore a development database or restart
+services for this publication. Keep `physical-systems` private and out of
+`ONTSERVE_PUBLIC_COLLECTIONS`.
 
 ## Physical AI case browser
 
-OntServe displays the published Physical AI cases at
-`/collections/physical-systems/cases`. The browser requires sign-in, including
-for its assets and API. The snapshot contains the case records, search index
-and browser files. OntServe opens it in read-only mode for each request.
+The [case browser](https://ontserve.ontorealm.net/collections/physical-systems/cases),
+its API and all assets require sign-in. The reader serves cited evidence from
+the snapshot under `/collections/physical-systems/cases/assets/evidence/`. No
+separate static site or nginx alias is needed.
 
-Each publication has a separate directory under
-`data/physical-case-browser/releases/` with `reader.sqlite`, `release.json`
-and `SHA256SUMS`. Verify the checksums in the release directory before
-switching the `current` symlink atomically. Keep the previous directory for
-rollback. The next request uses `data/physical-case-browser/current/reader.sqlite`.
-No restart or PostgreSQL restore is necessary.
+Each release under `data/physical-case-browser/releases/` contains
+`reader.sqlite`, `release.json` and `SHA256SUMS`. The paired installer verifies
+the checksums and switches the `current` symlink atomically. OntServe opens
+`data/physical-case-browser/current/reader.sqlite` read-only on each request.
+Keep the previous release and its matching collection backup for recovery.
+If publication stops partway through, verify both the installed ontology
+versions and the active snapshot before retrying.
 
-Keep the snapshots outside Git and preserve them across code and ontology
-deployments. Back up the production accounts and preserve the rows of
-`users` and the sequence value when restoring the OntServe database.
+Ontology facets remain available at `/collections/physical-systems/case-facets`.
+Without a snapshot, the cases page can fall back to the configured catalog or
+ontology facets. Leave `ONTSERVE_PHYSICAL_CASE_READER_ORIGIN` unset to avoid
+redirecting visitors to the retired viewer.
 
-Without a snapshot, the cases page uses the configured catalog or the
-ontology facets. The ontology facets remain available at
-`/collections/physical-systems/case-facets` with a snapshot installed.
-The separate evidence pages under `/experiments/` use the
-[nginx configuration](deploy/nginx/physical-case-reader.conf).
+### Deploying OntServe or ProEthica
+
+Keep service deployments separate from paired publications. Before and after
+each deployment, verify the active snapshot, ontology versions and signed-in
+access to a case and its evidence. Check that signed-out requests cannot
+retrieve private content.
+
+- Exclude `data/physical-case-browser/` and `ontologies/external/physical-systems/`
+  from cleanup and bulk file transfers. Preserve production accounts,
+  collection metadata and ontology version history.
+- Check that the OntServe revision retains the reader routes, access controls
+  and native case links in `web/main_routes.py`, `web/collection_access.py`,
+  `web/physical_case_reader.py` and `web/physical_collection.py`.
+- Deploy ProEthica application changes independently. If a release also
+  requires an ontology migration, limit it to the reviewed ProEthica changes.
 
 ## Production Deployment
 
