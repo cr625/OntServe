@@ -198,6 +198,30 @@ check and skips creating a version when the database already has the committed f
 deployment also serves queries from the in-memory SPARQL graph, restart `ontserve-web` to
 reload that graph after an update.
 
+## Physical AI case browser
+
+OntServe displays the published Physical AI cases at
+`/collections/physical-systems/cases`. The browser requires sign-in, including
+for its assets and API. The snapshot contains the case records, search index
+and browser files. OntServe opens it in read-only mode for each request.
+
+Each publication has a separate directory under
+`data/physical-case-browser/releases/` with `reader.sqlite`, `release.json`
+and `SHA256SUMS`. Verify the checksums in the release directory before
+switching the `current` symlink atomically. Keep the previous directory for
+rollback. The next request uses `data/physical-case-browser/current/reader.sqlite`.
+No restart or PostgreSQL restore is necessary.
+
+Keep the snapshots outside Git and preserve them across code and ontology
+deployments. Back up the production accounts and preserve the rows of
+`users` and the sequence value when restoring the OntServe database.
+
+Without a snapshot, the cases page uses the configured catalog or the
+ontology facets. The ontology facets remain available at
+`/collections/physical-systems/case-facets` with a snapshot installed.
+The separate evidence pages under `/experiments/` use the
+[nginx configuration](deploy/nginx/physical-case-reader.conf).
+
 ## Production Deployment
 
 The live deployment is managed by the systemd units in

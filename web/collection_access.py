@@ -145,7 +145,12 @@ def guard():
         return None
     if (endpoint in COLLECTION_PAGES and request.method in ('GET', 'HEAD')
             and hides_collection(args.get('key'))):
-        return redirect(url_for('auth.login', next=login_target()))
+        response = redirect(url_for('auth.login', next=login_target()))
+        if endpoint == 'main.collection_cases' and args.get('key') == 'physical-systems':
+            # Asset redirects must not outlive sign-in in a shared CDN cache.
+            response.headers['Cache-Control'] = 'private, no-store'
+            response.vary.add('Cookie')
+        return response
     hidden = hidden_ids()
     if not hidden or not requested_ids(endpoint, args) & hidden:
         return None

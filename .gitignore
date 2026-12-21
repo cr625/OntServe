@@ -73,6 +73,9 @@ storage/versions/
 *.backup
 backups/
 
+# Published Physical AI snapshots and release manifests are private.
+/data/physical-case-browser/
+
 # Archive
 archive/
 

@@ -20,9 +20,11 @@ def test_released_catalog_and_bookmarked_ontology_facets(tmp_path, monkeypatch):
     monkeypatch.setattr(main_routes, 'render_template', lambda *args, **kwargs: 'ontology facets')
     index = tmp_path / 'index.html'
     app.config['PHYSICAL_CASE_CATALOG'] = str(index)
+    app.config['PHYSICAL_CASE_SNAPSHOT'] = tmp_path / 'absent.sqlite'
     cases = '/collections/physical-systems/cases'
     client = app.test_client()
     assert client.get(cases).data == b'ontology facets'
+    assert client.get(cases + '/api/case-map').status_code == 404
     index.write_text('reviewed catalog')
     for query in ('', '?record=ProposalRunRecord', '?task=https%3A%2F%2Fexample.org%2Ftask'):
         assert client.get(cases + query).data == b'reviewed catalog'

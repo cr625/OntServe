@@ -361,7 +361,8 @@ def collection_graph(key):
 
 @main_bp.route('/collections/<key>/case-facets', defaults={'ontology_facets': True}, endpoint='collection_case_facets')
 @main_bp.route('/collections/<key>/cases', strict_slashes=False)
-def collection_cases(key, ontology_facets=False):
+@main_bp.route('/collections/<key>/cases/<path:reader_path>')
+def collection_cases(key, ontology_facets=False, reader_path=''):
     """The case index of a collection whose collection ontology declares
     facets of its cases (web.collection_cases): the facets with their values,
     and the list of the cases that have the selected values.
@@ -377,7 +378,15 @@ def collection_cases(key, ontology_facets=False):
         abort(404)
     if ontology_facets and key != 'physical-systems':
         abort(404)
+    if reader_path and key != 'physical-systems':
+        abort(404)
     if key == 'physical-systems' and not ontology_facets:
+        from web.physical_case_reader import serve
+        response = serve(reader_path)
+        if response is not None:
+            return response
+        if reader_path:
+            abort(404)
         # Legacy facet addresses use compact term keys; the shared map uses full IRIs.
         term_filters = {'task', 'hardware', 'rule', 'policy-type', 'policy', 'case-type', 'element-type'}
         map_filters = term_filters | {'q', 'module', 'record', 'outcome', 'shared', 'focus', 'passedTask'}
