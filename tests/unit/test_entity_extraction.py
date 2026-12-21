@@ -431,3 +431,21 @@ class TestContentHash:
         expected = hashlib.sha256(f"{uri}|{label}|{comment}".encode('utf-8')).hexdigest()
         actual = OntologyEntity.compute_content_hash(uri, label, comment)
         assert actual == expected
+
+
+def test_case_individual_preferred_label_preserves_original_reference():
+    from rdflib import Graph, RDF, OWL, RDFS, SKOS, Literal, URIRef
+    from web.entity_extraction import build_entity_rows
+
+    g = Graph()
+    case = URIRef('http://proethica.org/ontology/case/18#Discovery')
+    other = URIRef('http://example.org/case/18#Discovery')
+    for s in (case, other):
+        g.add((s, RDF.type, OWL.NamedIndividual))
+        g.add((s, RDFS.label, Literal('Discovery')))
+        g.add((s, SKOS.prefLabel, Literal('Possible Violation')))
+    rows, _ = build_entity_rows(7, g)
+    labels = {r.uri: r.label for r in rows}
+    assert labels[str(case)] == 'Possible Violation'
+    assert labels[str(other)] == 'Discovery'
+    assert (case, RDFS.label, Literal('Discovery')) in g

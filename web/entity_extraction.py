@@ -557,6 +557,9 @@ def build_entity_rows(ontology_id, g, base_parents=None, now=None, *, local_labe
             continue
 
         label = _label(g, indiv)
+        # The original label still identifies the cited entity in earlier case reviews.
+        if uri_str.startswith(PROETHICA_NS + 'case/'):
+            label = _first(g, indiv, SKOS.prefLabel) or label
         label_str = str(label) if label else None
         comment_str = _comment_or_definition(g, indiv)
 
