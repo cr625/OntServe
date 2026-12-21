@@ -1,4 +1,4 @@
-import json
+import sqlite3
 from types import SimpleNamespace
 
 from flask import Flask
@@ -40,18 +40,21 @@ def test_released_catalog_and_bookmarked_ontology_facets(tmp_path, monkeypatch):
     assert client.get('/collections/physical-systems/case-facets').data == b'ontology facets'
 
 
-def test_reviewed_case_links_follow_the_exported_iri_and_page(tmp_path):
-    catalog = tmp_path / 'catalog/index.html'
-    assets = tmp_path / 'assets'
-    assets.mkdir()
-    iri = 'urn:example:shelf'
-    assert reviewed_case_url(catalog, iri) is None
-    reader = '/experiments/cases/shelf-alignment/'
-    edition = {'cases': [{'id': iri}], 'nodes': {iri: {'href': reader},
-               'urn:example:scene': {'href': '/experiments/cases/somewhere/'}}}
-    (assets / 'map.json').write_text(json.dumps(edition))
-    assert reviewed_case_url(catalog, iri) == reader
-    assert reviewed_case_url(catalog, iri, 'http://localhost:5025') == 'http://localhost:5025' + reader
-    assert reviewed_case_url(catalog, 'urn:example:scene') is None
-    (assets / 'map.json').write_text('{')
-    assert reviewed_case_url(catalog, iri) is None
+def test_reviewed_case_links_follow_the_active_snapshot(tmp_path):
+    app = Flask(__name__)
+    snapshot = tmp_path / "reader.sqlite"
+    app.config["PHYSICAL_CASE_SNAPSHOT"] = snapshot
+    iri = "https://example.org/ontology/shelf#test"
+    with app.app_context():
+        assert reviewed_case_url(None, iri) is None
+        db = sqlite3.connect(snapshot)
+        with db:
+            db.execute("CREATE TABLE individuals(iri TEXT PRIMARY KEY, is_case INTEGER)")
+            db.executemany("INSERT INTO individuals VALUES (?,?)", [(iri, 1), ("urn:scene", 0)])
+        db.close()
+        assert reviewed_case_url(None, iri, "https://obsolete.invalid") == (
+            "/collections/physical-systems/cases/records?iri=https%3A%2F%2Fexample.org%2Fontology%2Fshelf%23test")
+        assert reviewed_case_url(None, "urn:scene") is None
+        assert reviewed_case_url(None, "urn:unknown") is None
+        snapshot.write_bytes(b"not sqlite")
+        assert reviewed_case_url(None, iri) is None

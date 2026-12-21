@@ -1,7 +1,8 @@
 """Presentation of the Physical Systems imports on the collection landing page."""
 
-import json
-import re
+from contextlib import closing
+import sqlite3
+from urllib.parse import quote
 from collections import defaultdict
 from pathlib import Path
 
@@ -78,17 +79,24 @@ def module_sections(modules):
 
 
 def reviewed_case_url(catalog, iri, reader_origin=''):
-    """Resolve the same case IRI against the map exported with the reader edition."""
-    manifest = Path(catalog).parent.parent / 'assets' / 'map.json'
-    try:
-        with manifest.open() as stream:
-            edition = json.load(stream)
-    except (OSError, json.JSONDecodeError):
+    """Link to a case in the active authenticated snapshot, resolving current on every call.
+
+    The existing collection and entity routes still pass the former catalog arguments.
+    """
+    from flask import current_app
+    from web.physical_case_reader import DEFAULT
+
+    snapshot = Path(current_app.config.get("PHYSICAL_CASE_SNAPSHOT", DEFAULT))
+    if not iri or not snapshot.is_file():
         return None
-    if any(case['id'] == iri for case in edition['cases']):
-        path = edition['nodes'].get(iri, {}).get('href')
-        if path and re.fullmatch(r'/experiments/cases/(?:[A-Za-z0-9_-]+/)+', path):
-            return reader_origin + path
+    try:
+        url = snapshot.resolve(strict=True).as_uri() + "?mode=ro&immutable=1"
+        with closing(sqlite3.connect(url, uri=True)) as db:
+            is_case = db.execute("SELECT 1 FROM individuals WHERE iri=? AND is_case=1", (str(iri),)).fetchone()
+    except (OSError, sqlite3.Error):
+        return None
+    if is_case:
+        return "/collections/physical-systems/cases/records?iri=" + quote(str(iri), safe="")
     return None
 
 
