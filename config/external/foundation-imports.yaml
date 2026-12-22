@@ -6,21 +6,24 @@ ontologies:
     display_name: Basic Formal Ontology (BFO 2020)
     subcategory: Upper ontologies
     iri: http://purl.obolibrary.org/obo/bfo.owl
-    description: The BFO 2020 release imported by IOF Core.
+    description: BFO 2020 with temporalized relations, released on 29 January 2024.
     files:
       - path: bfo-2020/bfo.rdf
         format: rdf
-        sha256: 88ff27e1762d223a214744335a9b3f44242f354594ce92391d67227e9f9e3323
+        url: https://raw.githubusercontent.com/BFO-ontology/BFO-2020/044490fc5100ffed6df7d4d15cbc167698b6fdee/src/owl/profiles/temporal%20extensions/temporalized%20relations/owl/bfo-temporalized-relations.owl
+        sha256: 9a22d4668110a9b87c97bbcff28fb8dd6aa398fdbf869004f53e71694908deee
     credit:
       origin: external
       title: BFO 2020
       publisher: BFO project
+      retrieved: "2026-12-21"
+      version: "2024-01-29"
       license: {id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/"}
       source:
-        repository: https://github.com/iofoundry/ontology
-        commit: 0c5af080dba16489db1b5c7a432a34222524c6e9
-        paths: [cache/bfo/2020/bfo.rdf]
-        url: https://github.com/iofoundry/ontology/blob/0c5af080dba16489db1b5c7a432a34222524c6e9/cache/bfo/2020/bfo.rdf
+        repository: https://github.com/BFO-ontology/BFO-2020
+        commit: 044490fc5100ffed6df7d4d15cbc167698b6fdee
+        paths: ["src/owl/profiles/temporal extensions/temporalized relations/owl/bfo-temporalized-relations.owl"]
+        url: https://github.com/BFO-ontology/BFO-2020/blob/044490fc5100ffed6df7d4d15cbc167698b6fdee/src/owl/profiles/temporal%20extensions/temporalized%20relations/owl/bfo-temporalized-relations.owl
       homepage: https://github.com/BFO-ontology/BFO-2020
       modifications: RDF/XML serialized as Turtle; all named contributors and axioms retained.
       redistribution: hosted
