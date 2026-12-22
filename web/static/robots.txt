@@ -38,6 +38,11 @@ Disallow: /
 User-agent: meta-externalfetcher
 Disallow: /
 
+# Indexing crawler, not training; it ignored the /resolve exclusion and
+# overloaded the app. nginx also blocks it (map $ontserve_meta_webindexer).
+User-agent: meta-webindexer
+Disallow: /
+
 User-agent: FacebookBot
 Disallow: /
 
