@@ -10,6 +10,19 @@ from web import case_evidence as evidence
 NS = Namespace("http://proethica.org/ontology/case/19#")
 
 
+def test_decision_target_label_comes_from_its_own_case():
+    graph = Graph()
+    graph.add((NS.DP1, RDF.type, evidence.CASES.DecisionPoint))
+    graph.add((NS.Firm_AER, RDFS.label, Literal("Firm AE&R")))
+    other = "http://proethica.org/ontology/case/91#Firm_AER"
+    graph.add((evidence.URIRef(other), RDFS.label, Literal("Firm AE&R in another case")))
+    refs = [('involvesConstraint', [str(NS.Firm_AER), other, str(NS.Missing)])]
+    assert evidence.decision_target_labels(graph, 19, str(NS.DP1), refs) == {
+        str(NS.Firm_AER): "Firm AE&R"}
+    assert not evidence.decision_target_labels(graph, 19, str(NS.Other), refs)
+    assert not evidence.decision_target_labels(graph, 19, str(NS.DP1), [('citesProvision', [str(NS.Firm_AER)])])
+
+
 @pytest.fixture
 def case(monkeypatch):
     graph = Graph()

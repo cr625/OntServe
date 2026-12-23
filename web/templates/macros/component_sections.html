@@ -212,7 +212,10 @@
     <div class="relationship-row">
         <i class="bi bi-arrow-right-short"></i><span class="rel-predicate" title="{{ key|qualify_pred }}">{{ key }}</span>
         <span class="rel-targets">
-            {%- for iri in iris -%}{{ render_iri_target(iri, ontology.name, href=prop_groups.relationship_targets.get(iri)) }}{% if not loop.last %}, {% endif %}{%- endfor -%}
+            {%- for iri in iris -%}
+                {{ render_iri_target(iri, ontology.name, href=prop_groups.relationship_targets.get(iri),
+                                     display_label=prop_groups.get('target_labels', {}).get(iri)) }}{% if not loop.last %}, {% endif %}
+            {%- endfor -%}
         </span>
     </div>
     {% endif %}

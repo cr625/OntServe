@@ -95,6 +95,23 @@ def board_analyses(graph, case_id):
     return views
 
 
+def decision_target_labels(graph, case_id, uri, relationships):
+    """Use the case label for decision targets whose identifiers lose punctuation."""
+    if graph is None or (URIRef(uri), RDF.type, CASES.DecisionPoint) not in graph:
+        return {}
+    namespace = f"http://proethica.org/ontology/case/{case_id}#"
+    labels = {}
+    for predicate, targets in relationships:
+        if predicate not in ('involvesObligation', 'involvesConstraint', 'subject'):
+            continue
+        for target in targets:
+            if target.startswith(namespace):
+                label = graph.value(URIRef(target), RDFS.label)
+                if isinstance(label, Literal) and label:
+                    labels[target] = str(label)
+    return labels
+
+
 def individual_view(graph, case_id, uri):
     """Return extra context for an individual, or let the standard page stand."""
     subject = URIRef(uri)

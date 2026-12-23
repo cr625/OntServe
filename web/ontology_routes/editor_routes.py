@@ -7,6 +7,7 @@ from flask_login import login_required, current_user
 from sqlalchemy import select, func
 import rdflib
 
+from services.case_visibility import reader_content
 from web.models import db, Ontology, OntologyEntity, OntologyVersion
 from web.ontology_stats import build_stats_context
 from web.entity_extraction import extract_entities_from_content
@@ -212,10 +213,13 @@ def register_editor_routes(bp):
     def get_editor_version(ontology_name, version_id):
         """Get a specific version of an ontology for the editor."""
         version = db.get_or_404(OntologyVersion, version_id)
+        if version.ontology.name != ontology_name:
+            return jsonify(success=False), 404
+        can_edit = current_user.is_authenticated and current_user.can_perform_action('edit')
 
         return jsonify({
             'success': True,
-            'content': version.content,
+            'content': version.content if can_edit else reader_content(ontology_name, version.content),
             'version': version.version_number,
             'commit_message': version.change_summary,
             'created_at': version.created_at.isoformat() if version.created_at else None

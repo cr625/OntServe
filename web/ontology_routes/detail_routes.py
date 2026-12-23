@@ -10,6 +10,7 @@ import rdflib
 
 from web.models import db, Ontology, OntologyEntity, OntologyVersion
 from services import collections as coll
+from services.case_visibility import reader_content
 from services import ontology_categories as categories
 from services import proethica_stack as stack
 from services import term_redirects
@@ -791,10 +792,13 @@ def register_detail_routes(bp):
                 and entity.entity_type == 'individual'):
             from web.case_display import case_individual_classification
             classification = case_individual_classification(entity, case_id, hierarchy)
+            from web.case_evidence import decision_target_labels, individual_view
+            from web.ontology_routes.helpers.graphs import current_graph
+            graph = current_graph(ontology)
+            prop_groups['target_labels'] = decision_target_labels(
+                graph, case_id, entity.uri, prop_groups['relationships'])
             if request.args.get('view') != 'standard':
-                from web.case_evidence import individual_view
-                from web.ontology_routes.helpers.graphs import current_graph
-                individual = individual_view(current_graph(ontology), case_id, entity.uri)
+                individual = individual_view(graph, case_id, entity.uri)
         return render_template('entity_detail.html',
                              individual=individual,
                              case_classification=classification,
@@ -848,7 +852,7 @@ def register_detail_routes(bp):
             abort(404)
 
         # Parse entity from the version's TTL content
-        entity_data = extract_entity_from_ttl(version.content, ontology, fragment)
+        entity_data = extract_entity_from_ttl(reader_content(ontology.name, version.content), ontology, fragment)
         if not entity_data:
             from flask import abort
             abort(404)
@@ -932,9 +936,11 @@ def register_detail_routes(bp):
     def get_ontology_version(ontology_name, version_id):
         """Get a specific version of an ontology."""
         version = db.get_or_404(OntologyVersion, version_id)
+        if version.ontology.name != ontology_name:
+            abort(404)
 
         return jsonify({
-            'content': version.content,
+            'content': reader_content(ontology_name, version.content),
             'version': version.version_number,
             'commit_message': version.change_summary,
             'created_at': version.created_at.isoformat() if version.created_at else None
