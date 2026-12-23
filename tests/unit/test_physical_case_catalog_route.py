@@ -27,12 +27,14 @@ def test_released_catalog_and_bookmarked_ontology_facets(tmp_path, monkeypatch):
     assert client.get(cases + '/api/case-map').status_code == 404
     index.write_text('reviewed catalog')
     for query in ('', '?record=ProposalRunRecord', '?task=https%3A%2F%2Fexample.org%2Ftask'):
-        assert client.get(cases + query).data == b'reviewed catalog'
+        with client.get(cases + query) as response:
+            assert response.data == b'reviewed catalog'
     assert client.get(cases + '?task=guard-cases.place-brick-task').data == b'ontology facets'
     assert client.get('/collections/physical-systems/case-facets').data == b'ontology facets'
     assert client.get('/collections/other/cases').status_code == 404
     selected = [('passedTask', 'urn:task:clear'), ('passedTask', 'urn:task:park')]
-    assert client.get(cases, query_string=selected).data == b'reviewed catalog'
+    with client.get(cases, query_string=selected) as response:
+        assert response.data == b'reviewed catalog'
     app.config['PHYSICAL_CASE_READER_ORIGIN'] = 'http://localhost:5025'
     assert client.get(cases + '?record=ProposalRunRecord').location == (
         'http://localhost:5025/experiments/catalog/?record=ProposalRunRecord')
