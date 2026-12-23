@@ -83,8 +83,8 @@
    The PRIMARY definition text is the formal definition (skos:definition / IAO_0000115), routed into
    prop_groups.definition by categorize_entity_properties. The shorter rdfs:comment is shown as a
    SECONDARY muted gloss beneath it (suppressed when it merely repeats the definition); when no formal
-   definition exists, rdfs:comment is the primary text instead. skos:scopeNote is the contextual/
-   inherited note; IAO_0000116 is the editor note (extraction framing); IAO_0000119 is the definition
+   definition exists, rdfs:comment is the primary text instead. skos:scopeNote describes the scope
+   of the term. IAO_0000116 explains a modelling choice. IAO_0000119 is the definition
    source (citations), and proeth-core:sourceExcerpt carries a page-cited quote from one of those
    sources. These keys are routed here so they no longer appear as raw rows in Properties. #}
 {% macro definition_card(entity, prop_groups, heading='Definition') %}
@@ -127,18 +127,12 @@
         <p class="mb-0">{{ val }}</p>
         {% endif %}
         {% endfor %}
-        {# skos:scopeNote, demarcated. A self-defined note is "Scope note"; a note pulled from an
-           ancestor carries a leading "[source]" tag and is labelled "Inherited from <source>". #}
         {% for note in prop_groups.scope_notes %}
-        {% set has_tag = note.startswith('[') and ']' in note %}
         <div class="ps-2 mt-2 border-start border-3 border-info">
-            <div class="text-uppercase text-muted" style="font-size:0.7em; letter-spacing:0.04em;">
-                {% if has_tag %}Inherited from {{ note.split(']')[0][1:] }}{% else %}Scope note{% endif %}
-            </div>
-            <p class="mb-0 small text-muted fst-italic">{{ note.split(']', 1)[1].strip() if has_tag else note }}</p>
+            <div class="text-uppercase text-muted" style="font-size:0.7em; letter-spacing:0.04em;">Scope note</div>
+            <p class="mb-0 small text-muted fst-italic">{{ note }}</p>
         </div>
         {% endfor %}
-        {# IAO_0000116 editor note (extraction framing) #}
         {% for note in prop_groups.editor_note %}
         <div class="ps-2 mt-2 border-start border-3 border-secondary">
             <div class="text-uppercase text-muted" style="font-size:0.7em; letter-spacing:0.04em;">Editor note</div>

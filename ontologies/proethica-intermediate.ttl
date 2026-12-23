@@ -183,7 +183,7 @@
     iao:0000119 "National Society of Professional Engineers (2019). Code of Ethics for Engineers. Publication 1102, Rule of Practice II.3.a (composite disclosure value; also II.4.a / III.1.a)." ;
     dcterms:source "NSPE Code of Ethics II.3.a" ;
     proeth:nspeReference "Rule of Practice II.3.a (composite disclosure value; also II.4.a / III.1.a)" ;
-    iao:0000116 "II.3.a triplet boundary: Transparency is the RELATIONAL pole of the shared provision, the openness owed to affected parties about conflicts, limitations, and decision processes. The judgment-quality pole is ObjectivityPrinciple; the content-completeness pole is the Complete Reporting principle."@en ;
+    iao:0000116 "Transparency concerns what a professional discloses to affected parties about conflicts, limitations and decisions. An unbiased judgment and a complete technical report can still leave a conflict of interest undisclosed."@en ;
     rdfs:comment "Essential for maintaining trust and enabling stakeholder participation in professional decisions."@en .
 
 :EnvironmentalStewardshipPrinciple rdf:type owl:Class ;
@@ -224,7 +224,7 @@
     iao:0000119 "National Society of Professional Engineers (2019). Code of Ethics for Engineers. Publication 1102, Rule of Practice II.3.a." ;
     dcterms:source <https://doi.org/10.1016/S0004-3702(03)00135-8> , "NSPE Code of Ethics Rule of Practice II.3.a" ;
     skos:altLabel "adversarial context objectivity principle"@en, "adversarial engagement objectivity principle"@en, "dual role objectivity principle"@en, "report language fairness principle"@en ;
-    iao:0000116 "II.3.a triplet boundary: Objectivity is the JUDGMENT-QUALITY pole of the shared provision, opinions issued unbiased and truthful. The openness-to-parties pole is TransparencyPrinciple; the no-material-omissions pole is the Complete Reporting principle."@en ;
+    iao:0000116 "Objectivity concerns the quality and independence of a judgment. Transparency concerns disclosure to affected parties. Complete Reporting concerns the inclusion of material facts."@en ;
     rdfs:comment "The value that professional judgments and opinions are issued objectively and truthfully, free from bias or undue influence."@en .
 
 :HonestyPrinciple rdf:type owl:Class ; rdfs:subClassOf :ProfessionalVirtuePrinciple ;
@@ -329,7 +329,7 @@
     iao:0000119 "National Society of Professional Engineers (2019). Code of Ethics for Engineers. Publication 1102, Rule of Practice II.3.a." ;
     dcterms:source <https://doi.org/10.1016/S0004-3702(03)00135-8> , "NSPE Code of Ethics Rule of Practice II.3.a" ;
     skos:altLabel "technical completeness principle"@en, "client disservice by incompleteness principle"@en, "expert fact gathering diligence principle"@en, "selective reporting prohibition principle"@en ;
-    iao:0000116 "II.3.a triplet boundary: Complete Reporting is the CONTENT-COMPLETENESS pole of the shared provision, no material facts omitted that qualify or contradict a favored conclusion. The judgment-quality pole is ObjectivityPrinciple; the openness-to-parties pole is TransparencyPrinciple."@en ;
+    iao:0000116 "Complete Reporting concerns the inclusion of material facts, including those that qualify a conclusion. Objectivity concerns judgment. Transparency concerns what the professional discloses to affected parties."@en ;
     rdfs:comment "The value that a professional reports findings completely and does not omit material facts that qualify or contradict a favored conclusion."@en ;
     skos:changeNote "2026-07-02: relabeled from Selective Reporting Prohibition Principle to the positive value the comment states; the prohibition statement itself homes as a core:Constraint per the v2.9.0 boundary sentence. URI unchanged; old label retained as altLabel."@en .
 
@@ -768,13 +768,13 @@ proeth:obligatedparty a owl:DatatypeProperty ;
     rdfs:label "Professional Role"@en ;
     iao:0000115 "A role borne by an agent who practices a profession. A professional role carries obligations that derive from the recognized ends of the profession (in engineering, safeguarding public safety, health, and welfare and delivering competent technical work) and that are codified in an ethical code such as the NSPE Code of Ethics. The code binds whoever claims the professional standing; licensure is a fact about the individual bearer, not part of the role type (Davis 1991). Examples include Engineer, Project Manager, Architect, and Consultant."@en ;
         rdfs:comment "A role borne by an agent who practices a profession. A professional role carries obligations that derive from the recognized ends of the profession (in engineering, safeguarding public safety, health, and welfare and delivering competent technical work) and that are codified in an ethical code such as the NSPE Code of Ethics. The code binds whoever claims the professional standing; licensure is a fact about the individual bearer, not part of the role type (Davis 1991). Examples include Engineer, Project Manager, Architect, and Consultant."@en ;
-        iao:0000116 "Operationalizes the professional side of the universal core:Role. The obligation-generation differentia that the core Role definition attributes to professional roles is axiomatized on this class by its two restrictions, rdfs:subClassOf (proeth-core:hasObligation some proeth-core:Obligation) and rdfs:subClassOf (:governedByCode some :EthicalCode). Obligation generation from the ends of the profession follows the teleological account of Oakley and Cocking (2001); code-binding on whoever claims the professional standing, independent of licensure, follows Davis (1991). Code governance as the source of the principles that direct a member of the profession follows Dennis et al. (2016), who treat an autonomous system as a member of a profession and place the decision-making of the system under the code of ethics already decided upon by the relevant authorities and associations, so that no special ethics for the system is needed. Extraction framing: classify an actor professional-side when the case shows professional practice under code-governed duties, not from the presence of a license or title."@en ;
+        iao:0000116 "The requirements to bear an obligation and to come under an ethical code apply to Professional Role. Moving either restriction to Role would extend it to clients, owners and other participants."@en ;
         iao:0000119 "Oakley and Cocking (2001). Virtue Ethics and Professional Roles. Cambridge University Press." ,
                     "Davis (1991). Thinking Like an Engineer: The Place of a Code of Ethics in the Practice of a Profession. Philosophy & Public Affairs 20(2): 150-167." ,
                     "Dennis et al. (2016). Formal verification of ethical choices in autonomous systems. Robotics and Autonomous Systems 77: 1-14 (doi:10.1016/j.robot.2015.11.012)." ;
         dcterms:source <https://doi.org/10.1016/j.robot.2015.11.012> ; # Dennis et al. 2016
         proeth-core:sourceExcerpt "Dennis et al. (2016, p. 4): \"If machines are seen as special members of a profession, then special ethics that apply solely to machines is not necessary. We can focus not on developing ethical principles but on ensuring that an autonomous system's high-level decision-making is subject to a code of ethics that has already been decided upon by relevant authorities and associations.\""@en ;
-        skos:scopeNote "This class carries the professional-side commitments only, the obligation-existence and code-governance restrictions and the professional-side property domains (governedByCode, pursuesEnd, owesDutyToward). Universal role semantics (principle and obligation filtering, individuation, the archetype axes) stay on core:Role; which profession a role belongs to goes on the occupational subclasses (EngineerRole, ArchitectRole, ConsultantRole, ProjectManagerRole). Per-occupant facts (license, specialty, employer, experience) attach to the role individual per ProfessionalRolePropertyShape, not to this class; nearly 90 percent of US engineers practice unlicensed under the manufacturer's exemption yet remain code-bound (Davis 1991, p. 157 n. 7)."@en ;
+        skos:scopeNote "An engineer can bear professional duties even when the work requires no license. The occupation identifies the professional role. License status and employment circumstances describe the individual engagement."@en ;
         skos:changeNote "2026-10-22: Dennis et al. (2016) added as a definition source for code governance, with the claim stated in the editor note and a verbatim excerpt (proeth-core:sourceExcerpt, p. 4) beside the citation."@en ;
         skos:changeNote "2026-07-06: definition rewritten. The former text foregrounded licensure (often associated with licensure or formal accountability) against Davis 1991 and listed Public Official, an example with no declared class. The differentia is restated as code-codified obligation generation from the recognized ends of the profession; examples align to the declared occupational heads; the iao:0000116, iao:0000119, and skos:scopeNote apparatus added."@en ;
         # Professional roles characteristically bear obligations and are governed by codes
@@ -795,7 +795,7 @@ proeth:obligatedparty a owl:DatatypeProperty ;
     skos:altLabel "Stakeholder"@en, "Stakeholder Role"@en ;
     iao:0000115 "A role borne by a party with standing in a case (a client, owner, employer, contractor, or affected member of the public) whose role type does not itself generate profession-based obligations and is not governed by a professional ethical code. Duties a participant holds from contract or law are case facts on the individual, not commitments of the role type. Examples include Client, Owner, Contractor, and Public."@en ;
     rdfs:comment "A role borne by a party with standing in a case (a client, owner, employer, contractor, or affected member of the public) whose role type does not itself generate profession-based obligations and is not governed by a professional ethical code. Duties a participant holds from contract or law are case facts on the individual, not commitments of the role type. Examples include Client, Owner, Contractor, and Public."@en ;
-    skos:scopeNote "The disjointness with ProfessionalRole holds between role classes, not persons; the same person may bear a professional role in one engagement and a participant role in another (cf. the spheres-of-morality reading on core:Role). The class carries no obligation-existence commitment; the universal definitional schema is RoleDefinitionShape."@en ;
+    skos:scopeNote "The disjointness with Professional Role applies to the roles a person bears. The same person may act as an engineer in one engagement and as a client in another."@en ;
     skos:changeNote "2026-07-06: definition given a positive genus (standing in the case) and aligned to the declared participant heads; Community Member dropped (no declared class); the code-governance exclusion stated to match the narrowed governedByCode domain."@en .
 
 # Keep ProfessionalRole and ParticipantRole disjoint to avoid mixing semantics
@@ -814,9 +814,9 @@ proeth:obligatedparty a owl:DatatypeProperty ;
     rdfs:label "Relational Role"@en ;
     iao:0000115 "A role individuated by the duty relationship it establishes toward a counterparty audience, the party toward which the duties of the role run, not by the occupation or attributes of its bearer. Its subtypes are the four relational archetypes derived from the audience categories of Kong et al. (2020), :ProviderClientRole (duties toward a client), :ProfessionalPeerRole (duties toward practitioner peers), :EmployerRelationshipRole (duties toward an employing organization), and :PublicResponsibilityRole (duties toward the general public). Structural head of the relational archetype axis, complementary to the occupational axis headed by :ProfessionalRole and :ParticipantRole."@en ;
     rdfs:comment "A role individuated by the duty relationship it establishes toward a counterparty audience, the party toward which the duties of the role run, not by the occupation or attributes of its bearer. Its subtypes are the four relational archetypes derived from the audience categories of Kong et al. (2020), :ProviderClientRole (duties toward a client), :ProfessionalPeerRole (duties toward practitioner peers), :EmployerRelationshipRole (duties toward an employing organization), and :PublicResponsibilityRole (duties toward the general public). Structural head of the relational archetype axis, complementary to the occupational axis headed by :ProfessionalRole and :ParticipantRole."@en ;
-    iao:0000116 "Operationalizes the audience-relationship part of the core:Role individuation, under which a role is individuated in part by the audience relationships it establishes. The four archetypes realize the identity-role categories of Kong et al. (2020), who read codes of ethics for the relationships a professional displays toward audiences such as the client, the professional peer, the employer, and the public; the extraction scheme groups role attribution into the same four categories (provider-client, professional peer, employer relationship, public responsibility). Each archetype is a reasoner-inferred defined class carrying an owl:equivalentClass restriction on the actor edge that marks its counterparty (proeth-core:hasClient, proeth-core:professionalPeerOf, proeth-core:employedBy, :owesDutyToward), so a role classifies into its archetype from the committed relationship edges, not from a hand-assigned category. The rdfs:subClassOf :RelationalRole on each archetype is asserted, not entailed, because this head is a primitive class."@en ;
+    iao:0000116 "The relationship to a counterparty determines membership in each of the four defined subclasses. Each also requires an explicit link to Relational Role because the superclass has no equivalent class axiom from which that link follows."@en ;
     iao:0000119 "Kong et al. (2020). Corpus-based empirical approach to professionalism: Identifying interactional roles and dispositions in professional codes of ethics. Journal of Applied Linguistics and Professional Practice 14(1): 3-28." ;
-    skos:scopeNote "The relational axis is orthogonal to the occupational axis, so a relational archetype composes with any occupational archetype without crossing the disjointness between :ProfessionalRole and :ParticipantRole. The exception is :PublicResponsibilityRole, whose defining :owesDutyToward edge has rdfs:domain :ProfessionalRole; the class is professional-side by entailment and by an explicit rdfs:subClassOf :ProfessionalRole, so it composes only with professional-side occupational archetypes. Neither this head nor its four defined subclasses carries the :archetypeAxis marker; presence of that annotation enrolls a class as an occupational-resolver placement target, and relational classification is reasoner-inferred from the actor edges, not annotated."@en ;
+    skos:scopeNote "A role can have both occupational and relational classifications. Public Responsibility Role requires professional standing because owesDutyToward has Professional Role as its domain."@en ;
     skos:changeNote "2026-07-06: annotation restructured to the component pattern (definition, editor note, definition source, scope note). The prior text, duplicated across iao:0000115 and rdfs:comment, stated the axis mechanics without saying what a relational role is; the definition now gives the counterparty-audience differentia with the four Kong-derived archetypes as subtypes, the Kong et al. (2020) grounding moved to iao:0000116 and iao:0000119, and the mechanics moved to the skos:scopeNote, which states the live archetypeAxis convention. No logical axioms changed."@en .
 
 #################################################################
@@ -898,7 +898,7 @@ proeth:obligatedparty a owl:DatatypeProperty ;
     iao:0000115 "Professional role defining obligations to the broader public and society, creating duties of public welfare protection that can override client or employer interests, grounded in NSPE Fundamental Canon 1 (hold paramount the safety, health, and welfare of the public)."@en ;
     skos:definition "Professional role defining obligations to the broader public and society, creating duties of public welfare protection that can override client or employer interests, grounded in NSPE Fundamental Canon 1 (hold paramount the safety, health, and welfare of the public)." ;
     rdfs:comment "Societal obligation that can override other professional duties. Defined class (monadic): a Role that owesDutyToward some PublicInterest. Adheres to :PublicWelfarePrinciple, the principle carrying the NSPE Canon 1 grounding." ;
-    skos:scopeNote "A Role bearing :owesDutyToward toward the general public (:PublicInterest). Monadic; the counterparty is a party class, not a role-to-role pairing."@en ;
+    skos:scopeNote "The professional owes the duty to the public, represented by Public Interest. Affected people can separately bear a Public Role."@en ;
     iao:0000119 "National Society of Professional Engineers (2019). Code of Ethics for Engineers. Publication 1102, Fundamental Canon 1." ;
     dcterms:source "NSPE Code of Ethics Fundamental Canon 1" ;
     proeth:nspeReference "Fundamental Canon 1" ;
@@ -941,7 +941,6 @@ proeth:obligatedparty a owl:DatatypeProperty ;
     rdfs:label "Ethical Code"@en ;
     iao:0000115 "A formal document that codifies ethical principles and professional conduct requirements for a profession (e.g. the NSPE, IEEE, or ACM code of ethics). As a document (IAO:0000310 via Guideline) it contains principles, obligations, and constraints, and is itself a professional-knowledge Resource; it is not itself a principle."@en ;
     rdfs:comment "A formal document that codifies ethical principles and professional conduct requirements for a profession (e.g. the NSPE, IEEE, or ACM code of ethics). As a document (IAO:0000310 via Guideline) it contains principles, obligations, and constraints, and is itself a professional-knowledge Resource; it is not itself a principle."@en ;
-    iao:0000116 "Grounded in Frankel (1989), for whom a code is an enabling document, a distillation of collective experience and reflection that offers guidance by simplifying the moral universe, and Davis (1991), for whom a code is a convention between professionals. McLaren (2003) uses codes as extensional inputs but does not originate this resource type."@en ;
     skos:scopeNote "The code TYPE is the kind of formal document; a specific code present in a case (the NSPE Code of Ethics) is an INDIVIDUAL of this class, and its provisions are CodeProvisions linked by containsProvision, not Resources."@en ;
     iao:0000119 "Frankel (1989). Professional codes: why, how, and with what impact? Journal of Business Ethics 8(2-3): 109-115 (doi:10.1007/BF00382575)." ,
                 "Davis (1991). Thinking like an engineer: the place of a code of ethics in the practice of a profession. Philosophy & Public Affairs 20(2): 150-167." ;
@@ -1211,7 +1210,7 @@ proeth:obligatedparty a owl:DatatypeProperty ;
     iao:0000115 "Documented cases from ethics review boards providing precedential knowledge and analogical reasoning patterns for similar situations."@en ;
     skos:definition "Documented cases from ethics review boards providing precedential knowledge and analogical reasoning patterns for similar situations." ;
     rdfs:comment "Concrete instances that exemplify principle application" ;
-    iao:0000116 "Grounded in McLaren (2003): principles acquire their meaning extensionally, through the accumulated cases that cite them, so precedent cases are the knowledge source that grounds abstract principles in professional reality. Attribution lineage: Ashley and McLaren 1995 (the case-based-reasoning technique), McLaren 2003 (SIROCCO); this is McLaren's core contribution to the Resource component."@en ;
+    iao:0000116 "A prior opinion can illustrate how the Board applied a principle to particular facts. Represent the opinion as a knowledge source separately from the principle it illustrates."@en ;
     iao:0000119 "McLaren (2003). Extensionally defining principles and cases in ethics: an AI model. Artificial Intelligence 150(1-2): 145-181 (doi:10.1016/S0004-3702(03)00135-8)." ;
     dcterms:references <https://doi.org/10.1016/S0004-3702(03)00135-8> .
 
@@ -1225,7 +1224,7 @@ proeth:obligatedparty a owl:DatatypeProperty ;
     iao:0000115 "Industry standards and specifications defining acceptable practice (e.g., ISO, IEEE, ASME standards) that embody collective professional agreement on technical acceptability and minimum competence benchmarks."@en ;
     skos:definition "Industry standards and specifications defining acceptable practice (e.g., ISO, IEEE, ASME standards) that embody collective professional agreement on technical acceptability and minimum competence benchmarks." ;
     rdfs:comment "Collective professional agreement on technical acceptability" ;
-    skos:scopeNote "An extension native to this ontology (engineering domain), not derived from a cited ethics-reasoning source. The committed standard individuals in engineering-ethics carry catalog identifiers, publisher, and currency verified against the issuing bodies; a statute or regulation such as Section 508 is typed LegalResource instead." .
+    skos:scopeNote "A technical standard specifies criteria for acceptable practice. A statute or regulation that incorporates a standard remains a Legal Resource. The standard and the legal instrument can be cited separately." .
 
 :LegalResource rdf:type owl:Class ;
     rdfs:subClassOf proeth-core:Resource ;
@@ -1233,7 +1232,7 @@ proeth:obligatedparty a owl:DatatypeProperty ;
     iao:0000115 "Laws, regulations, and statutes governing professional practice that establish legal boundaries and compliance requirements for professional activities."@en ;
     skos:definition "Laws, regulations, and statutes governing professional practice that establish legal boundaries and compliance requirements for professional activities." ;
     rdfs:comment "Legal framework constraining professional practice" ;
-    skos:scopeNote "An extension native to this ontology rather than a type from a cited ethics-reasoning source, with roots in legal case-based reasoning (Bench-Capon and Sartor 2003); treating legal materials as an ethics resource reflects the society-profession nexus (Frankel 1989, his coinage)." ;
+    skos:scopeNote "A statute or regulation consulted in a case is a Legal Resource. A limit on conduct that the statute or regulation imposes is a Legal Constraint." ;
     iao:0000119 "Bench-Capon and Sartor (2003). A model of legal reasoning with cases incorporating theories and values. Artificial Intelligence 150(1-2): 97-143 (doi:10.1016/S0004-3702(03)00108-5)." ,
                 "Frankel (1989). Professional codes: why, how, and with what impact? Journal of Business Ethics 8(2-3): 109-115 (doi:10.1007/BF00382575)." ;
     dcterms:source <https://doi.org/10.1016/S0004-3702(03)00108-5> , # Bench-Capon and Sartor 2003
@@ -1247,8 +1246,7 @@ proeth:obligatedparty a owl:DatatypeProperty ;
     rdfs:label "Reference Material" ;
     iao:0000115 "Handbooks, manuals, guides, and other documentation supporting professional practice with technical and procedural knowledge."@en ;
     skos:definition "Handbooks, manuals, guides, and other documentation supporting professional practice with technical and procedural knowledge." ;
-    rdfs:comment "Supporting documentation for professional practice" ;
-    skos:scopeNote "An extension native to this ontology, not from a cited ethics source; structurally grounded in the Information Artifact Ontology (documents and manuals as information content entities, iao:0000030, the parent of proeth-core:Resource)." .
+    rdfs:comment "Supporting documentation for professional practice" .
 
 # Documents that exist within the case events. Kept outside proeth-core:Resource, which is
 # a professional knowledge source individuated by its source kind.
@@ -1260,7 +1258,7 @@ proeth:obligatedparty a owl:DatatypeProperty ;
     skos:definition "An information content entity that a participant produces, holds, or consults within the events of a case, such as a report, a data set, drawings, inspection records, or photographs, whose content concerns the case situation."@en ;
     skos:example "a firm's report on a public engagement process; groundwater monitoring data; an inspector's prior reports and photographs of a bridge"@en ;
     rdfs:comment "A document of the case situation, as distinct from a professional knowledge source"@en ;
-    skos:scopeNote "An extension native to this ontology, grounded in the Information Artifact Ontology. The documents participants act on shape what they know and can do: an action that uses a case document (:usesDocument) and realizes a capability (proeth-core:realizesCapability) connects the document to that capability."@en .
+    skos:scopeNote "A report can supply evidence that an engineer used a capability. Link the report and the capability through the action in which the engineer used the report. Possession of the report alone establishes no exercise of that capability."@en .
 
 :heldBy rdf:type owl:ObjectProperty ;
     rdfs:domain :CaseDocument ;
@@ -1299,7 +1297,7 @@ proeth:LegalConstraint a owl:Class ;
     rdfs:label "Legal Constraint"@en ;
     iao:0000115 "Constraints arising from legal requirements and statutes that establish inviolable boundaries on professional action."@en ;
     rdfs:comment "Constraints arising from legal requirements and statutes that establish inviolable boundaries on professional action."@en ;
-    iao:0000116 "Grounded in Stenseke (2024): what separates legal from moral rules is that legal rules are backed by legislative mechanisms of jurisdiction and may be enforced by the state. The inviolable-boundary framing is design language from the component-level account (hard limits that benefit alone cannot justify crossing); Stenseke himself stresses that legal application is interpretively open, so the citation grounds the source-of-bindingness differentia, not absoluteness."@en ;
+    iao:0000116 "A legal constraint derives its force from the applicable law. Classifying it as binding leaves open whether the law applies to the facts under consideration."@en ;
     iao:0000119 "Stenseke (2024). On the computational complexity of ethics: moral tractability for minds and machines. Artificial Intelligence Review 57(4) (doi:10.1007/s10462-024-10732-3)." ;
     skos:changeNote "2026-07-07: Kroll 2020 dropped as decorative (his accountability chapter carries no statute or inviolable-boundary content; his causality-fault-duty claim is cited on core:Action); Stenseke re-grounded on his legal-versus-moral enforcement point and moved out of the definitional slot (the two-register rule)."@en ;
     dcterms:references <https://doi.org/10.1007/s10462-024-10732-3> . # Stenseke 2024
@@ -1360,7 +1358,6 @@ proeth:SafetyConstraint a owl:Class ;
     rdfs:label "Safety Constraint"@en ;
     iao:0000115 "Forbids actions that would breach applicable safety requirements, bounding the permissible action space to conduct that keeps those requirements satisfied."@en ;
     rdfs:comment "Forbids actions that would breach applicable safety requirements, bounding the permissible action space to conduct that keeps those requirements satisfied."@en ;
-    iao:0000116 "Grounded in Arkin (2008): the ethical-governor architecture bounds behavior with safety precepts evaluated as constraints, verified content-level (the constraint construct is load-bearing throughout the paper). Moved out of the definitional slot per the two-register rule."@en ;
     iao:0000119 "Arkin (2008). Governing lethal behavior: embedding ethics in a hybrid deliberative/reactive robot architecture. HRI 2008: 121-128 (doi:10.1145/1349822.1349839)." ;
     dcterms:references <https://doi.org/10.1145/1349822.1349839> . # Arkin 2008
 
@@ -1636,7 +1633,7 @@ proeth:RelationalArchetype a owl:NamedIndividual, skos:Concept ;
     skos:notation "relational" ; skos:prefLabel "relational"@en ;
     rdfs:label "Relational archetype"@en ;
     skos:definition "Classifies the bearer by the duty relationship the role establishes (provider-client, professional-peer, employer, public-responsibility)."@en ;
-    skos:scopeNote "Not used as a proeth:archetypeAxis annotation value; the relational archetype is a reasoner-inferred owl:equivalentClass defined class (ProviderClientRole and its siblings) derived from the role-to-role relationship edges. Documented here to record the axis."@en ;
+    skos:scopeNote "A relationship such as hasClient can establish a relational role in addition to the bearer’s occupational role. An occupational title alone does not establish that relationship."@en ;
     dcterms:source "Kong et al. (2020)." .
 
 proeth:RoleSpecializationScheme a skos:ConceptScheme ;
@@ -1817,7 +1814,7 @@ proeth:FunctionSpecialization a owl:NamedIndividual, skos:Concept ;
     rdfs:label "Public Role"@en ;
     iao:0000115 "The occupational role borne by members of the public and affected community stakeholders in a case; the role side of the collective party :PublicInterest. The professional duty side is :PublicResponsibilityRole. No IFC equivalent, since IFC has no public or society role."@en ;
     :archetypeAxis :OccupationalArchetype ; skos:altLabel "public"@en, "community"@en, "citizen"@en, "resident"@en, "neighbor"@en, "society"@en, "affected party"@en ;
-    skos:scopeNote "The altLabel affected party is deliberately broad; affected-stakeholder standing with no more specific declared head routes here via the occupational resolver."@en ;
+    skos:scopeNote "An affected resident may have standing in a case without being a client or an owner. Public Role captures that standing."@en ;
     rdfs:comment "The occupational role borne by members of the public and affected community stakeholders in a case; the role side of the collective party :PublicInterest. The professional duty side is :PublicResponsibilityRole. No IFC equivalent, since IFC has no public or society role."@en .
 :ContractorRole rdf:type owl:Class ; rdfs:subClassOf :ParticipantRole ;
     rdfs:label "Contractor Role"@en ; skos:exactMatch ifcrole:Contractor ; skos:closeMatch ifcrole:Subcontractor ;

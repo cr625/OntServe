@@ -155,7 +155,14 @@ def _property_metadata(g, prop, kind, soft_typing=False):
         meta['soft_typing'] = True
     if (prop, OWL.deprecated, rdflib.Literal(True)) in g:
         meta['deprecated'] = True
+    # Property pages use the same definition card as classes and individuals.
+    notes = sorted(str(note) for note in g.objects(prop, SKOS.scopeNote)
+                   if isinstance(note, rdflib.Literal))
+    if notes:
+        meta['scopeNote'] = notes[0] if len(notes) == 1 else notes
     return meta
+
+
 PROETHICA_NS = 'http://proethica.org/ontology/'
 PROETHICA_INTERMEDIATE_NS = 'http://proethica.org/ontology/intermediate#'
 PROETHICA_CORE_NS = 'http://proethica.org/ontology/core#'

@@ -449,3 +449,16 @@ def test_case_individual_preferred_label_preserves_original_reference():
     assert labels[str(case)] == 'Possible Violation'
     assert labels[str(other)] == 'Discovery'
     assert (case, RDFS.label, Literal('Discovery')) in g
+
+
+def test_property_scope_notes_reach_the_reader_index():
+    from rdflib import Graph, Literal, URIRef
+    from rdflib.namespace import SKOS
+    from web.entity_extraction import _property_metadata
+
+    graph = Graph()
+    subject = URIRef('https://example.org/terms#bounds')
+    graph.add((subject, SKOS.scopeNote, Literal('Same bearer.')))
+    assert _property_metadata(graph, subject, 'object')['scopeNote'] == 'Same bearer.'
+    graph.add((subject, SKOS.scopeNote, Literal('Same case.')))
+    assert _property_metadata(graph, subject, 'object')['scopeNote'] == ['Same bearer.', 'Same case.']

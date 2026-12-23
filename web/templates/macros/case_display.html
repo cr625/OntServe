@@ -62,10 +62,6 @@
     </div>
     {% endif %}
 
-    {# Inherited / contextual definitions (skos:scopeNote). Each note carries a
-       leading [source] tag written at commit time (e.g. "[proethica-intermediate]
-       ...") so the primary definition (skos:definition, shown above) and the
-       inherited one are not confused when stacked. Mirrors the ProEthica review UI. #}
     {% set scope_notes = entity.properties.get('scopeNote') if (entity.properties is mapping) else none %}
     {% if scope_notes and scope_notes is string %}{% set scope_notes = [scope_notes] %}{% endif %}
 
@@ -81,12 +77,9 @@
 
     {% if scope_notes %}
     {% for note in scope_notes %}
-    {% set has_tag = note.startswith('[') and ']' in note %}
-    <div class="inherited-note">
-        <div class="card-kicker">
-            Inherited{% if has_tag %} from {{ note.split(']')[0][1:] }}{% endif %}
-        </div>
-        <div class="entity-comment small fst-italic">{{ note.split(']', 1)[1].strip() if has_tag else note }}</div>
+    <div class="scope-note">
+        <div class="card-kicker">Scope note</div>
+        <div class="entity-comment small fst-italic">{{ note }}</div>
     </div>
     {% endfor %}
     {% endif %}

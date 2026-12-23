@@ -130,3 +130,17 @@ def test_wrong_case_classes_and_support_nodes_do_not_get_the_individual_template
                              (CASE.replace('/151#', '/15#')+'I', 'individual', {})]:
         entity = SimpleNamespace(uri=uri, entity_type=kind, properties=props)
         assert case_display.case_individual_classification(entity, '151', {}) is None
+
+
+def test_scope_note_preserves_literal_and_does_not_imply_inheritance(template):
+    env = template.environment.overlay()
+    env.filters = {**env.filters, 'extract_name': str}
+    note = '[discussion] The limit applies to peak flow.'
+    entity = SimpleNamespace(entity_type='individual', label='Runoff', uri=CASE+'Runoff',
+                             parent_uri=None, properties={'scopeNote': note}, comment='A design limit.')
+    case_card = env.get_template('macros/case_display.html').module.render_entity_card
+    detail = env.get_template('macros/component_sections.html').module.definition_card
+    for html in (case_card(entity), detail(entity, dict(scope_notes=[note]))):
+        assert 'Scope note' in html
+        assert 'Inherited' not in html
+        assert html.count(note) == 1

@@ -37,7 +37,7 @@ _DESCRIPTION_KEYS = frozenset({'caseinvolvement', 'casecontext'})
 # dtupleComponent: the D-tuple letter (R/P/O/...) is already shown in the page header.
 # changeNote is version history: internal change rationale, kept in the TTL and the
 # DB version rows but not rendered on the public pages (2026-07-06 decision; the
-# iao:0000116 editor note, by contrast, is deliberate display and prompt content).
+# iao:0000116 annotation explains a modelling choice on the definition card).
 _SKIP_KEYS = frozenset({'type', 'NamedIndividual', 'rdf_types', 'rdf_superclasses', 'named_individual',
                         'dtupleComponent', 'changeNote'})
 
@@ -46,7 +46,7 @@ _DEFINITION_LAYER_GROUP = {
     'definition': 'definition',          # skos:definition textual definition (primary)
     'IAO_0000115': 'definition',         # IAO textual definition (primary; same group)
     'IAO_0000119': 'definition_source',  # definition source / citations
-    'IAO_0000116': 'editor_note',        # editor note / extraction framing
+    'IAO_0000116': 'editor_note',        # editorial guidance
     'sourceExcerpt': 'source_excerpt',   # proeth-core:sourceExcerpt, a page-cited quote from a 119 source
 }
 
@@ -207,11 +207,7 @@ def categorize_entity_properties(entity, focus=None, *, class_sources=()):
             groups['gloss'].extend(str(v) for v in vals if v)
             continue
 
-        # skos:scopeNote is an inherited / contextual definition (e.g. the matched
-        # parent class's definition), distinct from the entity's own primary
-        # definition (rdfs:comment / skos:definition). Collect the raw values so the
-        # Definition card can render them demarcated rather than burying them as a
-        # core attribute. Each value carries a leading [source] tag from commit time.
+        # A scope note describes the boundary of the annotated term.
         if key.lower() == 'scopenote':
             vals = value if isinstance(value, list) else [value]
             groups['scope_notes'].extend(str(v) for v in vals if v)
