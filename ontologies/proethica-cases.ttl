@@ -285,14 +285,17 @@ proeth-cases:decidedByAgent a owl:ObjectProperty ;
 ###############################################################
 # Citation treatment vocabulary (v3.1.0)
 #
-# How the board USES a cited case, following the treatment-signal
-# convention of legal citator services (Shepard's Citations): a citing
-# reference is classified by its effect on the cited authority. The terms
-# are ProEthica's own; each concept records its nearest Shepard's signal
-# in an editorial note. The extraction prompt vocabulary block in
-# proethica/app/routes/scenario_pipeline/step4/precedents.py
-# (CITATION_TREATMENTS) must match these skos:definition strings verbatim;
-# tests/unit/test_precedent_vocabulary.py enforces the correspondence.
+# ProEthica classifies how the Board uses a cited case. The original
+# comparisons with Shepard's Citations were approximate guides to usage.
+#   supporting       Followed
+#   distinguishing   Distinguished
+#   analogizing      Explained or Harmonized
+#   overruling       Overruled, Limited or Questioned
+#
+# Each skos:notation and skos:definition must match the corresponding
+# key and value in CITATION_TREATMENTS in
+# proethica/app/services/step4_synthesis/precedents.py.
+# ProEthica checks the match in tests/unit/test_precedent_vocabulary.py.
 ###############################################################
 
 proeth-cases:citationType a owl:DatatypeProperty ;
