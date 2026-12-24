@@ -1,0 +1,39 @@
+@prefix core: <http://proethica.org/ontology/core#> .
+@prefix proeth: <http://proethica.org/ontology/intermediate#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+proeth:CityCouncilOfficialRole rdfs:subClassOf proeth:ParticipantRole ;
+    skos:definition "A member or chair of a municipal council in this role participates in the council’s business."@en .
+
+proeth:ExpertWitnessRole rdfs:subClassOf core:Role ;
+    skos:definition "A person in this role offers or considers offering an opinion based on specialized knowledge in a hearing, mediation or other proceeding."@en ;
+    skos:scopeNote "The opinion may concern proposed testimony. Identify the witness’s profession, qualifications and appearance separately when the facts establish them."@en .
+
+proeth:InspectorEngineerRole rdfs:subClassOf proeth:EngineerRole ;
+    skos:definition "An engineer in this role inspects a structure, property or work and uses engineering judgment to assess and report its condition."@en ;
+    skos:scopeNote "The assignment determines the scope of the inspection. An engineer may observe a defect outside that scope without being qualified to determine its cause."@en .
+
+proeth:InspectorRole rdfs:subClassOf core:Role ;
+    skos:definition "An inspector examines a structure, property or work to assess its condition or compliance with specified requirements."@en ;
+    skos:scopeNote "The assignment may include reporting defects. Authority to enforce a code depends on a separate grant of authority."@en .
+
+proeth:ProfessionalSocietyRole rdfs:subClassOf proeth:ParticipantRole ;
+    skos:definition "A professional membership organization, its governing body or a chapter in this role sets standards for practice, advises members or considers a position on a professional issue."@en ;
+    skos:scopeNote "Professional societies may discipline their members. Statutory authority over a license belongs to the designated licensing body."@en .
+
+proeth:PublicAuthorityRole rdfs:subClassOf proeth:ParticipantRole ;
+    skos:definition "A government agency in this role administers a public program or project. It may propose work, award a contract, fund a project or review submissions."@en .
+
+proeth:PublicBodyRole rdfs:subClassOf proeth:ParticipantRole ;
+    skos:definition "A board, commission, council or other public body in this role considers a proposal or a measure in a public proceeding."@en .
+
+proeth:SupervisorRole rdfs:subClassOf core:Role ;
+    skos:definition "A supervisor directs or oversees another person’s work within an organization."@en .
+
+proeth:TechnicalSpecialistRole rdfs:subClassOf proeth:ParticipantRole ;
+    skos:definition "A specialist in this role contributes knowledge from a particular field to an assessment or decision."@en .
+
+proeth:TechnicianRole rdfs:subClassOf proeth:ParticipantRole ;
+    skos:definition "A person in this role performs technical tasks such as sampling, operating equipment or preparing drawings under direction."@en ;
+    skos:scopeNote "Direction of the work and employment are distinct relationships. A person who directs the work need not be the employer."@en .

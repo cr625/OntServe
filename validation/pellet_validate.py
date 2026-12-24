@@ -20,11 +20,12 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass, field, asdict
+from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
 import rdflib
-from rdflib import Graph, OWL, RDF, URIRef, Literal
+from rdflib import Graph, OWL, RDF, RDFS, URIRef, Literal
 
 ONTSERVE_ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ONTSERVE_ROOT / "web"
@@ -45,13 +46,11 @@ CASES_TTL = ONTSERVE_ROOT / "ontologies" / "proethica-cases.ttl"
 # can type the nspe: CodeProvision individuals the establishedBy/citesProvision edges
 # target; before this the objects were untyped in every Pellet/SHACL run).
 NSPE_TTL = ONTSERVE_ROOT / "ontologies" / "NSPE Code of Ethics.ttl"
-# NOTE: the discovered-class store (proethica-intermediate-extended.ttl) is deliberately
-# NOT loaded here. It is cross-case and append-only, so loading it wholesale imports every
-# case's drift into every other case's validation (measured 2026-06-01: it dropped the corpus
-# from 119/119 to 117/119 and carries a SafetyObligation self-loop). The per-case
-# _add_missing_subclass_declarations patch reconstructs each case's own subClassOf-core from
-# its individuals' materialized direct type, which is local and drift-free. A normalized (D15)
-# lean case validates correctly under that patch with no extended load. See ontology-architecture.md.
+EXTENDED_TTL = ONTSERVE_ROOT / "ontologies" / "proethica-intermediate-extended.ttl"
+ROLE = URIRef("http://proethica.org/ontology/core#Role")
+
+# Never merge the whole discovered vocabulary. It contains examples from
+# unrelated cases and axioms outside the role hierarchy.
 
 log = logging.getLogger(__name__)
 
@@ -160,6 +159,51 @@ def _add_missing_subclass_declarations(g: Graph) -> int:
     return added
 
 
+@lru_cache(maxsize=1)
+def _role_parents(path: Path, modified_ns: int, size: int) -> dict:
+    """Index named role parents once per local version, including cross-file chains."""
+    hierarchy = Graph()
+    for source in (CORE_TTL, INTERMEDIATE_TTL, path):
+        hierarchy.parse(str(source), format="turtle")
+    parents = {}
+    pending = [ROLE]
+    seen = set()
+    while pending:
+        parent = pending.pop()
+        if parent in seen:
+            continue
+        seen.add(parent)
+        for child in hierarchy.subjects(RDFS.subClassOf, parent):
+            if isinstance(child, URIRef) and child != parent:
+                parents.setdefault(child, set()).add(parent)
+                pending.append(child)
+    return parents
+
+
+def _include_role_parents(graph: Graph, case: Graph) -> None:
+    """Follow only the named ancestors of roles used by this case.
+
+    These assertions come from the shared vocabulary. Do not infer a
+    profession from a label or add a missing parent from another individual.
+    Some test and standalone installations have no discovered vocabulary.
+    """
+    try:
+        stat = EXTENDED_TTL.stat()
+    except FileNotFoundError:
+        return
+    parents = _role_parents(EXTENDED_TTL, stat.st_mtime_ns, stat.st_size)
+    pending = set(case.objects(None, RDF.type)) | set(case.objects(None, RDFS.subClassOf))
+    seen = set()
+    while pending:
+        child = pending.pop()
+        if child in seen:
+            continue
+        seen.add(child)
+        for parent in parents.get(child, ()):
+            graph.add((child, RDFS.subClassOf, parent))
+            pending.add(parent)
+
+
 def _build_merged_graph(case_content: str) -> Graph:
     g = Graph()
     # Foundation stub first: the curated BFO/IAO/RO subset core aligns to, declared
@@ -170,7 +214,9 @@ def _build_merged_graph(case_content: str) -> Graph:
     g.parse(str(INTERMEDIATE_TTL), format="turtle")
     g.parse(str(CASES_TTL), format="turtle")
     g.parse(str(NSPE_TTL), format="turtle")
-    g.parse(data=case_content, format="turtle")
+    case = Graph().parse(data=case_content, format="turtle")
+    g += case
+    _include_role_parents(g, case)
 
     # Remove ALL owl:imports triples — we've merged everything we need locally.
     for s, p, o in list(g.triples((None, OWL.imports, None))):

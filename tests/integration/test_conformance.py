@@ -186,24 +186,25 @@ def test_function_and_relationship_require_a_bearer_and_case_evidence():
 
 
 def test_unresolved_class_declarations_do_not_erase_a_role_type():
-    """Cases 137 and 79 assert intermediate types without local parent axioms."""
+    """A function still needs a bearer and a source when local axioms are absent."""
     warnings = _role_warnings("""
     case:Office a core:Role, int:GovernmentOfficialRole ;
         int:textReferences "The director acted for the city." .
     case:Inspection a core:Role, int:InspectorRole, int:EmployerRelationshipRole ;
         int:textReferences "The city employed an inspector." .
     case:Director core:hasRole case:Office .
-    case:Staff core:hasRole case:Inspection .
+
     """)
     assert set(warnings) == {"Inspection"}
     assert "InspectorRole" in warnings["Inspection"]
+    assert "Link the role" in warnings["Inspection"]
 
 
 def test_generic_roles_and_unsupported_occupations_still_warn():
     """A second type or a plausible label cannot supply a missing parent."""
     warnings = _role_warnings("""
-    int:ExpertWitnessRole a owl:Class ; rdfs:subClassOf core:Role .
-    case:Witness a int:ExpertWitnessRole ; int:textReferences "An expert testified." .
+    case:UnmappedWitness a owl:Class ; rdfs:subClassOf core:Role .
+    case:Witness a case:UnmappedWitness ; int:textReferences "An expert testified." .
     case:Technician a owl:Class ; rdfs:subClassOf core:Role .
     case:UnmappedSpecialty a owl:Class ; rdfs:subClassOf int:ProviderClientRole ;
         int:specializationAxis int:FunctionSpecialization .
@@ -337,3 +338,22 @@ def test_statement_fields_on_their_component_conform():
 ])
 def test_statement_field_of_another_component_is_reported(body, node):
     assert _statement_violations(body) == {("StatementMatchesComponentShape", node)}
+
+
+def test_inspection_and_testimony_are_functions_with_evidence(monkeypatch):
+    import pellet_validate
+
+    monkeypatch.setattr(pellet_validate, "EXTENDED_TTL",
+                        ONTSERVE_ROOT / "tests/fixtures/reviewed_roles.ttl")
+    warnings = _role_warnings("""
+    case:Bridge a core:Role, int:InspectorRole ;
+        int:textReferences "The retired inspector examined the bridge." .
+    case:Testimony a int:ExpertWitnessRole ;
+        int:textReferences "A considered giving expert testimony." .
+    case:Home a int:InspectorEngineerRole .
+    case:Missing a int:ExpertWitnessRole .
+    case:Inspector core:hasRole case:Bridge .
+    case:Engineer core:hasRole case:Home, case:Testimony, case:Missing .
+    """)
+    assert set(warnings) == {"Missing"}
+    assert "Cite the case passage" in warnings["Missing"]

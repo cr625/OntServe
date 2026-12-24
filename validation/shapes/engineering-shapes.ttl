@@ -28,8 +28,8 @@ pesh: a owl:Ontology ;
 # parent. The broad Role, ProfessionalRole, ParticipantRole and RelationalRole
 # classes alone leave the classification open.
 #
-# The gate loads the intermediate ontology and local class declarations. The
-# latter often give only core:Role as parent. For functions and participation
+# Use shared role parents when available. A local declaration often gives
+# only core:Role as parent. For functions and participation
 # with no axis in that graph, identify the class by IRI, including its subtypes.
 # FunctionSpecialization describes an occupational specialty (e.g. design).
 # It does not identify an institution's function in a case.
@@ -87,7 +87,10 @@ pesh:RoleArchetypeShape
                         proeth:AdjudicatoryRole, proeth:EthicsAdjudicatorRole,
                         proeth:ProfessionalEthicsAdjudicatorRole,
                         # Standing in an engagement or participation in proceedings.
-                        # ExpertWitnessRole specifically denotes an engineer.
+                        # Inspection and testimony do not establish a profession.
+                        proeth:InspectorRole, proeth:ExpertWitnessRole,
+                        proeth:BusinessManagerRole, proeth:ManagementRole,
+                        proeth:OrganizationEntityRole,
                         proeth:CompetitorRole, proeth:ConflictedPartyRole,
                         proeth:AffectedPartyRole, proeth:ThirdPartyRole, proeth:EndUserRole,
                         proeth:AdvocacyRole, proeth:StakeholderRole,
