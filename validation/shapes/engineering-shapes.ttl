@@ -11,51 +11,111 @@
 # ProEthica ENGINEERING-domain conformance shapes. Layers on core-shapes.ttl
 # (auto-loaded by validation/conformance.py for domain=engineering). Run with
 # pyshacl inference='owlrl' so the subClassOf* closure (scm-sco) is materialized
-# before validation: a role facet whose leaf class chains through an occupational
-# archetype then carries the archetype as an inferred rdf:type, which the shape
-# below checks for. A different domain (e.g. legal) ships its own
-# <domain>-shapes.ttl with its own archetype set; no code changes.
+# before validation. The engineering shapes check the inferred types and
+# ancestry of each role. Other domains supply their own shapes.
 
 pesh: a owl:Ontology ;
     rdfs:label "ProEthica engineering conformance shapes" ;
     sh:declare [ sh:prefix "core"   ; sh:namespace "http://proethica.org/ontology/core#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "proeth" ; sh:namespace "http://proethica.org/ontology/intermediate#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "rdf"    ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "rdfs"   ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "xsd"    ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "skos"   ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] .
 
-# RoleArchetypeShape: every role must pass through an OCCUPATIONAL archetype on
-# its way to core:Role; nothing attaches directly to core:Role (or bfo:0000023)
-# without an occupational kind. The occupational archetypes (EngineerRole,
-# ClientRole, OwnerRole, ...) are tagged proeth:archetypeAxis "occupational" in
-# proethica-intermediate.ttl. After the OWL-RL closure, a correctly-archetyped
-# role facet carries one of those archetypes as an inferred rdf:type; a facet
-# typed straight to core:Role (or only to a RELATIONAL archetype such as
-# ProfessionalPeerRole) does not, and is flagged.
+# Check each most specific named role type after OWL-RL inference. An employment
+# relationship on the same individual cannot supply a technician's occupational
+# parent. The broad Role, ProfessionalRole, ParticipantRole and RelationalRole
+# classes alone leave the classification open.
 #
-# Severity is sh:Warning, not sh:Violation: an un-archetyped role is not
-# logically inconsistent (Pellet stays consistent), it is architecturally
-# incomplete. The warning surfaces the "unmapped tail" -- roles whose label
-# matched no archetype synonym in the commit-time resolver -- so it can be
-# repaired (add a synonym / archetype) without failing the conformance gate.
+# The gate loads the intermediate ontology and local class declarations. The
+# latter often give only core:Role as parent. For functions and participation
+# with no axis in that graph, identify the class by IRI, including its subtypes.
+# FunctionSpecialization describes an occupational specialty (e.g. design).
+# It does not identify an institution's function in a case.
 pesh:RoleArchetypeShape
     a sh:NodeShape ;
     sh:targetClass core:Role ;
-    rdfs:label "Role passes through an occupational archetype" ;
-    # Severity is set on the shape (pyshacl reads sh:severity from the shape, not
-    # the constraint node) so the result is a Warning, not a Violation: an
-    # un-archetyped role is architecturally incomplete, not logically inconsistent.
+    rdfs:label "Role classification and case evidence" ;
     sh:severity sh:Warning ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Role individual does not chain through any occupational archetype (it attaches to core:Role without an occupational kind such as EngineerRole/ClientRole/OwnerRole). Add the occupational archetype as a parent of its role class, or extend the resolver synonyms." ;
+        sh:message "Review {?value}. {?issue}" ;
         sh:prefixes pesh: ;
         sh:select """
-            SELECT $this
+            SELECT DISTINCT $this ?value ?issue
             WHERE {
-                FILTER NOT EXISTS {
-                    $this rdf:type ?arch .
-                    ?arch proeth:archetypeAxis proeth:OccupationalArchetype .
+                # Keep a directly asserted intermediate type even when its
+                # declaration is missing from the case. Fall back to core:Role
+                # only if there is no more specific named classification.
+                OPTIONAL {
+                    $this rdf:type ?type .
+                    FILTER (isIRI(?type) && ?type != core:Role)
+                    FILTER (EXISTS { ?type rdfs:subClassOf core:Role } ||
+                            (STRSTARTS(STR(?type), STR(proeth:)) &&
+                             NOT EXISTS { ?type rdfs:subClassOf ?parent }))
+                    FILTER NOT EXISTS {
+                        $this rdf:type ?specific .
+                        ?specific rdfs:subClassOf ?type .
+                        FILTER (isIRI(?specific) && ?specific != ?type)
+                        FILTER NOT EXISTS { ?type rdfs:subClassOf ?specific }
+                    }
                 }
+                BIND (COALESCE(?type, core:Role) AS ?value)
+                BIND (EXISTS {
+                    ?value rdfs:subClassOf ?head .
+                    ?head proeth:archetypeAxis proeth:OccupationalArchetype .
+                } AS ?occupational)
+
+                # The ontology defines duty relationships through RelationalRole.
+                BIND (EXISTS {
+                    ?value rdfs:subClassOf proeth:RelationalRole .
+                    FILTER (?value != proeth:RelationalRole)
+                } AS ?relationship)
+                BIND (EXISTS {
+                    ?value rdfs:subClassOf* ?kind .
+                    FILTER (?kind IN (
+                        # Institutional functions and offices
+                        proeth:ProcurementAuthorityRole, proeth:PublicAuthorityRole,
+                        proeth:RegulatoryAuthorityRole, proeth:PublicBodyRole, proeth:GovernanceRole,
+                        proeth:GovernmentRole, proeth:GovernmentalAuthorityRole,
+                        proeth:GovernmentalDecisionMakerRole, proeth:GovernmentOfficialRole,
+                        proeth:MunicipalityRole, proeth:MunicipalOfficialRole,
+                        proeth:CityCouncilOfficial, proeth:CityCouncilOfficialRole,
+                        proeth:ProfessionalSocietyRole, proeth:StandardsCommitteeMember,
+                        proeth:EthicsReviewBoardRole, proeth:AdjudicatingBodyRole,
+                        proeth:AdjudicatoryRole, proeth:EthicsAdjudicatorRole,
+                        proeth:ProfessionalEthicsAdjudicatorRole,
+                        # Standing in an engagement or participation in proceedings.
+                        # ExpertWitnessRole specifically denotes an engineer.
+                        proeth:CompetitorRole, proeth:ConflictedPartyRole,
+                        proeth:AffectedPartyRole, proeth:ThirdPartyRole, proeth:EndUserRole,
+                        proeth:AdvocacyRole, proeth:StakeholderRole,
+                        proeth:SiteRepresentativeRole, proeth:UtilityRepresentativeRole,
+                        proeth:ProviderRole, proeth:SupervisorRole
+                    ))
+                } AS ?function)
+                # Some positional heads (e.g. RegulatoryAuthorityRole) also
+                # identify a function. A positional tag alone gives no evidence.
+                FILTER (!?occupational || ?relationship || ?function)
+                BIND (EXISTS {
+                    ?party core:hasRole $this .
+                    FILTER (isIRI(?party) && ?party != $this)
+                } AS ?hasBearer)
+                BIND (EXISTS {
+                    $this proeth:textReferences ?quote .
+                    FILTER (isLiteral(?quote) && (LANG(?quote) != "" || DATATYPE(?quote) = xsd:string)
+                            && REGEX(STR(?quote), "[^\\\\s]"))
+                } AS ?hasSource)
+
+                BIND (IF((?relationship || ?function) &&
+                         (?occupational || NOT EXISTS { ?value proeth:specializationAxis ?axis }),
+                    CONCAT(IF(?hasBearer, "", "Link the role to the agent who bears it."),
+                           IF(!?hasBearer && !?hasSource, " ", ""),
+                           IF(?hasSource, "", "Cite the case passage supporting this role.")),
+                    "Verify the occupational parent if the case identifies an occupation. Otherwise, identify the specific function or relationship the case supports."
+                ) AS ?issue)
+                FILTER (STRLEN(?issue) > 0)
             }
         """ ;
     ] .

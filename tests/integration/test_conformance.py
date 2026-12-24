@@ -144,6 +144,86 @@ def test_role_archetype_shape_passes_archetyped_role():
     assert not bad, [(v.severity, v.focus_node) for v in bad]
 
 
+def _role_warnings(patterns: str):
+    result = validate_conformance_content("role-classification", _HDR + patterns)
+    assert result.error is None, result.error
+    assert result.conforms, result.violations
+    warnings = [v for v in result.violations if v.source_shape == "RoleArchetypeShape"]
+    assert all(v.severity == "Warning" for v in warnings)
+    return {v.focus_node.removeprefix(CASE): v.message for v in warnings}
+
+
+def test_function_participation_and_joint_responsibility_need_no_occupation():
+    """Case 118. The agency procures services and two bidders share a duty."""
+    assert _role_warnings("""
+    int:ProcurementAuthorityRole a owl:Class ; rdfs:subClassOf int:ParticipantRole .
+    int:CompetitorRole a owl:Class ; rdfs:subClassOf core:Role .
+    case:Bidder a owl:Class ; rdfs:subClassOf int:CompetitorRole .
+    case:Procurement a int:ProcurementAuthorityRole ;
+        core:isRoleOf case:Agency ; int:textReferences "The agency solicited proposals." .
+    case:Bidding a case:Bidder ; int:textReferences "Firm B submitted a proposal." .
+    case:Protest a int:PublicResponsibilityRole ;
+        int:textReferences "The two firms protested on public safety grounds."@en .
+    case:FirmB core:hasRole case:Bidding, case:Protest .
+    case:FirmC core:hasRole case:Protest .
+    """) == {}
+
+
+def test_function_and_relationship_require_a_bearer_and_case_evidence():
+    warnings = _role_warnings("""
+    int:GovernmentalDecisionMakerRole a owl:Class ; rdfs:subClassOf core:Role .
+    case:Commission a int:GovernmentalDecisionMakerRole ;
+        int:textReferences "The commission voted." .
+    case:Peer a int:ProfessionalPeerRole ; int:textReferences "   " .
+    case:Reviewer a int:RegulatoryAuthorityRole ; int:caseInvolvement "Reviewed a report." .
+    case:Person core:hasRole case:Peer, case:Reviewer .
+    """)
+    assert set(warnings) == {"Commission", "Peer", "Reviewer"}
+    assert "agent" in warnings["Commission"]
+    for role in ("Peer", "Reviewer"):
+        assert "case passage" in warnings[role]
+    assert all("occupational parent" not in msg for msg in warnings.values())
+
+
+def test_unresolved_class_declarations_do_not_erase_a_role_type():
+    """Cases 137 and 79 assert intermediate types without local parent axioms."""
+    warnings = _role_warnings("""
+    case:Office a core:Role, int:GovernmentOfficialRole ;
+        int:textReferences "The director acted for the city." .
+    case:Inspection a core:Role, int:InspectorRole, int:EmployerRelationshipRole ;
+        int:textReferences "The city employed an inspector." .
+    case:Director core:hasRole case:Office .
+    case:Staff core:hasRole case:Inspection .
+    """)
+    assert set(warnings) == {"Inspection"}
+    assert "InspectorRole" in warnings["Inspection"]
+
+
+def test_generic_roles_and_unsupported_occupations_still_warn():
+    """A second type or a plausible label cannot supply a missing parent."""
+    warnings = _role_warnings("""
+    int:ExpertWitnessRole a owl:Class ; rdfs:subClassOf core:Role .
+    case:Witness a int:ExpertWitnessRole ; int:textReferences "An expert testified." .
+    case:Technician a owl:Class ; rdfs:subClassOf core:Role .
+    case:UnmappedSpecialty a owl:Class ; rdfs:subClassOf int:ProviderClientRole ;
+        int:specializationAxis int:FunctionSpecialization .
+    case:Occupation a case:Technician, int:EmployerRelationshipRole ;
+        int:textReferences "The firm employed a technician." .
+    case:Specialty a case:UnmappedSpecialty ; int:textReferences "The firm designed it." .
+    case:Bare a core:Role ; rdfs:label "Procurement Authority Role" .
+    case:Participant a int:ParticipantRole ; int:textReferences "A attended." .
+    case:Relationship a int:RelationalRole ; int:textReferences "A attended." .
+    case:Professional a int:ProfessionalRole .
+    case:Person core:hasRole case:Witness, case:Occupation, case:Specialty, case:Bare,
+        case:Participant, case:Relationship, case:Professional .
+    """)
+    assert set(warnings) == {
+        "Witness", "Occupation", "Specialty", "Bare", "Participant", "Relationship", "Professional",
+    }
+    assert "Technician" in warnings["Occupation"]
+    assert "occupational parent" in warnings["Specialty"]
+
+
 # --- Obligation links of a resolution without defeat (proethica-cases v3.9.0) ---------------
 
 def _resolution_violations(patterns: str) -> set:
