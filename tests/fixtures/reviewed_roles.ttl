@@ -37,3 +37,7 @@ proeth:TechnicalSpecialistRole rdfs:subClassOf proeth:ParticipantRole ;
 proeth:TechnicianRole rdfs:subClassOf proeth:ParticipantRole ;
     skos:definition "A person in this role performs technical tasks such as sampling, operating equipment or preparing drawings under direction."@en ;
     skos:scopeNote "Direction of the work and employment are distinct relationships. A person who directs the work need not be the employer."@en .
+
+proeth:MunicipalOfficialRole rdfs:subClassOf proeth:ParticipantRole ;
+    skos:definition "A municipal official acts for a city or town in the conduct of its public business."@en ;
+    skos:scopeNote "The office may involve supervising staff, advising the council or speaking for the municipality. Employment by the municipality requires separate evidence."@en .

@@ -150,7 +150,12 @@ def _role_warnings(patterns: str):
     assert result.conforms, result.violations
     warnings = [v for v in result.violations if v.source_shape == "RoleArchetypeShape"]
     assert all(v.severity == "Warning" for v in warnings)
-    return {v.focus_node.removeprefix(CASE): v.message for v in warnings}
+    # A participant can hold several roles. Keep every finding for that person.
+    by_node = {}
+    for warning in warnings:
+        node = warning.focus_node.removeprefix(CASE)
+        by_node.setdefault(node, []).append(warning.message)
+    return {node: "\n".join(sorted(messages)) for node, messages in by_node.items()}
 
 
 def test_function_participation_and_joint_responsibility_need_no_occupation():
@@ -197,6 +202,7 @@ def test_unresolved_class_declarations_do_not_erase_a_role_type():
     """)
     assert set(warnings) == {"Inspection"}
     assert "InspectorRole" in warnings["Inspection"]
+    assert "EmployerRelationshipRole" in warnings["Inspection"]
     assert "Link the role" in warnings["Inspection"]
 
 
