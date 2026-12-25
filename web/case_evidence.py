@@ -95,19 +95,26 @@ def board_analyses(graph, case_id):
     return views
 
 
-def decision_target_labels(graph, case_id, uri, relationships):
-    """Use the case label for decision targets whose identifiers lose punctuation."""
-    if graph is None or (URIRef(uri), RDF.type, CASES.DecisionPoint) not in graph:
-        return {}
+def case_target_labels(graph, case_id, uri, relationships):
+    """Use the current case labels for roles and decision references.
+
+    A role's identifier can outlive an earlier interpretation of the
+    party's involvement. Other vocabularies retain their own display rules.
+    """
     namespace = f"http://proethica.org/ontology/case/{case_id}#"
+    if graph is None or not str(uri).startswith(namespace):
+        return {}
+    decision = (URIRef(uri), RDF.type, CASES.DecisionPoint) in graph
     labels = {}
     for predicate, targets in relationships:
-        if predicate not in ('involvesObligation', 'involvesConstraint', 'subject'):
-            continue
+        decision_ref = decision and predicate in ('involvesObligation', 'involvesConstraint', 'subject')
         for target in targets:
-            if target.startswith(namespace):
-                label = graph.value(URIRef(target), RDFS.label)
-                if isinstance(label, Literal) and label:
+            if not target.startswith(namespace):
+                continue
+            node = URIRef(target)
+            if decision_ref or (node, RDF.type, CORE.Role) in graph:
+                label = graph.value(node, RDFS.label)
+                if isinstance(label, Literal) and str(label).strip():
                     labels[target] = str(label)
     return labels
 

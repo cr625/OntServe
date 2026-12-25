@@ -17,10 +17,29 @@ def test_decision_target_label_comes_from_its_own_case():
     other = "http://proethica.org/ontology/case/91#Firm_AER"
     graph.add((evidence.URIRef(other), RDFS.label, Literal("Firm AE&R in another case")))
     refs = [('involvesConstraint', [str(NS.Firm_AER), other, str(NS.Missing)])]
-    assert evidence.decision_target_labels(graph, 19, str(NS.DP1), refs) == {
+    assert evidence.case_target_labels(graph, 19, str(NS.DP1), refs) == {
         str(NS.Firm_AER): "Firm AE&R"}
-    assert not evidence.decision_target_labels(graph, 19, str(NS.Other), refs)
-    assert not evidence.decision_target_labels(graph, 19, str(NS.DP1), [('citesProvision', [str(NS.Firm_AER)])])
+    assert not evidence.case_target_labels(graph, 19, str(NS.Other), refs)
+    assert not evidence.case_target_labels(graph, 19, str(NS.DP1), [('citesProvision', [str(NS.Firm_AER)])])
+
+
+def test_role_links_use_the_current_label_even_when_the_identifier_is_older():
+    graph = Graph()
+    role = NS.Plaintiff_Injured_Party
+    other = Namespace("http://proethica.org/ontology/case/91#")
+    label = "Plaintiff in the Personal Injury Case"
+    for node in (role, other.Plaintiff, NS.Unlabelled):
+        graph.add((node, RDF.type, evidence.CORE.Role))
+    graph.add((role, RDFS.label, Literal(label)))
+    graph.add((other.Plaintiff, RDFS.label, Literal("Another plaintiff")))
+    graph.add((NS.Unlabelled, RDFS.label, Literal(" ")))
+    graph.add((NS.NotARole, RDFS.label, Literal("Not a role")))
+    targets = [str(node) for node in (role, other.Plaintiff, NS.Unlabelled, NS.NotARole)]
+    for predicate in ("hasClient", "hasRole"):
+        refs = [(predicate, targets)]
+        assert evidence.case_target_labels(graph, 19, str(NS.B), refs) == {str(role): label}
+        assert not evidence.case_target_labels(graph, 19, str(other.B), refs)
+        assert not evidence.case_target_labels(None, 19, str(NS.B), refs)
 
 
 @pytest.fixture

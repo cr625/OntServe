@@ -363,3 +363,52 @@ def test_inspection_and_testimony_are_functions_with_evidence(monkeypatch):
     """)
     assert set(warnings) == {"Missing"}
     assert "Cite the case passage" in warnings["Missing"]
+
+
+def test_participant_work_requires_a_bearer_and_evidence(monkeypatch):
+    """Case 120 establishes directed work without naming a job title."""
+    import pellet_validate
+
+    monkeypatch.setattr(pellet_validate, "EXTENDED_TTL",
+                        ONTSERVE_ROOT / "tests/fixtures/reviewed_roles.ttl")
+    warnings = _role_warnings("""
+    case:DrawingPreparation a owl:Class ; rdfs:subClassOf int:TechnicianRole .
+    case:Drawing a case:DrawingPreparation ;
+        int:textReferences "Others used CADD under B's direction." .
+    case:Sampling a int:TechnicianRole, int:EmployerRelationshipRole ;
+        int:textReferences "The firm's technician took samples." .
+    case:Advice a int:LegalCounselRole ;
+        int:textReferences "The attorneys advised T before the deposition." .
+    case:Office a int:AdministrativeStaffRole ;
+        int:textReferences "The assistant had the envelope." .
+    case:Assessment a int:TechnicalSpecialistRole ;
+        int:textReferences "The biologist identified a threat to a species." .
+    case:Operators core:hasRole case:Drawing .
+    case:A core:hasRole case:Sampling .
+    case:Counsel core:hasRole case:Advice .
+    case:Assistant core:hasRole case:Office .
+    case:Biologist core:hasRole case:Assessment .
+    case:Uncited a int:TechnicianRole ; int:textReferences "   " .
+    case:Person core:hasRole case:Uncited .
+    case:NoParty a int:LegalCounselRole ; int:textReferences "Counsel spoke." .
+    case:Unknown a owl:Class ; rdfs:subClassOf int:ParticipantRole .
+    case:Unclassified a case:Unknown ; int:textReferences "A took part." .
+    case:A core:hasRole case:Unclassified .
+    """)
+    assert set(warnings) == {"Uncited", "NoParty", "Unclassified"}
+    assert "Cite the case passage" in warnings["Uncited"]
+    assert "Link the role" in warnings["NoParty"]
+    assert "occupational parent" in warnings["Unclassified"]
+
+
+def test_work_name_without_participant_ancestry_still_warns(monkeypatch, tmp_path):
+    import pellet_validate
+
+    monkeypatch.setattr(pellet_validate, "EXTENDED_TTL", tmp_path / "absent.ttl")
+    warnings = _role_warnings("""
+    int:TechnicianRole a owl:Class ; rdfs:subClassOf core:Role .
+    case:Assignment a int:TechnicianRole ; int:textReferences "A took samples." .
+    case:Person core:hasRole case:Assignment .
+    """)
+    assert set(warnings) == {"Assignment"}
+    assert "occupational parent" in warnings["Assignment"]

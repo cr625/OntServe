@@ -35,9 +35,16 @@ proeth:TechnicalSpecialistRole rdfs:subClassOf proeth:ParticipantRole ;
     skos:definition "A specialist in this role contributes knowledge from a particular field to an assessment or decision."@en .
 
 proeth:TechnicianRole rdfs:subClassOf proeth:ParticipantRole ;
-    skos:definition "A person in this role performs technical tasks such as sampling, operating equipment or preparing drawings under direction."@en ;
-    skos:scopeNote "Direction of the work and employment are distinct relationships. A person who directs the work need not be the employer."@en .
+    skos:definition "A person in this role carries out technical work such as taking samples, operating equipment or preparing drawings under direction."@en ;
+    skos:scopeNote "The work can establish this role even when the person’s job title is unknown. Direction of the work alone does not establish employment."@en .
 
 proeth:MunicipalOfficialRole rdfs:subClassOf proeth:ParticipantRole ;
     skos:definition "A municipal official acts for a city or town in the conduct of its public business."@en ;
     skos:scopeNote "The office may involve supervising staff, advising the council or speaking for the municipality. Employment by the municipality requires separate evidence."@en .
+
+proeth:AdministrativeStaffRole rdfs:subClassOf proeth:ParticipantRole ;
+    skos:definition "Administrative staff support an office by handling correspondence, records, appointments or other office business."@en .
+
+proeth:LegalCounselRole rdfs:subClassOf proeth:ParticipantRole ;
+    skos:definition "Legal counsel advises or represents a party in a legal matter or proceeding."@en ;
+    skos:scopeNote "Counsel may explain a proposal to a public body, advise a witness or question a witness on behalf of a party. The client and the witness may be different people."@en .

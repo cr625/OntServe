@@ -792,10 +792,10 @@ def register_detail_routes(bp):
                 and entity.entity_type == 'individual'):
             from web.case_display import case_individual_classification
             classification = case_individual_classification(entity, case_id, hierarchy)
-            from web.case_evidence import decision_target_labels, individual_view
+            from web.case_evidence import case_target_labels, individual_view
             from web.ontology_routes.helpers.graphs import current_graph
             graph = current_graph(ontology)
-            prop_groups['target_labels'] = decision_target_labels(
+            prop_groups['target_labels'] = case_target_labels(
                 graph, case_id, entity.uri, prop_groups['relationships'])
             if request.args.get('view') != 'standard':
                 individual = individual_view(graph, case_id, entity.uri)

@@ -96,6 +96,12 @@ pesh:RoleArchetypeShape
                         proeth:AdvocacyRole, proeth:StakeholderRole,
                         proeth:SiteRepresentativeRole, proeth:UtilityRepresentativeRole,
                         proeth:ProviderRole, proeth:SupervisorRole
+                    ) || (
+                        # The work identifies a function in this case. Require
+                        # the shared participant parent as well as the IRI.
+                        ?kind IN (proeth:AdministrativeStaffRole, proeth:LegalCounselRole,
+                                  proeth:TechnicalSpecialistRole, proeth:TechnicianRole)
+                        && EXISTS { ?kind rdfs:subClassOf proeth:ParticipantRole }
                     ))
                 } AS ?function)
                 # Some positional heads (e.g. RegulatoryAuthorityRole) also
