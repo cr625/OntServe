@@ -12,7 +12,7 @@ import re
 from urllib.parse import urlsplit
 
 from rdflib import Literal, RDF, RDFS, URIRef, Namespace
-from rdflib.namespace import OWL, PROV
+from rdflib.namespace import OWL, PROV, SKOS
 
 from web.case_citations import CASES, CORE, PROETH
 
@@ -96,7 +96,7 @@ def board_analyses(graph, case_id):
 
 
 def case_target_labels(graph, case_id, uri, relationships):
-    """Use the current case labels for roles and decision references.
+    """Use the current case labels for roles, decisions and Code applications.
 
     A role's identifier can outlive an earlier interpretation of the
     party's involvement. Other vocabularies retain their own display rules.
@@ -105,17 +105,23 @@ def case_target_labels(graph, case_id, uri, relationships):
     if graph is None or not str(uri).startswith(namespace):
         return {}
     decision = (URIRef(uri), RDF.type, CASES.DecisionPoint) in graph
+    provision = (URIRef(uri), RDF.type, CASES.CodeProvisionReference) in graph
     labels = {}
     for predicate, targets in relationships:
+        application = provision and predicate == 'appliesTo'
         decision_ref = decision and predicate in ('involvesObligation', 'involvesConstraint', 'subject')
         for target in targets:
             if not target.startswith(namespace):
                 continue
             node = URIRef(target)
-            if decision_ref or (node, RDF.type, CORE.Role) in graph:
-                label = graph.value(node, RDFS.label)
-                if isinstance(label, Literal) and str(label).strip():
-                    labels[target] = str(label)
+            if application or decision_ref or (node, RDF.type, CORE.Role) in graph:
+                # A reviewed action can retain its extraction label for lookup.
+                predicates = (SKOS.prefLabel, RDFS.label) if application else (RDFS.label,)
+                for field in predicates:
+                    label = graph.value(node, field)
+                    if isinstance(label, Literal) and str(label).strip():
+                        labels[target] = str(label)
+                        break
     return labels
 
 

@@ -3,11 +3,29 @@ from hashlib import sha256
 
 import pytest
 from rdflib import Graph, Literal, Namespace, RDF, RDFS
-from rdflib.namespace import OWL
+from rdflib.namespace import OWL, SKOS
 
 from web import case_evidence as evidence
 
 NS = Namespace("http://proethica.org/ontology/case/19#")
+
+
+def test_provision_links_preserve_qualifications_in_the_current_case():
+    graph = Graph()
+    graph.add((NS.P, RDF.type, evidence.CASES.CodeProvisionReference))
+    graph.add((NS.Rules_In_Force, RDFS.label, Literal("Board’s assumption about procurement rules")))
+    graph.add((NS.Discovery, RDFS.label, Literal("Discovery of alteration")))
+    graph.add((NS.Discovery, SKOS.prefLabel, Literal("Owners report conflicting findings")))
+    other = Namespace("http://proethica.org/ontology/case/91#")
+    graph.add((other.Discovery, SKOS.prefLabel, Literal("Different findings")))
+    targets = [str(node) for node in (NS.Rules_In_Force, NS.Discovery, other.Discovery, NS.Missing)]
+    refs = [('appliesTo', targets)]
+    assert evidence.case_target_labels(graph, 19, str(NS.P), refs) == {
+        str(NS.Rules_In_Force): "Board’s assumption about procurement rules",
+        str(NS.Discovery): "Owners report conflicting findings",
+    }
+    assert not evidence.case_target_labels(graph, 19, str(NS.Other), refs)
+    assert not evidence.case_target_labels(graph, 19, str(NS.P), [('referencesProvision', targets)])
 
 
 def test_decision_target_label_comes_from_its_own_case():
