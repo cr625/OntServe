@@ -1,5 +1,5 @@
 """Class hierarchy + ancestor-closure helpers (split from helpers.py)."""
-from sqlalchemy import select, or_
+from sqlalchemy import func, select, or_
 
 from web.models import db, Ontology, OntologyEntity
 
@@ -44,7 +44,8 @@ def _is_secondary_parent_of(uri):
     """SQL filter: entities whose properties JSON lists `uri` in rdf_superclasses (the asserted
     named parents beyond the single-valued materialized parent_uri; written at extraction only
     for multi-parent classes). Text match on the serialized array; URIs contain no quotes."""
-    return OntologyEntity.properties.op('->>')('rdf_superclasses').like(f'%"{uri}"%')
+    # Underscores and percent escapes in IRIs must match literally in LIKE.
+    return OntologyEntity.properties.op('->>')('rdf_superclasses').contains(f'"{uri}"', autoescape=True)
 
 
 def get_entity_children(ontology, entity):
@@ -175,6 +176,21 @@ def _hierarchy_node(uri, is_current=False):
             'linkable': ontology is not None}
 
 
+def _subclass_sources(rows):
+    """One child per IRI for this parent, with links to its other declarations."""
+    groups = {}
+    for uri, label, name, props, is_base in rows:
+        groups.setdefault(uri, {})[name] = (label, props, is_base)
+    for uri, sources in groups.items():
+        home = _canonical_upper_ontology(uri)
+        primary = min(sources, key=lambda name: (
+            name != home, name == 'proethica-foundation', not sources[name][2], name
+        ))
+        label, props, _ = sources[primary]
+        others = sorted(sources.keys() - {primary})
+        yield uri, label, primary, props, others
+
+
 def class_hierarchy(entity, child_cap=25):
     """Build the BFO-rooted ancestry chain (owl:Thing first, this class last) plus this
     class's direct structural subclasses (core + intermediate layers, not per-case ABoxes),
@@ -220,8 +236,9 @@ def class_hierarchy(entity, child_cap=25):
     else:
         anc_uris = _class_ancestor_uris(entity)      # [entity.uri, parent, ..., owl:Thing]
         chain = [_hierarchy_node(u, is_current=(u == entity.uri)) for u in reversed(anc_uris)]
-    rows = db.session.execute(
-        select(OntologyEntity.uri, OntologyEntity.label, Ontology.name, OntologyEntity.properties)
+    children_query = (
+        select(OntologyEntity.uri, OntologyEntity.label, Ontology.name,
+               OntologyEntity.properties, Ontology.is_base)
         .join(Ontology, Ontology.id == OntologyEntity.ontology_id)
         .where(or_(OntologyEntity.parent_uri == entity.uri,
                    _is_secondary_parent_of(entity.uri)),
@@ -232,8 +249,18 @@ def class_hierarchy(entity, child_cap=25):
                # should not clutter the Class Hierarchy -- mirrors the deprecated filters in the
                # domain-props + Referenced-By sections below (op('->>') JSON access per line 521).
                OntologyEntity.properties.op('->>')('deprecated').is_distinct_from('true'))
-        .order_by(Ontology.name, OntologyEntity.label).limit(child_cap + 1)
-    ).all()
+    )
+    # Limit classes, not declarations. Fetch every in-scope source of each
+    # selected child, even when it sorts beyond the first page.
+    page = (children_query.with_only_columns(OntologyEntity.uri)
+            .group_by(OntologyEntity.uri)
+            .order_by(func.min(Ontology.name), func.min(OntologyEntity.label), OntologyEntity.uri)
+            .limit(child_cap + 1))
+    rows = db.session.execute(
+        children_query.where(OntologyEntity.uri.in_(page))
+        .order_by(Ontology.name, OntologyEntity.label, OntologyEntity.uri)
+    )
+    subclasses = list(_subclass_sources(rows))
 
     def _axes(props):
         # archetypeAxis (occupational/relational) + specializationAxis (discipline/function), so the
@@ -249,10 +276,10 @@ def class_hierarchy(entity, child_cap=25):
                 (p.get('specializationAxis') or '').strip() or None)
 
     children = []
-    for (u, lbl, name, props) in rows[:child_cap]:
+    for u, lbl, name, props, others in subclasses[:child_cap]:
         arch, spec = _axes(props)  # now SKOS concept URIs (RoleArchetypeAxis/RoleSpecialization scheme)
         children.append({'uri': u, 'label': lbl or _uri_fragment(u),
-                         'fragment': _uri_fragment(u), 'ontology': name,
+                         'fragment': _uri_fragment(u), 'ontology': name, 'other_sources': others,
                          'archetype_axis': arch, 'specialization_axis': spec})
 
     # The axis values are SKOS concept URIs. Resolve each to its concept so the badge shows the concept's
@@ -282,7 +309,7 @@ def class_hierarchy(entity, child_cap=25):
     _rank = {('occupational', 'discipline'): 0, ('occupational', 'function'): 1, ('occupational', None): 2}
     children.sort(key=lambda c: (_rank.get((c['archetype_axis'], c['specialization_axis']), 3),
                                  (c['label'] or '').lower()))
-    return {'chain': chain, 'children': children, 'children_overflow': len(rows) > child_cap}
+    return {'chain': chain, 'children': children, 'children_overflow': len(subclasses) > child_cap}
 
 
 def entity_secondary_parents(entity):

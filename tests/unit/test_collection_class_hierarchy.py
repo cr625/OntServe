@@ -307,3 +307,25 @@ def test_case_scene_downloads_follow_shared_run_evidence():
     assert [scene["record"]["iri"] for scene in scenes] == [str(ns.file)]
     assert [file["url"] for file in scenes[0]["downloads"]] == ["https://example.org/model.xml"]
     assert case_scene_downloads(index, ns.relatedCase) == []
+
+
+def test_child_iri_retains_hosted_sources_and_both_parents(templates):
+    first = ('base', NS.rstrip('#'), HEAD + """
+        t:Parent a owl:Class . t:Other a owl:Class .
+        t:Term a owl:Class ; rdfs:label "One term" ; rdfs:subClassOf t:Parent, t:Other .
+    """)
+    duplicate = ('module', 'https://example.org/module', HEAD + """
+        t:Term a owl:Class ; rdfs:subClassOf t:Parent .
+    """)
+    term = NS + 'Term'
+    index = Hierarchy([first, duplicate], [('base', term, 'One term'), ('module', term, 'One term')])
+    render = templates.get_template('macros/component_sections.html').module.class_hierarchy_card
+    for name in ('Parent', 'Other'):
+        view = index.entity(URIRef(NS + name))
+        child, = view['hierarchy']['children']
+        assert child['ontology'] == 'base'
+        assert child['uri'] == term
+        assert child['other_sources'] == ['module']
+        html = str(render(view['hierarchy'], {'name': 'base'}, focus=view))
+        assert html.count('href="/entity/base/Term"') == 1
+        assert html.count('href="/entity/module/Term"') == 1

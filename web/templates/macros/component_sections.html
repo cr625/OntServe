@@ -287,10 +287,15 @@
             {% for child in hierarchy.children %}
             <li style="padding-left: min({{ child_indent * 1.5 }}rem, {{ child_indent * 3 }}vw);">
                 <span class="text-muted">&#8627; </span>
-                {% if child.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=child.ontology, fragment=child.fragment) }}">{{ child.label }}</a>{% elif child.external %}<a href="{{ child.external }}">{{ child.label }}</a>{% else %}{{ child.label }}{% endif %}
+                {% if child.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=child.ontology, fragment=child.fragment) }}"{% if child.uri %} title="{{ child.uri }}"{% endif %}>{{ child.label }}</a>{% elif child.external %}<a href="{{ child.external }}">{{ child.label }}</a>{% else %}{{ child.label }}{% endif %}
                 {% if child.specialization_axis %}{% if child.specialization_concept %}<a class="chip" href="{{ url_for('ontology.entity_detail', ontology_name=child.specialization_concept.ontology, fragment=child.specialization_concept.fragment) }}" title="{{ child.specialization_concept.definition }}">{{ child.specialization_axis }}</a>{% else %}<span class="chip" title="specialization axis">{{ child.specialization_axis }}</span>{% endif %}{% endif %}
                 {# archetype-axis ("occupational") badge intentionally NOT rendered: since the relational pole was retired as an annotation the axis is single-valued, so the badge always read "occupational" and distinguished nothing (confusing on participant heads especially). The marker stays in the ontology -- it is the load-bearing selector for the occupational resolver -- and it still drives the child ordering below (child.archetype_axis in the _rank sort); only the redundant badge is dropped. Specialization (discipline/function) still renders above. #}
                 {% if child.ontology and child.ontology != ontology.name %}<span class="text-muted small">({{ child.ontology }})</span>{% endif %}
+                {% if child.other_sources %}
+                <span class="text-muted small"> · Also declared in
+                    {% for source in child.other_sources %}<a href="{{ url_for('ontology.entity_detail', ontology_name=source, fragment=child.fragment) }}">{{ 'ProEthica Foundation' if source == 'proethica-foundation' else source }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+                </span>
+                {% endif %}
             </li>
             {% endfor %}
             {% if hierarchy.children_overflow %}

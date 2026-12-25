@@ -183,3 +183,69 @@ class TestCrossOntologyFallback:
         assert response.status_code == 200
         # Should show the primary ontology's version
         assert b'From primary' in response.data
+
+
+@pytest.fixture
+def hierarchy_sources(db_session, helpers):
+    bfo = helpers.create_test_ontology(db_session, name='bfo')
+    copy = helpers.create_test_ontology(db_session, name='proethica-foundation')
+    yield bfo, copy
+    # Other collection fixtures seed real ontology names only when absent.
+    db_session.delete(copy)
+    db_session.delete(bfo)
+    db_session.commit()
+
+
+@pytest.mark.integration
+def test_hierarchy_counts_full_iris_before_limiting_children(db_session, helpers, hierarchy_sources):
+    from web.ontology_routes.helpers import class_hierarchy
+
+    bfo, copy = hierarchy_sources
+    prefix = 'http://purl.obolibrary.org/obo/'
+    parent = helpers.create_test_entity(db_session, bfo, 'parent', prefix + 'BFO_0000020')
+    other = helpers.create_test_entity(db_session, bfo, 'other', prefix + 'BFO_0000002')
+    iri = prefix + 'BFO_0000017'
+    for owner in (copy, bfo):
+        child = helpers.create_test_entity(db_session, owner, 'realizable entity', iri)
+        child.parent_uri = parent.uri
+        child.properties = {'rdf_superclasses': [other.uri]}
+    db_session.commit()
+
+    result = class_hierarchy(parent, child_cap=1)
+    child, = result['children']
+    assert not result['children_overflow']
+    assert child['ontology'] == 'bfo'
+    assert child['other_sources'] == ['proethica-foundation']
+    assert class_hierarchy(other)['children'] == [child]
+
+    # The same label and fragment in another namespace still identify a separate class.
+    second = helpers.create_test_entity(db_session, copy, 'realizable entity',
+                                        'https://example.org/schema#BFO_0000017')
+    second.parent_uri = parent.uri
+    db_session.commit()
+    assert class_hierarchy(parent, child_cap=1)['children_overflow']
+    result = class_hierarchy(parent, child_cap=2)
+    assert {entry['uri'] for entry in result['children']} == {iri, second.uri}
+    assert not result['children_overflow']
+
+
+@pytest.mark.integration
+def test_hierarchy_groups_different_labels_and_matches_parent_iri_literally(db_session, helpers):
+    from web.ontology_routes.helpers import class_hierarchy
+
+    home = helpers.create_test_ontology(db_session, name='test-vocabulary')
+    module = helpers.create_test_ontology(db_session, name='test-extension')
+    home.is_base, module.is_base = True, False
+    parent = helpers.create_test_entity(db_session, home, 'parent', 'https://example.org/A_B')
+    iri = 'https://example.org/Shared'
+    for source, label in ((home, 'Shared class'), (module, 'Local label')):
+        child = helpers.create_test_entity(db_session, source, label, iri)
+        child.properties = {'rdf_superclasses': [parent.uri]}
+    unrelated = helpers.create_test_entity(db_session, module, 'Unrelated')
+    unrelated.properties = {'rdf_superclasses': ['https://example.org/AxB']}
+    db_session.commit()
+
+    child, = class_hierarchy(parent)['children']
+    assert child['label'] == 'Shared class'
+    assert child['ontology'] == home.name
+    assert child['other_sources'] == [module.name]

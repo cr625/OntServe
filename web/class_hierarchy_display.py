@@ -355,7 +355,11 @@ class Hierarchy:
         children = []
         for term in child_terms[:25]:
             child = self.term(term)
+            # The merged graph already groups direct children by full IRI.
+            # Only link other declarations with a hosted class page.
+            sources = self.declaring.get(term, set()) & self.owners.get(term, set())
             children.append(dict(label=child['label'], fragment=child['fragment'], ontology=child['owner'],
+                                 uri=str(term), other_sources=sorted(sources - {child['owner']}),
                                  external=child['external']))
         return {'chain': rows, 'alternatives': [display_path(p) for p in paths[1:]], 'children': children, 'children_overflow': len(child_terms) > 25,
                 'child_depth': rows[-1]['depth'] + 1 if rows else 0}
