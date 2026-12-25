@@ -1,4 +1,7 @@
 {% from "macros/component_sections.html" import hierarchy_nodes %}
+{% from "macros/case_roles.html" import roles_held, held_by %}
+{% set links = (case_roles or {}).get(entity.uri, []) %}
+{% set is_role = links and links[0].role.uri == entity.uri %}
 {% set classes = case_classification.classes %}
 {% macro class_link(node) -%}
     {% if node.ontology %}<a href="{{ url_for('ontology.entity_detail', ontology_name=node.ontology, fragment=node.fragment) }}" title="{{ node.uri }}">{{ node.label }}</a>
@@ -7,6 +10,9 @@
 {% if classes %}
 <div class="card mb-3" style="overflow-wrap:anywhere">
     <div class="card-body py-2">
+        {% if is_role %}
+        <div>{{ held_by(links, ontology.name) }}</div>
+        {% endif %}
         <div class="fw-semibold">Instance of {{ class_link(classes[-1]) }}</div>
         {% if case_classification.additional %}
         <div class="small mt-1">
@@ -22,6 +28,7 @@
             </ul>
         </details>
         {% endif %}
+        {% if links and not is_role %}{{ roles_held(links, ontology.name) }}{% endif %}
     </div>
 </div>
 {% endif %}

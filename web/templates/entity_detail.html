@@ -6,6 +6,10 @@
 {% from "macros/component_sections.html" import property_structure, definition_card, defined_as_card, relationships_block, class_hierarchy_card, mappings_card, source_evidence_card, children_card, used_in_cases_card %}
 
 {% set display_label = entity.label or fragment %}
+{% set role_links = (case_roles or {}).get(entity.uri, []) %}
+{% if role_links and role_links[0].role.uri == entity.uri and role_links[0].title %}
+    {% set display_label = role_links[0].title %}
+{% endif %}
 {% if individual and individual.analysis %}
     {% set display_label = ('Board conclusion ' if fragment == individual.analysis.answer else 'Resolution pattern ') ~ individual.analysis.number %}
 {% endif %}

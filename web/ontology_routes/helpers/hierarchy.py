@@ -205,6 +205,13 @@ def class_hierarchy(entity, child_cap=25):
             proper_ancestors.update(ancs[1:])
         specific = [c for c in cand if c not in proper_ancestors] or cand
         specific.sort(key=lambda c: (-len(anc_map.get(c, [])), c))
+        # Role assignments may also have relational types. Keep the role
+        # card's primary class when it is an asserted, specific type.
+        if ('http://proethica.org/ontology/core#Role' in cand
+                and entity.parent_uri in specific
+                and entity.parent_uri in ((props or {}).get('rdf_types') or [])):
+            specific.remove(entity.parent_uri)
+            specific.insert(0, entity.parent_uri)
         anc_uris = anc_map.get(specific[0], []) if specific else []
         chain = [_hierarchy_node(u) for u in reversed(anc_uris)]
         node = _hierarchy_node(entity.uri, is_current=True)

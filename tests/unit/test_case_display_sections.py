@@ -237,3 +237,65 @@ def test_render_section_without_label_index_falls_back_to_the_split_fragment():
     ).render(section=nine)
     assert "Dutyto Report Obligation" in html
     assert '/entity/proethica-case-8/DutytoReportObligation' in html
+
+
+def test_agent_links_distinguish_two_role_individuals_and_their_classes():
+    from web.case_display import case_role_index
+
+    agent = _ind("Agent_Firm", CORE + "Agent", label="Firm A")
+    design = _ind("Design", PROETH + "DesignEngineerRole",
+                  [CORE + "Role", PROETH + "DesignEngineerRole", PROETH + "ProviderClientRole"],
+                  "Firm A Design Engineer")
+    employer = _ind("Employer", PROETH + "EmployerRole",
+                    [CORE + "Role", PROETH + "EmployerRole"], "Firm A Employer")
+    agent.properties = {"hasRole": [design.uri, employer.uri]}
+    labels = {r.parent_uri: {"label": r.label[7:] + " Role", "ontology": "proethica-intermediate"}
+              for r in [design, employer]}
+    index = case_role_index([agent, design, employer], '8', labels)
+    env = _macro_environment()
+    env.globals['case_roles'] = index
+    render = env.get_template("macros/case_display.html").module.render_entity_card
+    html = render(agent, ontology_name="proethica-case-8", type_labels=labels)
+    assert html.count("Role in this case") == html.count("Role class") == 2
+    assert 'Firm A — Employer' in html and 'Firm A — Design Engineer' in html
+    assert '/entity/proethica-case-8/Design"' in html
+    assert '/entity/proethica-intermediate/DesignEngineerRole"' in html
+    assert '/entity/proethica-case-8/Employer"' in html
+    assert '/entity/proethica-intermediate/EmployerRole"' in html
+    detail = render(design, ontology_name="proethica-case-8", type_labels=labels)
+    assert 'Held by' in detail and '/entity/proethica-case-8/Agent_Firm"' in detail
+    assert 'Provider Client Role' in detail
+    assert design.label == "Firm A Design Engineer"
+
+
+def test_case_role_mapping_uses_only_explicit_local_individual_links():
+    from web.case_display import case_role_index
+
+    agent = _ind("Agent", CORE + "Agent", label="Engineer Z")
+    role = _ind("R", PROETH + "EngineerRole", [CORE + "Role", PROETH + "EngineerRole"],
+                "Responsible engineer for the inspection")
+    unrelated = _ind("Other", CORE + "State")
+    agent.properties = {"hasRole": role.uri}
+    index = case_role_index([agent, role], '8', {})
+    assert index[agent.uri][0]['title'] == role.label
+    assert index[role.uri][0]['holder']['uri'] == agent.uri
+    assert case_role_index([agent, role], '9', {}) == {}
+    agent.properties = {"hasRole": [unrelated.uri, CASE + "Missing", role.parent_uri]}
+    assert case_role_index([agent, unrelated, role], '8', {}) == {}
+    html = _macro_environment().get_template("macros/case_display.html").module.render_entity_card(
+        agent, ontology_name="proethica-case-8")
+    assert 'hasRole' in html and '/entity/proethica-case-8/Missing' in html
+
+
+def test_collective_public_interest_holds_a_public_role():
+    from web.case_display import case_role_index
+
+    public = _ind("Community", PROETH + "PublicInterest")
+    role = _ind("Community_Affected_Public", PROETH + "PublicRole",
+                [CORE + "Role", PROETH + "PublicRole"], "Affected Public")
+    public.properties = {"hasRole": role.uri}
+    result = organize_entities_for_case([public, role], "engineering")
+    assert result["stats"]["by_section"]["agents"] == 1
+    index = case_role_index([public, role], '8', {role.parent_uri: "Public Role"})
+    assert index[public.uri][0]['kind']['label'] == "Public Role"
+    assert index[role.uri][0]['holder']['label'] == "Community"

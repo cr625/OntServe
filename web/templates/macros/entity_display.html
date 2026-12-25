@@ -71,7 +71,7 @@
    shown as attributes (humanised "Label: value"); IRI-valued triples are object
    properties, shown under a Relationships divider with the bare camelCase
    predicate and the target rendered as a clickable link. #}
-{% macro render_entity_properties(entity, ontology_name=none) %}
+{% macro render_entity_properties(entity, ontology_name=none, assignments=none) %}
 {% if entity.properties %}
 {% set props = entity.properties if entity.properties is mapping else {} %}
 {% if props|length > 0 %}
@@ -82,7 +82,10 @@
        the card's Definition text (the commit routes one descriptor field
        into rdfs:comment AND keeps the field literal, e.g. caseInvolvement,
        concreteExpression -- printing both repeats the same paragraph). #}
-    {% if value is not none and value != '' and key|lower not in HIDDEN_PROPERTY_KEYS and not (key|lower).endswith('class')
+    {# Keep the raw row if any target could not be resolved. #}
+    {% set represented = key == 'hasRole' and assignments and
+        (assignments|length == (1 if value is string else value|length)) %}
+    {% if not represented and value is not none and value != '' and key|lower not in HIDDEN_PROPERTY_KEYS and not (key|lower).endswith('class')
         and value != entity.comment %}
     {% set is_iri = (value.startswith('http://') or value.startswith('https://')) if value is string
         else ((value[0] is string and (value[0].startswith('http://') or value[0].startswith('https://'))) if (value is iterable and value is not string and value|length > 0) else false) %}

@@ -1,0 +1,25 @@
+{# Keep the case-specific link and the shared class link distinct. #}
+{% macro roles_held(rows, ontology_name) %}
+<div class="case-roles mt-2 border-top pt-2 small" style="overflow-wrap:anywhere">
+    {% for row in rows %}
+    <dl class="row gx-3 gy-1 mb-0{% if not loop.first %} mt-2 pt-1 border-top{% endif %}">
+        <div class="col-sm-6">
+            <dt class="text-body-secondary{% if not loop.first %} d-sm-none{% endif %}">Role in this case <code class="fw-normal text-body-secondary ms-1">hasRole</code></dt>
+            <dd class="mb-0"><a class="rel-target-link" href="{{ url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=row.role.fragment) }}"
+                title="{{ row.role.uri }}">{{ row.title or row.role.label }}</a></dd>
+        </div>
+        <div class="col-sm-6">
+            <dt class="text-body-secondary{% if not loop.first %} d-sm-none{% endif %}">Role class</dt>
+            <dd class="mb-0"><a class="rel-target-link" href="{{ url_for('ontology.entity_detail', ontology_name=row.kind.ontology or ontology_name, fragment=row.kind.fragment) }}"
+                title="{{ row.kind.uri }}">{{ row.kind.label }}</a></dd>
+        </div>
+    </dl>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro held_by(rows, ontology_name) %}
+<span class="role-holder">Held by {% for row in rows %}<a class="rel-target-link"
+    href="{{ url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=row.holder.fragment) }}"
+    title="{{ row.holder.uri }}">{{ row.holder.label }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>
+{% endmacro %}

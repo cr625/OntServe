@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {# One case section as a page of its own: the link target of an on-demand
    section for a visitor without JavaScript (route ontology.case_section). #}
-{% from "macros/case_display.html" import render_section_body, render_component_index %}
+{% from "macros/case_display.html" import render_section_body, render_component_index with context %}
 
 {% block title %}{{ section.title }} - {{ (ontology.meta_data or {}).get('display_name') or ontology.name }} - OntServe{% endblock %}
 

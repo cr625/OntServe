@@ -160,6 +160,8 @@ _NINE_CORE_CATEGORIES = {'Role', 'Principle', 'Obligation', 'State', 'Resource',
 # they have their own section (config/case_display.yaml 'agents').
 _AGENT_TYPES = {
     _CORE_NS + 'Agent': 'Agent',
+    # PublicInterest is a subclass of Agent. A collective can hold a PublicRole.
+    'http://proethica.org/ontology/intermediate#PublicInterest': 'Agent',
     _CASES_NS + 'DeliberativeBody': 'DeliberativeBody',
 }
 # Machine-facing plumbing of a case graph: PROV-O edge-provenance derivations and
@@ -203,7 +205,7 @@ def materialized_category(entity) -> Optional[str]:
 
 def agent_kind(entity) -> Optional[str]:
     """'Agent' or 'DeliberativeBody' when any rdf:type of the row is
-    proeth-core:Agent or proeth-cases:DeliberativeBody, else None. These are the
+    core:Agent, intermediate:PublicInterest or cases:DeliberativeBody, else None. These are the
     actors the case graph hangs on (the bearer of every role facet, the board whose
     conclusions the case records); before the Agents section existed they fell into
     the Other catch-all because they are not one of the nine components."""
@@ -934,6 +936,54 @@ def class_label_index(uris) -> Dict[str, Dict[str, Optional[str]]]:
     except Exception:
         return {}
     return build_type_label_index(rows)
+
+
+def case_role_index(entities, case_id, labels=None):
+    """Pair the bearer and role individuals, keeping the role's class separate.
+
+    Resolve only explicit hasRole edges within this case. Use the same primary
+    type as the role card, even when other classifications also apply.
+    """
+    if not case_id:
+        return {}
+    prefix = f'http://proethica.org/ontology/case/{case_id}#'
+    individuals = {e.uri: e for e in entities
+                   if e.uri and e.uri.startswith(prefix) and is_named_individual(e)}
+    pairs = []
+    for agent in individuals.values():
+        if not agent_kind(agent) or not isinstance(agent.properties, dict):
+            continue
+        targets = agent.properties.get('hasRole') or []
+        if isinstance(targets, str):
+            targets = [targets]
+        if not isinstance(targets, list):
+            continue
+        for iri in dict.fromkeys(t for t in targets if isinstance(t, str)):
+            role = individuals.get(iri)
+            if role and materialized_category(role) == 'Role' and role.parent_uri:
+                pairs.append((agent, role))
+    if labels is None:
+        labels = class_label_index({role.parent_uri for _, role in pairs}) if pairs else {}
+
+    def ref(e):
+        return dict(uri=e.uri, fragment=e.uri.split('#')[-1], label=e.label or e.uri.split('#')[-1])
+
+    result = {}
+    for agent, role in pairs:
+        uri = role.parent_uri
+        entry = labels.get(uri)
+        kind = dict(uri=uri, fragment=uri.split('#')[-1], label=type_display_label(uri, labels),
+                    ontology=entry.get('ontology') if isinstance(entry, dict) else None)
+        # Only split a label when both halves agree with the named holder
+        # and the type. Preserve descriptive labels and the underlying IRIs.
+        title = role.label
+        name = kind['label'].removesuffix(' Role')
+        if agent.label and title == f'{agent.label} {name}':
+            title = f'{agent.label} — {name}'
+        link = dict(holder=ref(agent), role=ref(role), kind=kind, title=title)
+        result.setdefault(agent.uri, []).append(link)
+        result.setdefault(role.uri, []).append(link)
+    return result
 
 
 def case_individual_classification(entity, case_id, hierarchy):

@@ -409,7 +409,7 @@ def register_detail_routes(bp):
             # rdfs:label (and home ontology) of every class the case's rows are
             # typed with, so the cards and the "types used" chips print the
             # declared label rather than a split IRI fragment. One query.
-            from web.case_display import class_label_index, type_uris_used
+            from web.case_display import case_role_index, class_label_index, type_uris_used
             type_labels = class_label_index(type_uris_used(all_entities))
 
             # Back-link to the ProEthica case page (the source of this ontology)
@@ -433,6 +433,7 @@ def register_detail_routes(bp):
                                  page_blocks=page_blocks,
                                  stats=case_data['stats'],
                                  type_labels=type_labels,
+                                 case_roles=case_role_index(all_entities, case_id, type_labels),
                                  competition=competition,
                                  citations=citations,
                                  conclusions=conclusions)
@@ -587,7 +588,7 @@ def register_detail_routes(bp):
         asks for ?fragment=1 and inserts the HTML; without JavaScript the link
         opens the same body as a page of its own. Kept out of search indexes."""
         from web.case_display import (is_case_ontology, organize_entities_for_case,
-                                      get_domain_from_ontology, class_label_index, type_uris_used)
+                                      get_domain_from_ontology, case_role_index, class_label_index, type_uris_used)
         ontology = db.one_or_404(select(Ontology).where(Ontology.name == ontology_name))
         collection_scope.activate(ontology)
         all_entities = db.session.execute(
@@ -602,11 +603,14 @@ def register_detail_routes(bp):
         members = list(section['entities']) + list(section['types_used'])
         for sub in section.get('subsections') or []:
             members += list(sub['entities']) + list(sub['types_used'])
-        type_labels = class_label_index(type_uris_used(members))
+        case_id = categories.case_id_from_name(ontology_name)
+        role_section = section_id in ('agents', 'nine_concepts') and case_id
+        type_labels = class_label_index(type_uris_used(all_entities if role_section else members))
+        case_roles = case_role_index(all_entities, case_id, type_labels) if role_section else {}
         template = ('case_section_fragment.html' if request.args.get('fragment') == '1'
                     else 'case_section_page.html')
         response = make_response(render_template(template, ontology=ontology, section=section,
-                                                 type_labels=type_labels))
+                                                 type_labels=type_labels, case_roles=case_roles))
         response.headers['X-Robots-Tag'] = 'noindex'
         return response
 
@@ -788,13 +792,25 @@ def register_detail_routes(bp):
         observed_ranges = [row for row in shacl['observed_ranges']
                            if entity.uri in (row['range']['iri'], row['shape']['iri'])]
         individual = classification = None
+        case_roles = {}
         if (case_id and ontology.name == ontology_name and coll.policy_for(ontology).case_view
                 and entity.entity_type == 'individual'):
-            from web.case_display import case_individual_classification
+            from web.case_display import case_individual_classification, case_role_index
             classification = case_individual_classification(entity, case_id, hierarchy)
             from web.case_evidence import case_target_labels, individual_view
             from web.ontology_routes.helpers.graphs import current_graph
             graph = current_graph(ontology)
+            if graph is not None:
+                from rdflib import URIRef
+                from web.case_citations import CORE
+                node = URIRef(entity.uri)
+                neighbours = {str(o) for o in graph.objects(node, CORE.hasRole)}
+                neighbours.update(str(s) for s in graph.subjects(CORE.hasRole, node))
+                if neighbours:
+                    related = db.session.execute(select(OntologyEntity).where(
+                        OntologyEntity.ontology_id == ontology.id,
+                        OntologyEntity.uri.in_(neighbours))).scalars().all()
+                    case_roles = case_role_index([entity, *related], case_id)
             prop_groups['target_labels'] = case_target_labels(
                 graph, case_id, entity.uri, prop_groups['relationships'])
             if request.args.get('view') != 'standard':
@@ -802,6 +818,7 @@ def register_detail_routes(bp):
         return render_template('entity_detail.html',
                              individual=individual,
                              case_classification=classification,
+                             case_roles=case_roles,
                              ontology=ontology,
                              entity=entity,
                              class_view=class_view,

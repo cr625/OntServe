@@ -5,6 +5,7 @@
    component index above the groups serves as their legend. Cards are neutral. #}
 {% from "macros/entity_display.html" import render_entity_properties %}
 {% from "macros/level_items.html" import component_letter %}
+{% from "macros/case_roles.html" import roles_held, held_by %}
 
 {# Render an individual entity card, labelled as an instance of its class
    (clickable), never repeating the class in the body.
@@ -12,6 +13,8 @@
    names render from rdfs:label (type_label) rather than the split fragment. #}
 {% macro render_entity_card(entity, color=none, ontology_name=none, type_labels=none) %}
 {% set is_class = entity.entity_type == 'class' %}
+{% set links = (case_roles or {}).get(entity.uri, []) %}
+{% set is_role = links and links[0].role.uri == entity.uri %}
 <div class="entity-card individual-card">
     <div class="individual-head">
         {% if is_class %}
@@ -21,21 +24,24 @@
             {% if ontology_name %}
             <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=entity.uri|extract_name) }}"
                class="entity-link">
-                {{ entity.label or entity.uri.split('#')[-1].split('/')[-1] | split_pascal }}
+                {{ (links[0].title if is_role else entity.label) or entity.uri.split('#')[-1].split('/')[-1] | split_pascal }}
             </a>
             {% else %}
-            {{ entity.label or entity.uri.split('#')[-1].split('/')[-1] | split_pascal }}
+            {{ (links[0].title if is_role else entity.label) or entity.uri.split('#')[-1].split('/')[-1] | split_pascal }}
             {% endif %}
         </span>
     </div>
 
+    {% if is_role %}
+    <div class="small">{{ held_by(links, ontology_name) }}</div>
+    {% endif %}
     {% if entity.parent_uri %}
     {% set raw_type = entity.parent_uri.split('#')[-1].split('/')[-1] %}
     <div class="instance-of">
         <span class="instance-of-label">{{ 'subclass of' if is_class else 'instance of' }}</span>
         <i class="bi bi-chevron-right"></i>
         {% if ontology_name %}
-        <a href="{{ url_for('ontology.entity_detail', ontology_name=ontology_name, fragment=raw_type) }}"
+        <a href="{{ url_for('ontology.entity_detail', ontology_name=(links[0].kind.ontology if is_role else none) or ontology_name, fragment=raw_type) }}"
            class="instance-of-link" title="{{ entity.parent_uri }}">{{ type_label(entity.parent_uri, type_labels) }}</a>
         {% else %}
         <span class="instance-of-link">{{ type_label(entity.parent_uri, type_labels) }}</span>
@@ -84,7 +90,9 @@
     {% endfor %}
     {% endif %}
 
-    {{ render_entity_properties(entity, ontology_name) }}
+    {% set assignments = links if not is_role else [] %}
+    {% if assignments %}{{ roles_held(assignments, ontology_name) }}{% endif %}
+    {{ render_entity_properties(entity, ontology_name, assignments) }}
 </div>
 {% endmacro %}
 

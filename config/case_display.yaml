@@ -33,7 +33,7 @@ default:
   sections:
     - id: agents
       title: Agents
-      description: The actors of the case (the persons, firms and bodies that bear the roles below) and the deliberative body whose conclusions the case records
+      description: An agent is a person, organization or group in the case. Each hasRole link connects an agent to a role it holds in this case. The role class describes that kind of role across cases.
       entity_types:
         - Agent
         - DeliberativeBody
