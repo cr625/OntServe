@@ -323,9 +323,9 @@ class TestEarlierPages:
     def test_the_page_of_a_moved_term_redirects(self, client, collection):
         response = client.get('/entity/physical-core/Joint')
         assert response.status_code == 301
-        assert response.headers['Location'].endswith('/entity/physical-mechanics/Joint')
+        assert response.headers['Location'].endswith('/entity/physical-domain/Joint')
         response = client.get('/entity/joint-range/range')
-        assert response.status_code == 301 and response.headers['Location'].endswith('/entity/joint-range/usesRange')
+        assert response.status_code == 301 and response.headers['Location'].endswith('/entity/physical-domain/usesRange')
 
     def test_a_retired_term_has_no_page(self, client, collection):
-        assert client.get('/entity/physical-catalog/CaseBaseEntry').status_code == 404
+        assert client.get('/entity/physical-catalog/CaseBaseEntry').status_code == 410
